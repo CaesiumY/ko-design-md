@@ -4,8 +4,9 @@
 // round's files on every call, never added to, so running it twice counts the
 // same. The value ledger is written from the rows this table adopts.
 
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
+import { readJson } from "./board-files"
 import { REFUTE_LENSES, readClaimFiles } from "./bundles"
 import type { ClaimFile } from "./bundles"
 
@@ -290,9 +291,7 @@ export function readRound(
     bundle?: string
   ): T | undefined => {
     try {
-      const parsed = JSON.parse(
-        readFileSync(join(verifyDir, name), "utf8")
-      ) as Record<string, unknown>
+      const parsed = readJson<Record<string, unknown>>(join(verifyDir, name))
       if (Array.isArray(parsed[field])) return parsed[field] as T
     } catch {
       // Reported below, as for a file without the list.

@@ -161,9 +161,10 @@ export const DESIGN_MD_REVISE_SCRIPT =
 // The check of a finished draft against the kept stylesheets, before approval.
 export const DESIGN_MD_SOURCE_CHECK_SCRIPT =
   ".claude/skills/design-md/scripts/source-check.ts"
-// Where the collector's flags are parsed, read for the flags the prose passes.
-export const DESIGN_MD_BOARD_PREP_PLAN_SOURCE =
-  ".claude/skills/design-md/scripts/board-prep/plan.ts"
+// Where every board-prep command's arguments are read, for the flags the prose
+// passes.
+export const DESIGN_MD_BOARD_PREP_ARGS_SOURCE =
+  ".claude/skills/design-md/scripts/board-prep/args.ts"
 // An entry cache the collector's CLI test makes for itself and removes after
 // (the cache folder is gitignored). The collector only writes directly under
 // this repository's `.claude/cache/design-md`, so the test cannot use a temp
@@ -236,9 +237,6 @@ export const DESIGN_MD_USAGE_TERMS =
 // commands, which Stage 4's inputs reference points at.
 export const DESIGN_MD_BOARD_PREP_BOARD =
   ".claude/skills/design-md/references/board-prep-board.md"
-// Where the board commands' flags are parsed.
-export const DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE =
-  ".claude/skills/design-md/scripts/board-prep/board-files.ts"
 
 // The board prep templates, the OKLCH table module and the board prep script
 // modules the catalog rules cover, held inside that rule file's `paths:` by
@@ -441,10 +439,9 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_REVIEW_PREP_SCRIPT,
   DESIGN_MD_REVISE_SCRIPT,
   DESIGN_MD_SOURCE_CHECK_SCRIPT,
-  DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
+  DESIGN_MD_BOARD_PREP_ARGS_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_BOARD_PREP_BOARD,
-  DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_BOARD_PREP_LEDGER_SOURCE,
   DESIGN_MD_BOARD_PREP_DIGEST_SOURCE,
   DESIGN_MD_BOARD_PREP_AFTER_RESEARCH_SOURCE,

@@ -12,13 +12,14 @@
 // Exit codes: 0 compared, 3 no value ledger to compare with, 2 a bad call,
 // 1 failed.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import { diffSection, importedDiff } from "./board-prep/compare-imported"
 import { readTextFiles } from "./board-prep/inventory"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
+import type { WrittenEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -26,18 +27,12 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const OUT = "board-prep/imported-diff.json"
 
 function main(): number {
-  const [flag, given, ...paths] = process.argv.slice(2)
-  if (flag !== "--cache" || given === undefined || paths.length === 0) {
-    console.error("[imported] usage: --cache <entry cache> <path>...")
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[imported] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("imported", REPO_ROOT, {
+    operands: "some",
+    usage: "--cache <entry cache> <path>...",
+  })
+  if (args === null) return 2
+  const { cacheDir, operands: paths } = args
   const missing = paths.filter((p) => !existsSync(p))
   if (missing.length > 0) {
     console.error(`[imported] NOT_FOUND: ${missing.join(", ")}`)
@@ -50,11 +45,11 @@ function main(): number {
     )
     return 3
   }
-  const entries = JSON.parse(readFileSync(ledgerPath, "utf8")).entries
+  const entries = readJson<{ entries: Array<WrittenEntry> }>(ledgerPath).entries
   const files = readTextFiles(paths)
   const diff = importedDiff(files, entries)
   mkdirSync(join(cacheDir, "board-prep"), { recursive: true })
-  writeFileSync(join(cacheDir, OUT), `${JSON.stringify(diff, null, 2)}\n`)
+  writeJson(join(cacheDir, OUT), diff)
   const section = diffSection(diff)
   if (section === "") {
     console.log(

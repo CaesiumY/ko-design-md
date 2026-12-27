@@ -13,65 +13,37 @@
 // kept), 4 the picked file is not a candidate, 2 a bad call (a flag given
 // twice too), 1 failed.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull, writeJson } from "./board-prep/board-files"
 import { LOGO_DEFERRED, LOGO_INDEX, readLogoIndex } from "./board-prep/logo"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 function candidates(cacheDir: string) {
   const index = join(cacheDir, LOGO_INDEX)
-  return readLogoIndex(
-    existsSync(index) ? readFileSync(index, "utf8") : null
-  ).filter((c) => existsSync(join(cacheDir, c.file)))
+  return readLogoIndex(readOrNull(index)).filter((c) =>
+    existsSync(join(cacheDir, c.file))
+  )
 }
 
 function main(): number {
-  const [mode, ...rest] = process.argv.slice(2)
-  const flags: Record<string, string> = {}
-  for (let i = 0; i < rest.length; i += 2) {
-    const flag = rest[i] ?? ""
-    const value = rest[i + 1]
-    if (
-      !["--cache", "--file"].includes(flag) ||
-      value === undefined ||
-      flag in flags
-    ) {
-      flags.bad = flag
-      break
-    }
-    flags[flag] = value
-  }
-  const ok =
-    (mode === "defer" || mode === "list" || mode === "pick") &&
-    flags.bad === undefined &&
-    "--cache" in flags &&
-    (mode === "pick") === "--file" in flags
-  if (!ok) {
-    console.error(
-      "[logo] usage: defer --cache <entry cache> | list --cache <entry cache> | pick --cache <entry cache> --file board-prep/logo/<name>"
-    )
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(flags["--cache"] ?? "", REPO_ROOT)
-  } catch (error) {
-    console.error(`[logo] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("logo", REPO_ROOT, {
+    modes: { defer: {}, list: {}, pick: { needs: ["--file"] } },
+    usage:
+      "defer --cache <entry cache> | list --cache <entry cache> | pick --cache <entry cache> --file board-prep/logo/<name>",
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
 
   if (mode === "defer") {
     const marker = join(cacheDir, LOGO_DEFERRED)
     mkdirSync(dirname(marker), { recursive: true })
     if (!existsSync(marker))
-      writeFileSync(
-        marker,
-        `${JSON.stringify({ deferred_at: new Date().toISOString() }, null, 2)}\n`
-      )
+      writeJson(marker, { deferred_at: new Date().toISOString() })
     console.log(
       "[logo] LOGO_DEFERRED: the logo is picked at board approval and placed after it"
     )
@@ -91,7 +63,7 @@ function main(): number {
     return 0
   }
 
-  const file = flags["--file"] ?? ""
+  const file = args.required("--file")
   if (!found.some((c) => c.file === file)) {
     console.log(
       `[logo] PROBLEM ${file} is not a collected candidate (${LOGO_INDEX})`

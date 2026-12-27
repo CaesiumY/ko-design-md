@@ -24,17 +24,13 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull } from "./board-prep/board-files"
 import { APPROVAL_FILE, approvalStatus } from "./board-prep/approval"
-import {
-  DECISIONS,
-  PROJECT,
-  hashedBoard,
-  readOrNull,
-} from "./board-prep/approval-files"
+import { DECISIONS, PROJECT, hashedBoard } from "./board-prep/approval-files"
 import { boardReading } from "./board-prep/copy"
 import { BOARD_SUFFIX } from "./board-prep/canvas"
 import { filesUnder } from "./board-prep/inventory"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -42,18 +38,11 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 const COPIES = "board-prep/board-copy"
 
 function main(): number {
-  const [flag, given, ...rest] = process.argv.slice(2)
-  if (flag !== "--cache" || given === undefined || rest.length > 0) {
-    console.error("[copy-board] usage: --cache <entry cache>")
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[copy-board] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("copy-board", REPO_ROOT, {
+    usage: "--cache <entry cache>",
+  })
+  if (args === null) return 2
+  const { cacheDir } = args
   for (const need of [PROJECT, DECISIONS])
     if (!existsSync(join(cacheDir, need))) {
       console.error(`[copy-board] no ${need}: the skill has built no board`)

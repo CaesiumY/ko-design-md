@@ -18,10 +18,11 @@
 //   2  a bad call
 //   4  placed and written, but a rule is broken or a board was skipped
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import {
   BOARD_SUFFIX,
   checkCanvas,
@@ -42,7 +43,7 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 function readPrevious(file: string): CanvasIndex | null {
   if (!existsSync(file)) return null
   try {
-    return readIndex(JSON.parse(readFileSync(file, "utf8")))
+    return readIndex(readJson(file))
   } catch (error) {
     throw new UsageError(`cannot read ${file}: ${(error as Error).message}`)
   }
@@ -53,14 +54,16 @@ function main(): number {
   let plan: CanvasPlan
   let previous: CanvasIndex | null
   try {
-    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, ["--layout"])
-    if (args.layout === undefined) throw new UsageError("--layout is required")
+    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {
+      needs: ["--layout"],
+    })
+    const layout = args.required("--layout")
     paths = boardPaths(args.cacheDir)
     try {
-      plan = readPlan(JSON.parse(readFileSync(args.layout, "utf8")))
+      plan = readPlan(readJson(layout))
     } catch (error) {
       throw new UsageError(
-        `--layout: cannot read ${args.layout}: ${(error as Error).message}`
+        `--layout: cannot read ${layout}: ${(error as Error).message}`
       )
     }
     previous = readPrevious(paths.canvas)
@@ -89,7 +92,7 @@ function main(): number {
     console.error(`[canvas] ${(error as Error).message}`)
     return 2
   }
-  writeFileSync(paths.canvas, `${JSON.stringify(index, null, 2)}\n`)
+  writeJson(paths.canvas, index)
 
   const planned = plan.rows.flatMap((row) => row.boards.map((b) => b.file))
   const skipped = planned.filter((file) => !(file in index.boards))

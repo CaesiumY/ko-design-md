@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull } from "./board-prep/board-files"
 import {
   APPROVAL_FILE,
   DECISIONS_DOCUMENT,
@@ -46,10 +47,9 @@ import {
   PROJECT,
   hashedBoard,
   readFiles,
-  readOrNull,
 } from "./board-prep/approval-files"
 import { capturesLeftOut, missingPictures } from "./board-prep/pictures"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 import {
   remainingBlocks,
   remainingFindings,
@@ -224,49 +224,17 @@ function published(cacheDir: string, from: string): number {
 }
 
 function main(): number {
-  const [mode, ...given] = process.argv.slice(2)
-  const withBlocking = given.includes("--with-blocking")
-  const rest = given.filter((arg) => arg !== "--with-blocking")
-  const flags: Record<string, string> = {}
-  for (let i = 0; i < rest.length; i += 2) {
-    const flag = rest[i] ?? ""
-    const value = rest[i + 1]
-    if (
-      !["--cache", "--change", "--from"].includes(flag) ||
-      value === undefined ||
-      flag in flags
-    ) {
-      flags.bad = flag
-      break
-    }
-    flags[flag] = value
-  }
-  const allowed: Record<string, Array<string>> = {
-    ask: ["--cache"],
-    answer: ["--cache", "--change"],
-    published: ["--cache", "--from"],
-  }
-  const ok =
-    mode !== undefined &&
-    mode in allowed &&
-    flags.bad === undefined &&
-    "--cache" in flags &&
-    Object.keys(flags).every((f) => allowed[mode]?.includes(f)) &&
-    (mode !== "published" || "--from" in flags) &&
-    (mode === "answer" || !withBlocking)
-  if (!ok) {
-    console.error(
-      "[approve-board] usage: ask --cache <entry cache> | answer --cache <entry cache> [--change <id>=<key>,...] [--with-blocking] | published --cache <entry cache> --from <folder>"
-    )
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(flags["--cache"] ?? "", REPO_ROOT)
-  } catch (error) {
-    console.error(`[approve-board] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("approve-board", REPO_ROOT, {
+    modes: {
+      ask: {},
+      answer: { takes: ["--change"], switches: ["--with-blocking"] },
+      published: { needs: ["--from"] },
+    },
+    usage:
+      "ask --cache <entry cache> | answer --cache <entry cache> [--change <id>=<key>,...] [--with-blocking] | published --cache <entry cache> --from <folder>",
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
   for (const need of [PROJECT, DECISIONS])
     if (!existsSync(join(cacheDir, need))) {
       console.error(`[approve-board] no ${need}: the skill has built no board`)
@@ -284,7 +252,7 @@ function main(): number {
   }
   if (mode === "ask") return ask(cacheDir)
   if (mode === "published") {
-    const from = flags["--from"] ?? ""
+    const from = args.required("--from")
     if (!existsSync(from) || !statSync(from).isDirectory()) {
       console.error(`[approve-board] --from is not a folder: ${from}`)
       return 2
@@ -293,12 +261,12 @@ function main(): number {
   }
   let changes: Record<string, string>
   try {
-    changes = parseChanges(flags["--change"])
+    changes = parseChanges(args.value("--change"))
   } catch (error) {
     console.error(`[approve-board] ${(error as Error).message}`)
     return 2
   }
-  return answer(cacheDir, changes, withBlocking)
+  return answer(cacheDir, changes, args.has("--with-blocking"))
 }
 
 try {

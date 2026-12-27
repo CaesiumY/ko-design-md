@@ -2,8 +2,9 @@
 // uploaded to the board's private canvas before the first artboard is drawn,
 // and an artboard copies an uploaded picture's address from the table here.
 
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { join, relative } from "node:path"
+import { readOrNull } from "./board-files"
 import { LOGO_INDEX, readLogoIndex } from "./logo"
 import { COLLECT_DIR, DONE_FILE, UsageError, allCaptures } from "./plan"
 import { UPLOAD_PREFIX } from "./render-report"
@@ -27,9 +28,6 @@ export const EMPTY_TABLE = `# 그림 주소 표
 
 const ROW = new RegExp(`^\\| (\\S+) \\| (${UPLOAD_PREFIX}\\S+) \\|$`)
 const ADDRESS = new RegExp(`^${UPLOAD_PREFIX}[A-Za-z0-9._-]+$`)
-
-const readOrNull = (path: string) =>
-  existsSync(path) ? readFileSync(path, "utf8") : null
 
 /**
  * The canvas's address, or null before one is made. Only the command

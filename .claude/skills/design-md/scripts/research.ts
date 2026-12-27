@@ -28,15 +28,11 @@
 // for `gaps`, also the addresses to collect first),
 // 2 a bad call (a flag given twice too), 1 failed.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readJson, readOrNull, writeJson } from "./board-prep/board-files"
+import { readBoardArgs } from "./board-prep/args"
 import { adoptRound, readRound } from "./board-prep/adopt"
 import {
   REFUTE_LENSES,
@@ -48,7 +44,6 @@ import {
   COLLECT_DIR,
   DONE_FILE,
   doneTargets,
-  entryCache,
   setAsideTargets,
 } from "./board-prep/plan"
 import { LEFTOVER_FILE } from "./board-prep/report"
@@ -82,16 +77,14 @@ import type { Angle, ResearchDesign } from "./board-prep/research-design"
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
+const USAGE =
+  "design --cache <entry cache> | bundles|adopt|gaps --cache <entry cache> --round <n>"
+
 const say = (line: string) => console.log(`[research] ${line}`)
 const fail = (line: string) => {
   console.error(`[research] ${line}`)
   return 3
 }
-const readJson = <T>(path: string): T =>
-  JSON.parse(readFileSync(path, "utf8")) as T
-const write = (path: string, value: unknown) =>
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
-
 function design(cacheDir: string): number {
   const done = join(cacheDir, RESEARCH_DIR, DESIGN_FILE)
   if (existsSync(done)) {
@@ -109,7 +102,7 @@ function design(cacheDir: string): number {
       `DESIGN_BLOCKED: ${checked.problems.length} problems; ${DESIGN_FILE} not written`
     )
   }
-  write(done, checked.design)
+  writeJson(done, checked.design)
   say(`DESIGN_DONE: ${checked.design.angles.length} angles`)
   say(roundLine(checked.design.angles))
   return 0
@@ -163,7 +156,7 @@ function bundles(cacheDir: string, round: number): number {
       round > 1 ? [] : checked.absence_checks
     ),
   }
-  write(done, plan)
+  writeJson(done, plan)
   say(
     `BUNDLES_DONE: ${plan.bundles.length} bundles, ${plan.absence.length} absence re-checks (${done})`
   )
@@ -208,7 +201,7 @@ function adopt(cacheDir: string, round: number): number {
   }
   const table = adoptRound(input)
   for (const p of table.problems) console.log(`[research] WARN ${p}`)
-  write(done, table)
+  writeJson(done, table)
   const n = (status: keyof typeof table.totals.by_status) =>
     table.totals.by_status[status] ?? 0
   say(
@@ -268,9 +261,7 @@ function placedTasks(
   tasks: Array<GapTask>
 ): Array<GapTask> | number {
   const markerPath = join(cacheDir, COLLECT_DIR, DONE_FILE)
-  const marker = existsSync(markerPath)
-    ? readFileSync(markerPath, "utf8")
-    : null
+  const marker = readOrNull(markerPath)
   const placed = placeTasks(
     tasks,
     { done: doneTargets(marker), set_aside: setAsideTargets(marker) },
@@ -348,57 +339,36 @@ function gaps(cacheDir: string, round: number): number {
   if (decision.next !== null) {
     const nextDir = roundDir(research, decision.next)
     mkdirSync(nextDir, { recursive: true })
-    write(join(nextDir, ANGLES_FILE), { angles: decision.tasks })
+    writeJson(join(nextDir, ANGLES_FILE), { angles: decision.tasks })
   }
   if (decision.left.length > 0)
-    write(join(cacheDir, LEFTOVER_FILE), { round, angles: decision.left })
-  write(done, { round, ...decision })
+    writeJson(join(cacheDir, LEFTOVER_FILE), { round, angles: decision.left })
+  writeJson(done, { round, ...decision })
   tellDecision(decision)
   return 0
 }
 
 function main(): number {
-  const [mode, ...rest] = process.argv.slice(2)
-  const flags = new Map<string, string>()
-  for (let i = 0; i < rest.length; i += 2) {
-    const [flag, value] = [rest[i], rest[i + 1]]
-    if (
-      flag === undefined ||
-      value === undefined ||
-      !flag.startsWith("--") ||
-      flags.has(flag)
-    )
-      return usage()
-    flags.set(flag, value)
-  }
-  const given = flags.get("--cache")
-  const roundText = flags.get("--round")
-  const needsRound = mode === "bundles" || mode === "adopt" || mode === "gaps"
-  if (
-    (mode !== "design" && !needsRound) ||
-    given === undefined ||
-    flags.size !== (needsRound ? 2 : 1) ||
-    (needsRound && !/^[1-9]\d*$/.test(roundText ?? ""))
-  )
-    return usage()
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[research] ${(error as Error).message}`)
+  const args = readBoardArgs("research", REPO_ROOT, {
+    modes: {
+      design: {},
+      bundles: { needs: ["--round"] },
+      adopt: { needs: ["--round"] },
+      gaps: { needs: ["--round"] },
+    },
+    usage: USAGE,
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
+  if (mode === "design") return design(cacheDir)
+  const roundText = args.required("--round")
+  if (!/^[1-9]\d*$/.test(roundText)) {
+    console.error(`[research] usage: ${USAGE}`)
     return 2
   }
   const round = Number(roundText)
-  if (mode === "design") return design(cacheDir)
   if (mode === "gaps") return gaps(cacheDir, round)
   return mode === "bundles" ? bundles(cacheDir, round) : adopt(cacheDir, round)
-}
-
-function usage(): number {
-  console.error(
-    "[research] usage: design --cache <entry cache> | bundles|adopt|gaps --cache <entry cache> --round <n>"
-  )
-  return 2
 }
 
 try {

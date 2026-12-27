@@ -2,8 +2,8 @@
 // `board-review/` show them. The revision command and the approval both read
 // them; neither writes here.
 
-import { existsSync, readFileSync, readdirSync } from "node:fs"
-import { boardPaths } from "./board-files"
+import { existsSync, readdirSync } from "node:fs"
+import { boardPaths, readJson } from "./board-files"
 import { POLICY_AXIS, onAxis } from "./revise"
 import type {
   PartName,
@@ -20,8 +20,6 @@ import type {
 } from "./revise"
 
 const ROUND_FILE = /^board-review-(\d+)\.json$/
-
-const json = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T
 
 /** The check of one round, as `revise check` writes it. */
 export interface RoundCheck {
@@ -80,9 +78,9 @@ export function roundStates(cacheDir: string): Array<RoundState> {
     .sort((a, b) => a - b)
     .map((round) => {
       const check = existsSync(paths.reviseCheck(round))
-        ? json<RoundCheck>(paths.reviseCheck(round))
+        ? readJson<RoundCheck>(paths.reviseCheck(round))
         : null
-      const file = json<ReviewRound>(paths.reviewRound(round))
+      const file = readJson<ReviewRound>(paths.reviewRound(round))
       return {
         round,
         user: file.from === "user",
@@ -110,7 +108,7 @@ export function reviewScope(
 ): ReviewScope | null {
   const file = boardPaths(cacheDir).reviseBoards(round - 1)
   if (!existsSync(file)) return null
-  const fixed = json<RoundBoards>(file)
+  const fixed = readJson<RoundBoards>(file)
   const boards = fixed.boards.map((b) => b.name)
   const failed = failedAfter(cacheDir, round - 1)
   const layers = failed.filter((p) => p.axis === 1).map((p) => p.part)
@@ -148,7 +146,7 @@ const lastCheck = (cacheDir: string): RoundCheck | null => {
     .at(-1)
   return last === undefined
     ? null
-    : json<RoundCheck>(boardPaths(cacheDir).reviseCheck(last.round))
+    : readJson<RoundCheck>(boardPaths(cacheDir).reviseCheck(last.round))
 }
 
 /**
@@ -162,21 +160,21 @@ export function standingAfter(
 ): Array<ReviewFinding> {
   const file = boardPaths(cacheDir).reviseCheck(round)
   if (!existsSync(file)) return []
-  const check = json<RoundCheck>(file)
+  const check = readJson<RoundCheck>(file)
   return check.from === "user" ? (check.carried ?? []) : standing(check)
 }
 
 /** The agents of the last review up to a round that failed. */
 export function failedAfter(cacheDir: string, round: number): Array<PartName> {
   const file = boardPaths(cacheDir).reviseCheck(round)
-  return existsSync(file) ? (json<RoundCheck>(file).failed_parts ?? []) : []
+  return existsSync(file) ? (readJson<RoundCheck>(file).failed_parts ?? []) : []
 }
 
 /** The missing decisions that stand after a round's check. */
 export function missingAfter(cacheDir: string, round: number): Array<string> {
   const file = boardPaths(cacheDir).reviseCheck(round)
   return existsSync(file)
-    ? (json<RoundCheck>(file).missing_decisions ?? [])
+    ? (readJson<RoundCheck>(file).missing_decisions ?? [])
     : []
 }
 
@@ -207,10 +205,10 @@ export function lastTurnAgents(
   const paths = boardPaths(cacheDir)
   const before = check.round - 1
   const values = existsSync(paths.reviseCheck(before))
-    ? json<RoundCheck>(paths.reviseCheck(before))
+    ? readJson<RoundCheck>(paths.reviseCheck(before))
     : null
   const boards = existsSync(paths.reviseBoards(before))
-    ? json<RoundBoards>(paths.reviseBoards(before)).boards.length
+    ? readJson<RoundBoards>(paths.reviseBoards(before)).boards.length
     : 0
   const called = [values?.ledger, values?.decisions].filter(
     (ids) => (ids ?? []).length > 0

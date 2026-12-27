@@ -25,6 +25,8 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readOrNull, writeJson } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
 import {
   CANVAS_RECORD,
   EMPTY_TABLE,
@@ -37,45 +39,12 @@ import {
   sharing,
   withPicture,
 } from "./board-prep/pictures"
-import { UsageError, entryCache } from "./board-prep/plan"
+import { UsageError } from "./board-prep/plan"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
-const FLAGS: Record<string, Array<string>> = {
-  next: ["--cache"],
-  canvas: ["--cache", "--url"],
-  replace: ["--cache", "--url"],
-  add: ["--cache", "--file", "--address"],
-}
-
 const say = (line: string) => console.log(`[board-pictures] ${line}`)
-
-/** The mode, and a lookup of its flags: each is required and given once. */
-function parse(argv: Array<string>) {
-  const [mode = "", ...rest] = argv
-  const flags = FLAGS[mode]
-  if (flags === undefined)
-    throw new UsageError(
-      `the first argument is ${Object.keys(FLAGS).join(", ")}`
-    )
-  const given = new Map<string, string>()
-  for (let i = 0; i < rest.length; i += 2) {
-    const flag = rest[i] ?? ""
-    const value = rest[i + 1]
-    if (!flags.includes(flag)) throw new UsageError(`Unknown argument: ${flag}`)
-    if (value === undefined || value.startsWith("--"))
-      throw new UsageError(`${flag} requires a value`)
-    if (given.has(flag)) throw new UsageError(`${flag} is given twice`)
-    given.set(flag, value)
-  }
-  const value = (flag: string) => {
-    const v = given.get(flag)
-    if (v === undefined) throw new UsageError(`${mode} needs ${flag}`)
-    return v
-  }
-  return { mode, value }
-}
 
 function next(cacheDir: string): number {
   const url = canvasUrl(cacheDir)
@@ -91,10 +60,7 @@ function checkUrl(url: string) {
 }
 
 function record(cacheDir: string, url: string) {
-  writeFileSync(
-    join(cacheDir, CANVAS_RECORD),
-    `${JSON.stringify({ url }, null, 2)}\n`
-  )
+  writeJson(join(cacheDir, CANVAS_RECORD), { url })
   say(`CANVAS ${url}`)
 }
 
@@ -147,7 +113,7 @@ function add(cacheDir: string, file: string, address: string): number {
       `"${file}" is not a logo candidate or a page capture of this entry`
     )
   const table = join(cacheDir, PICTURE_TABLE)
-  const text = existsSync(table) ? readFileSync(table, "utf8") : EMPTY_TABLE
+  const text = readOrNull(table) ?? EMPTY_TABLE
   // Two files of the same bytes may share an upload; any others would show one
   // picture in the other's place.
   const bytes = (name: string) => readFileSync(join(cacheDir, name))
@@ -166,17 +132,19 @@ function add(cacheDir: string, file: string, address: string): number {
 
 function main(): number {
   try {
-    const { mode, value } = parse(process.argv.slice(2))
-    let cacheDir: string
-    try {
-      cacheDir = entryCache(value("--cache"), REPO_ROOT)
-    } catch (error) {
-      throw new UsageError((error as Error).message)
-    }
-    if (mode === "canvas") return canvas(cacheDir, value("--url"))
-    if (mode === "replace") return replace(cacheDir, value("--url"))
+    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {
+      modes: {
+        next: {},
+        canvas: { needs: ["--url"] },
+        replace: { needs: ["--url"] },
+        add: { needs: ["--file", "--address"] },
+      },
+    })
+    const { mode, cacheDir, required } = args
+    if (mode === "canvas") return canvas(cacheDir, required("--url"))
+    if (mode === "replace") return replace(cacheDir, required("--url"))
     if (mode === "add")
-      return add(cacheDir, value("--file"), value("--address"))
+      return add(cacheDir, required("--file"), required("--address"))
     return next(cacheDir)
   } catch (error) {
     if (!(error instanceof UsageError)) throw error

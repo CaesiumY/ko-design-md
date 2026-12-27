@@ -17,11 +17,11 @@
 // Exit codes: 0 kept or skipped, 3 nothing to check yet or a block (the
 // lines say which), 2 a bad call, 1 failed.
 
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
-import { entryCache } from "./board-prep/plan"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
+import { readBoardArgs } from "./board-prep/args"
 import {
   LEFTOVER_FILE,
   REPORT_CHECK_FILE,
@@ -64,9 +64,7 @@ function check(cacheDir: string): number {
   if (!existsSync(valueCheck))
     return fail(`NO_VALUE_CHECK: run the report workflow again (${valueCheck})`)
 
-  const evidence = (
-    JSON.parse(readFileSync(sources, "utf8")) as { evidence: Array<Evidence> }
-  ).evidence
+  const evidence = readJson<{ evidence: Array<Evidence> }>(sources).evidence
   const leftoverPath = join(cacheDir, LEFTOVER_FILE)
   const leftover = existsSync(leftoverPath)
     ? leftoverIds(readFileSync(leftoverPath, "utf8"))
@@ -78,10 +76,11 @@ function check(cacheDir: string): number {
     ...values.blocks,
     ...valueCheckBlocks(readFileSync(valueCheck, "utf8")),
   ]
-  writeFileSync(
-    join(dir, REPORT_CHECK_FILE),
-    `${JSON.stringify({ blocks, warns: values.warns, leftover }, null, 2)}\n`
-  )
+  writeJson(join(dir, REPORT_CHECK_FILE), {
+    blocks,
+    warns: values.warns,
+    leftover,
+  })
   for (const w of values.warns) say(`WARN ${w}`)
   if (blocks.length > 0) {
     for (const b of blocks) console.error(`[report] BLOCK ${b}`)
@@ -93,19 +92,12 @@ function check(cacheDir: string): number {
 }
 
 function main(): number {
-  const [mode, flag, given, ...rest] = process.argv.slice(2)
-  if (mode !== "check" || flag !== "--cache" || !given || rest.length > 0) {
-    console.error("[report] usage: check --cache <entry cache>")
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[report] ${(error as Error).message}`)
-    return 2
-  }
-  return check(cacheDir)
+  const args = readBoardArgs("report", REPO_ROOT, {
+    modes: { check: {} },
+    usage: "check --cache <entry cache>",
+  })
+  if (args === null) return 2
+  return check(args.cacheDir)
 }
 
 try {
