@@ -118,11 +118,11 @@ describe("colors", () => {
     const blue = colors.find((c) => c.name === "blue-500")
     expect(blue?.value).toBe("oklch(0.620 0.191 258)")
     expect(blue?.note).toContain("카노니컬")
-    // ~37 light swatches plus 15 `dark-*` TDS values; the published role row
+    // Light swatches plus their `dark-*` TDS counterparts; the published role row
     // rides beside them as a reference token and is counted apart.
     const literals = colors.filter((c) => c.ref === undefined)
-    expect(literals.length).toBeGreaterThan(45)
-    expect(literals.length).toBeLessThan(60)
+    expect(literals.length).toBeGreaterThan(75)
+    expect(literals.length).toBeLessThan(100)
   })
 
   it("preserves the alpha slash inside oklch values (toss fg-tertiary)", () => {
@@ -485,7 +485,7 @@ describe("elevation", () => {
     expect(shadow2?.value).toBe(
       "0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04)"
     )
-    expect(shadow2?.note).toBe("tooltip")
+    expect(shadow2?.note).toBe("tooltip, 번들의 값이고 TDS 와 다르다")
   })
 
   it("strips YAML quotes an author wraps a value in", () => {

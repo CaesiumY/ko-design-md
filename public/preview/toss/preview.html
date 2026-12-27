@@ -62,8 +62,8 @@ SOFTWARE.
   :root {
     /* === TDS base palette — light canonical (OKLCH from services/toss.md) === */
     --tds-blue-500: oklch(0.620 0.191 258);
-    --tds-blue-600: oklch(0.522 0.176 257);
-    --tds-blue-700: oklch(0.476 0.174 259);
+    --tds-blue-600: oklch(0.575 0.198 259);
+    --tds-blue-700: oklch(0.532 0.194 260);
     --tds-blue-50:  oklch(0.959 0.020 250);
 
     --tds-grey-900: oklch(0.237 0.020 258);
@@ -80,11 +80,12 @@ SOFTWARE.
     --tds-white:    oklch(1.000 0.000 0);
 
     --tds-yellow-500: oklch(0.850 0.154 82);
-    --tds-yellow-600: oklch(0.840 0.171 87);
-    --tds-orange-500: oklch(0.748 0.183 56);
-    --tds-orange-300: oklch(0.870 0.078 51);
+    --tds-yellow-600: oklch(0.819 0.159 75);
+    --tds-orange-500: oklch(0.769 0.173 64);
+    --tds-orange-300: oklch(0.840 0.143 77);
     --tds-red-500:    oklch(0.641 0.208 21);
-    --tds-green-500:  oklch(0.493 0.143 154);
+    --tds-green-500:  oklch(0.672 0.160 157);
+    --tds-green-700:  oklch(0.584 0.138 157);
     --tds-navy-900:   oklch(0.155 0.060 261);
     --tds-brown-900:  oklch(0.359 0.083 39);
     --tds-brown-700:  oklch(0.444 0.062 30);
@@ -175,6 +176,15 @@ SOFTWARE.
     --tds-bg-canvas-clear: oklch(1 0 0 / 0);
     --tds-bg-key-press: oklch(0.249 0.081 256 / 0.05);
     --tds-shadow-done: 0 8px 24px oklch(0.620 0.191 258 / 0.32);
+
+    /* TDS 스프링의 CSS 대체 값과 hover(md 의 Motion 절) */
+    --tds-spring-quick: 350ms cubic-bezier(0.2, 1, 0.35, 1);
+    --tds-spring-medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2);
+    --tds-hover: 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+
+    /* md 의 loading 절: Loader 의 파랑 */
+    --tds-loader: oklch(0.639 0.195 258);
+    --tds-bg-skeleton: var(--tds-grey-100);
 
     /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
        불러오지 못할 때의 대체 글꼴이고, 공통 바탕의 본문 목록과 같다 */
@@ -325,7 +335,7 @@ SOFTWARE.
     cursor: pointer;
     font-family: inherit;
     letter-spacing: -0.005em;
-    transition: filter 120ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: filter var(--tds-hover);
   }
   .btn:hover { filter: brightness(0.96); }
   .btn-xl { height: 56px; padding: 0 28px; border-radius: 16px; font-size: 17px; font-weight: 700; }
@@ -377,7 +387,7 @@ SOFTWARE.
     background: var(--card);
     color: var(--tds-grey-900);
     cursor: pointer;
-    transition: background-color 120ms;
+    transition: background-color var(--tds-hover);
   }
   .chip.active { background: var(--tds-grey-900); color: var(--tds-fg-alt); border-color: var(--tds-grey-900); }
   .chip.brand  { background: var(--tds-blue-50); color: var(--tds-blue-500); border-color: var(--tds-blue-50); }
@@ -395,7 +405,7 @@ SOFTWARE.
     letter-spacing: -0.005em;
   }
   .b-red   { background: var(--tds-bg-badge-red); color: var(--tds-red-500); }
-  .b-green { background: var(--tds-bg-badge-green); color: var(--tds-green-500); }
+  .b-green { background: var(--tds-bg-badge-green); color: var(--tds-green-700); }
   .b-blue  { background: var(--tds-blue-50); color: var(--tds-blue-500); }
   .b-grey  { background: var(--tds-grey-100); color: var(--tds-fg-secondary); }
 
@@ -439,7 +449,7 @@ SOFTWARE.
     background: var(--tds-grey-300);
     position: relative;
     flex-shrink: 0;
-    transition: background-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: background-color var(--tds-spring-quick);
   }
   .tds-switch.on, .ctrl-input:checked + .tds-switch { background: var(--tds-blue-500); }
   .tds-switch::after {
@@ -452,7 +462,7 @@ SOFTWARE.
     border-radius: 50%;
     background: #fff;
     box-shadow: var(--tds-shadow-knob);
-    transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: transform var(--tds-spring-medium);
   }
   .tds-switch.on::after, .ctrl-input:checked + .tds-switch::after { transform: translateX(18px); }
   .tds-check {
@@ -658,7 +668,7 @@ SOFTWARE.
   .pb-track { height: 8px; border-radius: 999px; background: var(--tds-grey-200); overflow: hidden; }
   .pb-track.l { height: 12px; }
   .pb-track.s { height: 4px; }
-  .pb-fill { height: 100%; border-radius: 999px; background: var(--tds-blue-500); transition: width 320ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .pb-fill { height: 100%; border-radius: 999px; background: var(--tds-blue-500); }
   .pb-fill.danger { background: var(--tds-red-500); }
   .pb-fill.success { background: var(--tds-green-500); }
   .pb-fill.brand-grad { background: linear-gradient(90deg, var(--tds-blue-500), var(--tds-blue-700)); }
@@ -938,20 +948,54 @@ SOFTWARE.
   }
   .list-footer .chev { color: var(--tds-grey-400); }
 
-  /* Loader 3-dot */
-  .loader-3 { display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; }
-  .loader-3 .dot {
-    width: 9px; height: 9px; border-radius: 999px;
-    background: var(--tds-blue-500);
-    animation: tds-pulse 1s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  /* Loader: 도는 원호 (md 의 loading 절) */
+  .loader-row { display: flex; align-items: center; justify-content: center; gap: 24px; color: var(--tds-loader); }
+  .loader { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; animation: tds-loader-spin 1.8s linear infinite; }
+  .loader.s { width: 24px; height: 24px; }
+  .loader.l { width: 48px; height: 48px; }
+  /* 움직임을 끈 화면에서도 원호로 보이게 45 를 둔다 */
+  .loader circle { stroke-dasharray: 180; stroke-dashoffset: 45; transform-origin: center; animation: tds-loader-arc 1.8s ease-in-out infinite; }
+  @keyframes tds-loader-spin { to { transform: rotate(360deg); } }
+  @keyframes tds-loader-arc {
+    0% { stroke-dashoffset: 180; }
+    50% { stroke-dashoffset: 45; transform: rotate(108deg); }
+    100% { stroke-dashoffset: 180; transform: rotate(360deg); }
   }
-  .loader-3 .dot:nth-child(2) { animation-delay: 0.16s; }
-  .loader-3 .dot:nth-child(3) { animation-delay: 0.32s; }
-  .loader-3.neutral .dot { background: var(--tds-grey-400); }
-  @keyframes tds-pulse {
-    0%, 80%, 100% { opacity: 0.28; transform: scale(0.72); }
-    40% { opacity: 1; transform: scale(1); }
+
+  /* 버튼 로딩: 점 셋과 제자리에서 밝기만 바뀌는 번짐 */
+  .btn.is-loading { position: relative; overflow: hidden; pointer-events: none; min-width: 120px; }
+  .btn.is-loading::before {
+    content: "";
+    position: absolute; top: 50%; left: 50%;
+    width: 105%; aspect-ratio: 1; margin: 0;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--tds-loading-glow), transparent);
+    opacity: var(--tds-loading-peak);
+    animation: tds-glow 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate;
   }
+  .btn-brand.is-loading { --tds-loading-glow: var(--tds-blue-600); --tds-loading-peak: 0.7; }
+  .btn-neutral.is-loading { --tds-loading-glow: var(--tds-grey-400); --tds-loading-peak: 0.24; }
+  .btn-dots { position: relative; display: inline-flex; gap: 5px; }
+  .btn-dots i { width: 8px; height: 8px; border-radius: 999px; background: currentColor; animation: tds-dot 0.3s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate; }
+  .btn-dots i:nth-child(2) { animation-delay: 0.1s; }
+  .btn-dots i:nth-child(3) { animation-delay: 0.2s; }
+  @keyframes tds-glow { from { opacity: 0; } }
+  @keyframes tds-dot { from { opacity: 0.2; transform: scale(0.8); } }
+
+  /* Skeleton: 덩어리가 차례로 밝아졌다 흐려진다 */
+  .skel { display: flex; flex-direction: column; mask-image: linear-gradient(110deg, #000, transparent); }
+  .skel > * { animation: tds-skel 0.6s cubic-bezier(0.6, 0, 0, 0.6) infinite alternate; }
+  .skel > :nth-child(2) { animation-delay: 0.1s; }
+  .skel > :nth-child(3) { animation-delay: 0.2s; }
+  .skel > :nth-child(4) { animation-delay: 0.3s; }
+  .sk-title, .sk-sub, .sk-row i { background: var(--tds-bg-skeleton); }
+  .sk-title { width: 50%; height: 30px; border-radius: 11px; margin-bottom: 12px; }
+  .sk-sub { width: 33%; height: 22px; border-radius: 9px; margin-bottom: 24px; }
+  .sk-row { display: flex; align-items: center; gap: 14px; }
+  .sk-row + .sk-row { margin-top: 32px; }
+  .sk-row i { flex: 1; height: 42px; border-radius: 13px; }
+  .sk-row i:first-child { flex: none; width: 40px; height: 40px; border-radius: 999px; }
+  @keyframes tds-skel { from { opacity: 0.2; transform: scale(0.96); } }
 
   /* Menu popover */
   .menu-pop {
@@ -1432,12 +1476,11 @@ SOFTWARE.
        이름이 TDS step과 대응하는 값은 @toss/tds-colors 의 colors.dark.css 발행값이다
        (services/toss.md 의 dark-* 토큰). TDS는 다크를 같은 이름으로 발행해 grey900 이
        흰색, grey50 이 가장 어두운 회색이다.
-       번들 고유 step(blue-600/700, grey-150, yellow-600, orange-*, green-500)은 발행된
-       다크 짝이 없어 이 프리뷰가 라이트 값에서 파생한 값이다. === */
+       grey-150 은 TDS 에 없는 단계라 이 프리뷰가 파생한 값이다. === */
 
     --tds-blue-500: oklch(0.630 0.192 258);   /* TDS dark blue500 */
-    --tds-blue-600: oklch(0.620 0.168 256);   /* derived — 번들 고유 step */
-    --tds-blue-700: oklch(0.546 0.170 258);   /* derived — 번들 고유 step */
+    --tds-blue-600: oklch(0.685 0.170 254);   /* TDS dark blue600 */
+    --tds-blue-700: oklch(0.740 0.139 250);   /* TDS dark blue700 */
     --tds-blue-50:  oklch(0.300 0.062 267);   /* TDS dark blue50 */
 
     --tds-grey-900: oklch(1.000 0.000 0);     /* TDS dark grey900 — primary text on dark */
@@ -1454,9 +1497,11 @@ SOFTWARE.
     --tds-near-black: oklch(0.118 0.020 257); /* canvas card bg */
 
     --tds-yellow-500: oklch(0.816 0.158 74);  /* TDS dark yellow500 */
-    --tds-orange-500: oklch(0.780 0.176 56);  /* derived — 번들 고유 step */
+    --tds-orange-500: oklch(0.722 0.171 59);  /* TDS dark orange500 */
+    --tds-orange-300: oklch(0.558 0.129 62);  /* TDS dark orange300 */
     --tds-red-500:    oklch(0.639 0.209 21);  /* TDS dark red500 */
-    --tds-green-500:  oklch(0.620 0.143 154); /* derived — 번들 고유 step */
+    --tds-green-500:  oklch(0.699 0.160 158); /* TDS dark green500 */
+    --tds-green-700:  oklch(0.824 0.155 162); /* TDS dark green700 */
 
     /* Semantic alias — dark */
 
@@ -1498,6 +1543,7 @@ SOFTWARE.
     --tds-shadow-thumb: 0 2px 6px oklch(0 0 0 / 0.50), 0 0 0 1px oklch(0 0 0 / 0.30);
     --tds-bg-raised: var(--tds-grey-150);
     --tds-shadow-sheet-lift: 0 -8px 28px oklch(0 0 0 / 0.56);
+    --tds-bg-skeleton: var(--tds-grey-50);
     --tds-bg-stepper: oklch(0.230 0.012 285);
     --tds-bg-inset: var(--tds-grey-100);
     --tds-line-row: var(--tds-grey-200);
@@ -2321,7 +2367,7 @@ SOFTWARE.
       </div>
       <div class="pv-cell">
         <p class="pv-label">Progress Bar (가정)</p>
-          <p class="comp-caption">8px track · brand / success / danger fill · 320ms ease</p>
+          <p class="comp-caption">8px track · brand / success / danger fill</p>
         <div class="pv-stage pv-stage--stack">
           <div class="pb-row">
             <div class="pb-head"><div class="pb-lab">목표 달성률</div><div class="pb-val">68%</div></div>
@@ -2391,10 +2437,30 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">LOADER</p>
+        <p class="pv-label">LOADER · 24 / 36 / 48</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
-            <div class="loader-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="loader-row" role="img" aria-label="로딩 중"><svg class="loader s" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="30"></circle></svg><svg class="loader" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="30"></circle></svg><svg class="loader l" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="30"></circle></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">BUTTON · 로딩 · primary / neutral</p>
+        <div class="pv-stage">
+          <div class="btn-group">
+            <button class="btn btn-l btn-brand is-loading" type="button" aria-label="로딩 중"><span class="btn-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
+            <button class="btn btn-l btn-neutral is-loading" type="button" aria-label="로딩 중"><span class="btn-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">SKELETON</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="skel" role="img" aria-label="내용을 불러오는 중">
+            <div class="sk-title"></div>
+            <div class="sk-sub"></div>
+            <div class="sk-row"><i></i><i></i></div>
+            <div class="sk-row"><i></i><i></i></div>
           </div>
         </div>
       </div>
