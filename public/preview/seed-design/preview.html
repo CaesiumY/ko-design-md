@@ -242,6 +242,7 @@ Copyright 2025 주식회사 당근마켓
       --canvas: oklch(1.000 0.000 0);
       --layer: oklch(0.979 0.002 248);
       --layer-2: oklch(0.967 0.002 248);
+      --placeholder: oklch(0.967 0.002 248);
       --surface: oklch(1.000 0.000 0);
       --surface-2: oklch(0.979 0.002 248);
       --fg: oklch(0.226 0.008 264);
@@ -312,8 +313,10 @@ Copyright 2025 주식회사 당근마켓
       --seg-shadow: 0px 1px 4px 0px oklch(0 0 0 / 0.078);
       --fg-secondary: oklch(0.477 0.028 264);
       --sep-fg: oklch(0.867 0.007 269);
-      --temp-bg: oklch(0.964 0.022 59);
-      --temp-fg: oklch(0.696 0.204 43);
+      --temp-l4-bg: oklch(0.970 0.023 72);
+      --temp-l4-fg: oklch(0.715 0.178 54);
+      --temp-l5-bg: oklch(0.966 0.022 63);
+      --temp-l5-fg: oklch(0.713 0.195 48);
       --snack-bg: oklch(0.226 0.008 264);
       --snackbar-bg: var(--surface);
 
@@ -542,7 +545,7 @@ Copyright 2025 주식회사 당근마켓
     }
 
     .temp {
-      color: var(--temp-fg);
+      color: var(--temp-l4-fg);
       font-size: 12px;
       font-weight: 900;
     }
@@ -782,7 +785,7 @@ Copyright 2025 주식회사 당근마켓
       width: 68%;
       height: 100%;
       border-radius: inherit;
-      background: var(--temp-fg);
+      background: var(--temp-l4-fg);
     }
 
     .tag-line {
@@ -1154,14 +1157,14 @@ Copyright 2025 주식회사 당근마켓
       gap: 12px;
       padding: 14px;
       border-radius: 16px;
-      background: var(--layer);
+      background: var(--canvas);
     }
 
     .skeleton-block,
     .skeleton-line {
       display: block;
       border-radius: 9999px;
-      background: var(--layer-2);
+      background: var(--placeholder);
     }
 
     .skeleton-block {
@@ -1499,7 +1502,7 @@ Copyright 2025 주식회사 당근마켓
     .ph {
       display: grid;
       place-items: center;
-      background: var(--layer-2);
+      background: var(--placeholder);
     }
 
     .image-frame .ph {
@@ -1788,17 +1791,18 @@ Copyright 2025 주식회사 당근마켓
     .floating-action-demo .kr-ic { width: 24px; height: 24px; }
     .sd-sep { font-style: normal; color: var(--sep-fg); }
 
-    /* Manner Temp Badge — 램프의 한 레벨 토큰 쌍 */
+    /* Manner Temp Badge — 램프의 한 레벨 토큰 쌍. 37 이상 40 미만은 5단계, 36.5 이상 37 미만은 4단계 */
     .sd-temp {
       align-self: center;
       padding: 3px 8px;
       border-radius: 9999px;
-      background: var(--temp-bg);
-      color: var(--temp-fg);
+      background: var(--temp-l5-bg);
+      color: var(--temp-l5-fg);
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
     }
+    .sd-temp.is-l4 { background: var(--temp-l4-bg); color: var(--temp-l4-fg); }
 
     /* Badge — weak variant, Tone 별 */
     .sd-chip {
@@ -1902,6 +1906,7 @@ Copyright 2025 주식회사 당근마켓
       --canvas: oklch(0.205 0.008 275);
       --layer: oklch(0.243 0.011 261);
       --layer-2: oklch(0.301 0.013 267);
+      --placeholder: oklch(0.243 0.011 261);
       --surface: oklch(0.243 0.011 261);
       --surface-2: oklch(0.307 0.017 256);
       --fg: oklch(0.967 0.002 248);
@@ -1970,8 +1975,10 @@ Copyright 2025 주식회사 당근마켓
       --seg-shadow: 0px 1px 4px 0px oklch(0 0 0 / 0.502);
       --fg-secondary: oklch(0.901 0.007 269);
       --sep-fg: oklch(0.488 0.017 264);
-      --temp-bg: oklch(0.253 0.055 60);
-      --temp-fg: oklch(0.771 0.145 53);
+      --temp-l4-bg: oklch(0.274 0.056 76);
+      --temp-l4-fg: oklch(0.838 0.139 78);
+      --temp-l5-bg: oklch(0.265 0.057 68);
+      --temp-l5-fg: oklch(0.803 0.143 69);
       --snack-bg: oklch(0.301 0.013 267);
       --snackbar-bg: var(--surface-2);
     }
@@ -2095,7 +2102,7 @@ Copyright 2025 주식회사 당근마켓
                     <span class="sd-meta">논현2동 · 26분 전</span>
                     <span class="sd-tags"><b class="sd-tag">첫 거래</b> <span class="sd-chip brand">신규</span></span>
                   </span>
-                  <b class="sd-temp">36.5°C</b>
+                  <b class="sd-temp is-l4">36.5°C</b>
                 </article>
 
                 <article class="sd-item">
@@ -2334,7 +2341,7 @@ Copyright 2025 주식회사 당근마켓
         <div class="pv-stage pv-stage--stack">
           <div class="avatar-row">
             <span class="avatar-chip"><i><img src="/logos/seed-design-symbol.webp" alt=""></i>당근이웃</span>
-            <b class="sd-temp">36.8°C</b>
+            <b class="sd-temp is-l4">36.8°C</b>
             <span class="badge brand">Manner Temp Badge</span>
           </div>
         </div>
