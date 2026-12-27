@@ -55,9 +55,7 @@ describe("/design-md concurrent places", () => {
     expect(markdownSection(text, "## Stage 11 —")).toContain(written as string)
   })
 
-  // The render measurement and the registration tests both load the CPU, and a
-  // registration test that shares it with the OG build can hit its time limit.
-  // A failed build also has to surface before Stage 10 registers the entry.
+  // The opening of Stage 11 says why.
   it("confirms the OG build before the render measurement and the registration tests", () => {
     const text = skillText()
     const observe = markdownSection(text, "### 9a3.")

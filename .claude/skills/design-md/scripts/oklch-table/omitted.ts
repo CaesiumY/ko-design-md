@@ -4,7 +4,7 @@
 // Known limits. Only a colour written as hex in the research is read. A colour
 // the draft has anywhere counts as carried, so a common one (white) left out of
 // one component is not listed. A code fence that is never closed runs to the end
-// of the document, as in Markdown, so a section after it is missing.
+// of the document, as in Markdown, so no heading after it is read.
 
 import { deltaE, parseOklch } from "../../../../../src/lib/oklch-convert"
 import { colourRows } from "./table"
