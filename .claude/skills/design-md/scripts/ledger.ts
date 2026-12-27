@@ -31,7 +31,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { boardPaths } from "./board-prep/board-files"
 import { checkLedger, ledgerSources, mergeLedger } from "./board-prep/ledger"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 import {
   ADOPTED_FILE,
   RESEARCH_DIR,
@@ -144,28 +144,15 @@ function check(dir: string): number {
 }
 
 function main(): number {
-  const [mode, flag, given, ...rest] = process.argv.slice(2)
-  const again = mode === "check" && rest.length === 1 && rest[0] === "--again"
-  if (
-    (mode !== "sources" && mode !== "check") ||
-    flag !== "--cache" ||
-    given === undefined ||
-    (rest.length > 0 && !again)
-  ) {
-    console.error(
-      "[ledger] usage: sources --cache <entry cache> | check --cache <entry cache> [--again]"
-    )
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[ledger] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("ledger", REPO_ROOT, {
+    modes: { sources: {}, check: { switches: ["--again"] } },
+    usage:
+      "sources --cache <entry cache> | check --cache <entry cache> [--again]",
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
   const dir = boardPaths(cacheDir).ledgerDir
-  if (existsSync(join(dir, LEDGER)) && !again) {
+  if (existsSync(join(dir, LEDGER)) && !args.has("--again")) {
     console.log(`[ledger] LEDGER_SKIPPED: ${join(dir, LEDGER)} is written`)
     return 0
   }

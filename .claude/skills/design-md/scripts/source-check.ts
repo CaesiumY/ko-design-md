@@ -27,12 +27,8 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import {
-  COLLECT_DIR,
-  DONE_FILE,
-  doneTargets,
-  entryCache,
-} from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
+import { COLLECT_DIR, DONE_FILE, doneTargets } from "./board-prep/plan"
 import {
   CHECK_FILE,
   RETURN_FILE,
@@ -161,23 +157,12 @@ function check(cacheDir: string, draft: string): number {
 }
 
 function main(): number {
-  const [mode, flag, given, ...rest] = process.argv.slice(2)
-  if (
-    (mode !== "list" && mode !== "check") ||
-    flag !== "--cache" ||
-    given === undefined ||
-    rest.length > 0
-  ) {
-    console.error("[source-check] usage: list|check --cache <entry cache>")
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[source-check] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("source-check", REPO_ROOT, {
+    modes: { list: {}, check: {} },
+    usage: "list|check --cache <entry cache>",
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
   const draft = readOrNull(join(cacheDir, "draft.md"))
   if (draft === null) {
     console.error(`[source-check] there is no draft.md in ${cacheDir}`)

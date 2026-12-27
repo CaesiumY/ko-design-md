@@ -16,11 +16,11 @@ import {
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_COLLECT_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
+import { parseCollectArgs } from "./board-prep/args"
 import {
   DONE_FILE,
   collectDir,
   doneMarker,
-  parseCollectArgs,
   pendingTargets,
 } from "./board-prep/plan"
 import { TERMS_FILE, termsWithAnswer } from "./board-prep/usage-terms"

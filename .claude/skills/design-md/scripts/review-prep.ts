@@ -28,7 +28,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
+import { boardPaths } from "./board-prep/board-files"
 import { COLLECT_DIR, DONE_FILE, UsageError } from "./board-prep/plan"
 import {
   boardValues,
@@ -52,7 +53,7 @@ const write = (file: string, value: unknown) =>
 
 function main(): number {
   try {
-    const { cacheDir } = parseBoardArgs(process.argv.slice(2), REPO_ROOT, [])
+    const { cacheDir } = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {})
     const paths = boardPaths(cacheDir)
     for (const file of [paths.boardList, paths.briefText, paths.ledger])
       if (!existsSync(file)) throw new UsageError(`${file} is not there`)

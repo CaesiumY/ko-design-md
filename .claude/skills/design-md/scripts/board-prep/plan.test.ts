@@ -10,7 +10,6 @@ import {
   entryCache,
   pageCaptures,
   pageName,
-  parseCollectArgs,
   pendingTargets,
   planOf,
   recordFile,
@@ -208,39 +207,6 @@ describe("board-prep collection plan", () => {
     )
     expect(() => checkFinishedNames(marker, plan)).not.toThrow()
     expect(() => checkFinishedNames(null, plan)).not.toThrow()
-  })
-
-  it("refuses a call that names no page", () => {
-    const root = resolve("/repo")
-    const cache = resolve(root, ".claude/cache/design-md/kb")
-    for (const urls of [",", " ", " , "])
-      expect(
-        () => parseCollectArgs(["--cache", cache, "--urls", urls], root),
-        JSON.stringify(urls)
-      ).toThrow(UsageError)
-    expect(
-      parseCollectArgs(
-        ["--cache", cache, "--urls", "https://a.test/, "],
-        root
-      ).plan.pages.map((page) => page.url)
-    ).toEqual(["https://a.test/"])
-  })
-
-  // A width named twice would open every page twice at it, and the marker
-  // would list the same page at the same width twice.
-  it("refuses a width named twice", () => {
-    const root = resolve("/repo")
-    const cache = resolve(root, ".claude/cache/design-md/kb")
-    const call = (widths: string) =>
-      parseCollectArgs(
-        ["--cache", cache, "--urls", "https://a.test/", "--widths", widths],
-        root
-      )
-    for (const widths of ["375,375", "1440, 375 ,1440", "375,375.0"]) {
-      expect(() => call(widths), widths).toThrow(UsageError)
-      expect(() => call(widths), widths).toThrow(/--widths names \d+ twice/)
-    }
-    expect(call("375,1440").plan.widths).toEqual([375, 1440])
   })
 
   // The guard judges the path after `..` and relative parts are resolved, and

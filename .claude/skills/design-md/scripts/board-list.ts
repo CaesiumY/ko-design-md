@@ -22,7 +22,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
+import { boardPaths } from "./board-prep/board-files"
 import {
   artboardArgs,
   canvasPlanOf,
@@ -47,7 +48,7 @@ function main(): number {
   let paths
   let cacheDir: string
   try {
-    ;({ cacheDir } = parseBoardArgs(process.argv.slice(2), REPO_ROOT, []))
+    ;({ cacheDir } = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {}))
     paths = boardPaths(cacheDir)
     for (const file of [paths.boardList, paths.decisions])
       if (!existsSync(file)) throw new UsageError(`${file} is not there`)

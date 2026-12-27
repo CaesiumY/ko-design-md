@@ -43,9 +43,10 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, parseBoardNames } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
+import { boardPaths } from "./board-prep/board-files"
 import { filesUnder } from "./board-prep/inventory"
-import { UsageError, entryCache } from "./board-prep/plan"
+import { UsageError } from "./board-prep/plan"
 import { countRound, failedParts, listedParts } from "./board-prep/review"
 import {
   boardTargets,
@@ -312,44 +313,24 @@ function user(cacheDir: string, names: Array<string>, say: string): number {
   return 0
 }
 
-const MODES: Record<string, Array<string>> = {
-  next: ["--cache"],
-  check: ["--cache", "--round"],
-  values: ["--cache", "--round"],
-  boards: ["--cache", "--round"],
-  done: ["--cache", "--round"],
-  more: ["--cache", "--round"],
-  user: ["--cache", "--boards", "--say"],
-}
-
 function main(): number {
-  const [mode, ...rest] = process.argv.slice(2)
-  const wanted = MODES[mode ?? ""]
-  const flags = new Map<string, string>()
-  for (let i = 0; i < rest.length; i += 2) {
-    const flag = rest[i] ?? ""
-    const value = rest[i + 1]
-    if (!wanted?.includes(flag) || value === undefined || flags.has(flag)) {
-      flags.clear()
-      break
-    }
-    flags.set(flag, value)
-  }
-  if (wanted === undefined || wanted.some((f) => !flags.has(f))) {
-    console.error(
-      `${TAG} usage: next --cache <c> | check|values|boards|done|more --cache <c> --round <n> | user --cache <c> --boards <a,b> --say <text>`
-    )
-    return 2
-  }
-  let cacheDir: string
+  const perRound = { needs: ["--round"] }
   try {
-    cacheDir = entryCache(flags.get("--cache") ?? "", REPO_ROOT)
-  } catch (error) {
-    console.error(`${TAG} ${(error as Error).message}`)
-    return 2
-  }
-  try {
-    const round = Number(flags.get("--round") ?? "1")
+    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {
+      modes: {
+        next: {},
+        check: perRound,
+        values: perRound,
+        boards: perRound,
+        done: perRound,
+        more: perRound,
+        user: { needs: ["--boards", "--say"], text: ["--say"] },
+      },
+      usage:
+        "next --cache <c> | check|values|boards|done|more --cache <c> --round <n> | user --cache <c> --boards <a,b> --say <text>",
+    })
+    const { mode, cacheDir } = args
+    const round = Number(args.value("--round") ?? "1")
     if (!Number.isInteger(round) || round < 1)
       throw new UsageError("--round is a round number from 1")
     if (mode === "next") return next(cacheDir)
@@ -358,11 +339,10 @@ function main(): number {
     if (mode === "boards") return boards(cacheDir, round)
     if (mode === "done") return done(cacheDir, round)
     if (mode === "more") return more(cacheDir, round)
-    const names = parseBoardNames(flags.get("--boards") ?? "")
-    const say = flags.get("--say") ?? ""
+    const say = args.required("--say")
     if (say.trim() === "")
       throw new UsageError("--say needs what the user said")
-    return user(cacheDir, names, say)
+    return user(cacheDir, args.boards ?? [], say)
   } catch (error) {
     if (!(error instanceof UsageError)) throw error
     console.error(`${TAG} ${error.message}`)

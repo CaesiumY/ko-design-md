@@ -33,7 +33,8 @@ import {
   BrowserMissingError,
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
-import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
+import { boardPaths } from "./board-prep/board-files"
 import { BOARD_SUFFIX, previewSize } from "./board-prep/canvas"
 import { uploadedFiles } from "./board-prep/pictures"
 import { UsageError } from "./board-prep/plan"
@@ -49,7 +50,9 @@ async function main(): Promise<number> {
   let names
   let uploads
   try {
-    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, ["--boards"])
+    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {
+      takes: ["--boards"],
+    })
     paths = boardPaths(args.cacheDir)
     uploads = uploadedFiles(args.cacheDir)
     names =

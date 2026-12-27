@@ -21,7 +21,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { boardPaths } from "./board-prep/board-files"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 import {
   LEFTOVER_FILE,
   REPORT_CHECK_FILE,
@@ -93,19 +93,12 @@ function check(cacheDir: string): number {
 }
 
 function main(): number {
-  const [mode, flag, given, ...rest] = process.argv.slice(2)
-  if (mode !== "check" || flag !== "--cache" || !given || rest.length > 0) {
-    console.error("[report] usage: check --cache <entry cache>")
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[report] ${(error as Error).message}`)
-    return 2
-  }
-  return check(cacheDir)
+  const args = readBoardArgs("report", REPO_ROOT, {
+    modes: { check: {} },
+    usage: "check --cache <entry cache>",
+  })
+  if (args === null) return 2
+  return check(args.cacheDir)
 }
 
 try {

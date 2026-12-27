@@ -14,25 +14,17 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { INVENTORY_FILE, listFiles } from "./board-prep/inventory"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
 function main(): number {
-  const args = process.argv.slice(2)
-  const given = args.at(1)
-  if (args[0] !== "--cache" || given === undefined || args.length > 2) {
-    console.error("[list-cache-files] usage: --cache <entry cache>")
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT) // refuses anything but an entry cache
-  } catch (error) {
-    console.error(`[list-cache-files] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("list-cache-files", REPO_ROOT, {
+    usage: "--cache <entry cache>",
+  })
+  if (args === null) return 2
+  const { cacheDir } = args
   const files = listFiles(cacheDir)
   const out = join(cacheDir, INVENTORY_FILE)
   mkdirSync(dirname(out), { recursive: true })

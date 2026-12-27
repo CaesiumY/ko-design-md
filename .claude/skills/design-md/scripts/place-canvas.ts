@@ -21,7 +21,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
+import { boardPaths } from "./board-prep/board-files"
 import {
   BOARD_SUFFIX,
   checkCanvas,
@@ -53,14 +54,16 @@ function main(): number {
   let plan: CanvasPlan
   let previous: CanvasIndex | null
   try {
-    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, ["--layout"])
-    if (args.layout === undefined) throw new UsageError("--layout is required")
+    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {
+      needs: ["--layout"],
+    })
+    const layout = args.required("--layout")
     paths = boardPaths(args.cacheDir)
     try {
-      plan = readPlan(JSON.parse(readFileSync(args.layout, "utf8")))
+      plan = readPlan(JSON.parse(readFileSync(layout, "utf8")))
     } catch (error) {
       throw new UsageError(
-        `--layout: cannot read ${args.layout}: ${(error as Error).message}`
+        `--layout: cannot read ${layout}: ${(error as Error).message}`
       )
     }
     previous = readPrevious(paths.canvas)

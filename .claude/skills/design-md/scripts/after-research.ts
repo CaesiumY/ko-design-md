@@ -13,18 +13,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readBoardArgs } from "./board-prep/args"
 import { boardPaths } from "./board-prep/board-files"
 import {
   findSurprises,
   nextStep,
   withAnswer,
 } from "./board-prep/after-research"
-import {
-  COLLECT_DIR,
-  DONE_FILE,
-  doneTargets,
-  entryCache,
-} from "./board-prep/plan"
+import { COLLECT_DIR, DONE_FILE, doneTargets } from "./board-prep/plan"
 import { LEFTOVER_FILE } from "./board-prep/report"
 import type { Surprise } from "./board-prep/after-research"
 import type { FollowUpDecision } from "./board-prep/rounds"
@@ -107,32 +103,17 @@ function answer(keptPath: string, given: string): number {
 }
 
 function main(): number {
-  const args = process.argv.slice(2)
-  const mode = args[0]
-  const given = mode === "answer" ? args[1] : undefined
-  const rest = args.slice(mode === "answer" ? 2 : 1)
-  if (
-    (mode !== "check" && mode !== "answer") ||
-    (mode === "answer" && given === undefined) ||
-    rest.length !== 2 ||
-    rest[0] !== "--cache"
-  ) {
-    console.error(
-      "[after-research] usage: check --cache <entry cache> | answer 계속|그만 --cache <entry cache>"
-    )
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(rest[1] ?? "", REPO_ROOT)
-  } catch (error) {
-    console.error(`[after-research] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("after-research", REPO_ROOT, {
+    modes: { check: {}, answer: { operands: "one" } },
+    usage:
+      "check --cache <entry cache> | answer 계속|그만 --cache <entry cache>",
+  })
+  if (args === null) return 2
+  const { mode, cacheDir, operands } = args
   const keptPath = join(cacheDir, KEPT)
   if (mode === "check") return check(cacheDir, keptPath)
   try {
-    return answer(keptPath, given ?? "")
+    return answer(keptPath, operands[0] ?? "")
   } catch (error) {
     console.error(`[after-research] ${(error as Error).message}`)
     return 2

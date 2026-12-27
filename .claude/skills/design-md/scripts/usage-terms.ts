@@ -16,7 +16,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 import {
   TERMS_FILE,
   readTerms,
@@ -28,6 +28,9 @@ import type { TermsRow } from "./board-prep/usage-terms"
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
+const USAGE =
+  'check --cache <entry cache> | answer --cache <entry cache> --said "<the user\'s words>" [--without <subject,subject>]'
+
 const oneLine = (text: string) => text.replace(/\s+/g, " ")
 
 function rowLine(row: TermsRow): string {
@@ -38,40 +41,26 @@ function rowLine(row: TermsRow): string {
 }
 
 function main(): number {
-  const [mode, ...rest] = process.argv.slice(2)
-  const flags = new Map<string, string>()
-  let bad = rest.length % 2 !== 0
-  for (let i = 0; i + 1 < rest.length; i += 2) {
-    const flag = rest[i] ?? ""
-    if (!["--cache", "--said", "--without"].includes(flag) || flags.has(flag))
-      bad = true
-    flags.set(flag, rest[i + 1] ?? "")
+  const args = readBoardArgs("terms", REPO_ROOT, {
+    modes: {
+      check: {},
+      answer: { needs: ["--said"], takes: ["--without"], text: ["--said"] },
+    },
+    usage: USAGE,
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
+  const said = args.value("--said") ?? ""
+  if (mode === "answer" && said.trim() === "") {
+    console.error(`[terms] usage: ${USAGE}`)
+    return 2
   }
-  const cache = flags.get("--cache")
-  const said = flags.get("--said")
   // An empty item is refused: dropped, it would read as allowing every use.
-  const without = flags
-    .get("--without")
+  const without = args
+    .value("--without")
     ?.split(",")
     .map((s) => s.trim())
-  const ok =
-    !bad &&
-    cache !== undefined &&
-    ((mode === "check" && said === undefined && without === undefined) ||
-      (mode === "answer" && said !== undefined && said.trim() !== ""))
-  if (!ok) {
-    console.error(
-      '[terms] usage: check --cache <entry cache> | answer --cache <entry cache> --said "<the user\'s words>" [--without <subject,subject>]'
-    )
-    return 2
-  }
-  let path: string
-  try {
-    path = join(entryCache(cache, REPO_ROOT), TERMS_FILE)
-  } catch (error) {
-    console.error(`[terms] ${(error as Error).message}`)
-    return 2
-  }
+  const path = join(cacheDir, TERMS_FILE)
 
   const text = existsSync(path) ? readFileSync(path, "utf8") : null
   const terms = readTerms(text)
@@ -99,7 +88,7 @@ function main(): number {
     let answered: string
     try {
       const now = new Date().toISOString()
-      answered = termsWithAnswer(text, said ?? "", without ?? [], now)
+      answered = termsWithAnswer(text, said, without ?? [], now)
     } catch (error) {
       console.error(`[terms] --without: ${(error as Error).message}`)
       return 2

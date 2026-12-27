@@ -44,9 +44,8 @@ import {
   DESIGN_MD_APPROVE_SCRIPT,
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_BOARD_PREP_ARGS_SOURCE,
   DESIGN_MD_BOARD_PREP_BOARD,
-  DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
-  DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
@@ -306,8 +305,7 @@ describe("/design-md board prep wiring", () => {
       })
     const parsed = [
       ...sources,
-      readRepoFile(DESIGN_MD_BOARD_PREP_PLAN_SOURCE),
-      readRepoFile(DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE),
+      readRepoFile(DESIGN_MD_BOARD_PREP_ARGS_SOURCE),
     ].join("\n")
     const flags = [
       ...new Set(

@@ -37,6 +37,7 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readBoardArgs } from "./board-prep/args"
 import { adoptRound, readRound } from "./board-prep/adopt"
 import {
   REFUTE_LENSES,
@@ -48,7 +49,6 @@ import {
   COLLECT_DIR,
   DONE_FILE,
   doneTargets,
-  entryCache,
   setAsideTargets,
 } from "./board-prep/plan"
 import { LEFTOVER_FILE } from "./board-prep/report"
@@ -81,6 +81,9 @@ import type { Angle, ResearchDesign } from "./board-prep/research-design"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
+
+const USAGE =
+  "design --cache <entry cache> | bundles|adopt|gaps --cache <entry cache> --round <n>"
 
 const say = (line: string) => console.log(`[research] ${line}`)
 const fail = (line: string) => {
@@ -358,47 +361,26 @@ function gaps(cacheDir: string, round: number): number {
 }
 
 function main(): number {
-  const [mode, ...rest] = process.argv.slice(2)
-  const flags = new Map<string, string>()
-  for (let i = 0; i < rest.length; i += 2) {
-    const [flag, value] = [rest[i], rest[i + 1]]
-    if (
-      flag === undefined ||
-      value === undefined ||
-      !flag.startsWith("--") ||
-      flags.has(flag)
-    )
-      return usage()
-    flags.set(flag, value)
-  }
-  const given = flags.get("--cache")
-  const roundText = flags.get("--round")
-  const needsRound = mode === "bundles" || mode === "adopt" || mode === "gaps"
-  if (
-    (mode !== "design" && !needsRound) ||
-    given === undefined ||
-    flags.size !== (needsRound ? 2 : 1) ||
-    (needsRound && !/^[1-9]\d*$/.test(roundText ?? ""))
-  )
-    return usage()
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[research] ${(error as Error).message}`)
+  const args = readBoardArgs("research", REPO_ROOT, {
+    modes: {
+      design: {},
+      bundles: { needs: ["--round"] },
+      adopt: { needs: ["--round"] },
+      gaps: { needs: ["--round"] },
+    },
+    usage: USAGE,
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
+  if (mode === "design") return design(cacheDir)
+  const roundText = args.required("--round")
+  if (!/^[1-9]\d*$/.test(roundText)) {
+    console.error(`[research] usage: ${USAGE}`)
     return 2
   }
   const round = Number(roundText)
-  if (mode === "design") return design(cacheDir)
   if (mode === "gaps") return gaps(cacheDir, round)
   return mode === "bundles" ? bundles(cacheDir, round) : adopt(cacheDir, round)
-}
-
-function usage(): number {
-  console.error(
-    "[research] usage: design --cache <entry cache> | bundles|adopt|gaps --cache <entry cache> --round <n>"
-  )
-  return 2
 }
 
 try {

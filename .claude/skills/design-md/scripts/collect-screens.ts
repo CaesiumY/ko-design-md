@@ -43,6 +43,7 @@ import {
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
 import { COLLECTOR_USER_AGENT } from "../../docs-crawler/scripts/crawl/user-agent"
+import { parseCollectArgs } from "./board-prep/args"
 import { listFiles } from "./board-prep/inventory"
 import {
   LOGO_DIR,
@@ -62,7 +63,6 @@ import {
   checkFinishedNames,
   collectDir,
   doneMarker,
-  parseCollectArgs,
   pendingTargets,
   recordFile,
 } from "./board-prep/plan"
