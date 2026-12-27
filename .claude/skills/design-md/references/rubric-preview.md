@@ -141,9 +141,37 @@ Measured overflow comes from the machine report: under `render.observed`, each w
 - **Flex/grid item with a fixed-width child but no `min-width: 0`.** A container that is itself a grid/flex item and wraps a device/phone mock, an `<img>`, or a `white-space: nowrap` label.
 - **Atomic `inline-flex`/`flex` control group with `nowrap` children and no shrink guard.** A segmented control, toggle group, or button/pill row (`.seg`, `.tg-group`, `.btn-group`, `.tabs`) whose buttons are `white-space: nowrap` while the group itself lacks `max-width: 100%` + `min-width: 0` (and its children lack `min-width: 0`). The group is one un-wrappable flex item, so a parent's `flex-wrap`/`min-width:0` cannot contain it — it overflows the cell at multi-column widths even when 375px is clean. Also flag a `flex: 1` + `white-space: nowrap` + `text-overflow: ellipsis` child missing `min-width: 0` (the ellipsis never fires and the track overflows).
 - **Generic class-name collision.** The same single-word class (`.brand`, `.card`, `.item`) used both as a standalone selector and in a compound selector (e.g. `.brand` AND `.swatch.brand`) — the standalone rule's `display`/`white-space`/`gap` leak onto the compound element.
-- **Card/tile row built on `flex-wrap` instead of grid.** A row of repeated cards or tiles (`.prod-row`, `.card-row`, `.item-row` — repeated siblings each carrying a media/thumbnail box) declared `display: flex; flex-wrap: wrap` with children on `flex: <grow ≥ 1> <shrink> <basis>`. When the item count does not divide by the column count, the last item sits alone on its row and `flex-grow` stretches it to the full row width; a child with `aspect-ratio` then balloons in height with it (gs-shop shipped `213/213/213/663px` at 768px with a 661px square thumbnail). Ask for `grid-template-columns: repeat(auto-fit, minmax(<min>px, 1fr))` — or `auto-fill` when the row holds only a few fixed-ratio tiles: `auto-fit` collapses the tracks those few items cannot fill, so on a wide row it stretches every tile and its thumbnail with it (gmarket's 3-card `.items-row` uses `auto-fill` for this reason). Judge this by what the row *is*, not by the declaration alone — `flex-wrap` is correct for tag/pill rows and button groups, where a wide last item is harmless — so find the container's selector in the markup, count its repeated children and look for a media box inside them; flag only rows of repeated cards/tiles, and flag hardest when a child sets `aspect-ratio`. A fixed-count `repeat(N, minmax(0, 1fr))` with its mobile collapse is as good an answer as `auto-fit`. Unlike the five above, this one does **not** overflow: the machine report stays silent, its render measurement included, so if you skip it nothing else catches it.
+- **Card/tile row built on `flex-wrap` instead of grid.** A row of repeated cards or tiles (`.prod-row`, `.card-row`, `.item-row` — repeated siblings each carrying a media/thumbnail box) declared `display: flex; flex-wrap: wrap` with children on `flex: <grow ≥ 1> <shrink> <basis>`. When the item count does not divide by the column count, the last item sits alone on its row and `flex-grow` stretches it to the full row width; a child with `aspect-ratio` then balloons in height with it (gs-shop shipped `213/213/213/663px` at 768px with a 661px square thumbnail). Ask for `grid-template-columns: repeat(auto-fit, minmax(<min>px, 1fr))` — or `auto-fill` when the row holds only a few fixed-ratio tiles: `auto-fit` collapses the tracks those few items cannot fill, so on a wide row it stretches every tile and its thumbnail with it (gmarket's 3-card `.items-row` uses `auto-fill` for this reason). Judge this by what the row *is*, not by the declaration alone — `flex-wrap` is correct for tag/pill rows and button groups, where a wide last item is harmless (tabs, menus, page numbers and weekdays are the Recurring faults section's) — so find the container's selector in the markup, count its repeated children and look for a media box inside them; flag only rows of repeated cards/tiles, and flag hardest when a child sets `aspect-ratio`. A fixed-count `repeat(N, minmax(0, 1fr))` with its mobile collapse is as good an answer as `auto-fit`. Unlike the five above, this one does **not** overflow: the machine report stays silent, its render measurement included, so if you skip it nothing else catches it.
 
 Emit each as e.g. ``{"severity":"warn","section":"footer grid","fix":"`.brand-footer` declares 4 columns with no mobile collapse; add a `@media (max-width:720px)` override to 1–2 columns + `min-width:0` on items."}``. These are **non-blocking** (the whole preview review is non-blocking), but compounding — a preview that overflows at 375px reads as broken on the device most catalog users browse from, so surface them even when the 10-point score passes.
+
+## Recurring faults (advisory check — emits `warn` issues, does NOT change the 10-point score)
+
+Five faults that came back in many published previews and that the machine checks mostly miss. Adds **no points** —
+append one `warn` per place, with `section` as `recurring fault — {the name below}, {zone or cell}`. Trace each
+from the CSS and the markup, in both themes and at 375, 768, 976 and 1440px. Name
+the selector and the width or theme in the `fix`. When a machine report item already names the same fault on the same element, do not add a second. <!-- copy:recurring-faults -->
+
+- **Surfaces apart in dark.** In dark, a raised surface (a dialog, an open list, a card), a selected
+  option, an icon or a chat bubble cannot be told by eye from the surface right behind it. A shadow or
+  white fill that did it in light does not count in dark. When the design.md's dark values give both
+  surfaces the same colour, those values stay: ask for another sign, such as a border, with the
+  `(가정)` label when the design.md does not have it.
+- **Runs that stay whole.** Only the last item of tabs, a menu, page numbers or weekdays drops to a second row at a
+  narrow width; or an amount with its unit, a tracking number, a date or a name of two or three characters
+  breaks in the middle. Rows of separate tags, pills or buttons that wrap are no fault, nor is a card row
+  whose last row is not full.
+- **One screen, one story.** Inside a screen reproduction the title and the selected tab, a written count
+  and the items shown, the chosen filters and their results, or the words for one state disagree; or a cell's label
+  names a number of states other than what the cell draws.
+- **Nothing covered.** A floating notice, button, badge or picture covers text or another button at any of the
+  four widths. A preview is a still picture that nobody can scroll clear: ask for empty room where it sits.
+- **The menu at a narrow width.** The design.md defines the narrow header and the preview draws another; or it defines none
+  and the menu is just hidden, with neither a button that opens it nor a row that scrolls sideways, or
+  that row does not show that there is more. That button is only drawn: do not ask for it to open anything.<!-- /copy:recurring-faults -->
+
+Emit each as e.g. ``{"severity":"warn","section":"recurring fault — nothing covered, 화면","fix":"`.toast` sits at `bottom: 72px` over the last
+row of `.list` at 375px and hides its price; add bottom padding to `.list` so the notice has empty room."}``.
 
 ## Drawn values (advisory check — emits `warn` issues, does NOT change the 10-point score)
 

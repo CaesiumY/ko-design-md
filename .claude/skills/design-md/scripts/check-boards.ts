@@ -18,7 +18,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
-import { checkArtboardFormat } from "./board-prep/board-format"
+import { checkArtboardFormat } from "./board-prep/check-boards"
 import { BOARD_SUFFIX } from "./board-prep/canvas"
 import { UsageError } from "./board-prep/plan"
 

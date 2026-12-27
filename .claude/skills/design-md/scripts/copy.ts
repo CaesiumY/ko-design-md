@@ -1,10 +1,10 @@
 // Board prep, reading copies: writes what each artboard of the approved board
-// says as Markdown (`board-prep/board-reading.ts`) and lists the files the
+// says as Markdown (`board-prep/copy.ts`) and lists the files the
 // research agent reads: those copies, and every other board file as it is.
 // The board must be the one approved. The copies are made on every call and a
 // file is written only when it differs, so they always match the board.
 //
-// Usage: tsx copy-board.ts --cache <repo>/.claude/cache/design-md/{slug}
+// Usage: tsx copy.ts --cache <repo>/.claude/cache/design-md/{slug}
 //
 // Reads  {cache}/board-prep/board-src/project/, {cache}/board-prep/approval.json,
 //        {cache}/board-prep/board-brief/decisions.json (the approval covers it)
@@ -31,7 +31,7 @@ import {
   hashedBoard,
   readOrNull,
 } from "./board-prep/approval-files"
-import { boardReading } from "./board-prep/board-reading"
+import { boardReading } from "./board-prep/copy"
 import { BOARD_SUFFIX } from "./board-prep/canvas"
 import { filesUnder } from "./board-prep/inventory"
 import { entryCache } from "./board-prep/plan"

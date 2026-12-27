@@ -32,8 +32,8 @@ const readOrNull = (path: string) =>
   existsSync(path) ? readFileSync(path, "utf8") : null
 
 /**
- * The canvas's address, or null before one is made. Only board-pictures.ts
- * writes the record, so its shape is not checked.
+ * The canvas's address, or null before one is made. Only the command
+ * `board-prep:pictures` writes the record, so its shape is not checked.
  */
 export function canvasUrl(cacheDir: string): string | null {
   const text = readOrNull(join(cacheDir, CANVAS_RECORD))

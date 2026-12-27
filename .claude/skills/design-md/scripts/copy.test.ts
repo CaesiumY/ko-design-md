@@ -11,21 +11,21 @@ import {
 import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
-  DESIGN_MD_COPY_BOARD_SCRIPT,
-  DESIGN_MD_COPY_BOARD_TEST_CACHE,
+  DESIGN_MD_COPY_SCRIPT,
+  DESIGN_MD_COPY_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
 import { approvalRecord } from "./board-prep/approval"
 import { hashedBoard } from "./board-prep/approval-files"
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_COPY_BOARD_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_COPY_TEST_CACHE)
 const project = join(cache, "board-prep/board-src/project")
 const copy = (name: string) => join(cache, "board-prep/board-copy", name)
 
 const run = (...args: Array<string>) => {
   const r = spawnSync(
     process.execPath,
-    ["--import", "tsx", DESIGN_MD_COPY_BOARD_SCRIPT, ...args],
+    ["--import", "tsx", DESIGN_MD_COPY_SCRIPT, ...args],
     { encoding: "utf8", timeout: CLI_TIMEOUT }
   )
   const out = `${r.stdout}${r.stderr}`
@@ -56,7 +56,7 @@ beforeEach(() => {
 })
 afterAll(() => rmSync(cache, { recursive: true, force: true }))
 
-describe("copy-board.ts", () => {
+describe("copy.ts", () => {
   it(
     "hands over a copy of each artboard and every other board file as it is",
     () => {

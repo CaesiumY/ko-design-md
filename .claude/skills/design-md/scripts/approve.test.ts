@@ -10,8 +10,8 @@ import {
 import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
-  DESIGN_MD_APPROVE_BOARD_SCRIPT,
-  DESIGN_MD_APPROVE_BOARD_TEST_CACHE,
+  DESIGN_MD_APPROVE_SCRIPT,
+  DESIGN_MD_APPROVE_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
 import { TERMS_FILE } from "./board-prep/usage-terms"
 import { answeredPictures } from "./board-prep/usage-terms-fixture"
@@ -20,14 +20,14 @@ import { answeredPictures } from "./board-prep/usage-terms-fixture"
 // built board of one artboard and two decisions.
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_APPROVE_BOARD_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_APPROVE_TEST_CACHE)
 const project = join(cache, "board-prep/board-src/project")
 const doc = join(cache, "approved-decisions.md")
 
 const run = (...args: Array<string>) => {
   const r = spawnSync(
     process.execPath,
-    ["--import", "tsx", DESIGN_MD_APPROVE_BOARD_SCRIPT, ...args],
+    ["--import", "tsx", DESIGN_MD_APPROVE_SCRIPT, ...args],
     { encoding: "utf8", timeout: CLI_TIMEOUT }
   )
   return { status: r.status, out: `${r.stdout}${r.stderr}` }
@@ -81,7 +81,7 @@ beforeEach(() => {
 })
 afterAll(() => rmSync(cache, { recursive: true, force: true }))
 
-describe("approve-board.ts", () => {
+describe("approve.ts", () => {
   it(
     "asks with the table, approves, and asks again once the board changes",
     () => {

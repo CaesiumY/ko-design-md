@@ -3,20 +3,20 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
-  DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
-  DESIGN_MD_LOGO_CANDIDATES_TEST_CACHE,
+  DESIGN_MD_LOGO_SCRIPT,
+  DESIGN_MD_LOGO_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
 
 // The logo candidates command, run as the skill runs it on an entry cache.
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_LOGO_CANDIDATES_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_LOGO_TEST_CACHE)
 const logoDir = join(cache, "board-prep/logo")
 
 const run = (...args: Array<string>) => {
   const r = spawnSync(
     process.execPath,
-    ["--import", "tsx", DESIGN_MD_LOGO_CANDIDATES_SCRIPT, ...args],
+    ["--import", "tsx", DESIGN_MD_LOGO_SCRIPT, ...args],
     { encoding: "utf8", timeout: CLI_TIMEOUT }
   )
   return { status: r.status, out: `${r.stdout}${r.stderr}` }
@@ -46,7 +46,7 @@ beforeEach(() => {
 })
 afterAll(() => rmSync(cache, { recursive: true, force: true }))
 
-describe("logo-candidates.ts", () => {
+describe("logo.ts", () => {
   it(
     "marks the pick as waiting for approval",
     () => {

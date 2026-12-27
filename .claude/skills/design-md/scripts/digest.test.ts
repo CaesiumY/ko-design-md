@@ -10,8 +10,8 @@ import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
-  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
-  DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE,
+  DESIGN_MD_DIGEST_SCRIPT,
+  DESIGN_MD_DIGEST_TEST_CACHE,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 
@@ -20,14 +20,14 @@ import {
 // it to the research agent.
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_RESEARCH_DIGEST_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_DIGEST_TEST_CACHE)
 const ledgerDir = join(cache, "board-prep/ledger")
 const digest = join(cache, "research-digest.md")
 
 const run = (...args: Array<string>) => {
   const r = spawnSync(
     process.execPath,
-    ["--import", "tsx", DESIGN_MD_RESEARCH_DIGEST_SCRIPT, ...args],
+    ["--import", "tsx", DESIGN_MD_DIGEST_SCRIPT, ...args],
     { encoding: "utf8", timeout: CLI_TIMEOUT }
   )
   return { status: r.status, out: `${r.stdout}${r.stderr}` }

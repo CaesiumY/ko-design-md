@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { boardPaths } from "./board-prep/board-files"
-import { diffSection, importedDiff } from "./board-prep/imported-diff"
+import { diffSection, importedDiff } from "./board-prep/compare-imported"
 import { readTextFiles } from "./board-prep/inventory"
 import { entryCache } from "./board-prep/plan"
 

@@ -10,8 +10,8 @@ import { join } from "node:path"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
   DESIGN_MD_BOARD_PREP_KB_ADOPTED,
-  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
-  DESIGN_MD_RESEARCH_REPORT_TEST_CACHE,
+  DESIGN_MD_REPORT_SCRIPT,
+  DESIGN_MD_REPORT_TEST_CACHE,
 } from "../../../../src/lib/skill-asset-paths"
 import { adoptedEvidence } from "./board-prep/ledger"
 
@@ -21,7 +21,7 @@ import { adoptedEvidence } from "./board-prep/ledger"
 // blocks. The kept report is the step's marker, so a call that finds it skips.
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_RESEARCH_REPORT_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_REPORT_TEST_CACHE)
 const reportDir = join(cache, "board-prep/report")
 const draftPath = join(reportDir, "draft.md")
 const valueCheckPath = join(reportDir, "value-check.json")
@@ -30,14 +30,7 @@ const reportPath = join(reportDir, "research-report.md")
 const run = () => {
   const r = spawnSync(
     process.execPath,
-    [
-      "--import",
-      "tsx",
-      DESIGN_MD_RESEARCH_REPORT_SCRIPT,
-      "check",
-      "--cache",
-      cache,
-    ],
+    ["--import", "tsx", DESIGN_MD_REPORT_SCRIPT, "check", "--cache", cache],
     { encoding: "utf8", timeout: CLI_TIMEOUT }
   )
   return { status: r.status, out: `${r.stdout}${r.stderr}` }

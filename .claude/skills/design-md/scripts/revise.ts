@@ -4,13 +4,13 @@
 // and leave a file at each step, so a resumed run goes on where it stopped.
 //
 // Usage:
-//   tsx revise-board.ts next   --cache <entry cache>
-//   tsx revise-board.ts check  --cache <entry cache> --round <n>
-//   tsx revise-board.ts values --cache <entry cache> --round <n>
-//   tsx revise-board.ts boards --cache <entry cache> --round <n>
-//   tsx revise-board.ts done   --cache <entry cache> --round <n>
-//   tsx revise-board.ts more   --cache <entry cache> --round <n>
-//   tsx revise-board.ts user   --cache <entry cache> --boards <a,b> --say <text>
+//   tsx revise.ts next   --cache <entry cache>
+//   tsx revise.ts check  --cache <entry cache> --round <n>
+//   tsx revise.ts values --cache <entry cache> --round <n>
+//   tsx revise.ts boards --cache <entry cache> --round <n>
+//   tsx revise.ts done   --cache <entry cache> --round <n>
+//   tsx revise.ts more   --cache <entry cache> --round <n>
+//   tsx revise.ts user   --cache <entry cache> --boards <a,b> --say <text>
 //
 // next    prints `NEXT <step> <round>`: review, check, fix-values,
 //         pick-boards, fix-boards, clean (no blocking finding is left) or ask

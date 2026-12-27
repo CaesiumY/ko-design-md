@@ -6,6 +6,7 @@
 | 묶음 | 정본 | 사본 |
 | --- | --- | --- |
 | `focus-floor` | `docs/adr/0015-preview-shows-screen-then-same-zones.md` 「직접 조작」 | `.claude/rules/preview.md` 「직접 조작 범위」<br>`.claude/agents/preview-html-author.md` 「What a visitor can try」<br>`.claude/skills/design-md/references/rubric-preview.md` 「The responses the design.md defines」<br>`CONTRIBUTING.md` 「1-4. 산출물 검증」 |
+| `recurring-faults` | `.claude/rules/preview.md` 「되풀이된 문제 다섯 가지」 | `.claude/agents/preview-html-author.md` 「Recurring faults」<br>`.claude/skills/design-md/references/rubric-preview.md` 「Recurring faults (advisory check」<br>`.claude/agents/preview-html-reviewer.md` 「Recurring faults (advisory, no points)」 |
 
 ## 막히면
 

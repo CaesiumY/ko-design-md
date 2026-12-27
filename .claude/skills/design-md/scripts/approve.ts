@@ -4,10 +4,10 @@
 // `board-prep/board-src/project/` and the decision candidates.
 //
 // Usage:
-//   tsx approve-board.ts ask --cache <repo>/.claude/cache/design-md/{slug}
-//   tsx approve-board.ts answer --cache <same> [--change <id>=<key>,...]
+//   tsx approve.ts ask --cache <repo>/.claude/cache/design-md/{slug}
+//   tsx approve.ts answer --cache <same> [--change <id>=<key>,...]
 //     [--with-blocking]
-//   tsx approve-board.ts published --cache <same> --from <folder>
+//   tsx approve.ts published --cache <same> --from <folder>
 //
 // Exit codes: 0 approved (ask: the kept approval covers the board as it is;
 // answer: written; published: every file matches), 4 ask the user (ask: the
