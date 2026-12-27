@@ -57,9 +57,11 @@ const isMarked = (text: string) => {
 
 // The section that lists what is not known: each of its items counts with or
 // without a mark. A package token whose key is undecided is listed there too,
-// and its value is known.
+// and its value is known; so is a colour the entry leaves out on purpose.
 const GAPS = "## Known Gaps"
 const UNDECIDED_KEY = "키 미정(패키지 컴포넌트 토큰)"
+/** How a Known Gaps item starts that gives colours left out on purpose. */
+export const OMITTED_COLOUR = "싣지 않은 색:"
 
 export interface MarkedLine {
   /** Where its text starts in the draft, from 1. */
@@ -98,7 +100,11 @@ export function markedLines(draft: string): Array<MarkedLine> {
 
   const add = (line: number, text: string) => {
     if (text.includes(UNDECIDED_KEY)) return
-    if (!isMarked(text) && !(section === GAPS && ITEM.test(text))) return
+    const isGap =
+      section === GAPS &&
+      ITEM.test(text) &&
+      !text.replace(ITEM, "").startsWith(OMITTED_COLOUR)
+    if (!isMarked(text) && !isGap) return
     found.push({ line, section, part, text })
   }
   const close = () => {

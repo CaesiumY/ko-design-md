@@ -317,6 +317,9 @@ export const BOARD_PREP_REVISE_WORKFLOW =
 // The script Stage 5b runs through its package script.
 export const DESIGN_MD_OKLCH_TABLE_SCRIPT =
   ".claude/skills/design-md/scripts/oklch-table.ts"
+// The script Stage 6b runs through its package script.
+export const DESIGN_MD_OMITTED_COLOURS_SCRIPT =
+  ".claude/skills/design-md/scripts/omitted-colours.ts"
 
 // A board prep script's test that has nothing to do with catalog or preview
 // rules, held outside both rule files' `paths:` by `rule-paths.test.ts`.
@@ -455,6 +458,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_REVIEW_SOURCE,
   DESIGN_MD_BOARD_PREP_REVISE_SOURCE,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
+  DESIGN_MD_OMITTED_COLOURS_SCRIPT,
   DESIGN_MD_OKLCH_TABLE_SOURCE,
   DESIGN_MD_REFERENCES_DIR,
   WORKFLOWS_DIR,

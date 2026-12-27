@@ -207,8 +207,8 @@ function callRow(name: string, args: string): Row | null {
   return [spelling, `oklch(${L} ${C} ${H}${tail})`]
 }
 
-// Every colour a text writes, as rows, in the order found.
-function colourRows(text: string): Array<Row> {
+/** Every colour a text writes, as rows, in the order found. */
+export function colourRows(text: string): Array<Row> {
   const found = [
     ...[...text.replace(ADDRESS, " ").matchAll(HEX)].map((m) =>
       hexRow(defined(m[1], "the hex colour"), m[2])
