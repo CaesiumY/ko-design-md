@@ -88,8 +88,10 @@ function isColour(prose: string, index: number, match: string): boolean {
 // The two words may not be `was`, `were` or a subject pronoun, so `is what we used to`
 // is reported, while `is what used to happen` passes and review reads it.
 // `'s` gets no two-word slot, since `the app's old loader used to` is a possessive.
+// `was being used to` passes too, since `being` is on the list.
 // Each comment line is read alone, so a phrase split over two lines passes too.
-// Any other present-tense form is still reported, and a rewording clears it. Such as:
+// Outside backticks, any other present-tense form is still reported, and a rewording
+// clears it. Such as:
 // - a question with a pronoun: `why is it used to build`, `are you used to it`
 // - a form of "be" or "get" the pattern does not list, contracted or not: `i am used to`,
 //   `it has got used to`, `they've been used to`

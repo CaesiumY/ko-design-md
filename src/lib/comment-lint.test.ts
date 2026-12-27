@@ -75,6 +75,7 @@ describe("lintComments", () => {
     ["글자가 더 이상한 모양이 되고, 더 이상 줄일 수 없다.", []],
     // Past stories that pass, as `PAST_TENSE` says.
     ["This is what used to happen when the page loads.", []],
+    ["The flag was being used to gate the path.", []],
     ["The old loader used\nto retry.", []],
     // Present-tense forms that are reported, as `PAST_TENSE` says.
     ["Why is it used to build the page?", ["used to"]],
