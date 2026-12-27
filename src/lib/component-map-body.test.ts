@@ -140,6 +140,8 @@ describe("a components map value the body's entry does not give", () => {
     ["2px", "- 바탕\n  2) 글자", false],
     ["2px", "> 2. 글자", false],
     ["2px", "#### 2. 글자", false],
+    ["2px", "- 2. 글자", false],
+    ["2px", "**2. 글자**", false],
     ["48px", "2. 높이 48px", true],
     ["48px", "높이는\n48.\n끝", true],
     ["48.5px", "48.5 높이", true],
@@ -202,6 +204,15 @@ describe("the entry a components map row is read against", () => {
     expect(found("  pill:\n    height: auto", "### chip")).toEqual([])
     expect(found("  pill:", "### chip")).toEqual([])
     expect(found("  pill: 48px", "### chip")).toEqual([])
+  })
+
+  it("does not open a comment at a `<!--` in a code span", () => {
+    const body = draft(PILL, "### pill\n\n흰색 -->").replace(
+      "# 데모",
+      "# 데모\n\n`<!--` 라는 글"
+    )
+    const { issues } = validateDraft(body, { filePath: "services/demo.md" })
+    expect(issues.filter((i) => i.rule === RULE)).toHaveLength(2)
   })
 
   // The section check reads these headings, so this one has to as well.
