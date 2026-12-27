@@ -261,7 +261,7 @@ describe("observe-staged-contrast CLI — without a browser", () => {
   )
 
   it(
-    "says on a line of its own that contrast and overflow were not measured, and why",
+    "says on a line of its own that nothing read from the rendered page was measured, and why",
     { timeout: CLI_TIMEOUT },
     () => {
       const out = join(scratch, "said-aloud.json")
@@ -270,7 +270,7 @@ describe("observe-staged-contrast CLI — without a browser", () => {
       const render = readJson(out).render
       const reason = render && "skipped" in render ? render.skipped.reason : ""
       expect(r.out.split("\n")).toContain(
-        `NOT MEASURED: contrast and overflow (${reason})`
+        `NOT MEASURED: contrast and everything else read from the rendered page (${reason})`
       )
     }
   )

@@ -343,7 +343,7 @@ async function main(): Promise<void> {
   // of a run that measured something.
   if ("skipped" in result.render) {
     console.log(
-      `NOT MEASURED: contrast and overflow (${result.render.skipped.reason})`
+      `NOT MEASURED: contrast and everything else read from the rendered page (${result.render.skipped.reason})`
     )
   }
   console.log(`machine report → ${args.jsonOut}`)
