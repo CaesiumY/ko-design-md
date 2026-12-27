@@ -69,9 +69,16 @@ function readComponents(body: string): ComponentsBody {
 
 const REFERENCE = /^\{\w+\.(.+)\}$/
 
-const DIMENSION = /^-?(\d*\.?\d+)[a-z]+$/
-const NUMBER = /(?<![\d.])(?:\d+(?:\.\d+)?|\.\d+)(?!\d|\.\d)/g
-const CITATION = /\[src:\d+\]/g
+const DIMENSION = /^(-?\d*\.?\d+)[a-z]+$/
+/** What holds digits that are no value: a citation, a reference, a link, a
+ *  colour, and a name (`gray-900`, `home-48.png`). A name does not start right
+ *  after a digit, so the units in `48px-60px` and `48x32` stay. */
+const NOT_VALUES =
+  /\[src:[^\]]*\]|\{[^{}\s]+\}|https?:[^\s)]+|(?:oklch|rgba?|hsla?)\([^)]*\)|(?<!\w)[A-Za-z#][\w.-]*/g
+/** A minus is a sign unless it runs on from a letter, a digit, `%` or a closing
+ *  bracket (`16-20`, `너비-20`, `100%-20`, `(폭)-20`). */
+const NUMBER =
+  /(?<![\d.])(?:(?<![\p{L}\p{N}_%)\]}])[-\u2212])?(?:\d+(?:\.\d+)?|\.\d+)(?!\d|\.\d|x[ls])/gu
 
 /** `token` as a whole name: `brand` is in `{colors.brand}` and `brand다`, not
  *  in `brand-strong`, `dark-brand` or `brand.hover`. */
@@ -85,8 +92,8 @@ function givesToken(text: string, token: string): boolean {
 /** The number itself, not part of a longer one. Units are not compared: a body
  *  writes `48`, `48px` and `48 × 48` for one height. */
 function givesNumber(text: string, number: number): boolean {
-  return (text.replace(CITATION, "").match(NUMBER) ?? []).some(
-    (found) => Number(found) === number
+  return (text.replace(NOT_VALUES, " ").match(NUMBER) ?? []).some(
+    (found) => Number(found.replace("\u2212", "-")) === number
   )
 }
 

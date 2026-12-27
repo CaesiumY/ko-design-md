@@ -42,7 +42,7 @@ describe("a components map value the body's entry does not give", () => {
     expect(issues[0]?.fix).toContain("{colors.brand}")
     expect(issues[0]?.fix).toContain("`### pill`")
   })
-  // [what the entry says, whether it gives `value`]
+  // [the map value, what the entry says, whether that gives the value]
   it.each<[string, string, boolean]>([
     // a reference: the token's whole name, however the body writes it
     ['"{colors.brand}"', "바탕 `{colors.brand}`", true],
@@ -75,11 +75,40 @@ describe("a components map value the body's entry does not give", () => {
     ["0.5em", "5em", false],
     ["-4px", "-4px", true],
     ["-4px", "-8px", false],
+    ["-4px", "여백 4px", false],
+    ["4px", "여백 -4px", false],
+    ["-4px", "여백 \u22124px", true],
+    ["-4px", "0 -4px", true],
+    ["20px", "16px-20px", true],
+    ["20px", "폭 100%-20px", true],
+    ["20px", "(Screen width)-20px", true],
+    ["20px", "[폭]-20px", true],
+    ["20px", "너비-20px", true],
+    // a number inside a name is not a value
+    ["16px", "글자 `{typography.body-16}`", false],
+    ["900px", "글자색 `gray-900`", false],
+    ["900px", "글자색 `gray_900`", false],
+    ["1.5px", "간격 `{spacing.1.5}`", false],
+    ["48px", "근거 [src:screenshot:home-48.png]", false],
+    ["48px", "근거 home48.png", false],
+    ["2px", "그림자 2xl", false],
+    ["2px", "그림자 2xs", false],
+    ["148px", "바탕 #148", false],
+    ["258px", "바탕 oklch(0.62 0.19 258)", false],
+    ["48px", "[안내](https://example.com/48)", false],
+    ["48px", "height:48px", true],
+    ["48px", "pill { height: 48px }", true],
+    ["900px", "`{색.회색900}`", false],
+    ["48px", "`button.48`", false],
+    ["-4px", "`space-4`", false],
+    ["48px", "48x32", true],
+    ["32px", "48x32", true],
+    ["48px", "높이48px", true],
     ["1rem", "2rem", false],
     // a version number's parts are not values
-    ["1.2px", "v1.2.48", false],
-    ["2.48px", "v1.2.48", false],
-    ["4px", "v48.5.2", false],
+    ["1.2px", "판 1.2.48", false],
+    ["2.48px", "판 1.2.48", false],
+    ["4px", "판 48.5.2", false],
     ["20px", "16-20px", true],
     ["0px", "반경 0", true],
     ["0px", "10px", false],
