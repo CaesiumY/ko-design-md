@@ -385,7 +385,7 @@ pressed state는 `{colors.press-overlay}` (검정 26%)를 fill 위에 얹는 방
 
 ### bottom-cta
 
-화면 최하단 고정 56pt 버튼. 좌우 16px padding, 24~32px의 `white → transparent` 보호 그라디언트가 위쪽에 적용되어 스크롤되는 콘텐츠와 시각적으로 충돌하지 않도록 한다. `env(safe-area-inset-*)`로 safe area를 자동 인식한다. 화면 키보드가 올라온 동안에는 좌우·아래 여백과 라운드가 0이 되어 가로를 꽉 채운다 [src:17].
+화면 최하단 고정 56pt 버튼. 좌우 16px padding, 24~32px의 `white → transparent` 보호 그라디언트가 위쪽에 적용되어 스크롤되는 콘텐츠와 시각적으로 충돌하지 않도록 한다. `env(safe-area-inset-*)`로 safe area를 자동 인식한다. 좌우 16px과 그라디언트 24~32px은 이 문서의 값이고, TDS 코드는 좌우와 아래 여백이 20px, 그라디언트 높이가 36px이다 [src:17]. 화면 키보드가 올라온 동안에는 좌우와 아래 여백, 라운드가 0이 되어 가로를 꽉 채운다 [src:17].
 
 ```tsx
 <BottomCTA onClick={handleNext}>다음</BottomCTA>
@@ -455,7 +455,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### keypad
 
-금액과 PIN을 입력하는 숫자 키패드 [src:19]. 3열이고 1~9 아래에 0과 지우기 키가 온다. 키는 높이 64px, 숫자는 30px·굵기 400·`{colors.grey-700}`이며, 키 사이에 구분선을 두지 않는다 [src:17]. 키를 담는 영역은 최대 폭이 340px이고, 그 바깥에 좌우 padding 10px을 둔다 [src:17]. 지우기는 20px 왼쪽 화살표 아이콘이다 [src:17]. 누르는 동안 키가 0.85배로 줄고 글자는 `{colors.grey-800}`, 배경은 radius 20px의 옅은 회색(라이트 `oklch(0.249 0.081 256 / 0.05)`, 다크 `oklch(0.875 0.061 285 / 0.05)`)이 된다 [src:17]. 비밀번호처럼 가려야 하는 값에 쓰는 `secure` 변형은 0.96배로 줄어든다 [src:17].
+금액과 PIN을 입력하는 숫자 키패드 [src:19]. 3열이고 1~9 아래에 0과 지우기 키가 온다. 키는 높이 64px, 숫자는 30px, 굵기 400, `{colors.grey-700}`이며, 키 사이에 구분선을 두지 않는다 [src:17]. 키를 담는 영역은 최대 폭이 340px이고, 그 바깥에 좌우 padding 10px을 둔다 [src:17]. 지우기는 20px 왼쪽 화살표 아이콘이다 [src:17]. 누르는 동안 키가 0.85배로 줄고 글자는 `{colors.grey-800}`, 배경은 radius 20px의 옅은 회색(라이트 `oklch(0.249 0.081 256 / 0.05)`, 다크 `oklch(0.875 0.061 285 / 0.05)`)이 된다 [src:17]. 비밀번호처럼 가려야 하는 값에 쓰는 `secure` 변형은 0.96배로 줄어든다 [src:17].
 
 왼쪽 아래 칸은 기본이 빈칸이다 [src:17][src:18]. 토스 앱의 금액 입력 화면은 이 칸에 `00`을 두고, 키패드를 화면 맨 아래에, `{component.bottom-cta}`를 그 바로 위에 가로로 꽉 채워 붙인다 [src:21].
 
@@ -534,7 +534,7 @@ bottom-info는 `{component.bottom-cta}` 위에 얹히는 보조 안내 — `{col
 
 ### result · text-button · icon-button · tab · navigation
 
-result는 성공/실패 종료 화면 — 중앙 정렬된 시맨틱 원형 아이콘(성공은 `{colors.blue-500}` 원 + 흰 체크, 토스 송금 완료 화면 기준 [src:20]) + 타이틀 + 보조 카피 + yellow-faced 일러스트 anchor로 구성된다. text-button은 `{component.button-ghost}`에 가까운 보더 없는 텍스트 액션이며, icon-button은 40px 정사각 hit-area 안에 24px 아이콘만 둔 컨트롤이다. tab은 하단 2.5px `{colors.blue-500}` 언더라인으로 활성 상태를 표시하는 인라인 탭(floating `{component.tab-bar}`와 구분된다). navigation(앱인토스)은 화면 상단에 고정되는 앱인토스 전용 내비게이션 바다 [src:6]. 미니앱이 토스 셸 안에서 실행 중임을 알리는 상단 inset 바로, 호스트 표기에 토스 심볼을 작게 동반한다.
+result는 성공/실패 종료 화면 — 중앙 정렬된 시맨틱 원형 아이콘(성공은 `{colors.blue-500}` 원 + 라이트에서 흰 체크, 토스 송금 완료 화면 기준 [src:20]) + 타이틀 + 보조 카피 + yellow-faced 일러스트 anchor로 구성된다. 일러스트는 그 완료 화면에 없고 이 문서가 정한 것이다. text-button은 `{component.button-ghost}`에 가까운 보더 없는 텍스트 액션이며, icon-button은 40px 정사각 hit-area 안에 24px 아이콘만 둔 컨트롤이다. tab은 하단 2.5px `{colors.blue-500}` 언더라인으로 활성 상태를 표시하는 인라인 탭(floating `{component.tab-bar}`와 구분된다). navigation(앱인토스)은 화면 상단에 고정되는 앱인토스 전용 내비게이션 바다 [src:6]. 미니앱이 토스 셸 안에서 실행 중임을 알리는 상단 inset 바로, 호스트 표기에 토스 심볼을 작게 동반한다.
 
 ### Full component coverage (41 Figma pages)
 
@@ -694,8 +694,8 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 14. https://tossmini-docs.toss.im/tds-mobile/components/button/ — TDS Mobile Button 문서. variant 별 쓰임(fill 과 weak)을 설명한다.
 15. https://play.google.com/store/apps/details?id=viva.republica.toss — 토스 앱의 구글 플레이 스토어 등록 페이지. 앱 설명에 서비스 정의가 있다.
 16. https://toss.im/tossface/copyright — 토스페이스 저작권 안내와 라이선스 전문. 누구나 무료로 쓸 수 있다는 조건, 금지 행위, 출처 표시 요청과 그 예, 원본의 재배포 조건을 싣는다.
-17. https://www.npmjs.com/package/@toss/tds-mobile — TDS Mobile 컴포넌트 npm 패키지(2.5.1). `NumberKeypad`와 `BottomCTA`의 크기·색·눌림이 배포 코드에 있다.
+17. https://www.npmjs.com/package/@toss/tds-mobile — TDS Mobile 컴포넌트 npm 패키지(2.5.1). `NumberKeypad`와 `BottomCTA`의 크기, 색, 눌림이 배포 코드에 있다.
 18. https://tossmini-docs.toss.im/tds-mobile/components/Keypad/number-keypad/ — TDS Mobile Number Keypad 문서. 키 배치와 속성을 설명하고 실제 컴포넌트를 렌더해 보여 준다.
 19. https://tossmini-docs.toss.im/tds-react-native/components/keypad/ — TDS React Native NumberKeypad 문서. 금액 입력과 PIN 입력이라는 쓰임과 예제 코드를 싣는다.
-20. https://developers-apps-in-toss.toss.im/guide/transfer — 앱인토스 송금 가이드. 토스 송금의 확인·완료 화면 그림을 싣는다.
+20. https://developers-apps-in-toss.toss.im/guide/transfer — 앱인토스 송금 가이드. 토스 송금의 확인 화면과 완료 화면 그림을 싣는다.
 21. https://mobbin.com/explore/screens/c2f8f217-d509-4b2c-9298-75215838634c — Mobbin이 모은 토스 iOS 앱의 송금 금액 입력 화면. 토스가 발행한 자료가 아니고 캡처 날짜가 적혀 있지 않다.
