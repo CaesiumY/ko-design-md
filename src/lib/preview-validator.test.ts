@@ -2692,6 +2692,119 @@ describe("validatePreviewPair — OKLCH coverage metrics", () => {
   })
 })
 
+// ── variables nothing reads ──────────────────────────────────────────────────
+
+describe("validatePreviewPair — variables nothing reads", () => {
+  const RULE = "unused-custom-property"
+  const readSheet = (path: string): string | undefined =>
+    ({
+      "/preview/_runtime/tokens.css":
+        ":root { --background: white; } body { background: var(--background); }",
+      "/preview/_runtime/frame.css": ".pv-page { color: var(--pv-ink); }",
+    })[path]
+
+  function judge(css: string, body?: string, darkCss = "") {
+    const merged = makeHtml({ style: css, body }).replace(
+      "</head>",
+      `<style>[data-theme="dark"] { ${darkCss} }</style></head>`
+    )
+    const halves = splitMergedPreview(merged, Buffer.byteLength(merged))
+    return validatePreviewPair({
+      ...makeInput({ readSheet }),
+      lightRaw: halves.light,
+      darkRaw: halves.dark,
+      served: halves.served,
+    })
+  }
+  const found = (...args: Parameters<typeof judge>) =>
+    judge(...args).issues.filter((i) => i.rule === RULE)
+
+  it("warns once per file, naming every variable no style reads", () => {
+    const issues = found(
+      ":root { --a: red; --b: 4px; --c: 8px; } .hero { color: var(--a); }",
+      undefined,
+      "--b: 6px;"
+    )
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ severity: "warn" })
+    expect(issues[0]?.fix).toContain("`--b`, `--c`")
+    expect(issues[0]?.fix).not.toContain("`--a`")
+  })
+
+  it.each([
+    ["a shared sheet reads it", ":root { --background: red; --pv-ink: red; }"],
+    [
+      "the value of a property in use reads it",
+      ":root { --a: red; --b: var(--a); } .hero { color: var(--b); }",
+    ],
+    [
+      "a fallback reads it",
+      ":root { --a: red; } .hero { color: var(--b, var( --a )); }",
+    ],
+    [
+      "a keyframe reads it",
+      ":root { --a: 0; } @keyframes k { to { opacity: var(--a); } }",
+    ],
+    [
+      "a style query reads it",
+      ":root { --a: 1; } @container style(--a: 1) { .hero { color: red; } }",
+    ],
+    [
+      "a style query of several conditions reads it",
+      ":root { --a: 1; --b: 2; } @container style((--a: 1) and (--b: 2)) { .hero { color: red; } }",
+    ],
+    [
+      "a declaration behind a string holding a brace reads it",
+      ':root { --q: "}"; --a: red; } .hero { content: var(--q); color: var(--a); }',
+    ],
+  ])("says nothing when %s", (_, css) => {
+    expect(found(css)).toEqual([])
+  })
+
+  it("says nothing when an attribute of the markup reads it", () => {
+    const body =
+      '<main class="hero" style="gap: var(--a)"><svg fill="var(--b)"></svg></main>'
+    expect(found(":root { --a: 4px; --b: red; }", body)).toEqual([])
+  })
+
+  it("says nothing when only the dark sheet reads it", () => {
+    const dark = "--b: blue; background: var(--b);"
+    expect(found(":root { --b: red; }", undefined, dark)).toEqual([])
+  })
+
+  it("names a token that only an unread alias points at", () => {
+    const issues = found(":root { --a: red; --b: var(--a); }")
+    expect(issues[0]?.fix).toContain("`--a`, `--b`")
+  })
+
+  it("does not take a read inside a comment for one", () => {
+    expect(
+      found(":root { --a: red; } /* .hero { color: var(--a); } */")
+    ).toHaveLength(1)
+  })
+
+  it("leaves a colour that is only declared out of the coverage metric", () => {
+    const unread = ":root { --primary: oklch(0.62 0.18 250); }"
+    const use = " .hero { color: var(--primary); }"
+    const dark = "--primary: oklch(0.98 0.005 250);"
+    const covered = (css: string) => {
+      const { light, dark: inDark } = judge(css, undefined, dark).metrics
+      return [light.matched, inDark.matched]
+    }
+    expect(covered(unread)).toEqual([0, 0])
+    expect(covered("/* oklch(0.62 0.18 250) */")).toEqual([0, 0])
+    expect(covered(unread + use)).toEqual([1, 1])
+  })
+
+  it("judges nothing when the shared sheets cannot be read", () => {
+    const html = makeHtml({ style: ":root { --a: red; }" })
+    for (const sheet of [undefined, () => undefined])
+      expect(
+        rulesOf(makeInput({ lightRaw: html, readSheet: sheet }))
+      ).not.toContain(RULE)
+  })
+})
+
 // ── 루브릭 조항 기계화 ────────────────────────────────────────────────────────
 
 function makeScaleDesignMd(count: number): string {

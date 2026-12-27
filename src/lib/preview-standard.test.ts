@@ -161,6 +161,11 @@ function validated(html: string, slug = "demo") {
     variantAnchors: halves.variantAnchors,
     unringedInputs: halves.unringedInputs,
     designMdRaw: DESIGN_MD,
+    readSheet: (path) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../public${path}`, import.meta.url)),
+        "utf8"
+      ),
   })
 }
 
@@ -206,6 +211,16 @@ describe("the preview standard — who is held to it", () => {
   it("leaves a preview that follows the standard alone, under every rule of the validator", () => {
     const result = validated(preview())
     expect(result.issues).toEqual([])
+    expect(result.passed).toBe(true)
+  })
+
+  it("warns about a variable nothing reads, and never fails for it", () => {
+    const result = validated(
+      preview({ pageStyle: `${PAGE_STYLE} :root { --demo-unread: red; }` })
+    )
+    expect(result.issues.map((i) => [i.rule, i.severity])).toEqual([
+      ["unused-custom-property", "warn"],
+    ])
     expect(result.passed).toBe(true)
   })
 

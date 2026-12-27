@@ -81,16 +81,26 @@ function isColour(prose: string, index: number, match: string): boolean {
   )
 }
 
-// The one list of phrases that put a past state in a comment. A passive tells no
-// story, so `used to` passes up to two words after a present or present-perfect
-// form of "be" or "get" (`is often used to build`, `isn't used to`), and right
-// after `'s` or `'re` (`it's used to`). `was used to` tells one and is reported.
+// The one list of phrases that put a past state in a comment. A present passive tells
+// no story, so `used to` passes within two words after exactly these: `is`, `are`,
+// `isn't`, `aren't`, `be`, `being`, `get`, `gets`, `has been`, `have been`. It also
+// passes right after `'s` or `'re`. `was used to` tells one and is reported.
 // The two words may not be `was`, `were` or a subject pronoun, so `is what we used to`
-// is reported, while `is what used to happen` passes and review reads it.
+// is reported. Any other words pass, a past story among them, and review reads those:
+// `is what used to happen`, `is what users used to do`.
 // `'s` gets no two-word slot, since `the app's old loader used to` is a possessive.
+// `was being used to` passes too, since `being` is on the list.
 // Each comment line is read alone, so a phrase split over two lines passes too.
-// Four present-tense forms are still reported, and a rewording clears them:
-// - a question with a pronoun: `why is it used to build`, `are you used to it`
+// `anymore` and 「더 이상」 are not on the list, since a present limit uses them as well.
+// Outside backticks, any other present-tense form is still reported, and a rewording
+// clears it. Such as:
+// - a question with a subject pronoun: `why is it used to build`, `are you used to it`
+// - a form of "be" or "get" the pattern does not list, contracted or not: `i am used to`,
+//   `it has got used to`, `they've been used to`
+// - a word after `'s` or `'re`, or inside a present perfect: `it's often used to`,
+//   `it has also been used to`
+// - punctuation or a third word before `used to`: `it is, however, used to`
+// - a passive split between "be" and `used to`: `the length is` on one line, `used to` on the next
 // - `used to` as a participle with no "be": `the tool used to build`
 // - `previously` in its present sense: `the previously focused element`
 // - a noun before 이전 + 에는: `렌더 이전에는`, which reads as `렌더 전에는`

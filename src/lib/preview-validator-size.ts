@@ -33,24 +33,20 @@ export interface ServedDocument {
 //
 // q11 은 "호스트가 내보내는 정확한 바이트"의 약속이 아니라 결정론적 프록시다.
 //
-// ⚠️ 아래 두 임계값을 바꾸거나 **무엇을 재는지가 바뀌면** 문서의 **200 KiB
-// 자가 점검선도 함께 다시 계산한다.** 프리뷰를 쓰는 에이전트는 brotli 를 계산할
-// 수 없어서 rubric-preview.md · preview-html-author.md · preview-html-reviewer.md
-// 가 raw 프록시를 준다. 그 수는 하드캡을 코퍼스의 최저 압축률로 나눠 역산한
-// 값이라, 하드캡 안쪽이면서 실제 최대 파일보다 위에 있어야 한다. 재는 대상이 바뀌면 임계값을 건드리지 않아도 압축률과 최대 파일이
-// 바뀌어 이 수가 거짓이 될 수 있다.
-//
-// 계약 테스트(design-md-skill-machine-gate.test.ts)는 이 역산을 다시 하지 않고,
-// 세 문서가 같은 수를 적는지와 그 수가 raw 하드캡 아래인지만 본다. 셋이 함께
-// 틀리는 경우는 이 주석만이 알려 준다.
+// 프리뷰를 쓰는 에이전트는 brotli 를 계산할 수 없어서 rubric-preview.md ·
+// preview-html-author.md · preview-html-reviewer.md 가 raw 어림 기준을 준다. 그 수는
+// 가장 덜 압축되는 프리뷰의 비율로도 brotli 하드캡 안쪽이고, 실제로 가장 큰
+// 프리뷰보다 위에 있어야 한다. `preview-validator-size.test.ts` 가 문서의 수를 실제
+// 프리뷰와 대조한다.
 const BROTLI_QUALITY = 11
-const BLOCK_BROTLI_BYTES = 40 * 1024
+export const BLOCK_BROTLI_BYTES = 40 * 1024
 const WARN_BROTLI_BYTES = 24 * 1024
 // raw 안전망. 압축이 잘 되는 폭주(생성 루프가 같은 마크업을 무한 반복하는
 // 종류)는 brotli 기준을 통과하므로 별도로 막는다.
-const BLOCK_RAW_BYTES = 256 * 1024
+export const BLOCK_RAW_BYTES = 256 * 1024
 
-function brotliBytes(html: string): number {
+/** What the gate weighs a document at. */
+export function brotliBytes(html: string): number {
   return brotliCompressSync(Buffer.from(html, "utf8"), {
     params: { [constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY },
   }).length
