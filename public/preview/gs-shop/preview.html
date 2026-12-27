@@ -5,6 +5,30 @@
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GS SHOP preview</title>
+  <!-- Phosphor Icons (https://github.com/phosphor-icons/core)
+
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -898,6 +922,7 @@
       color: var(--gs-content-tertiary);
       font-feature-settings: "tnum";
     }
+    .star { display: inline-block; width: 1em; height: 1em; vertical-align: -.1em; }
     .prod-rate b { color: var(--gs-content-secondary); }
     .prod-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
@@ -1092,9 +1117,8 @@
     .live-close {
       margin-left: auto;
       color: var(--gs-ink-on-field);
-      font-size: var(--gs-fs-label-xlarge);
-      line-height: 1;
     }
+    .live-close svg { display: block; width: 20px; height: 20px; }
     .live-overlay { display: flex; gap: 6px; flex-wrap: wrap; }
     .ov {
       display: inline-flex;
@@ -1401,6 +1425,7 @@
     <div class="pv-cells">
       <div class="pv-cell">
         <p class="pv-label">bottom-navigation-web, 모바일 웹 홈 (가정)</p>
+        <p class="catalog-dummy">아이콘은 대체 그림</p>
         <p class="catalog-dummy">아래 화면의 상단 상태바 시각, 카테고리 이름, 방송 제목과 종료 예정 시각, ‘다시보기 제공’ 문구, LIVE 플래그, 상품명·판매가·할인율·별점·리뷰수, 순위 배지와 알림 개수는 전부 레이아웃 시연용 더미 데이터이며, 실제 편성·판매·알림 정보가 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="stage">
@@ -1441,7 +1466,7 @@
                       <div class="prod-body">
                         <p class="prod-name">메리노 혼방 니트 집업</p>
                         <p class="prod-price"><span class="price-discount">32%</span><span class="price-now">69,000원</span></p>
-                        <p class="prod-rate">★ <b>4.8</b> · 1,204</p>
+                        <p class="prod-rate"><svg class="star" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></svg> <b>4.8</b> · 1,204</p>
                       </div>
                     </article>
                     <article class="prod">
@@ -1449,7 +1474,7 @@
                       <div class="prod-body">
                         <p class="prod-name">구스 다운 경량 패딩</p>
                         <p class="prod-price"><span class="price-discount">21%</span><span class="price-now">159,000원</span></p>
-                        <p class="prod-rate">★ <b>4.7</b> · 862</p>
+                        <p class="prod-rate"><svg class="star" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></svg> <b>4.7</b> · 862</p>
                       </div>
                     </article>
                   </div>
@@ -1479,7 +1504,7 @@
                   <div class="live-hd">
                     <span class="live-hd-mark">GS SHOP</span>
                     <span class="live-badge">라이브톡</span>
-                    <span class="live-close" aria-hidden="true">×</span>
+                    <span class="live-close" role="img" aria-label="닫기"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></span>
                   </div>
                   <div class="live-overlay">
                     <span class="ov"><i aria-hidden="true"></i>55:03 남음</span>
@@ -1743,7 +1768,7 @@
                 <span class="var-tag">default</span>
                 <p class="prod-name">메리노 혼방 니트 집업 카디건 (3컬러)</p>
                 <p class="prod-price"><span class="price-discount">32%</span><span class="price-now">69,000원</span><span class="price-was">101,000원</span></p>
-                <p class="prod-rate">★ <b>4.8</b> · 리뷰 1,204</p>
+                <p class="prod-rate"><svg class="star" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></svg> <b>4.8</b> · 리뷰 1,204</p>
                 <p class="prod-foot"><span class="badge-info is-positive"><i aria-hidden="true"></i>내일도착</span></p>
               </div>
             </article>
@@ -1753,7 +1778,7 @@
                 <span class="var-tag">deal</span>
                 <p class="prod-name">스테인리스 3중 바닥 냄비 5종 세트</p>
                 <p class="prod-price"><span class="price-discount">18%</span><span class="price-now">128,000원</span><span class="price-was">156,000원</span></p>
-                <p class="prod-rate">★ <b>4.6</b> · 리뷰 318</p>
+                <p class="prod-rate"><svg class="star" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></svg> <b>4.6</b> · 리뷰 318</p>
                 <p class="prod-foot"><span class="badge-info"><i aria-hidden="true"></i>무료배송</span></p>
               </div>
             </article>

@@ -4,6 +4,30 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>원티드 preview</title>
+  <!-- Montage 아이콘, @montage-ui/icon (https://github.com/wanteddev/montage-web). 옮긴 것은 수량, 쪽 번호, 경로, 목록 칸의 꺾쇠, 더하기, 빼기다
+
+MIT License
+
+Copyright (c) 2026 Wanted Lab, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
@@ -475,6 +499,7 @@
   .wpage button { min-width: 36px; height: 36px; padding: 0 8px; border: 0; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1; font-family: inherit; color: var(--w-fg-secondary); cursor: pointer; }
   /* md pagination 절: hover bg-muted */
   .wpage button:not(.on):not(:disabled):hover { background: var(--w-bg-muted); }
+  .wpage svg { display: block; margin: auto; }
   .wpage button.on { background: var(--w-fg-strong); color: var(--w-bg-surface); font-weight: 600; }
   .wpage button:disabled { color: var(--w-fg-disabled); cursor: not-allowed; }
 
@@ -483,7 +508,7 @@
   .wcell-bd { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
   .wcell-ti { font-size: 15px; font-weight: 600; line-height: 1.4; font-family: inherit; color: var(--w-fg-strong); }
   .wcell-sub { font-size: 13px; font-weight: 500; line-height: 1.4; font-family: inherit; color: var(--w-fg-secondary); }
-  .wcell-tr { margin-left: auto; color: var(--w-fg-tertiary); font-size: 15px; font-weight: 600; line-height: 1.4; font-family: inherit; }
+  .wcell-tr { margin-left: auto; display: flex; color: var(--w-fg-tertiary); }
 
   .wcard { background: var(--w-bg-surface); border: 1px solid var(--w-border-subtle); border-radius: 16px; overflow: hidden; padding: 20px; }
   .wcard.shadow { border: 0; box-shadow: var(--w-shadow-2); }
@@ -536,7 +561,7 @@
   .wtable .num { text-align: right; font-variant-numeric: tabular-nums; }
 
   .wstepper { display: inline-flex; align-items: center; border: 1px solid var(--w-border-default); border-radius: 10px; overflow: hidden; }
-  .wstepper button { width: 40px; height: 40px; border: 0; background: var(--w-bg-surface); color: var(--w-fg-default); font-size: 18px; cursor: pointer; }
+  .wstepper button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: var(--w-bg-surface); color: var(--w-fg-default); cursor: pointer; }
   .wstepper button:hover { background: var(--w-bg-muted); }
   .wstepper .val { min-width: 44px; text-align: center; font-size: 15px; font-weight: 600; line-height: 1; font-family: inherit; color: var(--w-fg-strong); }
 
@@ -544,7 +569,7 @@
   .wcrumb a { color: var(--w-fg-secondary); text-decoration: none; }
   /* md breadcrumb 절: 링크 hover fg-default */
   .wcrumb a:hover { color: var(--w-fg-default); }
-  .wcrumb .sep { color: var(--w-fg-tertiary); }
+  .wcrumb .sep { display: flex; color: var(--w-fg-tertiary); }
   .wcrumb .current { color: var(--w-fg-strong); font-weight: 600; }
 
   .wempty { text-align: center; padding: 40px 24px; }
@@ -811,7 +836,7 @@
         <div class="pv-stage pv-stage--stack">
           <div>
             <div class="comp-flow">
-              <div class="wstepper"><button>−</button><span class="val">1</span><button>+</button></div>
+              <div class="wstepper"><button aria-label="수량 줄이기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.09961 11.9996C3.09961 11.5026 3.50255 11.0996 3.99961 11.0996H19.9995C20.4966 11.0996 20.8995 11.5026 20.8995 11.9996C20.8995 12.4967 20.4966 12.8996 19.9995 12.8996H3.99961C3.50255 12.8996 3.09961 12.4967 3.09961 11.9996Z" fill="currentColor"/></svg></button><span class="val">1</span><button aria-label="수량 늘리기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.9996 3.10254C12.4966 3.10254 12.8996 3.50548 12.8996 4.00254V11.1025H19.9995C20.4966 11.1025 20.8995 11.5055 20.8995 12.0025C20.8995 12.4996 20.4966 12.9025 19.9995 12.9025H12.8996V20.0025C12.8996 20.4996 12.4966 20.9025 11.9996 20.9025C11.5025 20.9025 11.0996 20.4996 11.0996 20.0025V12.9025H3.99961C3.50255 12.9025 3.09961 12.4996 3.09961 12.0025C3.09961 11.5055 3.50255 11.1025 3.99961 11.1025H11.0996V4.00254C11.0996 3.50548 11.5025 3.10254 11.9996 3.10254Z" fill="currentColor"/></svg></button></div>
             </div>
           </div>
         </div>
@@ -933,7 +958,7 @@
         <div class="pv-stage pv-stage--stack">
           <div>
             <div class="wpage">
-              <button disabled="">‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>›</button>
+              <button disabled="" aria-label="이전 페이지"><svg width="8" height="16" viewBox="0 0 12 24" fill="none" aria-hidden="true"><path d="M9.13601 4.8637C9.48748 5.21517 9.48748 5.78502 9.13601 6.13649L3.2724 12.0001L9.13601 17.8637C9.48748 18.2152 9.48748 18.785 9.13601 19.1365C8.78454 19.488 8.21469 19.488 7.86321 19.1365L1.36321 12.6365C1.01174 12.285 1.01174 11.7152 1.36321 11.3637L7.86322 4.8637C8.21469 4.51223 8.78454 4.51223 9.13601 4.8637Z" fill="currentColor"/></svg></button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button aria-label="다음 페이지"><svg width="8" height="16" viewBox="0 0 12 24" fill="none" aria-hidden="true"><path d="M2.8637 4.86346C2.51223 5.21493 2.51223 5.78478 2.8637 6.13625L8.72731 11.9999L2.8637 17.8635C2.51223 18.2149 2.51223 18.7848 2.8637 19.1362C3.21517 19.4877 3.78502 19.4877 4.13649 19.1362L10.6365 12.6362C10.988 12.2848 10.988 11.7149 10.6365 11.3635L4.13649 4.86346C3.78502 4.51199 3.21517 4.51199 2.8637 4.86346Z" fill="currentColor"/></svg></button>
             </div>
           </div>
         </div>
@@ -956,7 +981,7 @@
         <div class="pv-stage pv-stage--stack">
           <div>
             <nav class="wcrumb">
-              <a href="#">홈</a><span class="sep">›</span><a href="#">채용</a><span class="sep">›</span><a href="#">개발</a><span class="sep">›</span><span class="current">프론트엔드</span>
+              <a href="#">홈</a><span class="sep"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.8637 4.86346C8.51223 5.21493 8.51223 5.78478 8.8637 6.13625L14.7273 11.9999L8.8637 17.8635C8.51223 18.2149 8.51223 18.7848 8.8637 19.1362C9.21517 19.4877 9.78502 19.4877 10.1365 19.1362L16.6365 12.6362C16.988 12.2848 16.988 11.7149 16.6365 11.3635L10.1365 4.86346C9.78502 4.51199 9.21517 4.51199 8.8637 4.86346Z" fill="currentColor"/></svg></span><a href="#">채용</a><span class="sep"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.8637 4.86346C8.51223 5.21493 8.51223 5.78478 8.8637 6.13625L14.7273 11.9999L8.8637 17.8635C8.51223 18.2149 8.51223 18.7848 8.8637 19.1362C9.21517 19.4877 9.78502 19.4877 10.1365 19.1362L16.6365 12.6362C16.988 12.2848 16.988 11.7149 16.6365 11.3635L10.1365 4.86346C9.78502 4.51199 9.21517 4.51199 8.8637 4.86346Z" fill="currentColor"/></svg></span><a href="#">개발</a><span class="sep"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.8637 4.86346C8.51223 5.21493 8.51223 5.78478 8.8637 6.13625L14.7273 11.9999L8.8637 17.8635C8.51223 18.2149 8.51223 18.7848 8.8637 19.1362C9.21517 19.4877 9.78502 19.4877 10.1365 19.1362L16.6365 12.6362C16.988 12.2848 16.988 11.7149 16.6365 11.3635L10.1365 4.86346C9.78502 4.51199 9.21517 4.51199 8.8637 4.86346Z" fill="currentColor"/></svg></span><span class="current">프론트엔드</span>
             </nav>
           </div>
         </div>
@@ -1077,12 +1102,12 @@
               <div class="wcell card">
                 <span class="avatar company">W</span>
                 <span class="wcell-bd"><span class="wcell-ti">원티드랩</span><span class="wcell-sub">서울 강남 · 채용중 12</span></span>
-                <span class="wcell-tr">›</span>
+                <span class="wcell-tr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.8637 4.86346C8.51223 5.21493 8.51223 5.78478 8.8637 6.13625L14.7273 11.9999L8.8637 17.8635C8.51223 18.2149 8.51223 18.7848 8.8637 19.1362C9.21517 19.4877 9.78502 19.4877 10.1365 19.1362L16.6365 12.6362C16.988 12.2848 16.988 11.7149 16.6365 11.3635L10.1365 4.86346C9.78502 4.51199 9.21517 4.51199 8.8637 4.86346Z" fill="currentColor"/></svg></span>
               </div>
               <div class="wcell card">
                 <span class="avatar company">T</span>
                 <span class="wcell-bd"><span class="wcell-ti">토스</span><span class="wcell-sub">서울 역삼 · 채용중 34</span></span>
-                <span class="wcell-tr">›</span>
+                <span class="wcell-tr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.8637 4.86346C8.51223 5.21493 8.51223 5.78478 8.8637 6.13625L14.7273 11.9999L8.8637 17.8635C8.51223 18.2149 8.51223 18.7848 8.8637 19.1362C9.21517 19.4877 9.78502 19.4877 10.1365 19.1362L16.6365 12.6362C16.988 12.2848 16.988 11.7149 16.6365 11.3635L10.1365 4.86346C9.78502 4.51199 9.21517 4.51199 8.8637 4.86346Z" fill="currentColor"/></svg></span>
               </div>
             </div>
           </div>
