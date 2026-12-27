@@ -7,7 +7,7 @@ import type { Theme } from "./contrast-report"
 export interface PictureSize {
   /** The most of the page one picture shows, in CSS px. */
   height: number
-  /** How much of a picture the next one repeats, so nothing is cut in both. */
+  /** How much of a picture the next one repeats, so a line of text cut at one edge is whole in the other. */
   overlap: number
 }
 

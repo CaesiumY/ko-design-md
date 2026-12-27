@@ -150,9 +150,9 @@ Emit each as e.g. ``{"severity":"warn","section":"footer grid","fix":"`.brand-fo
 Five faults that came back in many published previews and that the machine checks mostly miss. Adds **no points** —
 append one `warn` per place, with `section` as `recurring fault — {the name below}, {zone or cell}`. Look
 for each in the pictures the machine report lists in `render.observed.pictures.files` (375 and 1440px), then trace it
-in the CSS and the markup, in both themes and at 375, 768, 976 and 1440px. A picture repeats the bottom of the one
-above it, so something cut at the edge of a picture is whole in its neighbour. With no picture to read, use the code
-alone and say "화면 사진을 보지 못함" in the verdict. Name
+in the CSS and the markup, in both themes and at 375, 768, 976 and 1440px. A cut at the edge of a
+picture is no fault: the next one repeats only the bottom of it, so judge a part cut in both from the two together and
+the code. With no picture to read, use the code alone and say "화면 사진을 보지 못함" in the verdict. Name
 the selector and the width or theme in the `fix`. When a machine report item already names the same fault on the same element, do not add a second. <!-- copy:recurring-faults -->
 
 - **Surfaces apart in dark.** In dark, a raised surface (a dialog, an open list, a card), a selected
