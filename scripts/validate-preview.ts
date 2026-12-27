@@ -53,7 +53,8 @@ const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url))
 /**
  * A style sheet under public/preview/ by its path from the site root, for the
  * font source check to count what a preview's linked sheet (the shared base
- * sheet) loads in turn. Nothing outside public/preview/ is read, and only the
+ * sheet) loads in turn, and for the unread-variable check to count what the
+ * shared sheets read. Nothing outside public/preview/ is read, and only the
  * paths the check itself walks (`WALKED_SHEET`, no percent-encoding).
  */
 function readSheet(path: string): string | undefined {

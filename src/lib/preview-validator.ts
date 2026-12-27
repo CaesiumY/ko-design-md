@@ -31,6 +31,10 @@ import {
 } from "./preview-validator-mockup"
 import { checkServedSize } from "./preview-validator-size"
 import { checkStrayBraces } from "./preview-validator-stray-braces"
+import {
+  checkUnreadVariables,
+  withoutUnreadVariables,
+} from "./preview-validator-unread-variables"
 import { checkVariantAnchors } from "./preview-validator-variant-anchors"
 import { ColorRefError, extractTokensFromMarkdown } from "./token-extractor"
 import type { CssRule } from "./preview-validator-css"
@@ -84,6 +88,9 @@ export interface PreviewValidationInput {
   // font source check counts what a linked sheet loads in turn — the shared
   // base sheet imports the base face. A caller without one leaves it out, and
   // such an address then reads as not loaded: a warning, never a silent pass.
+  // The unread-variable check needs what the shared sheets read, and without
+  // them judges nothing: no warning, and the coverage metric counts every
+  // declared value.
   readSheet?: (path: string) => string | undefined
   // Addresses this preview may load although its design.md records none of
   // them under a font address key (`UNLISTED_FONT_LOADS[slug]`, `[]` for a slug
@@ -696,6 +703,7 @@ export function validatePreviewPair(
   }
   checkVariantAnchors(input, issues)
   checkStandard(input, issues)
+  const readVariables = checkUnreadVariables(served, input.readSheet, issues)
 
   // CI bulk mode has no orchestrator-resolved logo paths; fall back to a soft
   // "renders any /logos/ image" check driven by the design.md frontmatter.
@@ -788,12 +796,19 @@ export function validatePreviewPair(
 
   checkDarkSheetCopy(input, issues)
 
+  // A palette value that is only declared, or only in a sheet's comment, is no
+  // coverage.
+  const drawable = (html: string): string =>
+    readVariables === undefined
+      ? html
+      : withoutUnreadVariables(html, readVariables)
+
   return {
     issues,
     passed: !issues.some((i) => i.severity === "block"),
     metrics: {
-      light: coverage(input.lightRaw, colorValues),
-      dark: coverage(input.darkRaw, colorValues),
+      light: coverage(drawable(input.lightRaw), colorValues),
+      dark: coverage(drawable(input.darkRaw), colorValues),
     },
   }
 }
