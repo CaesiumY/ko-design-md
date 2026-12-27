@@ -45,6 +45,8 @@ function packageColour(line: string): PackageColour | undefined {
 /** Citations and link targets: their numbers and names are not the entry's. */
 const SOURCES = /\[src:[^\]]*\]|(?<=\])\([^)]*\)|https?:[^\s)]+/g
 
+const COMMENT = /<!--[\s\S]*?-->/g
+
 /** Undefined when the body has no `## Components`. */
 function readComponents(body: string): ComponentsBody | undefined {
   const entries = new Map<string, string>()
@@ -53,7 +55,9 @@ function readComponents(body: string): ComponentsBody | undefined {
   let found = false
   let inside = false
   let name: string | undefined
-  for (const { line: written, prose } of markdownLines(body)) {
+  for (const { line: written, prose } of markdownLines(
+    body.replace(COMMENT, " ")
+  )) {
     const line = written.replace(SOURCES, " ").trimEnd()
     if (prose && /^#{1,2}\s/.test(line)) {
       inside = /^##\s+Components$/.test(line)
@@ -81,22 +85,26 @@ function readComponents(body: string): ComponentsBody | undefined {
 const REFERENCE = /^\{(\w+\.(.+))\}$/
 
 const DIMENSION = /^(-?\d*\.?\d+)[a-z]+$/
-/** What holds digits that are no value: a reference, a colour, and a name
- *  (`gray-900`, `home-48.png`). A name does not start right after a digit, so
- *  the units in `48px-60px` and `48x32` stay. */
+/** What holds digits that are no value: a list item's number, a date, a
+ *  reference, a colour, and a name (`gray-900`, `home-48.png`). A name does not
+ *  start right after a digit, so the units in `48px-60px` and `48x32` stay. */
 const NOT_VALUES =
-  /\{[^{}\s]+\}|(?:oklch|rgba?|hsla?)\([^)]*\)|(?<!\w)[A-Za-z#][\w.-]*/g
+  /^[\s>#]*\d+[.)](?=[ \t]+\S)|(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)|\{[^{}\s]+\}|(?:oklch|rgba?|hsla?)\([^)]*\)|(?<!\w)[A-Za-z#][\w.-]*/gm
 /** A minus is a sign unless it runs on from a letter, a digit, `%` or a closing
  *  bracket (`16-20`, `너비-20`, `100%-20`, `(폭)-20`). */
 const NUMBER =
   /(?<![\d.])(?:(?<![\p{L}\p{N}_%)\]}])[-\u2212])?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)(?!\d|\.\d|x[ls])/gu
 
-/** `token` as a whole name: `brand` is in `{colors.brand}` and `brand다`, not
- *  in `brand-strong`, `dark-brand` or `brand.hover`. */
-function givesToken(text: string, token: string): boolean {
-  const name = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+/** A token as a whole name, alone or after its map: `brand` is in
+ *  `{colors.brand}` and `brand다`, not in `brand-strong`, `dark-brand`,
+ *  `brand.hover`, `{colors.dark.brand}` or `{rounded.brand}`. */
+function givesToken(text: string, names: ReadonlyArray<string>): boolean {
+  const name = names
+    .map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|")
   return new RegExp(
-    `(?<![A-Za-z0-9_-])${name}(?![A-Za-z0-9_-]|\\.[A-Za-z0-9])`
+    `(?<![A-Za-z0-9_-]|[\\p{L}\\p{N}_-]\\.)(?:${name})(?![A-Za-z0-9_-]|\\.[A-Za-z0-9])`,
+    "u"
   ).test(text)
 }
 
@@ -115,12 +123,10 @@ function givesNumber(text: string, number: number): boolean {
 function gives(text: string, value: string): boolean | undefined {
   const reference = REFERENCE.exec(value)
   if (reference) {
+    const path = captured(reference, 1)
     const token = captured(reference, 2)
     // `16` alone is any number, so a token of that name counts with its map.
-    return givesToken(
-      text,
-      /^[\d.]+$/.test(token) ? captured(reference, 1) : token
-    )
+    return givesToken(text, /^[\d.]+$/.test(token) ? [path] : [path, token])
   }
   const number = DIMENSION.exec(value)?.[1]
   return number === undefined ? undefined : givesNumber(text, Number(number))
