@@ -66,7 +66,7 @@
 8. **Stage 8: Write MD** — `services/{slug}.md` 저장 + `pnpm tokens:build` 로 `services/{slug}.tokens.json` 생성. 토큰 파일이 통과하면 공유 이미지(`pnpm build:og`)를 뒤에서 만들기 시작하고, 그동안 Stage 9 의 프리뷰 작성과 기계 게이트가 돈다
 9. **Stage 9: Preview HTML 루프 (≤3회, non-blocking)** — 프리뷰 HTML 자동 생성 (라이트·다크가 한 파일). 여기도 리뷰 전 **기계 게이트**(`pnpm validate:previews` — 구조 block + 반응형 휴리스틱 warn + OKLCH 커버리지 메트릭)가 선행하고, 이어서 렌더해 대비, 페이지 넘침, 칸 넘침(폭 375/768/976/1440)을 재고 컴포넌트마다 실제로 그려진 값을 뽑는다. 페이지 넘침이 있으면 리뷰 전에 author에게 되돌리고, 칸 넘침이 있거나 그려진 값이 DESIGN.md 와 다르면 점수와 상관없이 한 회차를 더 돈다.
 10. **Stage 10: Write Preview** — `public/preview/{slug}/preview.html` 저장
-11. **Stage 11: Confirm OG** — Stage 8 이 뒤에서 만든 `public/og/{slug}.png` 가 끝났는지 확인. 번호와 달리 앞 단계 사이에서 돈다. 언제 도는지는 `SKILL.md` 의 Stage 11 첫 문단에만 적는다
+11. **Stage 11: Confirm OG** — Stage 8 이 뒤에서 만든 `public/og/{slug}.png` 가 끝났는지 확인. 번호와 달리 앞 단계 사이에서 돈다. 도는 조건과 다시 확인하는 경우는 `SKILL.md` 의 Stage 11 첫 문단이 정본이다
 12. **Stage 12: Verify** — 상세 페이지 확인, 디자인 보드가 있으면 완성된 프리뷰와 대조
 13. **Stage 13: 종료** — 결과 보고·캐시 정리
 
