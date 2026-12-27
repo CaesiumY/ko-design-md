@@ -92,8 +92,9 @@ function isColour(prose: string, index: number, match: string): boolean {
 // These present-tense forms are still reported, and a rewording clears them:
 // - a question with a pronoun: `why is it used to build`, `are you used to it`
 // - a form of "be" or "get" the pattern does not list, contracted or not: `i am used to`,
-//   `it has got used to`, `it's often used to`, `they've been used to`
-// - a word inside a present perfect: `it has also been used to`
+//   `it has got used to`, `they've been used to`
+// - a word after `'s` or `'re`, or inside a present perfect: `it's often used to`,
+//   `it has also been used to`
 // - a passive split between "be" and `used to`: `the length is` on one line, `used to` on the next
 // - `used to` as a participle with no "be": `the tool used to build`
 // - `previously` in its present sense: `the previously focused element`
