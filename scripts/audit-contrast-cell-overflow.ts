@@ -3,41 +3,19 @@
 // readings, and `src/lib/staged-contrast-report.ts` turns them into items.
 //
 // A function that runs inside the page, so — like the collector — it cannot
-// import and must not close over anything outside itself.
+// import and must not close over anything outside itself. The clip rules come as
+// its argument.
 //
 // It compares element boxes. A shadow or an outline is not part of one, so it
 // never counts, and neither does text that spills out of its own box. A box
 // parked far off the left to hide it does count: being cut off or scrolled is
 // the one exception.
 
+import type { ClipRules } from "../src/lib/clip-rules"
 import type { CellReading } from "../src/lib/cell-overflow"
 
-export function readCellOverflow(): CellReading {
+export function readCellOverflow(rules: ClipRules): CellReading {
   const TOLERANCE_PX = 1
-
-  const containsPaint = (style: CSSStyleDeclaration): boolean =>
-    !["", "visible"].includes(style.getPropertyValue("content-visibility")) ||
-    /\b(paint|strict|content)\b/.test(style.contain)
-
-  // Whether this box is what an absolute or fixed descendant is placed in even
-  // though it is not positioned itself. `container-type` is left out: Chromium
-  // does not place one in such a box.
-  const holdsPositioned = (style: CSSStyleDeclaration): boolean =>
-    [
-      "transform",
-      "translate",
-      "rotate",
-      "scale",
-      "perspective",
-      "filter",
-      "backdrop-filter",
-    ].some((name) => !["", "none"].includes(style.getPropertyValue(name))) ||
-    style.transformStyle === "preserve-3d" ||
-    containsPaint(style) ||
-    /\blayout\b/.test(style.contain) ||
-    /transform|translate|rotate|scale|perspective|filter|contain/.test(
-      style.willChange
-    )
 
   // A shape or a mask cuts every descendant, however it is positioned. A shape
   // with a negative offset reaches past its box, so is not taken to cut. Two are
@@ -57,13 +35,10 @@ export function readCellOverflow(): CellReading {
     for (let p = el.parentElement; p !== null; p = p.parentElement) {
       const style = getComputedStyle(p)
       if (cutsByShape(style)) return true
-      const holds =
-        (position !== "absolute" && position !== "fixed") ||
-        (position === "absolute" && style.position !== "static") ||
-        holdsPositioned(style)
-      if (holds) {
-        const cuts = ["hidden", "clip", "auto", "scroll"]
-        if (cuts.includes(style.overflowX) || containsPaint(style)) return true
+      if (rules.placesBox(style, position)) {
+        // Sideways only, since the check reads the left and right edges.
+        if (style.overflowX !== "visible" || rules.containsPaint(style))
+          return true
         position = style.position
       }
       if (p === cell) return false

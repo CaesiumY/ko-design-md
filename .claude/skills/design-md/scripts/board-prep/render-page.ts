@@ -11,9 +11,11 @@
 // any other request is refused and reported as an error, as the format allows
 // no other network.
 
+import { evaluateWithClipRules } from "../../../../../src/lib/clip-rules"
 import { UPLOAD_PREFIX } from "./render-report"
 import { runBoard } from "./standin"
 import type { Browser, Route } from "playwright"
+import type { ClipRules } from "../../../../../src/lib/clip-rules"
 import type { RenderMeasure } from "./render-report"
 
 const ORIGIN = "http://board.local"
@@ -29,7 +31,9 @@ declare global {
 }
 
 /** Runs inside the page. Self-contained: it is shipped as source text. */
-function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
+function readRender(
+  rules: ClipRules
+): Omit<RenderMeasure, "declared" | "errors"> {
   type Rect = { x: number; y: number; w: number; h: number }
   const rectOf = (r: DOMRect): Rect => ({
     x: r.x,
@@ -72,55 +76,24 @@ function readRender(): Omit<RenderMeasure, "declared" | "errors"> {
     paths.set(el, path)
     return path
   }
-  // Paint containment, which cuts what spills out of the box as overflow
-  // does; the same test as the contrast audit's collector.
-  const containsPaint = (style: CSSStyleDeclaration): boolean =>
-    !["", "visible"].includes(style.getPropertyValue("content-visibility")) ||
-    /\b(paint|strict|content)\b/.test(style.getPropertyValue("contain"))
-  const TRANSFORMS = ["transform", "translate", "rotate", "scale"]
-  const FILTERS = ["filter", "backdrop-filter", "perspective"]
-  // Whether an ancestor makes the containing block of absolute and fixed
-  // elements inside it although it is not positioned.
-  const holdsPositioned = (style: CSSStyleDeclaration): boolean => {
-    const value = (name: string) => style.getPropertyValue(name)
-    return (
-      [...TRANSFORMS, ...FILTERS].some(
-        (name) => !["", "none"].includes(value(name))
-      ) ||
-      value("transform-style") === "preserve-3d" ||
-      containsPaint(style) ||
-      /\blayout\b/.test(value("contain")) ||
-      /^(size|inline-size)$/.test(value("container-type")) ||
-      /transform|translate|rotate|scale|filter|perspective|contain/.test(
-        value("will-change")
-      )
-    )
-  }
-  // An element's containing block, the box whose overflow can cut it: for a
-  // fixed element the nearest ancestor that holds positioned ones, for an
-  // absolute one the nearest positioned ancestor or one of those, the parent
-  // otherwise. Past them all is the root, whose box bounds every clip anyway.
+  // An element's containing block, the box whose overflow can cut it: for
+  // an absolute or a fixed element the nearest ancestor that places it, the
+  // parent otherwise. Past them all is the root, whose box bounds every clip
+  // anyway.
   const containerOf = (el: Element): Element | null => {
     const position = getComputedStyle(el).position
     let node = el.parentElement
-    if (position === "fixed" || position === "absolute")
-      while (node && node !== root) {
-        const style = getComputedStyle(node)
-        if (
-          holdsPositioned(style) ||
-          (position === "absolute" && style.position !== "static")
-        )
-          break
-        node = node.parentElement
-      }
+    while (
+      node &&
+      node !== root &&
+      !rules.placesBox(getComputedStyle(node), position)
+    )
+      node = node.parentElement
     return node
   }
   const cutBy = (clip: Rect, node: Element): Rect => {
     const style = getComputedStyle(node)
-    const cuts =
-      style.overflowX !== "visible" ||
-      style.overflowY !== "visible" ||
-      containsPaint(style)
+    const cuts = rules.cutsOverflow(style) || rules.containsPaint(style)
     return cuts ? meet(clip, rectOf(node.getBoundingClientRect())) : clip
   }
   // What may show of an element: the root, cut by each block up the
@@ -271,7 +244,11 @@ export async function renderArtboard(
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
     await page.waitForTimeout(SETTLE_MS)
     errors.push(...(await page.evaluate(() => window.__boardErrors ?? [])))
-    const measured = await page.evaluate(readRender)
+    // Loose, so that a board report also counts the clips that follow from
+    // `container-type` and a partial `will-change` name.
+    const measured = await evaluateWithClipRules(page, readRender, {
+      loose: true,
+    })
     // From the root's corner, in case the page leaves a margin before it. A
     // root drawn off the page leaves nothing to take; the board still has its
     // measurement, and the missing picture is reported with it.

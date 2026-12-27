@@ -366,6 +366,12 @@
         well and its ends sit on the wash, 1.55, a fail; released it would
         read 21. A clip at the owner that the
         pseudo-element is placed outside of holds the reading.
+      - `.pastplace` is `.pastclip` with the block an absolute layer placed
+        in `.w`, a static wrapper with a `backdrop-filter` inside the static
+        40px `.c`: the layer is placed in `.w` by that filter alone, so `.c`
+        clips it, and not the wash, which is placed in the panel. The run's
+        ends sit on the wash, 1.55, a fail; read as placed in the panel, the
+        layer would escape the clip and the run would read 21. Held.
       - `.pastimage` is `.past` with its `::before` painting no background
         and no border, only a `border-image` of a flat oklch(0.3 0 0)
         gradient, 60px wide and filled, over the panel's 300x120 box: on
@@ -547,6 +553,7 @@
       .pastimage,
       .pastclip,
       .pastescape,
+      .pastplace,
       .pastshape,
       .pastcontain,
       .pastrect,
@@ -1265,6 +1272,7 @@
       .lifted::before,
       .corner::before,
       .pastclip::before,
+      .pastplace::before,
       .pastescape .f::before,
       .pastshape::before,
       .pastcontain::before,
@@ -1284,6 +1292,7 @@
         background: oklch(0 0 0 / 0.6);
       }
       .pastclip .c,
+      .pastplace .c,
       .pastescape .f {
         width: 40px;
         height: 100%;
@@ -1442,7 +1451,18 @@
         margin-left: -130px;
         background: oklch(1 0 0);
       }
+      .pastplace .w {
+        height: 100%;
+        backdrop-filter: opacity(1);
+      }
+      .pastplace .l {
+        position: absolute;
+        inset: 0 auto 0 -130px;
+        width: 300px;
+        background: oklch(1 0 0);
+      }
       .pastclip .t,
+      .pastplace .t,
       .pastescape .t {
         position: absolute;
         left: 0;
@@ -1726,6 +1746,12 @@
         <div class="o"></div>
         <span class="t">Sample text</span>
       </div>
+    </div>
+    <div class="pastplace">
+      <div class="c">
+        <div class="w"><div class="l"></div></div>
+      </div>
+      <span class="t">Sample text</span>
     </div>
     <div class="pastimage">
       <div class="o"><span class="t">Sample text</span></div>
