@@ -218,7 +218,7 @@ Every new entry carries its components in the spec's `components:` map as well a
   - **Box slots** (`rounded`, `padding`, `size`, `height`, `width`): the component's own outer box, and nothing else. The box of an inner part (a holder, a label, a logo) never goes in, because the slot would then say the outer box has that radius or height.
 
   When the body gives no value for a slot's representative part, leave the slot out; do not fill it with a supporting part's value. A value tied to a state follows the state's heading: a state with its own `###` entry has its own row, and a state written inside its parent's spec stays in the body only. Four examples:
-  - A menu has repeated cells and a head cell, with different backgrounds. `backgroundColor` carries the cells' colour, and the head cell's stays in the body.
+  - A menu has repeated cells and a head cell with different backgrounds, and the body gives the menu no background of its own. `backgroundColor` carries the cells' colour, and the head cell's stays in the body.
   - The only text colour the body gives a list is the one on its distance numbers. Those are a supporting part, so the row has no `textColor`.
   - A list's main text is the item name. `typography` carries the name's style.
   - A square-cornered band holds an input holder with a 23px radius, and the holder's is the only radius the body gives. `rounded` describes the band's own box, so the row has none, and 23px stays in the body.
