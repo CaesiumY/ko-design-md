@@ -533,7 +533,7 @@
     .dot--now { width: 18px; height: 18px; border-radius: 4px; }
     .svc-item { flex: 1 1 0; min-width: 0; padding: 0 4px; }
     .screen .menu { height: var(--logo-h); background: var(--bg); }
-    .screen .menu-item { display: none; }
+    .screen .menu-item, .zone--bare .menu { display: none; }
     .logo-box { border-bottom: 1px solid var(--line-soft); }
     /* 경로 줄은 지금 항목만 남은 구역 색 띠가 된다 */
     .crumb { height: 45px; border-bottom: 0; background: var(--zone); color: var(--on-fill); font-weight: 700; }
@@ -550,7 +550,7 @@
     .hero-mark img { height: 60px; }
     .hero-act .btn-lookup { width: 100%; }
     .grid-3 { grid-template-columns: minmax(0, 1fr); }
-    .tband { display: none; }
+    .tband, .zone--bare { display: none; }
     .btn-intro { font-size: 16px; font-weight: 700; }
     .crumb { text-shadow: var(--text-shadow-md); }
     .popup-head { padding-block: 16px; }
@@ -628,7 +628,7 @@
   <defs>
     <symbol id="scene" viewBox="0 0 1200 500">
       <rect class="sc-sky" width="1200" height="500"/>
-      <circle class="sc-sun" cx="690" cy="165" r="34"/>
+      <circle class="sc-sun" cx="900" cy="230" r="34"/>
       <polygon class="sc-far" points="0,290 150,190 270,265 430,160 590,270 740,205 900,285 1050,175 1200,260 1200,500 0,500"/>
       <polygon class="sc-near" points="0,350 120,285 300,345 480,265 640,335 820,275 990,345 1120,290 1200,325 1200,500 0,500"/>
       <path class="sc-pier" d="M43 417H1200"/>
@@ -1145,9 +1145,9 @@
         </div>
       </div>
       <div class="pv-cell pv-cell--wide">
-        <p class="pv-label">menu-band, title-band-ticket, breadcrumb</p>
+        <p class="pv-label">menu-band (1024px 이하 숨김), title-band-ticket (768px 이하 숨김), breadcrumb</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="zone-ticket">
+          <div class="zone-ticket zone--bare">
             <div class="menu" role="group" aria-label="승차권예매 주 메뉴" data-component="menu-band">
               <button class="menu-item" type="button">승차권</button>
               <button class="menu-item" type="button">할인상품</button>
@@ -1162,9 +1162,9 @@
         </div>
       </div>
       <div class="pv-cell pv-cell--wide">
-        <p class="pv-label">menu-band, title-band-tour, breadcrumb</p>
+        <p class="pv-label">menu-band (1024px 이하 숨김), title-band-tour (768px 이하 숨김), breadcrumb</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="zone-tour">
+          <div class="zone-tour zone--bare">
             <div class="menu menu--tour" role="group" aria-label="기차여행 주 메뉴" data-component="menu-band">
               <button class="menu-item is-now" type="button">추천여행</button>
               <button class="menu-item" type="button">테마열차</button>
