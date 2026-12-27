@@ -4,6 +4,52 @@
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LINE Design System (LDSG) preview</title>
+  <!-- Lucide (https://github.com/lucide-icons/lucide)
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@2d5df65a40d31aba7243f1ebeaee81450248eab3/subsets/LINESeedKR-dynamic-subset.css">
@@ -446,9 +492,6 @@
       border: none;
       cursor: pointer;
       color: var(--ui-accent);
-      font-size: 18px;
-      font-weight: 700;
-      font-family: inherit;
     }
     .stepper-btn.disabled {
       color: var(--ui-subtle);
@@ -752,8 +795,8 @@
     .pdmenu-item svg { width: 18px; height: 18px; flex-shrink: 0; }
     .pdmenu-item .txt { flex: 1; min-width: 0; }
     .pdmenu-item .right {
+      display: flex;
       color: var(--ui-fg-secondary);
-      font-size: 12px;
       flex-shrink: 0;
     }
     .pdmenu-item.disabled { color: var(--ui-menu-disabled-fg); cursor: not-allowed; }
@@ -1026,8 +1069,8 @@
     }
     .screen-statusbar-icons {
       display: flex;
+      align-items: center;
       gap: 4px;
-      letter-spacing: 0.3em;
     }
     .screen-header {
       display: flex;
@@ -1388,11 +1431,12 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">1:1 채팅</p>
+        <p class="catalog-dummy">아이콘은 대체 그림</p>
         <div class="pv-stage">
         <div class="screen-mock">
           <div class="screen-statusbar">
             <span>9:41</span>
-            <div class="screen-statusbar-icons">●●●●</div>
+            <div class="screen-statusbar-icons"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10v4"/><path d="M14 10v4"/><path d="M22 14v-4"/><path d="M6 10v4"/><rect x="2" y="6" width="16" height="12" rx="2"/></svg></div>
           </div>
           <div class="screen-header">
             <div class="screen-avatar">박</div>
@@ -1400,7 +1444,7 @@
               <div class="screen-title korean">박서연</div>
               <div class="screen-subtitle korean"><span class="screen-online"></span>온라인</div>
             </div>
-            <button type="button" class="icon-btn small slot">
+            <button type="button" class="icon-btn small slot" aria-label="더보기">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>
             </button>
           </div>
@@ -1412,11 +1456,11 @@
             <div class="chat-bubble me korean">좋은 하루 보내세요!</div>
           </div>
           <div class="screen-input">
-            <button type="button" class="icon-btn small slot" style="flex-shrink: 0;">
+            <button type="button" class="icon-btn small slot" style="flex-shrink: 0;" aria-label="첨부">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
             </button>
             <div class="screen-input-box korean">메시지 입력</div>
-            <button type="button" class="screen-send">
+            <button type="button" class="screen-send" aria-label="전송">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11.5 21 4l-7 17-3-7-8-2.5z"></path></svg>
             </button>
           </div>
@@ -1473,21 +1517,21 @@
         <div class="pv-stage pv-stage--stack">
           <div class="cell-body">
             <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 14px;">
-              <button type="button" class="icon-btn">
+              <button type="button" class="icon-btn" aria-label="검색">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"></path><path d="m21 21-4.3-4.3"></path></svg>
               </button>
-              <button type="button" class="icon-btn outlined">
+              <button type="button" class="icon-btn outlined" aria-label="추가">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
               </button>
-              <button type="button" class="icon-btn slot">
+              <button type="button" class="icon-btn slot" aria-label="설정">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5"></path></svg>
               </button>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
-              <button type="button" class="icon-btn small">
+              <button type="button" class="icon-btn small" aria-label="채팅">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z"></path></svg>
               </button>
-              <button type="button" class="icon-btn small outlined">
+              <button type="button" class="icon-btn small outlined" aria-label="추가">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
               </button>
               <span style="font-size: 11px; color: var(--shell-muted); margin-left: 4px;">S 32px · L 52px</span>
@@ -1501,7 +1545,7 @@
         <div class="pv-stage pv-stage--stack">
           <div class="cell-body">
             <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-              <button type="button" class="fab">
+              <button type="button" class="fab" aria-label="추가">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"></path></svg>
               </button>
               <button type="button" class="fab-pill">
@@ -1576,7 +1620,7 @@
           <div class="cell-body">
             <div class="pdmenu" style="max-width: 220px;">
               <div class="pdmenu-title korean">계정</div>
-              <div class="pdmenu-item korean"><span class="avatar">김</span><span class="txt">프로필 보기</span><span class="right">›</span></div>
+              <div class="pdmenu-item korean"><span class="avatar">김</span><span class="txt">프로필 보기</span><span class="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
               <div class="pdmenu-divider"></div>
               <div class="pdmenu-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9M4.6 9a1.7 1.7 0 0 0-.3-1.9"></path></svg><span class="txt">설정</span></div>
               <div class="pdmenu-item disabled korean" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"></path></svg><span class="txt">관리자 (비활성)</span></div>
@@ -1592,17 +1636,17 @@
             <div>
               <div style="font-size: 11px; color: var(--shell-muted); margin-bottom: 6px;">M · 46px (기본)</div>
               <div class="stepper">
-                <button type="button" class="stepper-btn disabled" aria-disabled="true">−</button>
+                <button type="button" class="stepper-btn disabled" aria-disabled="true" aria-label="수량 줄이기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                 <input class="stepper-input" value="1" readonly="">
-                <button type="button" class="stepper-btn">+</button>
+                <button type="button" class="stepper-btn" aria-label="수량 늘리기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
               </div>
             </div>
             <div>
               <div style="font-size: 11px; color: var(--shell-muted); margin-bottom: 6px;">S · 32px</div>
               <div class="stepper" style="height: 32px;">
-                <button type="button" class="stepper-btn" style="font-size: 14px; width: 32px;">−</button>
+                <button type="button" class="stepper-btn" style="width: 32px;" aria-label="수량 줄이기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                 <input class="stepper-input" value="3" readonly="" style="width: 36px; font-size: 13px;">
-                <button type="button" class="stepper-btn" style="font-size: 14px; width: 32px;">+</button>
+                <button type="button" class="stepper-btn" style="width: 32px;" aria-label="수량 늘리기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
               </div>
             </div>
           </div>
