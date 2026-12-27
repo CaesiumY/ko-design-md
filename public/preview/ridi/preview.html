@@ -444,9 +444,11 @@ SOFTWARE.
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 0 16px; border-bottom: 1px solid var(--line);
     }
+    /* 오른쪽 끝의 흐림은 늘 여백 위에 있어, 메뉴가 넘칠 때만 글자에 걸린다 */
     .gnb {
       display: flex; gap: 22px; flex: 1 1 320px; max-width: 100%; min-width: 0;
-      overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-right: 8px;
+      overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-right: 36px;
+      mask-image: linear-gradient(to right, black calc(100% - 36px), transparent);
     }
     .state > .gnb { flex: 0 0 auto; }
     .gnb-tab {
@@ -652,8 +654,8 @@ SOFTWARE.
     .dh-head .gnb-bar { border-bottom: 0; }
     .dh-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
     .dh-top img { display: block; height: 22px; width: auto; }
-    .dh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; min-width: 0; }
-    .dh-acts .search { flex: 0 1 260px; }
+    .dh-acts { display: flex; align-items: center; gap: 12px 24px; min-width: 0; }
+    .dh-acts .search { width: 260px; }
     .dh-login { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--ridi-text-secondary); white-space: nowrap; }
     .dk-body.dh-body { padding-top: 14px; }
     .dh-stage { position: relative; }

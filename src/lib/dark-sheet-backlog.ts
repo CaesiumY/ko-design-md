@@ -19,7 +19,7 @@ export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   class101: 1,
   gmarket: 2,
   krds: 12,
-  kyobobook: 13,
+  kyobobook: 12,
   likelion: 1,
   "line-design-system": 5,
   nol: 5,

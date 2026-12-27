@@ -4,6 +4,52 @@
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>교보문고 Kyobo Design System preview</title>
+  <!-- Lucide (https://github.com/lucide-icons/lucide)
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Roboto:wght@100..900&display=swap">
@@ -130,7 +176,7 @@
       --cover-e-from: oklch(0.586 0.117 280);
       --cover-e-to: oklch(0.423 0.126 277);
       --nav-my-fg: var(--kds-white);
-      --toast-bg: oklch(0.231 0.010 268 / 0.93);
+      --toast-bg: oklch(0.231 0.010 268);
       --overlay-fg: var(--kds-white);
       --rating-star: oklch(0.741 0.166 56);
       --badge-solid-fg: var(--kds-white);
@@ -246,11 +292,12 @@
     .hero-logo {
       display: inline-flex;
       align-items: center;
-      height: 56px;
+      height: 96px;
+      margin-left: -10px; /* 심볼 파일의 왼쪽 여백만큼 당겨 제목과 맞춘다 */
     }
 
     .hero-logo img {
-      height: 52px;
+      height: 96px;
       width: auto;
       object-fit: contain;
     }
@@ -393,6 +440,7 @@
 
     /* KDS top nav — center title, ≤2 icons each side */
     .app-top {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -413,8 +461,8 @@
     }
     .app-icon svg { width: 22px; height: 22px; }
     .app-title {
-      flex: 1;
-      min-width: 0;
+      position: absolute;
+      left: 88px; right: 88px;
       text-align: center;
       color: var(--kds-gray-900);
       font-size: 17px;
@@ -424,6 +472,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .app-title + .app-icon { margin-left: auto; }
     .nav-dot {
       position: absolute;
       top: 5px;
@@ -554,7 +603,7 @@
     .scr-section-head .more svg { width: 14px; height: 14px; }
 
     /* KDS book thumbnails (horizontal) */
-    .thumbrow { display: flex; gap: 14px; padding: 0 16px 6px; overflow: hidden; }
+    .thumbrow { display: flex; gap: 14px; padding: 0 16px 78px; overflow: hidden; }
     .bookthumb { flex: none; width: 104px; position: relative; }
     .bookthumb .cover {
       width: 104px;
@@ -632,9 +681,9 @@
     .navitem .my {
       display: grid;
       place-items: center;
-      width: 52px;
-      height: 52px;
-      margin-top: -20px;
+      width: 55px;
+      height: 55px;
+      margin-top: -23px;
       border-radius: 50%;
       background: var(--kds-green-600);
       color: var(--nav-my-fg);
@@ -861,7 +910,7 @@
       font-size: 14px;
     }
     .kds-input svg { width: 18px; height: 18px; flex: none; }
-    .kds-input.focused { border: 1.5px solid var(--kds-blue-700); color: var(--kds-gray-900); }
+    .kds-input.focused { justify-content: flex-start; gap: 1px; border: 1.5px solid var(--kds-blue-700); color: var(--kds-gray-900); }
     .kds-input.focused .caret { width: 2px; height: 18px; background: var(--kds-blue-700); display: inline-block; }
     .kds-input.success { border: 1.5px solid var(--kds-green-600); color: var(--kds-gray-900); }
     .kds-input.success svg { color: var(--kds-green-600); }
@@ -1044,7 +1093,7 @@
       --cover-e-from: oklch(0.620 0.150 283);
       --cover-e-to: oklch(0.430 0.125 282);
       --nav-my-fg: oklch(0.160 0.030 145);
-      --toast-bg: oklch(0.300 0.014 270 / 0.96);
+      --toast-bg: oklch(0.300 0.014 270);
       --overlay-fg: var(--kds-gray-900);
       --rating-star: oklch(0.800 0.150 80);
       --badge-solid-fg: oklch(0.160 0.012 271);
@@ -1070,8 +1119,6 @@
     }
 /* logo wordmark is dark-ink artwork — lift it onto dark surfaces */
 [data-theme="dark"] .brand img { filter: brightness(0) invert(1); }
-/* wordmark lifted onto the dark hero */
-[data-theme="dark"] .hero-logo img { filter: brightness(0) invert(1); }
 [data-theme="dark"] .kds-btn { transition: background var(--kds-duration-fast) var(--kds-ease); }
 [data-theme="dark"] .scr-section-head h3 { color: var(--kds-gray-900); }
 [data-theme="dark"] .bookthumb .bt { color: var(--kds-gray-900); }
@@ -1104,7 +1151,7 @@
     <div class="hero" id="hero">
       <div class="shell">
         <div>
-          <span class="hero-logo"><img src="/logos/kyobobook-logotype.webp" alt="교보문고 KYOBO Book Centre"></span>
+          <span class="hero-logo"><img src="/logos/kyobobook.webp" alt="교보문고 심볼"></span>
           <span class="eyebrow">Kyobo Design System · 미니멀, 읽기 우선</span>
           <h1>책을 읽듯, 정보가 자연스럽게 흐르는 화면.</h1>
           <div class="hero-cta-row">
@@ -1161,6 +1208,7 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">교보문고 제품 표면</p>
+        <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
         <p class="catalog-dummy">기기 화면 속 도서 목록·베스트 순위·가격·할인율·평점·리뷰 수와 '베스트'·'바로드림'·'무료배송' 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매가·재고 상태나 베스트셀러 순위가 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="device-stage" aria-label="교보문고 제품 표면">
@@ -1172,7 +1220,7 @@
                     <span>9:41</span>
                     <span class="sb-right">
                       <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M2 17h2v-5H2v5zm4 0h2V9H6v8zm4 0h2V6h-2v11zm4 0h2v-8h-2v8zm4 0h2V4h-2v13z"></path></svg>
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 4C7 4 2.7 6.6 1 10.5 2.7 14.4 7 17 12 17s9.3-2.6 11-6.5C21.3 6.6 17 4 12 4zm0 11a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"></path></svg>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>
                       <svg viewBox="0 0 24 24" width="22" height="15" fill="none"><rect x="1" y="4" width="19" height="15" rx="3" stroke="currentColor" stroke-width="1.5"></rect><rect x="3" y="6" width="14" height="11" rx="1.5" fill="currentColor"></rect><rect x="21" y="8" width="2" height="7" rx="1" fill="currentColor"></rect></svg>
                     </span>
                   </div>
@@ -1444,9 +1492,9 @@
       <div class="pv-cell">
         <p class="pv-label">Bottom navigation, signature green MY · shadow-green-100</p>
         <div class="pv-stage pv-stage--stack">
-          <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:center;">
-            <div style="flex:0 0 auto; width:320px; max-width:100%; border:1px solid var(--kds-gray-300); border-radius:16px; overflow:hidden;">
-              <div class="bottomnav" style="border-top:0;">
+          <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:center; padding-top:14px;">
+            <div style="flex:0 0 auto; width:320px; max-width:100%; border:1px solid var(--kds-gray-300); border-radius:16px;">
+              <div class="bottomnav" style="border-top:0; border-radius:inherit;">
                 <span class="navitem on">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
                   홈

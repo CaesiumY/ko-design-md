@@ -48,6 +48,7 @@
     --btn-mid-bg-hover: var(--hairline);
     --btn-flat-bg-hover: color-mix(in oklab, var(--accent-text) 10%, transparent);
     --btn-flat-fg-hover: var(--accent-text-hover);
+    --dlg-stage-bg: var(--surface-inset);
     --dlg-shadow: 0 4px 18px rgb(0 0 0 / 0.12);
     --toast-bg: color-mix(in oklab, var(--black) 88%, transparent);
     --pane-first-bg: color-mix(in oklab, var(--primary) 16%, var(--surface-card));
@@ -106,7 +107,8 @@
     color: var(--text-sub);
     font-size: 15px;
   }
-  .hero .cta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-width: 0; }
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .hero .cta-row { justify-content: center; }
 
   /* ── 버튼: Flat / Contained(회색=중간 강조, 유채색=높은 강조) · radius 18px ── */
   .btn {
@@ -202,7 +204,7 @@
   .catalog-dummy { font-size: 11.5px; color: var(--text-sub); margin: 0 4px 10px; text-align: center; }
 
   /* ── 다이얼로그 목업 ── */
-  .dlg-stage { position: relative; border-radius: 18px; background: var(--surface-inset); height: 200px; overflow: hidden; margin-bottom: 12px; }
+  .dlg-stage { position: relative; border-radius: 18px; background: var(--dlg-stage-bg); height: 200px; overflow: hidden; margin-bottom: 12px; }
   .dlg-bottom {
     position: absolute; left: 8px; right: 8px; bottom: 8px;
     background: var(--surface-card);
@@ -211,8 +213,8 @@
     box-shadow: var(--dlg-shadow);
   }
   .dlg-bottom .q { font-size: 13.5px; font-weight: 500; color: var(--text-strong); margin: 0 0 10px; }
-  .dlg-actions { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
-  .dlg-center-stage { position: relative; border-radius: 18px; background: var(--surface-inset); height: 130px; overflow: hidden; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .dlg-center-stage { position: relative; border-radius: 18px; background: var(--dlg-stage-bg); height: 130px; overflow: hidden; }
   .dlg-center {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: min(230px, 85%);
@@ -377,7 +379,9 @@
     --btn-flat-bg-hover: color-mix(in oklab, var(--accent-text) 14%, transparent);
     /* 다크 hover 글자는 14% 틴트 위에서도 미달이 아니라 발행값 그대로 — 라이트의 파생 hover 글자색을 여기서 되돌린다 */
     --btn-flat-fg-hover: var(--accent-text);
-    --dlg-shadow: 0 4px 18px rgb(0 0 0 / 0.5);
+    /* 다이얼로그 뒤는 쪽 바탕, 창은 카드 면에 가장자리 선. 창을 더 밝히면 flat 버튼 글자의 hover 대비가 4.5:1 아래로 내려간다 */
+    --dlg-stage-bg: var(--surface-page);
+    --dlg-shadow: 0 0 0 1px var(--hairline), 0 4px 18px rgb(0 0 0 / 0.5);
     --toast-bg: oklch(0.27 0 0);
     --pane-first-bg: color-mix(in oklab, var(--primary) 30%, var(--surface-card));
     --pane-first-fg: var(--white);
@@ -474,7 +478,7 @@
       <div class="pv-cell">
         <p class="pv-label">버튼 — 단일 스타일 체계</p>
         <div class="pv-stage">
-          <div class="cta-row" style="justify-content:flex-start">
+          <div class="cta-row">
             <button class="btn btn-contained-high" type="button">확인</button>
             <button class="btn btn-contained-mid" type="button">나중에</button>
             <button class="btn btn-flat" type="button">건너뛰기</button>
