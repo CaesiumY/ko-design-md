@@ -17,22 +17,12 @@
 // answered or its answer does not hold (PROBLEM lines), 4 back to the author
 // with review-source.json, 2 a bad call, 1 failed.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-  writeFileSync,
-} from "node:fs"
+import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import {
-  COLLECT_DIR,
-  DONE_FILE,
-  doneTargets,
-  entryCache,
-} from "./board-prep/plan"
+import { readJson, readOrNull, writeJson } from "./board-prep/board-files"
+import { readBoardArgs } from "./board-prep/args"
+import { COLLECT_DIR, DONE_FILE, doneTargets } from "./board-prep/plan"
 import {
   CHECK_FILE,
   RETURN_FILE,
@@ -46,15 +36,12 @@ import type { CheckFile, Originals } from "./board-prep/source-check"
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 
-const readOrNull = (path: string) =>
-  existsSync(path) ? readFileSync(path, "utf8") : null
-
 // Only the pages the marker lists as done are the brand's screens.
 function originalsOf(cacheDir: string): Originals {
   const dir = join(cacheDir, COLLECT_DIR)
   return sheetsOfRecords(
     doneTargets(readOrNull(join(dir, DONE_FILE))).map((t) =>
-      JSON.parse(readFileSync(join(dir, `${t.name}-${t.width}.json`), "utf8"))
+      readJson(join(dir, `${t.name}-${t.width}.json`))
     )
   )
 }
@@ -108,7 +95,7 @@ function list(cacheDir: string, draft: string): number {
   const file = checkFile(draft, originalsOf(cacheDir), before)
   const out = join(cacheDir, CHECK_FILE)
   mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, `${JSON.stringify(file, null, 2)}\n`)
+  writeJson(out, file)
   printUnread(file)
   const open = file.lines.filter((line) => line.result === "").length
   console.log(
@@ -145,10 +132,7 @@ function check(cacheDir: string, draft: string): number {
     )
   printUnread(originals)
   if (step === "fix") {
-    writeFileSync(
-      returnPath,
-      `${JSON.stringify(returnReview(draft, found, originals), null, 2)}\n`
-    )
+    writeJson(returnPath, returnReview(draft, found, originals))
     console.log(
       `[source-check] BACK_TO_AUTHOR: ${found.length} lines, in ${returnPath}`
     )
@@ -161,23 +145,12 @@ function check(cacheDir: string, draft: string): number {
 }
 
 function main(): number {
-  const [mode, flag, given, ...rest] = process.argv.slice(2)
-  if (
-    (mode !== "list" && mode !== "check") ||
-    flag !== "--cache" ||
-    given === undefined ||
-    rest.length > 0
-  ) {
-    console.error("[source-check] usage: list|check --cache <entry cache>")
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[source-check] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("source-check", REPO_ROOT, {
+    modes: { list: {}, check: {} },
+    usage: "list|check --cache <entry cache>",
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
   const draft = readOrNull(join(cacheDir, "draft.md"))
   if (draft === null) {
     console.error(`[source-check] there is no draft.md in ${cacheDir}`)

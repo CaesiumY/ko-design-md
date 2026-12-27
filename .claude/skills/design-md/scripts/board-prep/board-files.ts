@@ -1,12 +1,12 @@
-// Board prep, design board: where the board renderer and the canvas
-// placer read and write inside an entry cache, and the calls they accept.
+// Board prep, design board: where the board renderer and the canvas placer
+// read and write inside an entry cache, and how the commands read and write a
+// file there.
 // Both work under `{cache}/board-prep/`, the board's work folder; the
 // artboard templates name the same `board-src/` and `board-render/` places.
 
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { defined } from "../../../../../src/lib/defined"
 import { BOARD_SUFFIX } from "./canvas"
-import { UsageError, entryCache } from "./plan"
 
 export const BOARD_PREP_DIR = "board-prep"
 export const PROJECT_DIR = "board-src/project"
@@ -14,9 +14,6 @@ export const RENDER_OUT_DIR = "board-render/out"
 export const CANVAS_FILE = "canvas.json"
 export const BRIEF_DIR = "board-brief"
 export const REVIEW_DIR = "board-review"
-// An artboard's name is its file name without the suffix; nothing that could
-// leave the project folder.
-const BOARD_NAME = /^[A-Za-z0-9_-]{1,80}$/
 
 /** The board's places under one entry cache (see `entryCache`). */
 export function boardPaths(cacheDir: string) {
@@ -65,66 +62,12 @@ export function boardPaths(cacheDir: string) {
   }
 }
 
-export interface BoardArgs {
-  /** The entry cache, resolved. */
-  cacheDir: string
-  /** `--boards`: artboard names without `.dc.html`. */
-  boards?: Array<string>
-  /** `--layout`: the canvas plan file. */
-  layout?: string
-}
+/** A file's text; null when it is not there. */
+export const readOrNull = (path: string) =>
+  existsSync(path) ? readFileSync(path, "utf8") : null
 
-/**
- * `--cache <entry cache>` plus whichever of `--boards a,b` and `--layout file`
- * the command takes (`flags`). `repoRoot` is the repository whose entry
- * caches `--cache` may name. A flag given twice, or a board named twice, is a
- * bad call: either would leave one of the two values unread.
- */
-export function parseBoardArgs(
-  argv: Array<string>,
-  repoRoot: string,
-  flags: Array<"--boards" | "--layout">
-): BoardArgs {
-  const values = new Map<string, string>()
-  for (let i = 0; i < argv.length; i++) {
-    const flag = defined(argv[i], `argument ${i}`)
-    if (flag !== "--cache" && !(flags as Array<string>).includes(flag))
-      throw new UsageError(`Unknown argument: ${flag}`)
-    const value = argv.at(i + 1)
-    if (value === undefined || value.startsWith("--"))
-      throw new UsageError(`${flag} requires a value`)
-    if (values.has(flag)) throw new UsageError(`${flag} is given twice`)
-    values.set(flag, value)
-    i++
-  }
-  const given = values.get("--cache")
-  if (given === undefined) throw new UsageError("--cache is required")
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, repoRoot)
-  } catch (error) {
-    throw new UsageError((error as Error).message)
-  }
-  const args: BoardArgs = { cacheDir }
-  const boards = values.get("--boards")
-  if (boards !== undefined) args.boards = parseBoardNames(boards)
-  const layout = values.get("--layout")
-  if (layout !== undefined) args.layout = layout
-  return args
-}
+export const readJson = <T>(path: string): T =>
+  JSON.parse(readFileSync(path, "utf8")) as T
 
-/**
- * The value of `--boards a,b`: one artboard name or more, each a name that
- * stays in the project folder and none named twice.
- */
-export function parseBoardNames(value: string): Array<string> {
-  const names = value.split(",").map((name) => name.trim())
-  for (const name of names)
-    if (!BOARD_NAME.test(name))
-      throw new UsageError(
-        `--boards: "${name}" is not an artboard name (the file name without ${BOARD_SUFFIX})`
-      )
-  const twice = names.find((name, i) => names.indexOf(name) !== i)
-  if (twice !== undefined) throw new UsageError(`--boards names ${twice} twice`)
-  return names
-}
+export const writeJson = (path: string, value: unknown) =>
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)

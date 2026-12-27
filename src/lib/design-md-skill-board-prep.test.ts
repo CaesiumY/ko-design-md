@@ -44,9 +44,8 @@ import {
   DESIGN_MD_APPROVE_SCRIPT,
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
+  DESIGN_MD_BOARD_PREP_ARGS_SOURCE,
   DESIGN_MD_BOARD_PREP_BOARD,
-  DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
-  DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
   DESIGN_MD_BOARD_PREP_RESEARCH,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
@@ -293,8 +292,8 @@ describe("/design-md board prep wiring", () => {
   })
 
   // Every flag the reference writes anywhere, command line or prose, is one
-  // board prep's scripts parse. A flag lives in the script's own file or, for
-  // the collector, in the argument parser it calls.
+  // board prep's scripts parse. Each script names its own flags; `--cache`
+  // and the collector's flags are named in the argument reader.
   it("passes only flags the scripts parse", () => {
     const scripts = pkgScripts()
     const sources = Object.entries(scripts)
@@ -306,8 +305,7 @@ describe("/design-md board prep wiring", () => {
       })
     const parsed = [
       ...sources,
-      readRepoFile(DESIGN_MD_BOARD_PREP_PLAN_SOURCE),
-      readRepoFile(DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE),
+      readRepoFile(DESIGN_MD_BOARD_PREP_ARGS_SOURCE),
     ].join("\n")
     const flags = [
       ...new Set(

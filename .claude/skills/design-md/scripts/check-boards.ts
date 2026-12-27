@@ -17,7 +17,8 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { boardPaths, parseBoardArgs } from "./board-prep/board-files"
+import { parseBoardArgs } from "./board-prep/args"
+import { boardPaths } from "./board-prep/board-files"
 import { checkArtboardFormat } from "./board-prep/check-boards"
 import { BOARD_SUFFIX } from "./board-prep/canvas"
 import { UsageError } from "./board-prep/plan"
@@ -29,7 +30,9 @@ function main(): number {
   let paths
   let names: Array<string>
   try {
-    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, ["--boards"])
+    const args = parseBoardArgs(process.argv.slice(2), REPO_ROOT, {
+      takes: ["--boards"],
+    })
     paths = boardPaths(args.cacheDir)
     const src = paths.src
     names =

@@ -34,7 +34,7 @@
 //   4  stopped, and done.json not written
 //   5  usage terms not settled or forbidding collection, and no page opened
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
@@ -43,6 +43,8 @@ import {
   launchInstalledBrowser,
 } from "../../docs-crawler/scripts/crawl/fetch-page"
 import { COLLECTOR_USER_AGENT } from "../../docs-crawler/scripts/crawl/user-agent"
+import { readOrNull, writeJson } from "./board-prep/board-files"
+import { parseCollectArgs } from "./board-prep/args"
 import { listFiles } from "./board-prep/inventory"
 import {
   LOGO_DIR,
@@ -62,7 +64,6 @@ import {
   checkFinishedNames,
   collectDir,
   doneMarker,
-  parseCollectArgs,
   pendingTargets,
   recordFile,
 } from "./board-prep/plan"
@@ -128,7 +129,7 @@ async function saveLogos(
   }
   if (rows.length > 0) {
     const index = join(cacheDir, LOGO_INDEX)
-    const kept = existsSync(index) ? readFileSync(index, "utf8") : null
+    const kept = readOrNull(index)
     writeFileSync(index, addToIndex(kept, rows))
   }
   return rows.length
@@ -143,9 +144,7 @@ async function main(): Promise<number> {
     args = parseCollectArgs(process.argv.slice(2), REPO_ROOT)
     dir = collectDir(args.cacheDir, REPO_ROOT)
     markerPath = join(dir, DONE_FILE)
-    markerText = existsSync(markerPath)
-      ? readFileSync(markerPath, "utf8")
-      : null
+    markerText = readOrNull(markerPath)
     checkFinishedNames(markerText, args.plan)
   } catch (error) {
     if (error instanceof UsageError) {
@@ -164,9 +163,7 @@ async function main(): Promise<number> {
   }
 
   const termsPath = join(args.cacheDir, TERMS_FILE)
-  const stop = termsStop(
-    readTerms(existsSync(termsPath) ? readFileSync(termsPath, "utf8") : null)
-  )
+  const stop = termsStop(readTerms(readOrNull(termsPath)))
   if (stop !== null) {
     console.error(`[collect] TERMS_NOT_SETTLED: ${stop}`)
     return 5
@@ -236,10 +233,7 @@ async function main(): Promise<number> {
         )
         continue
       }
-      writeFileSync(
-        recordFile(args.cacheDir, REPO_ROOT, target),
-        `${JSON.stringify(record, null, 2)}\n`
-      )
+      writeJson(recordFile(args.cacheDir, REPO_ROOT, target), record)
       console.log(`[collect] ${outcomeLine(record)}`)
       // A page that did not open, answered with an error, showed nothing or
       // could not be captured is written but not marked done, so the next
@@ -268,7 +262,7 @@ async function main(): Promise<number> {
       markerText,
       setAside
     )
-    writeFileSync(markerPath, `${JSON.stringify(marker, null, 2)}\n`)
+    writeJson(markerPath, marker)
     const missed = pending.length - finished.length - setAside.length
     console.log(
       `[collect] COLLECT_DONE: ${finished.length} collected, ${setAside.length} set aside, ${missed} not collected`

@@ -5,8 +5,9 @@
 // takes the checked list as its args, since a workflow script cannot read
 // files itself.
 
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { join, posix } from "node:path"
+import { readJson } from "./board-files"
 import { SCRATCH_DIR } from "./inventory"
 import { COLLECT_DIR, DONE_FILE, captureFile, pageName } from "./plan"
 
@@ -57,9 +58,9 @@ function listedFiles(cacheDir: string): Set<string> {
   const marker = join(cacheDir, COLLECT_DIR, DONE_FILE)
   if (!existsSync(marker)) return new Set()
   try {
-    const { done } = JSON.parse(readFileSync(marker, "utf8")) as {
+    const { done } = readJson<{
       done?: Array<{ url?: string; width?: number } | null>
-    }
+    }>(marker)
     return new Set(
       (Array.isArray(done) ? done : []).flatMap((t) =>
         typeof t?.url === "string" && typeof t.width === "number"

@@ -9,7 +9,6 @@
 
 import { createHash } from "node:crypto"
 import { dirname, join, resolve } from "node:path"
-import { defined } from "../../../../../src/lib/defined"
 
 export const COLLECT_DIR = "board-prep/collect"
 export const DONE_FILE = "done.json"
@@ -278,77 +277,5 @@ export function recordFile(
   )
 }
 
-export interface CollectArgs {
-  /** The entry cache, resolved (see `entryCache`). */
-  cacheDir: string
-  plan: CollectPlan
-}
-
-/** Thrown for a call the collector cannot run; the CLI exits 2 on it. */
+/** Thrown for a call a command cannot run; the CLI exits 2 on it. */
 export class UsageError extends Error {}
-
-/**
- * `--cache <entry cache> --urls <a,b> [--widths 375,1440]`. Every address must
- * be http(s), every width a positive integer. `repoRoot` is the repository
- * whose entry caches `--cache` may name.
- */
-export function parseCollectArgs(
-  argv: Array<string>,
-  repoRoot: string
-): CollectArgs {
-  const values = new Map<string, string>()
-  for (let i = 0; i < argv.length; i++) {
-    const flag = defined(argv[i], `argument ${i}`)
-    if (!["--cache", "--urls", "--widths"].includes(flag))
-      throw new UsageError(`Unknown argument: ${flag}`)
-    const value = argv.at(i + 1)
-    if (value === undefined || value.startsWith("--"))
-      throw new UsageError(`${flag} requires a value`)
-    values.set(flag, value)
-    i++
-  }
-  const given = values.get("--cache")
-  const urls = values.get("--urls")
-  if (given === undefined || urls === undefined)
-    throw new UsageError("--cache and --urls are required")
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, repoRoot)
-  } catch (error) {
-    throw new UsageError((error as Error).message)
-  }
-  const list = urls
-    .split(",")
-    .map((url) => url.trim())
-    .filter(Boolean)
-  // Without this an empty list reads as "nothing left to collect" and exits 0.
-  if (list.length === 0) throw new UsageError("--urls names no address")
-  for (const url of list) {
-    let protocol = ""
-    try {
-      protocol = new URL(url).protocol
-    } catch {
-      // reported below
-    }
-    if (protocol !== "http:" && protocol !== "https:")
-      throw new UsageError(`--urls: not an http(s) address: ${url}`)
-  }
-  const widthText = values.get("--widths")
-  const widths =
-    widthText === undefined
-      ? [...DEFAULT_WIDTHS]
-      : widthText.split(",").map((w) => Number(w.trim()))
-  if (widths.length === 0 || widths.some((w) => !Number.isInteger(w) || w <= 0))
-    throw new UsageError(
-      `--widths must list positive integers, got ${widthText}`
-    )
-  // Named twice, a width would open every page twice at it, and the marker
-  // would list the same page at the same width twice.
-  const twice = widths.find((w, i) => widths.indexOf(w) !== i)
-  if (twice !== undefined) throw new UsageError(`--widths names ${twice} twice`)
-  try {
-    return { cacheDir, plan: planOf(list, widths) }
-  } catch (error) {
-    throw new UsageError((error as Error).message)
-  }
-}

@@ -20,24 +20,19 @@
 // Exit codes: 0 done or skipped, 3 nothing to write from (sources: no row
 // adopted; check: no layer file, or a block), 2 a bad call, 1 failed.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import { checkLedger, ledgerSources, mergeLedger } from "./board-prep/ledger"
-import { entryCache } from "./board-prep/plan"
+import { readBoardArgs } from "./board-prep/args"
 import {
   ADOPTED_FILE,
   RESEARCH_DIR,
   roundDir,
   roundsIn,
 } from "./board-prep/research"
+import type { AdoptedRow } from "./board-prep/adopt"
 import type { Evidence, WrittenEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -48,15 +43,12 @@ const CHECK = "tokens-check.json"
 const LEDGER = "tokens.json"
 const LAYER_FILE = /^layer-(.+)\.json$/
 
-const write = (path: string, value: unknown) =>
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
-
 function sources(cacheDir: string, dir: string): number {
   const research = join(cacheDir, RESEARCH_DIR)
   const tables = roundsIn(research).flatMap((round) => {
     const path = join(roundDir(research, round), ADOPTED_FILE)
     return existsSync(path)
-      ? [{ round, table: JSON.parse(readFileSync(path, "utf8")) }]
+      ? [{ round, table: readJson<{ adopted: Array<AdoptedRow> }>(path) }]
       : []
   })
   const { evidence, layers } = ledgerSources(tables)
@@ -67,7 +59,7 @@ function sources(cacheDir: string, dir: string): number {
     return 3
   }
   mkdirSync(dir, { recursive: true })
-  write(join(dir, SOURCES), { evidence, layers })
+  writeJson(join(dir, SOURCES), { evidence, layers })
   console.log(
     `[ledger] SOURCES: ${evidence.length} adopted facts from ${tables.length} rounds`
   )
@@ -98,8 +90,7 @@ function check(dir: string): number {
     console.error(`[ledger] NO_SOURCES: run sources first (${sourcesPath})`)
     return 3
   }
-  const evidence = JSON.parse(readFileSync(sourcesPath, "utf8"))
-    .evidence as Array<Evidence>
+  const evidence = readJson<{ evidence: Array<Evidence> }>(sourcesPath).evidence
   const files: Array<{ file: string; entries: Array<WrittenEntry> }> = []
   const unread: Array<string> = []
   for (const name of readdirSync(dir).sort()) {
@@ -125,7 +116,7 @@ function check(dir: string): number {
   }
   const merged = mergeLedger(files)
   const result = checkLedger(merged.entries, evidence)
-  write(join(dir, CHECK), result)
+  writeJson(join(dir, CHECK), result)
   for (const w of result.warns)
     console.log(`[ledger] WARN ${w.key} (${w.rule}): ${w.message}`)
   for (const b of result.blocks)
@@ -136,7 +127,7 @@ function check(dir: string): number {
     )
     return 3
   }
-  write(join(dir, LEDGER), merged)
+  writeJson(join(dir, LEDGER), merged)
   console.log(
     `[ledger] LEDGER_DONE: ${merged.entries.length} entries, ${result.warns.length} warnings`
   )
@@ -144,28 +135,15 @@ function check(dir: string): number {
 }
 
 function main(): number {
-  const [mode, flag, given, ...rest] = process.argv.slice(2)
-  const again = mode === "check" && rest.length === 1 && rest[0] === "--again"
-  if (
-    (mode !== "sources" && mode !== "check") ||
-    flag !== "--cache" ||
-    given === undefined ||
-    (rest.length > 0 && !again)
-  ) {
-    console.error(
-      "[ledger] usage: sources --cache <entry cache> | check --cache <entry cache> [--again]"
-    )
-    return 2
-  }
-  let cacheDir: string
-  try {
-    cacheDir = entryCache(given, REPO_ROOT)
-  } catch (error) {
-    console.error(`[ledger] ${(error as Error).message}`)
-    return 2
-  }
+  const args = readBoardArgs("ledger", REPO_ROOT, {
+    modes: { sources: {}, check: { switches: ["--again"] } },
+    usage:
+      "sources --cache <entry cache> | check --cache <entry cache> [--again]",
+  })
+  if (args === null) return 2
+  const { mode, cacheDir } = args
   const dir = boardPaths(cacheDir).ledgerDir
-  if (existsSync(join(dir, LEDGER)) && !again) {
+  if (existsSync(join(dir, LEDGER)) && !args.has("--again")) {
     console.log(`[ledger] LEDGER_SKIPPED: ${join(dir, LEDGER)} is written`)
     return 0
   }
