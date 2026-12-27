@@ -326,7 +326,7 @@ SOFTWARE.
     }
     .w-wrap-menu span {
       min-width: 0;
-      padding: 0 min(30px, 22%);
+      padding: 0 30px;
       text-align: center;
       font-size: 17px;
       line-height: 50px;
@@ -344,6 +344,7 @@ SOFTWARE.
       .w-wrap-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .w-wrap-menu-3 { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; max-width: 420px; }
+    .w-wrap-menu-3 span { padding-inline: min(30px, 22%); }
 
     .w-submenu {
       display: flex;

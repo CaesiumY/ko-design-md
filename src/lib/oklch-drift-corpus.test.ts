@@ -176,7 +176,7 @@ const ROLE_CHAINS: Partial<Record<string, RoleChainCount>> = {
   baemin: { chained: 2, literal: 0, scoped: 0 },
   banksalad: { chained: 203, literal: 0, scoped: 0 },
   // The 43 literals are its opacity roles, written `rgba(…)`.
-  bezier: { chained: 11, literal: 43, scoped: 0 },
+  bezier: { chained: 15, literal: 43, scoped: 0 },
   codeit: { chained: 13, literal: 3, scoped: 0 },
   // GDS and likelion publish no dark palette; the previews' dark halves give
   // those roles literal dark values of their own.
