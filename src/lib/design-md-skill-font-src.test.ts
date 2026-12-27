@@ -4,6 +4,7 @@ import { OUT_OF_SCALE_FONT_NOTE } from "./draft-validator"
 import {
   DESIGN_MD_STITCH_FORMAT,
   USE_DESIGN_MD_APPLY_GUIDE,
+  markdownSection,
   readRepoFile,
 } from "./skill-asset-paths"
 
@@ -17,18 +18,11 @@ import {
 
 const TOKENS_CSS = "public/preview/_runtime/tokens.css"
 
-// The text under `heading` up to the next heading of the same or a higher level.
-function section(path: string, heading: string): string {
-  const text = readRepoFile(path)
-  const start = text.indexOf(heading)
-  expect(start, `「${heading}」 not found in ${path}`).toBeGreaterThanOrEqual(0)
-  const level = heading.indexOf(" ")
-  const next = new RegExp(`\\n#{1,${level}} `).exec(text.slice(start + 1))
-  return text.slice(start, next ? start + 1 + next.index : undefined)
-}
-
 function webfontSection(): string {
-  return section(DESIGN_MD_STITCH_FORMAT, "### Webfont source URLs")
+  return markdownSection(
+    readRepoFile(DESIGN_MD_STITCH_FORMAT),
+    "### Webfont source URLs"
+  )
 }
 
 function runtimePretendardImport(): string {
@@ -84,7 +78,9 @@ describe("use-design-md apply guide Pretendard addresses", () => {
       "Pretendard Variable",
     ])
     expect(
-      pretendardBuilds(section(USE_DESIGN_MD_APPLY_GUIDE, "### Fonts"))
+      pretendardBuilds(
+        markdownSection(readRepoFile(USE_DESIGN_MD_APPLY_GUIDE), "### Fonts")
+      )
     ).toEqual(rule)
   })
 })

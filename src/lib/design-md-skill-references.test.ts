@@ -1,16 +1,17 @@
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { markdownSection } from "./markdown-section"
 import {
   DESIGN_MD_BOARD_PREP_README,
   DESIGN_MD_REFERENCES_DIR,
   DESIGN_MD_SKILL,
   DESIGN_MD_STAGE_REFERENCES,
   STAGE_REFERENCE_POINTER,
+  markdownSection,
   readAsAgentReads,
   readRepoFile,
   stageReferenceBody,
+  strayReferenceReads,
 } from "./skill-asset-paths"
 
 // The /design-md body keeps the pipeline's shape and hands each stage's detail
@@ -55,6 +56,14 @@ describe("/design-md stage references", () => {
     }
   })
 
+  // Which document the body may send the agent to is not left to a reviewer.
+  it("sends the agent to a reference only through a pointer line to a stage reference", () => {
+    expect(
+      strayReferenceReads(readRepoFile(DESIGN_MD_SKILL)),
+      "these lines have the agent read a reference in the middle of a stage: move the step into that stage's references/stage-*.md, and leave its pointer line in the body"
+    ).toEqual([])
+  })
+
   // A pointer glued under a list item reads as that item's aside.
   it("sets each pointer apart as its own paragraph", () => {
     const lines = readRepoFile(DESIGN_MD_SKILL).split(/\r?\n/)
@@ -95,5 +104,83 @@ describe("/design-md stage references", () => {
     for (const { path } of DESIGN_MD_STAGE_REFERENCES) {
       expect(asRead, path).toContain(stageReferenceBody(path))
     }
+  })
+})
+
+describe("strayReferenceReads", () => {
+  const ref = (name: string) => `.claude/skills/design-md/references/${name}.md`
+  const pointer = `Read \`${ref("stage-4-inputs")}\` now and follow it: it holds Stage 4.`
+
+  it.each([
+    [
+      // The paragraph the body had before its text moved to stage-4-inputs.md.
+      "a paragraph that sends the agent off in its middle",
+      `**Workflow check, before Stage 4a.** Board prep's agents will run through saved workflows (\`.claude/workflows/\`), so check once, right after the cache exists, that this session can run one. Read \`${ref("board-prep-research")}\` now and follow its 「환경 시험」 section: it says when the run stops, and what each result of the check calls for.`,
+    ],
+    [
+      "a pointer line to a document that is no stage reference",
+      `Read \`${ref("board-prep-research")}\` now and follow it.`,
+    ],
+    [
+      "a stage reference outside a pointer line",
+      `First read \`${ref("stage-4-inputs")}\` now.`,
+    ],
+    ["a list step", `3. \`Read\` \`${ref("stitch-format")}\`.`],
+    ["a short path", "Then read `references/stitch-format.md`."],
+    [
+      "a second document in a sentence",
+      `Read \`draft.md\` and \`${ref("rubric-design")}\`.`,
+    ],
+    [
+      "a second document on a pointer line",
+      `${pointer} Then read \`${ref("board-prep-board")}\`.`,
+    ],
+    ...[
+      "e.g. Step 2",
+      "i.e. Step 2",
+      "cf. Step 2",
+      "1 vs. 2",
+      "1, 2, etc.",
+    ].map((aside) => [
+      `a document after "${aside}"`,
+      `Read the section (${aside} ) of \`${ref("board-prep-research")}\`.`,
+    ]),
+    [
+      "the usage terms outside Stage 2",
+      `Read \`${ref("usage-terms")}\` first.`,
+    ],
+  ])("finds %s", (_what, line) => {
+    expect(strayReferenceReads(`## Stage 4 —\n\n${line}\n`)).toEqual([line])
+  })
+
+  it.each([
+    ["a pointer line to a stage reference", pointer],
+    ["a file handed to a subagent", `- \`${ref("rubric-design")}\``],
+    [
+      "a dispatch field",
+      `format_reference_path: \${repo_root}/${ref("stitch-format")}`,
+    ],
+    [
+      "a rule's source",
+      'The one sentence readers meet (rules: `references/stitch-format.md`, "Standard section order").',
+    ],
+    [
+      "a source cited after another file is read",
+      "Read `draft.md`. The rules are in `references/stitch-format.md`.",
+    ],
+    [
+      "a source that opens the next sentence",
+      "Read `draft.md`. `references/stitch-format.md` holds the rules.",
+    ],
+  ])("leaves %s alone", (_what, line) => {
+    expect(strayReferenceReads(`## Stage 4 —\n\n${line}\n`)).toEqual([])
+  })
+
+  it("leaves Stage 2 to read the usage terms", () => {
+    expect(
+      strayReferenceReads(
+        `## Stage 2 —\n\nWhen asked, read \`${ref("usage-terms")}\` first.`
+      )
+    ).toEqual([])
   })
 })
