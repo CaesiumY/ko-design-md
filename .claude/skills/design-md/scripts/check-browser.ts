@@ -1,7 +1,7 @@
-// Board prep: is a browser installed? The onboarding skill runs this
-// once before it starts the docs-site crawl and the screen collection, so a
-// machine without Chromium starts neither. The crawler would otherwise
-// install one by itself (~150MB) in the middle of a long run.
+// Is a browser installed? The onboarding skill runs this at its start, before
+// it asks the user anything, and again right before the docs-site crawl and the
+// screen collection, so a machine without Chromium starts neither. The crawler
+// would otherwise install one by itself (~150MB) in the middle of a long run.
 //
 // Usage: tsx check-browser.ts
 //

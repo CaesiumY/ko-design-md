@@ -101,6 +101,9 @@ export const THIN_PREVIEW_ADVICE: ReadonlyArray<string> = Object.freeze([
 const keyOf = (t: Pick<SlugTotals, "slug" | "theme" | "kind">): string =>
   `${t.slug}|${t.theme}|${t.kind}`
 
+/** A `keyOf` key as the reports print it, in the table's own spacing. */
+const nameOf = (key: string): string => key.split("|").join(" | ")
+
 /**
  * The counts a text row must reproduce exactly, in both directions.
  *
@@ -278,7 +281,7 @@ export function renderBaselineFailure(
       ""
     )
     for (const [key, diffs] of groupBy(c.blocking, keyOf)) {
-      out.push(`  ${key.split("|").join(" | ")}`)
+      out.push(`  ${nameOf(key)}`)
       for (const d of diffs) out.push(movement(d))
       const was = recordedBy.get(key)
       const now = measuredBy.get(key)
@@ -324,9 +327,7 @@ export function renderBaselineFailure(
       ""
     )
     for (const m of c.thin) {
-      out.push(
-        `    ${m.slug} | ${m.theme} | ${m.kind} — elements ${m.elements}`
-      )
+      out.push(`    ${nameOf(keyOf(m))} — elements ${m.elements}`)
     }
     out.push("")
   }
@@ -335,7 +336,7 @@ export function renderBaselineFailure(
     out.push("warn — reported, not blocking:")
     for (const [key, diffs] of groupBy(c.warnings, keyOf)) {
       out.push(
-        `  ${key.split("|").join(" | ")} — ${diffs.map((d) => `${d.field} ${d.recorded} → ${d.measured}`).join(", ")}`
+        `  ${nameOf(key)} — ${diffs.map((d) => `${d.field} ${d.recorded} → ${d.measured}`).join(", ")}`
       )
       const now = measuredBy.get(key)
       if (now !== undefined) out.push(`    now: ${lineFor(now)}`)
@@ -479,6 +480,9 @@ export function baselineArgConflicts(args: BaselineRunArgs): Array<string> {
   return out
 }
 
+const LOCAL_NUMBERS =
+  "Local numbers, for reference: CI's are the ones the table holds, and another font can change them."
+
 /**
  * One slug's recorded rows beside what this run measured, for a reader about to
  * push a preview change. For reading only, so it returns lines and no verdict.
@@ -491,13 +495,16 @@ export function renderBesideBaseline(
   const { slug } = args
   const mismatches = conditionMismatches(args)
   if (mismatches.length > 0) {
-    return mismatches.map(
-      (reason) => `Not compared with the recorded baseline: ${reason}`
-    )
+    return [
+      ...mismatches.map(
+        (reason) => `Not compared with the recorded baseline: ${reason}`
+      ),
+      LOCAL_NUMBERS,
+    ]
   }
   const recorded = baseline.filter((b) => b.slug === slug)
   if (recorded.length === 0) {
-    return [`The recorded baseline has no row for ${slug}.`]
+    return [`The recorded baseline has no row for ${slug}.`, LOCAL_NUMBERS]
   }
   const c = compareToBaseline(measured, recorded)
   const moved = new Map(
@@ -507,11 +514,9 @@ export function renderBesideBaseline(
     const d = moved.get(`${keyOf(b)}|${field}`)
     return d === undefined ? String(b[field]) : `${d.recorded} → ${d.measured}`
   })
-  const nameOf = (t: Pick<SlugTotals, "slug" | "theme" | "kind">): string =>
-    keyOf(t).split("|").join(" | ")
   const unpaired = [
-    ...c.missing.map((m) => `  not measured in this run: ${nameOf(m)}`),
-    ...c.unrecorded.map((m) => `  not in the baseline: ${nameOf(m)}`),
+    ...c.missing.map((m) => `  not measured in this run: ${nameOf(keyOf(m))}`),
+    ...c.unrecorded.map((m) => `  not in the baseline: ${nameOf(keyOf(m))}`),
   ]
   const same = moved.size === 0 && unpaired.length === 0
   return [
@@ -521,7 +526,7 @@ export function renderBesideBaseline(
     "",
     ...unpaired,
     ...(same ? ["Every count matches the recorded baseline."] : []),
-    "Local numbers, for reference: CI's are the ones the table holds, and another font can change them.",
+    LOCAL_NUMBERS,
   ]
 }
 

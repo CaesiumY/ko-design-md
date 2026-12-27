@@ -455,6 +455,14 @@ describe("renderBesideBaseline", () => {
     expect(got).toMatch(/font/i)
   })
 
+  it.each([
+    ["a slug the baseline lacks", { slug: "new-brand" }],
+    ["a run measured another way", { online: true }],
+  ])("says so for %s too", (_, over) => {
+    const got = renderBesideBaseline({ ...conditions, ...over }, [], recorded)
+    expect(got.at(-1)).toMatch(/^Local numbers/)
+  })
+
   it("says the baseline has no row for a slug it does not record", () => {
     const got = renderBesideBaseline(
       { ...conditions, slug: "new-brand" },
