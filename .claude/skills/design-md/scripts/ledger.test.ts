@@ -11,8 +11,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
   DESIGN_MD_BOARD_PREP_KB_ADOPTED,
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
-  DESIGN_MD_VALUE_LEDGER_SCRIPT,
-  DESIGN_MD_VALUE_LEDGER_TEST_CACHE,
+  DESIGN_MD_LEDGER_SCRIPT,
+  DESIGN_MD_LEDGER_TEST_CACHE,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 
@@ -22,14 +22,14 @@ import {
 // and writes the ledger last, so a call after it skips the step.
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_VALUE_LEDGER_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_LEDGER_TEST_CACHE)
 const research = join(cache, "board-prep/research")
 const ledger = join(cache, "board-prep/ledger")
 
 const run = (...args: Array<string>) => {
   const r = spawnSync(
     process.execPath,
-    ["--import", "tsx", DESIGN_MD_VALUE_LEDGER_SCRIPT, ...args],
+    ["--import", "tsx", DESIGN_MD_LEDGER_SCRIPT, ...args],
     { encoding: "utf8", timeout: CLI_TIMEOUT }
   )
   return { status: r.status, out: `${r.stdout}${r.stderr}` }

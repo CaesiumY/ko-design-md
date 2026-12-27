@@ -4,7 +4,7 @@
 // checks every entry against that evidence (`board-prep/ledger.ts`), and
 // writes the ledger only when nothing blocks.
 //
-// Usage: tsx value-ledger.ts sources|check --cache <repo>/.claude/cache/design-md/{slug} [--again]
+// Usage: tsx ledger.ts sources|check --cache <repo>/.claude/cache/design-md/{slug} [--again]
 //
 // `check --again` merges and checks the layer files though the ledger is
 // written, for the board revision's ledger fix; a block keeps the old ledger.

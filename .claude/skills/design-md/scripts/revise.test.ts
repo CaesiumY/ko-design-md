@@ -11,8 +11,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
-  DESIGN_MD_REVISE_BOARD_SCRIPT,
-  DESIGN_MD_REVISE_BOARD_TEST_CACHE,
+  DESIGN_MD_REVISE_SCRIPT,
+  DESIGN_MD_REVISE_TEST_CACHE,
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 import { listedParts } from "./board-prep/review"
@@ -22,7 +22,7 @@ import type { PartName } from "./board-prep/review"
 // built board of two artboards and a review round with a misread finding.
 
 const CLI_TIMEOUT = 60_000
-const cache = join(process.cwd(), DESIGN_MD_REVISE_BOARD_TEST_CACHE)
+const cache = join(process.cwd(), DESIGN_MD_REVISE_TEST_CACHE)
 const at = (rel: string) => join(cache, "board-prep", rel)
 const review = (rel: string) => at(`board-review/${rel}`)
 const json = (file: string) => JSON.parse(readFileSync(file, "utf8"))
@@ -40,7 +40,7 @@ const runScript = (script: string, ...args: Array<string>) => {
   return { status: r.status, out: `${r.stdout}${r.stderr}` }
 }
 const run = (...args: Array<string>) =>
-  runScript(DESIGN_MD_REVISE_BOARD_SCRIPT, ...args)
+  runScript(DESIGN_MD_REVISE_SCRIPT, ...args)
 
 const finding = (id: string, board: string, where: string, more = {}) => ({
   id,
@@ -104,7 +104,7 @@ beforeEach(() => {
 
 afterAll(() => rmSync(cache, { recursive: true, force: true }))
 
-describe("revise-board", { timeout: CLI_TIMEOUT * 4 }, () => {
+describe("revise.ts", { timeout: CLI_TIMEOUT * 4 }, () => {
   it("checks, fixes the values, picks the boards and ends the round", () => {
     expect(run("next").out).toContain("NEXT check 1")
     const checked = run("check", "--round", "1")

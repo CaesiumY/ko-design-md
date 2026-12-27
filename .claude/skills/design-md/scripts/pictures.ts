@@ -4,10 +4,10 @@
 // one table row after each upload, so a run cut short uploads only the rest.
 //
 // Usage:
-//   tsx board-pictures.ts next --cache <repo>/.claude/cache/design-md/{slug}
-//   tsx board-pictures.ts canvas --cache <same> --url <canvas address>
-//   tsx board-pictures.ts replace --cache <same> --url <new canvas address>
-//   tsx board-pictures.ts add --cache <same> --file <picture> --address </_blob/id>
+//   tsx pictures.ts next --cache <repo>/.claude/cache/design-md/{slug}
+//   tsx pictures.ts canvas --cache <same> --url <canvas address>
+//   tsx pictures.ts replace --cache <same> --url <new canvas address>
+//   tsx pictures.ts add --cache <same> --file <picture> --address </_blob/id>
 //
 // Exit codes:
 //   0  next: the canvas is made and every picture is in the table;

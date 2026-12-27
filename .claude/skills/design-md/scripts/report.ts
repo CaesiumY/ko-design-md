@@ -3,7 +3,7 @@
 // command adds the checks a script can make (`board-prep/report.ts`) and keeps
 // the report only when nothing blocks.
 //
-// Usage: tsx research-report.ts check --cache <repo>/.claude/cache/design-md/{slug}
+// Usage: tsx report.ts check --cache <repo>/.claude/cache/design-md/{slug}
 //
 // Files, under `{cache}/board-prep/`:
 //   ledger/sources.json       the adopted facts, from `pnpm board-prep:ledger sources`

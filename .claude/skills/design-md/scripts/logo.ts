@@ -4,9 +4,9 @@
 // screen that has no decision table (a board the user brought).
 //
 // Usage:
-//   tsx logo-candidates.ts defer --cache <repo>/.claude/cache/design-md/{slug}
-//   tsx logo-candidates.ts list --cache <same>
-//   tsx logo-candidates.ts pick --cache <same> --file board-prep/logo/<name>
+//   tsx logo.ts defer --cache <repo>/.claude/cache/design-md/{slug}
+//   tsx logo.ts list --cache <same>
+//   tsx logo.ts pick --cache <same> --file board-prep/logo/<name>
 //
 // Exit codes: 0 done (defer: marked; list: candidates printed; pick: the
 // file is a candidate), 3 no candidate was collected (stop the run, cache

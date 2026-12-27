@@ -41,10 +41,9 @@ import { stageSection } from "./stage-refs"
 import {
   BOARD_PREP_BRIEF_WORKFLOW,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
-  DESIGN_MD_APPROVE_BOARD_SCRIPT,
+  DESIGN_MD_APPROVE_SCRIPT,
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
-  DESIGN_MD_BOARD_PICTURES_SCRIPT,
   DESIGN_MD_BOARD_PREP_BOARD,
   DESIGN_MD_BOARD_PREP_BOARD_FILES_SOURCE,
   DESIGN_MD_BOARD_PREP_PLAN_SOURCE,
@@ -53,24 +52,26 @@ import {
   DESIGN_MD_CHECK_BROWSER_SCRIPT,
   DESIGN_MD_COLLECT_SCREENS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
-  DESIGN_MD_COPY_BOARD_SCRIPT,
+  DESIGN_MD_COPY_SCRIPT,
+  DESIGN_MD_DIGEST_SCRIPT,
   DESIGN_MD_ENV_CHECK_SCRIPT,
+  DESIGN_MD_LEDGER_SCRIPT,
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
-  DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
+  DESIGN_MD_LOGO_SCRIPT,
+  DESIGN_MD_PICTURES_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
-  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
-  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
+  DESIGN_MD_REPORT_SCRIPT,
   DESIGN_MD_RESEARCH_SCRIPT,
   DESIGN_MD_REVIEWER_AGENT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
-  DESIGN_MD_REVISE_BOARD_SCRIPT,
+  DESIGN_MD_REVISE_SCRIPT,
   DESIGN_MD_SKILL,
+  DESIGN_MD_SKILL_DIR,
   DESIGN_MD_SOURCE_CHECK_SCRIPT,
   DESIGN_MD_STAGE_6_SOURCE_CHECK,
   DESIGN_MD_USAGE_TERMS,
   DESIGN_MD_USAGE_TERMS_SCRIPT,
-  DESIGN_MD_VALUE_LEDGER_SCRIPT,
   PREVIEW_HTML_AUTHOR_AGENT,
   PREVIEW_HTML_REVIEWER_AGENT,
   PREVIEW_RULES,
@@ -105,20 +106,20 @@ const BOARD_PREP_SCRIPTS = [
   DESIGN_MD_LIST_CACHE_FILES_SCRIPT,
   DESIGN_MD_RENDER_BOARD_SCRIPT,
   DESIGN_MD_PLACE_CANVAS_SCRIPT,
-  DESIGN_MD_VALUE_LEDGER_SCRIPT,
+  DESIGN_MD_LEDGER_SCRIPT,
   DESIGN_MD_RESEARCH_SCRIPT,
-  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
+  DESIGN_MD_DIGEST_SCRIPT,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
-  DESIGN_MD_RESEARCH_REPORT_SCRIPT,
+  DESIGN_MD_REPORT_SCRIPT,
   DESIGN_MD_BOARD_LIST_SCRIPT,
-  DESIGN_MD_BOARD_PICTURES_SCRIPT,
+  DESIGN_MD_PICTURES_SCRIPT,
   DESIGN_MD_CHECK_BOARDS_SCRIPT,
   DESIGN_MD_COMPARE_IMPORTED_SCRIPT,
-  DESIGN_MD_APPROVE_BOARD_SCRIPT,
-  DESIGN_MD_COPY_BOARD_SCRIPT,
-  DESIGN_MD_LOGO_CANDIDATES_SCRIPT,
+  DESIGN_MD_APPROVE_SCRIPT,
+  DESIGN_MD_COPY_SCRIPT,
+  DESIGN_MD_LOGO_SCRIPT,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
-  DESIGN_MD_REVISE_BOARD_SCRIPT,
+  DESIGN_MD_REVISE_SCRIPT,
   DESIGN_MD_SOURCE_CHECK_SCRIPT,
 ]
 
@@ -211,6 +212,26 @@ describe("/design-md board prep wiring", () => {
     const stage5 = markdownSection(body, "## Stage 5 —")
     for (const file of [CHECK_FILE, RETURN_FILE])
       expect(stage5, file).toContain(`/{slug}/${file}"`)
+  })
+
+  // The exceptions have no single core module to match, but for `usage-terms`,
+  // which has the name of the core module it shares with the collector.
+  it("names each command's script after the command", () => {
+    const namedOtherwise: Record<string, string> = {
+      terms: "usage-terms",
+      collect: "collect-screens",
+      "list-files": "list-cache-files",
+      render: "render-board",
+    }
+    const commands = Object.entries(pkgScripts()).flatMap(([name, run]) => {
+      const command = /^board-prep:(.+)$/.exec(name)?.[1]
+      return command === undefined ? [] : [{ command, run }]
+    })
+    expect(commands).not.toEqual([])
+    for (const { command, run } of commands)
+      expect(run, command).toBe(
+        `tsx ${DESIGN_MD_SKILL_DIR}/scripts/${namedOtherwise[command] ?? command}.ts`
+      )
   })
 
   it("points 4b2 at both board prep references", () => {
@@ -331,8 +352,8 @@ describe("/design-md board prep wiring", () => {
     [DESIGN_MD_USAGE_TERMS_SCRIPT, "## 확인과 질문", DESIGN_MD_USAGE_TERMS],
     [DESIGN_MD_ENV_CHECK_SCRIPT, "## 환경 시험"],
     [DESIGN_MD_RESEARCH_SCRIPT, "## 깊은 조사"],
-    [DESIGN_MD_VALUE_LEDGER_SCRIPT, "## 값 정본"],
-    [DESIGN_MD_RESEARCH_REPORT_SCRIPT, "## 조사 리포트"],
+    [DESIGN_MD_LEDGER_SCRIPT, "## 값 정본"],
+    [DESIGN_MD_REPORT_SCRIPT, "## 조사 리포트"],
     [DESIGN_MD_AFTER_RESEARCH_SCRIPT, "## 조사 뒤 확인"],
     [DESIGN_MD_COMPARE_IMPORTED_SCRIPT, "## 가져온 보드와 값 정본의 차이"],
     [
@@ -489,7 +510,7 @@ describe("/design-md board prep board reference", () => {
       ["## 보드를 로컬에서 그려 재기", DESIGN_MD_RENDER_BOARD_SCRIPT],
       ["## 장 목록 검사", DESIGN_MD_BOARD_LIST_SCRIPT],
       ["## 아트보드 형식 검사", DESIGN_MD_CHECK_BOARDS_SCRIPT],
-      ["## 그림 올리기", DESIGN_MD_BOARD_PICTURES_SCRIPT],
+      ["## 그림 올리기", DESIGN_MD_PICTURES_SCRIPT],
     ] as const) {
       const stated = [
         ...markdownSection(doc, heading).matchAll(/^- \*\*(\d)\*\* —/gm),
@@ -516,8 +537,8 @@ describe("/design-md board prep board reference", () => {
   // These two scripts declare their codes in an "Exit codes:" sentence, as
   // the research-side scripts do; the board reference states them.
   it.each([
-    ["## 보드 승인", DESIGN_MD_APPROVE_BOARD_SCRIPT],
-    ["## 읽기용 사본", DESIGN_MD_COPY_BOARD_SCRIPT],
+    ["## 보드 승인", DESIGN_MD_APPROVE_SCRIPT],
+    ["## 읽기용 사본", DESIGN_MD_COPY_SCRIPT],
   ])("states the exit codes under %s as %s declares them", (heading, path) => {
     const script = readRepoFile(path)
     const header =

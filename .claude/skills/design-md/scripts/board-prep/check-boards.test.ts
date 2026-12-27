@@ -3,7 +3,7 @@ import {
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
   readRepoFile,
 } from "../../../../../src/lib/skill-asset-paths"
-import { checkArtboardFormat } from "./board-format"
+import { checkArtboardFormat } from "./check-boards"
 
 // The format check an artboard's author runs before the render: what the
 // artboard format forbids and a static read of the file can see, above all

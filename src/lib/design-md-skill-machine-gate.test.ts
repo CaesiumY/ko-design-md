@@ -38,8 +38,8 @@ import {
   DESIGN_MD_AGENT_PATHS,
   DESIGN_MD_AUTHOR_AGENT,
   DESIGN_MD_BOARD_PREP_RESEARCH,
+  DESIGN_MD_DIGEST_SCRIPT,
   DESIGN_MD_OKLCH_TABLE_SCRIPT,
-  DESIGN_MD_RESEARCH_DIGEST_SCRIPT,
   DESIGN_MD_REVIEWER_AGENT,
   DESIGN_MD_RUBRIC_DESIGN,
   DESIGN_MD_RUBRIC_PREVIEW,
@@ -882,7 +882,7 @@ describe("/design-md machine gates", () => {
       "the research reference running the digest on the entry cache"
     )
     expect(pkg.scripts[captured(command, 1)]).toBe(
-      `tsx ${DESIGN_MD_RESEARCH_DIGEST_SCRIPT}`
+      `tsx ${DESIGN_MD_DIGEST_SCRIPT}`
     )
 
     const dispatch = stage5BeforeTable()

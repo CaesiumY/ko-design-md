@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { DESIGN_MD_BOARD_PREP_SAMPLE_BOARD } from "../../../../../src/lib/skill-asset-paths"
-import { boardReading } from "./board-reading"
+import { boardReading } from "./copy"
 
 const board = (markup: string, logic = "return {};", props = "{}") => `
 <!doctype html><html lang="ko"><head><script src="./support.js"></script></head>

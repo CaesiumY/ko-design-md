@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { diffSection, importedDiff, importedValues } from "./imported-diff"
+import { diffSection, importedDiff, importedValues } from "./compare-imported"
 
 // What an imported bundle or board says against the value ledger: the three
 // kinds of difference the approval shows, and nothing when they agree.
