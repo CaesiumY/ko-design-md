@@ -347,7 +347,7 @@ dur-slow: 320                                  # sheet, dialog
 
 ## Components
 
-> **값 정정(2026-12-27).** `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter와 `result`의 일러스트는 이 문서가 정한 것이다. `result`의 실패 화면과 나머지 컴포넌트는 이번에 맞대지 않았다.
+> **값 정정(2026-12-27).** `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter는 배포 코드의 `NumberKeypad`에 없고, `result`의 일러스트는 송금 완료 화면에 없다. `result`의 실패 화면과 나머지 컴포넌트는 이번에 맞대지 않았다.
 
 본 섹션은 핸드오프 번들 Figma 라이브러리의 **41개 컴포넌트 페이지**를 functional kind 별로 분해한다. 정확한 token 값(`{spacing.*}`, `{rounded.*}`, `{colors.*}`)이 모두 surface되어 있으므로 prose 본문에서 `{group.name}` 토큰 참조로 호출한다.
 
@@ -387,7 +387,7 @@ pressed state는 `{colors.press-overlay}` (검정 26%)를 fill 위에 얹는 방
 
 ### bottom-cta
 
-화면 최하단 고정 56pt 버튼. 좌우 16px padding, 24~32px의 `white → transparent` 보호 그라디언트가 위쪽에 적용되어 스크롤되는 콘텐츠와 시각적으로 충돌하지 않도록 한다. `env(safe-area-inset-*)`로 safe area를 자동 인식한다. 좌우 16px과 그라디언트 24~32px은 이 문서의 값이고, TDS 코드는 좌우와 아래 여백이 20px, 그라디언트 높이가 36px이다 [src:17]. 화면 키보드가 올라온 동안에는 좌우와 아래 여백, 라운드가 0이 되어 가로를 꽉 채운다 [src:17].
+화면 최하단 고정 56pt 버튼. 좌우 16px padding, 24~32px의 `white → transparent` 보호 그라디언트가 위쪽에 적용되어 스크롤되는 콘텐츠와 시각적으로 충돌하지 않도록 한다. `env(safe-area-inset-*)`로 safe area를 자동 인식한다. 이 여백과 그라디언트 높이는 TDS 배포 코드와 다르다. 배포 코드는 좌우와 아래 여백이 20px, 그라디언트 높이가 36px이다 [src:17]. 화면 키보드가 올라온 동안에는 좌우와 아래 여백, 라운드가 0이 되어 가로를 꽉 채운다 [src:17].
 
 ```tsx
 <BottomCTA onClick={handleNext}>다음</BottomCTA>
@@ -461,7 +461,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 왼쪽 아래 칸은 기본이 빈칸이다 [src:17][src:18]. 토스 앱의 금액 입력 화면은 이 칸에 `00`을 두고, 키패드를 화면 맨 아래에, `{component.bottom-cta}`를 그 바로 위에 가로로 꽉 채워 붙인다 [src:21].
 
-backdrop-filter blur는 iOS 네이티브 시트가 카메라/키패드 위에 떴을 때만 적용된다. 이 줄은 TDS가 아니라 이 문서가 정한 것이다.
+backdrop-filter blur는 iOS 네이티브 시트가 카메라/키패드 위에 떴을 때만 적용된다. TDS 배포 코드의 `NumberKeypad`에는 이 효과가 없다 [src:17].
 
 ### loading
 
@@ -536,7 +536,7 @@ bottom-info는 `{component.bottom-cta}` 위에 얹히는 보조 안내 — `{col
 
 ### result · text-button · icon-button · tab · navigation
 
-result는 성공/실패 종료 화면 — 중앙 정렬된 원형 아이콘(성공은 success 색인 `{colors.green-500}`이 아니라 브랜드 색 `{colors.blue-500}` 원 + 라이트에서 흰 체크, 토스 송금 완료 화면 기준 [src:20]) + 타이틀 + 보조 카피 + yellow-faced 일러스트 anchor로 구성된다. 일러스트는 그 완료 화면에 없고 이 문서가 정한 것이다. text-button은 `{component.button-ghost}`에 가까운 보더 없는 텍스트 액션이며, icon-button은 40px 정사각 hit-area 안에 24px 아이콘만 둔 컨트롤이다. tab은 하단 2.5px `{colors.blue-500}` 언더라인으로 활성 상태를 표시하는 인라인 탭(floating `{component.tab-bar}`와 구분된다). navigation(앱인토스)은 화면 상단에 고정되는 앱인토스 전용 내비게이션 바다 [src:6]. 미니앱이 토스 셸 안에서 실행 중임을 알리는 상단 inset 바로, 호스트 표기에 토스 심볼을 작게 동반한다.
+result는 성공/실패 종료 화면 — 중앙 정렬된 원형 아이콘(성공은 success 색인 `{colors.green-500}`이 아니라 브랜드 색 `{colors.blue-500}` 원 + 라이트에서 흰 체크, 토스 송금 완료 화면 기준 [src:20]) + 타이틀 + 보조 카피 + yellow-faced 일러스트 anchor로 구성된다. 그 완료 화면에는 일러스트가 없다. text-button은 `{component.button-ghost}`에 가까운 보더 없는 텍스트 액션이며, icon-button은 40px 정사각 hit-area 안에 24px 아이콘만 둔 컨트롤이다. tab은 하단 2.5px `{colors.blue-500}` 언더라인으로 활성 상태를 표시하는 인라인 탭(floating `{component.tab-bar}`와 구분된다). navigation(앱인토스)은 화면 상단에 고정되는 앱인토스 전용 내비게이션 바다 [src:6]. 미니앱이 토스 셸 안에서 실행 중임을 알리는 상단 inset 바로, 호스트 표기에 토스 심볼을 작게 동반한다.
 
 ### Full component coverage (41 Figma pages)
 
