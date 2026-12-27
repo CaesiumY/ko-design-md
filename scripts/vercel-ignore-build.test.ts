@@ -69,6 +69,9 @@ describe("isSkippable", () => {
   })
 })
 
+const NOT_IN_HISTORY =
+  "앞선 배포가 받아 온 이력에 없다(rebase 했거나 커밋이 많다)"
+
 describe("decide", () => {
   let dir: string
   let origin: string
@@ -117,7 +120,6 @@ describe("decide", () => {
     origin = join(dir, "origin")
     mkdirSync(origin)
     git(origin, "init", "-q", "-b", "main")
-    git(origin, "config", "uploadpack.allowAnySHA1InWant", "true")
     repoUrl = pathToFileURL(origin).href
     // 부모가 없는 커밋은 다른 갈래를 보기 전에 빌드로 끝난다.
     commit({ "README.md": "1" })
@@ -147,15 +149,48 @@ describe("decide", () => {
     expect(run(origin, base).build).toBe(true)
   })
 
-  it("rebase 로 이력에서 사라진 배포와도 파일로 비교한다", () => {
+  it("문서만 바뀐 main 을 합치면 건너뛴다", () => {
+    commit({ "src/a.ts": "1" })
+    git(origin, "switch", "-q", "-c", "work")
+    const base = commit({ "src/a.ts": "2" })
+    git(origin, "switch", "-q", "main")
+    commit({ "docs/a.md": "1" })
+    git(origin, "switch", "-q", "work")
+    git(origin, "merge", "-q", "--no-ff", "-m", "m", "main")
+    expect(run(origin, base).build).toBe(false)
+  })
+
+  it("합치기가 배포된 사이트 변경을 버리면 빌드한다", () => {
+    commit({ "src/a.ts": "1" })
+    git(origin, "switch", "-q", "-c", "work")
+    commit({ "docs/a.md": "1" })
+    git(origin, "switch", "-q", "main")
+    const base = commit({ "src/a.ts": "2" })
+    git(origin, "switch", "-q", "work")
+    git(origin, "merge", "-q", "-s", "ours", "-m", "m", "main")
+    commit({ "docs/a.md": "2" })
+    expect(run(origin, base).build).toBe(true)
+  })
+
+  it("합치기가 빌드되는 중일 수 있는 사이트 변경을 버려도 빌드한다", () => {
+    const base = commit({ "src/a.ts": "1" })
+    git(origin, "switch", "-q", "-c", "work")
+    commit({ "docs/a.md": "1" })
+    git(origin, "switch", "-q", "main")
+    commit({ "src/a.ts": "2" })
+    git(origin, "switch", "-q", "work")
+    git(origin, "merge", "-q", "-s", "ours", "-m", "m", "main")
+    commit({ "docs/a.md": "2" })
+    expect(run(origin, base).build).toBe(true)
+  })
+
+  it("rebase 로 앞선 배포가 이력에서 사라졌으면 빌드한다", () => {
     commit({ "src/a.ts": "1" })
     git(origin, "switch", "-q", "-c", "work")
     const old = commit({ "docs/a.md": "1" })
     git(origin, "reset", "-q", "--hard", "main")
     commit({ "docs/a.md": "2" })
-    expect(run(origin, old).build).toBe(false)
-    commit({ "src/a.ts": "2" })
-    expect(run(origin, old).build).toBe(true)
+    expect(run(origin, old)).toEqual({ build: true, reason: NOT_IN_HISTORY })
   })
 
   it("사이트 파일을 무관한 폴더로 옮기면 빌드한다", () => {
@@ -173,22 +208,32 @@ describe("decide", () => {
     expect(run(origin, base).build).toBe(true)
   })
 
-  it("얕은 복제에 기준 커밋이 없으면 받아서 비교한다", () => {
+  it("얕은 복제의 이력 안에 있는 앞선 배포와 비교한다", () => {
     const base = commit({ "src/a.ts": "1" })
     commit({ "docs/a.md": "1" })
     commit({ "docs/a.md": "2" })
-    const clone = shallowClone()
-    expect(() => git(clone, "cat-file", "-e", base)).toThrow()
-    expect(run(clone, base).build).toBe(false)
+    expect(run(shallowClone("main", 3), base).build).toBe(false)
   })
 
-  it("기준 커밋을 받지 못하면 빌드한다", () => {
+  it("얕은 복제에 앞선 배포가 없으면 빌드한다", () => {
+    const base = commit({ "src/a.ts": "1" })
     commit({ "docs/a.md": "1" })
-    const missing = "0123456789".repeat(4)
-    const result = run(origin, missing)
+    commit({ "docs/a.md": "2" })
+    expect(run(shallowClone("main", 2), base)).toEqual({
+      build: true,
+      reason: NOT_IN_HISTORY,
+    })
+  })
+
+  it("main 을 받지 못하면 빌드한다", () => {
+    commit({ "docs/a.md": "1" })
+    const result = decide({
+      env: { VERCEL_GIT_PREVIOUS_SHA: "", VERCEL_ENV: "preview" },
+      cwd: origin,
+      repoUrl: pathToFileURL(join(dir, "missing")).href,
+    })
     expect(result.build).toBe(true)
     expect(result.reason).toMatch(/판정하지 못했다: Command failed: git fetch/)
-    expect(result.reason).toContain(missing)
   })
 
   it("이미 배포한 커밋을 다시 배포하면 빌드한다", () => {
@@ -220,14 +265,26 @@ describe("decide", () => {
     expect(result.reason).toContain("HEAD^1")
   })
 
-  it("앞선 배포와 파일이 같아지게 되돌린 커밋은 빌드한다", () => {
+  it("배포 뒤에 사이트 변경을 되돌리고 문서를 고친 커밋은 빌드한다", () => {
+    const base = commit({ "src/a.ts": "1" })
+    commit({ "src/a.ts": "2" })
+    commit({ "src/a.ts": "1", "docs/a.md": "1" })
+    expect(run(origin, base).build).toBe(true)
+  })
+
+  it("되돌린 커밋 뒤에 문서 커밋을 함께 올려도 빌드한다", () => {
     const base = commit({ "src/a.ts": "1" })
     commit({ "src/a.ts": "2" })
     commit({ "src/a.ts": "1" })
-    expect(run(origin, base)).toEqual({
-      build: true,
-      reason: "앞선 배포와 파일이 같다",
-    })
+    commit({ "docs/a.md": "1" })
+    expect(run(origin, base).build).toBe(true)
+  })
+
+  it("문서만 고쳤다가 되돌리면 건너뛴다", () => {
+    const base = commit({ "docs/a.md": "1" })
+    commit({ "docs/a.md": "2" })
+    commit({ "docs/a.md": "1" })
+    expect(run(origin, base).build).toBe(false)
   })
 
   it.each(["--output=x", "abc", "main"])(
@@ -261,6 +318,14 @@ describe("decide", () => {
       git(origin, "switch", "-q", "-c", "work")
       commit({ "docs/a.md": "1" })
       expect(run(shallowClone("work"), "", "preview").build).toBe(false)
+    })
+
+    it("미리보기의 마지막 커밋이 사이트 변경을 되돌리면 빌드한다", () => {
+      commit({ "src/a.ts": "1" })
+      git(origin, "switch", "-q", "-c", "work")
+      commit({ "src/a.ts": "2" })
+      commit({ "src/a.ts": "1", "docs/a.md": "1" })
+      expect(run(shallowClone("work"), "", "preview").build).toBe(true)
     })
 
     it("미리보기는 main 과 사이트 파일이 다르면 빌드한다", () => {

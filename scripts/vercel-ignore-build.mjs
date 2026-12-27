@@ -73,70 +73,65 @@ export function decide({ env, cwd = process.cwd(), repoUrl = REPO_URL }) {
       stdio: ["ignore", "pipe", "pipe"],
       timeout: FETCH_TIMEOUT_MS,
     })
-  /** @param {string} ref */
-  const fetchCommit = (ref) => {
-    git("fetch", "--quiet", "--no-tags", "--depth=1", repoUrl, ref)
-    return git("rev-parse", "--verify", "FETCH_HEAD^{commit}").trim()
-  }
+  /** @param {Array<string>} args */
+  const paths = (...args) =>
+    git(...args, "-z", "--no-renames", "--name-only")
+      .split("\0")
+      .filter(Boolean)
 
   try {
     const head = git("rev-parse", "--verify", "HEAD^{commit}").trim()
-    // 빈 커밋은 일부러 다시 배포하려고 올리는 일이 많다. 앞에 건너뛴 커밋이 있으면 앞선 배포와는
-    // 파일이 다르므로 부모와 비교한다.
-    /** @param {string} rev */
-    const treeOf = (rev) => git("rev-parse", "--verify", `${rev}^{tree}`)
-    if (treeOf("HEAD") === treeOf("HEAD^1")) {
+    const lastCommit = paths("diff-tree", "-r", "HEAD^1", "HEAD")
+    if (lastCommit.length === 0) {
+      // 빈 커밋은 일부러 다시 배포하려고 올리는 일이 많다.
       return { build: true, reason: "마지막 커밋이 빈 커밋이다" }
     }
 
-    // 이 브랜치에서 마지막으로 성공한 배포. 건너뛴 배포는 이 값을 옮기지 않으므로 그 사이의
-    // 커밋이 모두 비교에 든다. 다만 앞 배포가 빌드되는 중이면 아직 그 앞의 배포를 가리킨다. 그 사이에
-    // 사이트 변경을 되돌리며 무관한 파일을 함께 고친 커밋은 건너뛰어, 되돌리기 전 내용이 남는다.
+    // 이 브랜치에서 마지막으로 성공한 배포. 건너뛴 배포는 이 값을 옮기지 않는다.
     const previous = env.VERCEL_GIT_PREVIOUS_SHA ?? ""
 
-    let base
+    let base = previous
+    let touched = lastCommit
     if (previous === "") {
       if (env.VERCEL_ENV !== "preview") {
         return { build: true, reason: "비교할 앞선 배포가 없다" }
       }
-      base = fetchCommit("refs/heads/main")
+      git("fetch", "--quiet", "--no-tags", "--depth=1", repoUrl, "main")
+      // 브랜치의 첫 배포가 빌드되는 중에, 그 사이트 변경을 되돌린 커밋과 무관한 커밋을 한 번에 올리면
+      // 되돌린 것을 보지 못한다. 미리보기에만 생기고, 다음 배포가 바로잡는다.
+      base = "FETCH_HEAD"
     } else if (!/^[0-9a-f]{40}$/.test(previous)) {
       return { build: true, reason: "앞선 배포의 커밋 값을 읽지 못했다" }
     } else if (previous === head) {
       // 환경 변수를 바꾼 뒤의 재배포처럼, 커밋은 같아도 결과가 달라질 수 있다.
       return { build: true, reason: "이미 배포한 커밋을 다시 배포한다" }
+    } else if (!isAncestor(git, previous)) {
+      return {
+        build: true,
+        reason: "앞선 배포가 받아 온 이력에 없다(rebase 했거나 커밋이 많다)",
+      }
     } else {
-      base = hasCommit(git, previous) ? previous : fetchCommit(previous)
+      // 두 시점의 파일만 비교하면 바꿨다가 되돌린 사이트 변경이 보이지 않는다. 되돌리기 전의 배포가
+      // 아직 빌드되는 중이면 그 내용이 남으므로, 사이의 커밋이 건드린 파일을 모두 본다. 빌드되는 중인
+      // 커밋을 amend 나 rebase 로 지우고 강제로 올리면 이력에 없어 보지 못한다.
+      touched = paths("log", "--format=", "--no-merges", `${previous}..HEAD`)
     }
 
-    // 이력이 아니라 두 커밋의 파일을 바로 비교하므로 얕은 복제, 합치기, rebase 에도 맞는다.
-    // 이름 바꿈으로 묶지 않아야 옮긴 파일의 옛 경로도 목록에 남는다.
-    const changed = git(
-      "diff-tree",
-      "-r",
-      "-z",
-      "--no-renames",
-      "--name-only",
-      base,
-      head
-    )
-      .split("\0")
-      .filter(Boolean)
-    if (changed.length === 0) {
-      // 되돌리기 전의 배포가 아직 빌드되는 중일 수 있다. 건너뛰면 그 내용이 남는다.
-      return { build: true, reason: "앞선 배포와 파일이 같다" }
-    }
-    const site = changed.filter((path) => !isSkippable(path))
-    const range = `${base.slice(0, 8)}..${head.slice(0, 8)}`
+    // 합치며 버린 배포된 변경은 그 뒤의 어느 커밋에도 나오지 않고 두 시점의 차이에만 나온다.
+    const files = [
+      ...new Set([...touched, ...paths("diff-tree", "-r", base, "HEAD")]),
+    ]
+    const site = files.filter((path) => !isSkippable(path))
+    const range = `${previous.slice(0, 8) || "main"} 뒤로 ${head.slice(0, 8)} 까지`
     if (site.length > 0) {
       return {
         build: true,
-        reason: `${range} 에서 사이트에 쓰이는 파일 ${site.length}개가 바뀌었다(${site[0]} 등)`,
+        reason: `${range} 사이트에 쓰이는 파일 ${site.length}개가 바뀌었다(${site[0]} 등)`,
       }
     }
     return {
       build: false,
-      reason: `${range} 에서 바뀐 파일 ${changed.length}개가 모두 사이트와 무관하다`,
+      reason: `${range} 바뀐 파일 ${files.length}개가 모두 사이트와 무관하다`,
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -148,9 +143,9 @@ export function decide({ env, cwd = process.cwd(), repoUrl = REPO_URL }) {
  * @param {(...args: Array<string>) => string} git
  * @param {string} sha
  */
-function hasCommit(git, sha) {
+function isAncestor(git, sha) {
   try {
-    git("cat-file", "-e", `${sha}^{commit}`)
+    git("merge-base", "--is-ancestor", sha, "HEAD")
     return true
   } catch {
     return false
