@@ -3,7 +3,8 @@
 import { defineConfig, devices } from "@playwright/test"
 
 const HOST = "127.0.0.1"
-// Off 4173 (`pnpm test:http` and the preview): .claude/rules/e2e.md 「E2E 스모크」.
+// Off 4173 (`pnpm test:http`, `pnpm measure:bundle` and the preview):
+// .claude/rules/e2e.md 「E2E 스모크」.
 const PORT = 4174
 
 // Deliberately no switch to a deployment: expectations come from this checkout's
