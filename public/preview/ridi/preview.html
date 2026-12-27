@@ -4,6 +4,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>리디 preview</title>
+  <!-- Fluent Emoji (https://github.com/microsoft/fluentui-emoji), modified: the numbers in all the copied shapes are rounded to one decimal place
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+  -->
+  <!-- Phosphor Icons (https://github.com/phosphor-icons/core)
+
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <script src="/preview/_runtime/iframe.js" defer></script>
@@ -320,20 +368,19 @@
       position: relative; display: flex; flex-direction: column; justify-content: flex-end;
       align-items: center; text-align: center; width: 100%; aspect-ratio: 364 / 414;
       border-radius: 20px; overflow: hidden; padding: 0 24px 12px;
-      color: var(--ridi-neutral-white); text-decoration: none;
+      color: var(--ridi-neutral-white); text-decoration: none; background: var(--ridi-darknavy-900);
     }
-    .hc-a { background: linear-gradient(165deg, var(--ridi-darknavy-500) 0%, var(--ridi-darknavy-900) 100%); }
-    .hc-b { background: linear-gradient(165deg, var(--ridi-purple-700) 0%, var(--ridi-darknavy-900) 100%); }
-    .hc-c { background: var(--ridi-darknavy-500); }
+    .hero-card > :not(.art) { z-index: 1; }
+    .hero-card .art { top: min(0px, calc((100% - 414px) * 0.2)); }
+    .hero-card::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 180px;
+      background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--ridi-darknavy-900) 86%, transparent) 44px, var(--ridi-darknavy-900) 150px);
+    }
     .hero-chips { position: absolute; top: 12px; left: 12px; display: flex; gap: 4px; }
     .hero-chip {
       font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: -0.39px;
       padding: 2px 4px; border-radius: 3px; background: var(--hero-chip-bg);
       color: var(--hero-chip-fg); box-shadow: var(--shadow-hero-chip);
-    }
-    .hero-art {
-      position: absolute; left: 0; right: 0; top: 38%; font-size: 13px;
-      color: var(--ridi-neutral-white); opacity: 0.7;
     }
     .hero-title { font-size: 22px; line-height: 32px; font-weight: 900; letter-spacing: -0.22px; }
     .hero-sub { margin-top: 8px; font-size: 16px; line-height: 24px; font-weight: 500; }
@@ -446,30 +493,21 @@
     .sc-ic {
       display: flex; align-items: center; justify-content: center; width: 70px; height: 70px;
       border-radius: 50%; overflow: hidden; background: var(--ridi-surface-general-gray-50);
-      font-size: 13px; font-weight: 700; color: var(--ridi-text-primary);
     }
+    .sc-ic svg { display: block; width: 62%; height: 62%; }
     .sc-ic img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .sc-label { font-size: 13px; line-height: 16px; font-weight: 500; text-align: center; white-space: nowrap; }
 
     /* ── covers & book cards ── */
+    .art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
     .cover {
-      position: relative; display: flex; align-items: center; justify-content: center;
-      aspect-ratio: 180 / 260; border-radius: var(--ridi-radius-100); overflow: hidden;
-      color: var(--ridi-text-primary); font-size: 12px; font-weight: 500;
+      position: relative; aspect-ratio: 180 / 260; border-radius: var(--ridi-radius-100); overflow: hidden;
     }
     .cover::after {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       outline: 1px solid var(--ridi-emotion-dim-thumb); outline-offset: -1px;
       background: var(--ridi-emotion-dim-thumb);
     }
-    .cv-blue { background: var(--ridi-surface-general-blue-300); }
-    .cv-deep { background: var(--ridi-surface-general-deepblue-300); }
-    .cv-navy { background: var(--ridi-surface-general-darknavy-300); }
-    .cv-red { background: var(--ridi-surface-general-red-300); }
-    .cv-green { background: var(--ridi-surface-general-green-300); }
-    .cv-purple { background: var(--ridi-surface-general-purple-300); }
-    .cv-orange { background: var(--ridi-surface-general-orange-300); }
-    .cv-plain { background: var(--ridi-surface-general-gray-100); }
     .cover-badges { position: absolute; left: 0; bottom: 0; z-index: 1; display: flex; border-radius: 0 4px 0 0; overflow: hidden; }
     .cbadge {
       display: inline-flex; align-items: center; justify-content: center; min-width: 23px; height: 23px;
@@ -496,6 +534,8 @@
     }
     .book-author { font-size: 14px; line-height: 17px; color: var(--ridi-text-secondary); }
     .rating { font-size: 13px; line-height: 16px; color: var(--ridi-text-rating); }
+    .star { display: inline-block; width: 1em; height: 1em; margin-right: 1px; vertical-align: -.1em; }
+    .tchev { display: inline-block; width: 12px; height: 12px; margin: 0 2px; vertical-align: -1px; }
     .rating .count { color: var(--ridi-text-secondary); }
 
     .ranks {
@@ -503,7 +543,7 @@
       grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px 24px;
     }
     .rank { display: grid; grid-template-columns: 80px 28px minmax(0, 1fr); gap: 14px; align-items: center; }
-    .rank .cover { aspect-ratio: 80 / 116; font-size: 11px; }
+    .rank .cover { aspect-ratio: 80 / 116; }
     .rank-no { font-size: 18px; line-height: 21px; font-weight: 500; text-align: center; }
     .rank-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
@@ -597,7 +637,7 @@
       display: grid; grid-template-columns: 18px 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
       padding: 10px 6px; border-bottom: 1px solid var(--legacy-row-line);
     }
-    .ep-row .cover { aspect-ratio: 40 / 60; font-size: 10px; }
+    .ep-row .cover { aspect-ratio: 40 / 60; }
     .ep-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .ep-titleline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .ep-free {
@@ -652,8 +692,10 @@
     .m-pill { flex: 0 0 auto; border-radius: 99px; padding: 7px 10px 6px; font-size: 14px; line-height: 17px; font-weight: 600; }
     .m-pill.on { background: var(--brand); color: var(--primary-foreground); font-weight: 700; }
     .m-hero { display: grid; grid-template-columns: 10px minmax(0, 1fr) 10px; gap: 8px; margin-top: 12px; }
-    .m-peek { border-radius: 0 12px 12px 0; }
+    .m-peek { position: relative; border-radius: 0 12px 12px 0; overflow: hidden; }
+    .m-peek svg { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 300 / 340; }
     .m-peek.r { border-radius: 12px 0 0 12px; }
+    .m-peek.r svg { right: auto; left: 0; }
     .m-hero .hero-card { aspect-ratio: 300 / 340; }
     .m-hero .hero-title { font-size: 20px; line-height: 28px; }
     .m-num {
@@ -662,7 +704,7 @@
     }
     .m-sc { position: relative; display: flex; gap: 10px; overflow: hidden; padding: 18px 16px 0; }
     .m-sc .sc { flex: 0 0 56px; gap: 6px; }
-    .m-sc .sc-ic { width: 56px; height: 56px; font-size: 11px; }
+    .m-sc .sc-ic { width: 56px; height: 56px; }
     .m-sc .sc-label { font-size: 11px; line-height: 13px; }
     .m-more { position: absolute; top: 26px; right: 14px; }
     .m-sec { margin: 26px 16px 12px; font-size: 18px; line-height: 22px; font-weight: 700; letter-spacing: -0.18px; }
@@ -797,6 +839,41 @@
 </head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="o-castle" viewBox="0 0 32 32"><path d="M18.7 8.2H13.3C13 8.2 12.8 7.9 12.9 7.6L15.7 2.2C15.8 1.9 16.2 1.9 16.4 2.2L19.1 7.6C19.2 7.9 19 8.2 18.7 8.2ZM12.3 20H3.7C3.2 20 2.9 19.6 3.1 19.2L7.4 10.3C7.7 9.9 8.3 9.9 8.6 10.3L12.9 19.2C13.1 19.6 12.8 20 12.3 20ZM19.7 20H28.3C28.8 20 29.1 19.6 28.9 19.2L24.6 10.3C24.3 9.9 23.7 9.9 23.4 10.3L19.1 19.2C18.9 19.6 19.2 20 19.7 20Z" fill="#F8312F"/><path d="M19.4 7H18.9C18.6 7 18.3 7.3 18.3 7.6C18.3 8 18.1 8.2 17.7 8.2H17.4C17.1 8.2 16.8 8 16.8 7.6C16.8 7.3 16.6 7 16.2 7H15.8C15.4 7 15.2 7.3 15.2 7.6C15.2 8 14.9 8.2 14.6 8.2H14.3C13.9 8.2 13.7 8 13.7 7.6C13.7 7.3 13.4 7 13.1 7H12.6C12.3 7 12 7.3 12 7.6V8.2V11.4C12 11.8 12.2 12 12.5 12H13C12.5 12 12 12 12 13V24H20V13C20 12 19.5 12 19 12H19.5C19.8 12 20 11.8 20 11.4V8.2V7.6C20 7.3 19.7 7 19.4 7Z" fill="#998EA4"/><path d="M30 19.2V19.6L30 30H19L16 28.3L13 30H2V19.6V19.2V18.6C2 18.3 2.3 18 2.7 18H3.1C3.5 18 3.8 18.3 3.8 18.6C3.8 18.9 4 19.2 4.4 19.2H4.7C5 19.2 5.3 18.9 5.3 18.6C5.3 18.3 5.6 18 5.9 18H6.4C6.7 18 7 18.3 7 18.6C7 18.9 7.3 19.2 7.7 19.2H8C8.3 19.2 8.6 18.9 8.6 18.6C8.6 18.3 8.9 18 9.2 18H9.2H9.7H9.7C10 18 10.3 18.3 10.3 18.6C10.3 18.9 10.6 19.2 10.9 19.2H11.3C11.6 19.2 11.9 18.9 11.9 18.6C11.9 18.3 12.2 18 12.5 18H13C13.3 18 13.6 18.3 13.6 18.6C13.6 18.9 13.9 19.2 14.2 19.2H14.5C14.9 19.2 15.2 18.9 15.2 18.6C15.2 18.3 15.4 18 15.8 18H15.8H16.3H16.3C16.6 18 16.9 18.3 16.9 18.6C16.9 18.9 17.2 19.2 17.5 19.2H17.8C18.2 19.2 18.5 18.9 18.5 18.6C18.5 18.3 18.7 18 19.1 18H19.6C19.9 18 20.2 18.3 20.2 18.6C20.2 18.9 20.5 19.2 20.8 19.2H21.1C21.5 19.2 21.7 18.9 21.7 18.6C21.7 18.3 22 18 22.4 18H22.4H22.8H22.8C23.2 18 23.5 18.3 23.5 18.6C23.5 18.9 23.7 19.2 24.1 19.2H24.4C24.7 19.2 25 18.9 25 18.6C25 18.3 25.3 18 25.6 18H26.1C26.5 18 26.7 18.3 26.7 18.6C26.7 18.9 27 19.2 27.4 19.2H27.7C28 19.2 28.3 18.9 28.3 18.6C28.3 18.3 28.6 18 28.9 18H29.4C29.7 18 30 18.3 30 18.6V19.2Z" fill="#B4ACBC"/><path d="M15 14H17H17V13C17 12.4 16.5 12 16 12C15.4 12 15 12.5 15 13V14ZM13 30H19V26.8C19 25 17.7 24 16 24C14.3 24 13 25 13 26.8V30Z" fill="#5235A6"/><path d="M7.5 7.3V9.2C7.5 9.4 7.7 9.6 7.9 9.5L10.3 8.4C10.4 8.3 10.4 8.2 10.3 8.1L7.9 7C7.7 7 7.5 7.1 7.5 7.3ZM23.5 7.3V9.2C23.5 9.4 23.7 9.6 23.9 9.5L26.3 8.4C26.4 8.3 26.4 8.2 26.3 8.1L23.9 7C23.7 7 23.5 7.1 23.5 7.3Z" fill="#26C9FC"/></symbol>
+<symbol id="o-key" viewBox="0 0 32 32"><path d="M6.4 27.3L8.7 29.7C9.2 30.1 10 30.1 10.5 29.6C10.5 29.6 10.8 29.3 10.8 29.1C10.9 28.3 10.3 27.6 10.9 26.9C11.6 26.3 12.4 27 13.1 26.8C13.3 26.7 13.6 26.5 13.6 26.5C14.1 25.9 14.2 25.2 13.7 24.7L11.4 22.3C10.9 21.9 10.1 21.9 9.6 22.5L6.5 25.6C6 26.1 5.9 26.9 6.4 27.3Z" fill="#FF9F2E"/><path d="M15.5 4.5C18.1 1.8 22.3 1.2 25.4 3.2C29.7 5.9 30.2 11.9 26.8 15.3C24.3 17.7 20.6 18.2 17.7 16.7L6.3 28.1C5.5 28.9 4.2 29.3 3.3 28.8C1.7 28.1 1.6 26 2.9 24.7C2.9 24.7 3.9 23.7 4.6 23.1C4.7 22.9 8.1 19.5 9.3 18.3C9.6 18 9.8 17.9 9.8 17.8C10.2 17.4 13.5 14.1 14.3 13.3C14 12.9 13.8 12.4 13.6 11.8C12.8 9.2 13.6 6.4 15.5 4.5ZM18.4 7.1C17.4 8.1 17 9.5 17.4 10.8C18.5 13.9 22 14.5 24 12.5C25.7 10.8 25.5 7.9 23.3 6.5C21.8 5.5 19.7 5.8 18.4 7.1Z" fill="#F9C23C"/><path d="M13 13C13.3 12.7 13.7 12.7 14 13L18 17C18.3 17.3 18.3 17.7 18 18C17.8 18.3 17.5 18.3 17.2 18.2C17.3 18.5 17.3 18.8 17 19C16.7 19.3 16.3 19.3 16 19L12 15C11.7 14.7 11.7 14.3 12 14C12.2 13.7 12.5 13.7 12.8 13.8C12.7 13.5 12.7 13.2 13 13Z" fill="#FFB02E"/></symbol>
+<symbol id="o-rose" viewBox="0 0 32 32"><path d="M15 30H18.9C22.1 30 24.8 27.5 25 24.3C25 24.1 24.9 24 24.7 24L21.2 24C19.5 24 18 24.9 17 26.2L17 22L18.3 21.4C18.6 21.2 18.6 20.8 18.3 20.7L17 20V18.2H15V25L13.7 25.6C13.4 25.8 13.4 26.1 13.7 26.3L15 26.9L15 30Z" fill="#86D72F"/><path d="M14.8 12.1H15.7C15.7 12.1 15.7 12.1 15.8 12.1C15.8 12.1 15.9 12.2 16 12.2H16.9C19 12.2 20.7 10.4 20.7 8.3V2.5C20.7 2.3 20.5 2 20.2 2H19.4C17.8 2 16.4 3 15.8 4.3C15.2 3 13.9 2 12.3 2H11.4C11.2 2 10.9 2.2 10.9 2.5V8.3C10.9 10.4 12.7 12.1 14.8 12.1Z" fill="#CA0B4A"/><path d="M11 4.5C11 4.5 14 4.5 16 7.5C18 4.5 21 4.5 21 4.5H22.1C22.8 4.5 23.2 5.1 22.9 5.8C22.5 6.6 22 7.7 22 9C22 9.9 22.2 10.6 22.5 11.2C22.7 11.9 23 12.7 23 14C23 16.5 22 19 16 19C10 19 9 16.5 9 14C9 13 9.3 12.2 9.5 11.5C9.8 10.8 10 10 10 9C10 7.8 9.6 6.8 9.2 5.9C8.9 5.3 9.4 4.5 10.1 4.5H11Z" fill="#F8312F"/></symbol>
+<symbol id="o-boat" viewBox="0 0 32 32"><path d="M14 3L22 18L18 18.5L14 18L13.6 10.5L14 3ZM13 6L8 18L10.5 18.5L13 18L13.4 12L13 6Z" fill="#FCD53F"/><path d="M9 27L6 22L16.5 21L27 22V27H9Z" fill="#FF8257"/><path d="M13.5 2C13.2 2 13 2.2 13 2.5V18H7.5C7.2 18 7 18.2 7 18.5C7 18.8 7.2 19 7.5 19H13V20L13.5 20.3L14 20V19H22.5C22.8 19 23 18.8 23 18.5C23 18.2 22.8 18 22.5 18H14V2.5C14 2.2 13.8 2 13.5 2Z" fill="white"/><path d="M30 24C28.3 24 28.3 25 26.5 25C24.8 25 24.8 24 23 24C21.2 24 21.3 25 19.5 25C17.8 25 17.7 24 16 24C14.2 24 14.3 25 12.5 25C10.8 25 10.7 24 9 24C7.2 24 7.2 25 5.5 25C3.8 25 3.8 24 2 24V30H30L30 24Z" fill="#00A6ED"/><path d="M4 21C4 20.4 4.4 20 5 20H27C27.6 20 28 20.4 28 21V21C28 21.6 27.6 22 27 22H5C4.4 22 4 21.6 4 21V21Z" fill="#FF9F2E"/></symbol>
+<symbol id="o-rocket" viewBox="0 0 32 32"><path d="M29.2 2.9C28.3 2 26.5 2 25.4 2.5C24.5 2.8 23.5 3.2 22.5 3.6L22.5 3.6C20 4.7 16.1 6.6 13 9.5C10.9 11.5 9.6 13.1 8.8 14.5L3.5 16.4C2.8 16.7 2.6 17.5 3.1 18.1C6.8 21.8 10.6 25.5 14.3 29.2C14.8 29.7 15.7 29.5 15.9 28.8L18.1 22.9C19.7 21.9 21.3 20.7 23 19C25.4 16.6 27.4 12.4 28.5 9.6L28.5 9.7C29 8.7 29.3 7.7 29.6 6.8C30.2 5.6 30.4 4.1 29.2 2.9Z" fill="#CA0B4A"/><path d="M23.3 4.4C20.8 5.4 16.8 7.3 13.7 10.2C11.7 12.1 10.5 13.5 9.8 14.8C9 16 8.6 17.2 8.1 18.5L8.1 18.5C7.9 19 7.8 19.5 7.5 20L12.1 24.6C15.7 23.1 18.8 21.8 22.3 18.3C24.7 15.9 26.7 11.7 27.8 8.9L23.3 4.4Z" fill="#F4F4F4"/><path d="M24.5 11.3C24.5 13 23.1 14.5 21.3 14.5C19.5 14.5 18 13 18 11.3C18 9.5 19.5 8 21.3 8C23.1 8 24.5 9.5 24.5 11.3Z" fill="#9B9B9B"/><path d="M23.5 11.3C23.5 12.5 22.5 13.5 21.3 13.5C20 13.5 19 12.5 19 11.3C19 10 20 9 21.3 9C22.5 9 23.5 10 23.5 11.3Z" fill="#83CBFF"/><path d="M2.5 29.6C1.7 28.9 2 24 4.5 23C4.5 23 7 22 8.6 23.6C10.2 25.2 9.5 27 9.5 27C8.8 29.1 5.8 30 5.5 29.6C5.3 29.4 5.6 29.1 5.5 28.9C5.3 28.7 5.1 28.9 4.4 29.3C3.9 29.5 2.7 29.9 2.5 29.6Z" fill="#FF8257"/><path d="M6.1 21.1C6.7 20.5 7.6 20.5 8.2 21.1L11.7 24.6C12.3 25.2 12.3 26.1 11.7 26.7C11.2 27.3 10.2 27.3 9.6 26.7L6.1 23.2C5.5 22.6 5.5 21.6 6.1 21.1Z" fill="#533566"/><path d="M15.5 18.7C16 17.5 14.8 16.4 13.6 16.8L6.5 19.4C5.8 19.7 5.6 20.5 6.1 21.1L11.3 26.2C11.8 26.7 12.7 26.5 12.9 25.8L15.5 18.7Z" fill="#F92F60"/></symbol>
+<symbol id="o-planet" viewBox="0 0 32 32"><path d="M25.1 16C25.1 21 21 25 16 25C15.5 25 14.9 25 14.4 24.9C12.8 23.3 11 22.5 9.2 21.9C7.8 20.3 7 18.2 7 16C7 15.8 7 15.5 7 15.3C8.6 12.3 12.1 8.4 15.2 7C15.5 7 15.7 7 16 7C18.1 7 20 7.7 21.5 8.9C22.2 10.4 23.7 13.2 24.9 14.4C25 14.9 25.1 15.4 25.1 16Z" fill="#FF944C"/><path d="M12 11.9C10.2 13.8 8.2 14.9 7 15.3C7.4 10.9 10.8 7.4 15.2 7C14.9 7.9 14.3 9.5 12 11.9Z" fill="#FBB8AB"/><path d="M20.6 20.3C22.5 18.1 23.9 16.1 24.9 14.3C24.5 12.1 23.3 10.2 21.5 8.9C20.9 10.4 19.2 13.1 16 16.3C13.5 18.9 11.2 20.6 9.2 21.9C10.5 23.4 12.3 24.5 14.5 24.9C16.8 23.6 19.1 22 20.6 20.3Z" fill="#FBB8AB"/><path d="M27.2 4.9C26.8 4.4 26.2 4.2 25.6 4.2C25.2 4.1 24.7 4.3 24.2 4.4C23.3 4.7 22.4 5.3 21.4 5.9C20.7 6.4 19.9 7 19.2 7.6C20.1 7.9 20.9 8.4 21.7 9C22.1 8.7 22.5 8.4 22.9 8.1C23.8 7.5 24.5 7.1 25.1 6.9C25.1 6.9 25.1 6.9 25.2 6.9C25.1 7 25.1 7.1 25 7.3C24.7 8 24.2 8.9 23.4 10C21.8 12.2 19.5 14.7 17.5 16.8C15.5 18.8 12.8 21.2 10.4 22.9C9.2 23.8 8.1 24.5 7.3 24.9C7.1 24.9 7 25 6.9 25C7 24.7 7.2 24.3 7.6 23.7C8 23.1 8.5 22.4 9 21.7C8.4 20.9 7.9 20.1 7.6 19.2C7.4 19.4 7.3 19.6 7.1 19.8L7.1 19.9C6.5 20.7 5.9 21.5 5.4 22.3C4.9 23 4.5 23.9 4.3 24.6C4.1 25.4 4.1 26.5 5 27.3C5.6 27.8 6.3 27.8 6.8 27.7C7.3 27.7 7.9 27.5 8.4 27.2C9.4 26.7 10.7 26 11.9 25C14.4 23.2 17.3 20.7 19.3 18.6C21.4 16.5 23.8 13.9 25.5 11.5C26.3 10.4 27 9.2 27.4 8.2C27.8 7.3 28.1 5.9 27.2 4.9ZM6.8 25.5C6.8 25.5 6.8 25.5 6.8 25.5C6.8 25.5 6.8 25.5 6.8 25.5Z" fill="#FCD53F"/></symbol>
+<symbol id="o-cat" viewBox="0 0 32 32"><path d="M14.9 30H17C17.3 30 17.4 29.8 17.4 29.6L15.5 21.6H12.5L14.4 29.6C14.5 29.8 14.7 30 14.9 30Z" fill="#D3883E"/><path d="M20.8 30H18.6C18.4 30 18.2 29.8 18.3 29.6L20.2 21.6H23.2L21.3 29.6C21.2 29.8 21 30 20.8 30Z" fill="#D3883E"/><path d="M21.4 3.2C21.9 3.1 22.5 3 23.1 3C26.9 3 29.9 6.1 30 9.9C30 12 29.1 14 27.6 15.3C27.9 16 28 16.7 28 17.5V22C28 22.7 27.9 23.3 27.6 23.9L25.1 29.8C25 29.9 24.9 30 24.8 30H22.6C22.3 30 22.1 29.7 22.2 29.5L23.5 26.4C23.7 26.2 23.6 25.9 23.4 25.7L21 23.3C20.8 23.1 16.7 20.7 16.5 20.7L13 23V29.6C13 29.8 12.8 30 12.6 30H10.4C10.2 30 10 29.8 10 29.6V23L8 19L6 17C3.8 17 2 15.2 2 13V12.8C2 12.3 2.3 12 2.8 12C3 12 3.2 11.8 3.3 11.6C3.7 9.6 5.1 7.7 7 7.3V4.6C7 4.2 7.5 4 7.7 4.3L11 8L10.8 9L12.5 10C12.7 10.3 12.8 10.6 12.9 11L12.2 12L13 13V13.4C13 13.9 13.5 14.2 13.9 14L14 13.9L15.1 14.3L16 12.9L17 12.4L18 12.8L19 11.5C19.3 11.4 19.6 11.3 20 11.2L20.9 12.4L22 11C23.8 11.1 25.5 12.1 26.6 13.5C27.4 12.6 27.9 11.5 28 10.3C28.1 7.4 25.8 5 23 5C22.6 5 22.2 5 21.9 5.1C21.5 5.2 21.1 5 20.8 4.7C20.8 4.7 20.8 4.7 20.8 4.7C20.8 4.7 20.8 4.7 20.8 4.7C20.4 4.1 20.7 3.3 21.4 3.2Z" fill="#F3AD61"/><path d="M11.8 8.8L11 8H10C9.4 8 9 8.4 9 9C9 9.6 9.4 10 10 10H12.5C12.3 9.6 12.1 9.2 11.8 8.8Z" fill="#D3883E"/><path d="M20 11.2C20.5 11.1 21 11 21.5 11C21.6 11 21.8 11 22 11L22 14.4C22 14.9 21.5 15.4 21 15.4C20.4 15.4 20 14.9 20 14.4V11.2Z" fill="#D3883E"/><path d="M18.6 11.7L17 12.5V15.2C17 15.8 17.4 16.2 18 16.2C18.5 16.2 19 15.8 19 15.2V11.5C18.9 11.6 18.8 11.6 18.6 11.7Z" fill="#D3883E"/><path d="M15 17C15.6 17 16 16.6 16 16V12.9L14 13.9V16C14 16.6 14.4 17 15 17Z" fill="#D3883E"/><path d="M12.9 11C13 11.3 13 11.7 13 12.1V13H11.5C10.9 13 10.5 12.6 10.5 12C10.5 11.4 10.9 11 11.5 11H12.9Z" fill="#D3883E"/><path d="M8.7 17.9C8.5 17.4 7.9 17 7.3 17H6V18.6C6 20.9 7.8 22.8 10 23V20.1C10 20.1 10 20.1 10 20.1L8.7 17.9Z" fill="#FFDEA7"/><path d="M16.6 20.1H13V23H20.4C20.6 23 20.8 23.1 21 23.3L19.5 21.5C18.8 20.6 17.7 20.1 16.6 20.1Z" fill="#FFDEA7"/><path d="M6 11.6C6 11.3 6.2 11 6.5 11C6.8 11 7 11.3 7 11.6V12.4C7 12.7 6.8 13 6.5 13C6.2 13 6 12.7 6 12.4V11.6Z" fill="#212121"/><path d="M3.4 12C3.7 12 3.8 12.3 3.7 12.5L2.3 14.4C2.1 13.9 2 13.5 2 13V12.8C2 12.3 2.3 12 2.8 12H3.4Z" fill="#212121"/></symbol>
+<symbol id="o-plant" viewBox="0 0 32 32"><path d="M16 19.2C15.8 19.2 15.6 19 15.6 18.8V16.9L13.1 16.2L11.4 14.7L15.6 15.9V15.7C15.6 14.7 15.8 13.7 16.4 12.8C16.6 12.6 16.7 12.3 16.8 12L14.6 11.4L12 9.6L17.1 11.2C17.1 10.9 17.1 10.7 17.1 10.4V8.3H18V10.4C18 10.6 18 10.7 18 10.8L21.9 9.6L18.9 11.5L17.8 11.8C17.7 12.3 17.5 12.8 17.2 13.3C16.7 14 16.5 14.8 16.5 15.7V16.6L20.6 15.4L18.1 17.1L16.5 17.6V18.8C16.5 19 16.3 19.2 16 19.2Z" fill="#44911B"/><path d="M17.4 2.1C15.6 4.2 15.5 7.7 17.3 9.9C17.4 10 17.5 10 17.6 9.9C19.4 7.8 19.5 4.3 17.7 2.1C17.6 2 17.5 2 17.4 2.1Z" fill="#86D72F"/><path d="M10.7 11.5L7.2 10.5C6.6 12.4 7.7 14.5 9.6 15.1L13.1 16.2C13.7 14.2 12.6 12.1 10.7 11.5Z" fill="#86D72F"/><path d="M24 11.4L20.5 12.5C18.6 13.1 17.4 15.2 18 17.1L21.5 16.1C23.5 15.5 24.6 13.4 24 11.4Z" fill="#86D72F"/><path d="M12.1 6.7L8.6 5.7C8 7.7 9.2 9.7 11.1 10.3L14.6 11.4C15.2 9.4 14.1 7.3 12.1 6.7Z" fill="#86D72F"/><path d="M24.9 5.8L21.4 6.8C19.4 7.4 18.3 9.5 18.9 11.5L22.4 10.4C24.3 9.8 25.4 7.8 24.9 5.8Z" fill="#86D72F"/><path d="M22 20C20.3 18.8 18.3 18 16 18C13.7 18 11.7 18.8 10 20L16 22L22 20Z" fill="#7D4533"/><path d="M9 24L9.8 28.7C9.9 29.4 10.6 30 11.3 30H20.7C21.4 30 22.1 29.4 22.2 28.7L23 24L16 22.4L9 24Z" fill="#F3AD61"/><path d="M23.5 24H8.5C8.2 24 8 23.8 8 23.5V20.5C8 20.2 8.2 20 8.5 20H23.5C23.8 20 24 20.2 24 20.5V23.5C24 23.8 23.8 24 23.5 24Z" fill="#F3C07B"/></symbol>
+<symbol id="o-swords" viewBox="0 0 32 32"><path d="M29.9 2.2C29.9 2.2 30 2.4 30 2.5V5.6C30 5.9 29.9 6.1 29.7 6.3L19.9 16L19.5 17.6L17.9 17.9L20.5 19.5L22.1 22.1L19.8 23.6L16 19.8L11.8 24L9.9 22.1L19 11L29.9 2.2Z" fill="#9B9B9B"/><path d="M2.1 2.2L9 7.5L14.1 14.1L13.5 15.5L12.1 16L2.3 6.3C2.1 6.1 2 5.9 2 5.6V2.5C2 2.4 2.1 2.2 2.1 2.2Z" fill="#9B9B9B"/><path d="M29.9 2.1C29.8 2.1 29.6 2 29.5 2H26.4C26.1 2 25.9 2.1 25.7 2.3L16 12.1L6.3 2.3C6.1 2.1 5.9 2 5.6 2H2.5C2.4 2 2.2 2.1 2.1 2.1L14.1 14.1L8 20.2L9.9 22.1L29.9 2.1Z" fill="#D3D3D3"/><path d="M22.1 22.1L17.9 17.9L19.9 16L24 20.2L22.1 22.1Z" fill="#D3D3D3"/><path d="M3.7 26.4L5.6 28.3L10.9 23L9 21.1L3.7 26.4Z" fill="#321B41"/><path d="M28.3 26.4L26.4 28.3L21.1 23L23 21.1L28.3 26.4Z" fill="#321B41"/><path d="M2.4 27.7L4.3 29.6C4.8 30.1 5.7 30.1 6.2 29.6C6.7 29.1 6.7 28.2 6.2 27.7L4.3 25.8C3.8 25.3 2.9 25.3 2.4 25.8C1.9 26.3 1.9 27.2 2.4 27.7Z" fill="#635994"/><path d="M29.6 27.7L27.7 29.6C27.2 30.1 26.3 30.1 25.8 29.6C25.3 29.1 25.3 28.2 25.8 27.7L27.7 25.8C28.2 25.3 29.1 25.3 29.6 25.8C30.1 26.3 30.1 27.2 29.6 27.7Z" fill="#635994"/><path d="M23 17.6C22.9 17.4 23.1 17.2 23.3 17.2H25.4C25.5 17.2 25.7 17.3 25.7 17.5C26.1 19.7 25.4 22.1 23.8 23.8C22.1 25.4 19.8 26.1 17.5 25.7C17.4 25.7 17.2 25.5 17.2 25.4V23.3C17.2 23.1 17.4 22.9 17.6 23C19.1 23.4 20.8 23 21.9 21.9C23 20.8 23.4 19.1 23 17.6Z" fill="#533566"/><path d="M9 17.6C8.6 19.1 9 20.8 10.1 21.9C11.2 23 12.8 23.4 14.3 23C14.5 22.9 14.7 23.1 14.7 23.3V25.4C14.7 25.6 14.6 25.7 14.4 25.7C12.2 26.1 9.9 25.4 8.2 23.8C6.6 22.1 5.9 19.8 6.3 17.5C6.3 17.4 6.5 17.2 6.6 17.2H8.7C8.9 17.2 9.1 17.4 9 17.6Z" fill="#533566"/></symbol>
+<symbol id="o-lantern" viewBox="0 0 32 32"><path d="M12 28.5C12 29.3 12.7 30 13.5 30H18.5C19.3 30 20 29.3 20 28.5V27H12V28.5Z" fill="#635994"/><path d="M11.9 5C9 6.5 7 9.5 7 13V19C7 22.5 9 25.5 11.9 27H20.1C23 25.5 25 22.5 25 19V13C25 9.5 23 6.5 20.1 5H11.9Z" fill="#FF822D"/><path d="M22.7 7H9.3C8.8 7.6 8.4 8.2 8 8.9V9H24V8.9C23.6 8.2 23.2 7.6 22.7 7Z" fill="#CA0B4A"/><path d="M24.8 11H7.2C7.1 11.6 7 12.3 7 13H25C25 12.3 24.9 11.6 24.8 11Z" fill="#CA0B4A"/><path d="M25 15H7V17H25V15Z" fill="#CA0B4A"/><path d="M25 19H7C7 19.7 7.1 20.4 7.2 21H24.8C24.9 20.4 25 19.7 25 19Z" fill="#CA0B4A"/><path d="M24 23.1V23H8V23.1C8.4 23.8 8.8 24.4 9.3 25H22.7C23.2 24.4 23.6 23.8 24 23.1Z" fill="#CA0B4A"/><path d="M12 3.5C12 2.7 12.7 2 13.5 2H18.5C19.3 2 20 2.7 20 3.5V5H12V3.5Z" fill="#635994"/></symbol>
+<symbol id="o-owl" viewBox="0 0 32 32"><path d="M26.7 2C26.7 3.2 26.3 4.3 25.6 5.1C26.5 6.2 27 7.6 27 9.1C27 10.6 26.7 11.8 26.1 12.7C26.7 14 27 15.5 27 17C27 21.2 24.6 24.9 21.1 26.8L21.2 28L16 28.5L10.8 28L10.9 26.8C7.4 24.9 5 21.2 5 17C5 15.5 5.3 14 5.9 12.6C5.4 11.7 5.1 10.5 5.1 9.1C5.1 7.6 5.6 6.2 6.5 5.1C5.8 4.3 5.4 3.2 5.4 2H11C12.1 2 13 2.4 13.8 3H18.3C19.1 2.4 19.9 2 21 2H26.7Z" fill="#6D4534"/><path d="M7.8 14.6C9.8 15.7 12.6 16 15.7 16H16.4C19.5 16 22.2 15.7 24.2 14.6C24.5 15.5 24.6 16.4 24.6 17.4C24.6 22.1 20.8 28 16 28C11.2 28 7.4 22.1 7.4 17.4C7.4 16.4 7.5 15.5 7.8 14.6Z" fill="#FFDEA7"/><path d="M14.5 13H17.5C17.5 12.2 16.9 11.5 16 11.5C15.2 11.5 14.5 12.2 14.5 13Z" fill="#FF822D"/><path d="M16 28C17.8 28 19.6 27.6 21.1 26.8C21.5 27.5 21.9 28.3 22 29.3C22 29.7 21.7 30 21.3 30H10.7C10.3 30 10 29.7 10 29.3C10.1 28.3 10.5 27.5 10.9 26.8C12.4 27.6 14.2 28 16 28Z" fill="#FF822D"/><path d="M14 9C14 11.2 12.2 13 10 13C7.8 13 6 11.2 6 9C6 6.8 7.8 5 10 5C12.2 5 14 6.8 14 9Z" fill="#1C1C1C"/><path d="M26 9C26 11.2 24.2 13 22 13C19.8 13 18 11.2 18 9C18 6.8 19.8 5 22 5C24.2 5 26 6.8 26 9Z" fill="#1C1C1C"/><path d="M13.7 9.5C13.7 11.3 12.3 12.8 10.4 12.8C8.6 12.8 7.1 11.3 7.1 9.5C7.1 7.7 8.6 6.2 10.4 6.2C12.3 6.2 13.7 7.7 13.7 9.5Z" fill="#FCD53F"/><path d="M24.8 9.5C24.8 11.3 23.4 12.8 21.5 12.8C19.7 12.8 18.2 11.3 18.2 9.5C18.2 7.7 19.7 6.2 21.5 6.2C23.4 6.2 24.8 7.7 24.8 9.5Z" fill="#FCD53F"/><path d="M12.5 9.5C12.5 10.6 11.6 11.5 10.4 11.5C9.3 11.5 8.4 10.6 8.4 9.5C8.4 8.4 9.3 7.5 10.4 7.5C11.6 7.5 12.5 8.4 12.5 9.5Z" fill="#533566"/><path d="M23.6 9.5C23.6 10.6 22.7 11.5 21.5 11.5C20.4 11.5 19.5 10.6 19.5 9.5C19.5 8.4 20.4 7.5 21.5 7.5C22.7 7.5 23.6 8.4 23.6 9.5Z" fill="#533566"/></symbol>
+<symbol id="o-tree" viewBox="0 0 32 32"><path d="M19.2 30H12.8C12.3 30 11.9 29.4 12 28.8L12.5 26H19.5L20 28.8C20.1 29.4 19.7 30 19.2 30Z" fill="#6D4534"/><path d="M14.9 6.7L12.2 11.8C11.7 12.8 12.3 14 13.3 14H13.9C11.7 14 10 15.6 10 17.6C10 18.4 10.7 19 11.6 19H11.7C9.1 19 7 21.2 7 24C7 25.6 8.3 27 9.9 27H22.1C23.7 27 25 25.6 25 24C25 21.2 22.9 19 20.3 19H20.4C21.3 19 22 18.4 22 17.6C22 15.6 20.3 14 18.1 14H18.7C19.7 14 20.3 12.8 19.8 11.8L17.1 6.7C16.6 5.8 15.4 5.8 14.9 6.7Z" fill="#44911B"/></symbol>
+<symbol id="o-plate" viewBox="0 0 32 32"><path d="M16.5 28C22.9 28 28 22.9 28 16.5C28 10.1 22.9 5 16.5 5C10.1 5 5 10.1 5 16.5C5 22.9 10.1 28 16.5 28Z" fill="#CDC4D6"/><path d="M16.5 24.5C20.9 24.5 24.5 20.9 24.5 16.5C24.5 12.1 20.9 8.5 16.5 8.5C12.1 8.5 8.5 12.1 8.5 16.5C8.5 20.9 12.1 24.5 16.5 24.5Z" fill="#E1D8EC"/><path d="M6.8 6.3C6.4 6.3 6.1 6.6 6.1 7V9.7C6.1 9.9 6 10 5.8 10C5.6 10 5.4 9.9 5.4 9.7V7C5.4 6.7 5.2 6.3 4.8 6.3C4.4 6.3 4.1 6.6 4.1 7V9.7C4.1 9.9 3.9 10 3.7 10C3.5 10 3.4 9.9 3.4 9.7V7C3.4 6.7 3.1 6.3 2.7 6.3C2.3 6.3 2 6.6 2 7V11.6C2 12.5 2.4 13.3 3.1 13.8C3.7 14.1 3.7 15.7 3.7 15.7V25.7C3.7 26.2 4.1 26.6 4.6 26.6H4.9C5.4 26.6 5.8 26.2 5.8 25.7V15.7C5.8 15.7 5.8 14.2 6.4 13.8C7.1 13.3 7.5 12.5 7.5 11.6V7C7.5 6.6 7.2 6.3 6.8 6.3Z" fill="#998EA4"/><path d="M28.4 6.3C29.3 6.3 30 7 30 7.9L30 25.7C30 26.2 29.6 26.6 29 26.6H28.8C28.3 26.6 27.9 26.2 27.9 25.7V17.1C26.8 16.6 26 15.5 26 14.2V8.7C26 7.4 27.1 6.3 28.4 6.3Z" fill="#998EA4"/></symbol>
+<symbol id="o-gift" viewBox="0 0 32 32"><path d="M24.9 30H7.1C5.9 30 5 29.1 5 27.9V15L15.9 11.9L27 15V27.9C27 29.1 26.1 30 24.9 30Z" fill="#FCD53F"/><path d="M27 5.8C27 2.5 23 0.7 20.5 3.1L16 7.5L11.5 3.1C9 0.7 5 2.5 5 5.8C5 7 6 8 7.1 8L16 10.2L24.9 8C26 8 27 7 27 5.8Z" fill="#F8312F"/><path d="M27.7 8H4.3C3.6 8 3 8.6 3 9.3V13.7C3 14.4 3.6 15 4.3 15H27.7C28.4 15 29 14.4 29 13.7V9.3C29 8.6 28.4 8 27.7 8Z" fill="#FFB02E"/><path d="M16 3C14.3 3 13 4.4 13 6.1V30H19V6.1C19 4.4 17.7 3 16 3Z" fill="#CA0B4A"/></symbol>
+<symbol id="o-party" viewBox="0 0 32 32"><path d="M5 29.9L6.5 29.5L6.9 28.7L9.5 28.7L12.1 28L12.7 27.1L15.2 27.2L17.8 26.5C19.6 26 20.2 23.8 18.9 22.4L9.6 13.1C8.2 11.8 6 12.4 5.5 14.2L4.7 17.1L4.8 19.4L4 20L3.2 22.9L3.3 25.2L2.4 25.6L2.1 26.9C1.6 28.7 3.2 30.4 5 29.9Z" fill="#F9C23C"/><path d="M7.8 25.1C6.3 23.7 5.1 22 3.9 20L4.7 17.1C6 19.9 7.4 22 9.2 23.6C10.8 25.1 12.8 26.3 15.2 27.2L12.1 28C10.5 27.2 9.1 26.2 7.8 25.1Z" fill="#3F5FFF"/><path d="M4.3 27.9C3.6 27.2 3 26.5 2.4 25.7L3.2 22.9C3.9 24.4 4.7 25.5 5.7 26.4C6.6 27.3 7.9 28.1 9.5 28.7L6.5 29.5C5.7 29 4.9 28.5 4.3 27.9Z" fill="#3F5FFF"/><path d="M19.1 25.7C20.5 24.3 18.8 20.3 15.2 16.8C11.7 13.2 7.7 11.5 6.3 12.9C4.9 14.3 6.6 18.3 10.2 21.8C13.7 25.4 17.7 27.1 19.1 25.7Z" fill="#6D4534"/><path d="M11.6 7.3C12.8 9.6 13.1 12.3 12.3 14.8C11.7 16.9 10.3 18.7 8.5 20C8 19.3 7.6 18.7 7.2 18C8.6 17.1 9.6 15.7 10.1 14.1C10.7 12.2 10.5 10.1 9.5 8.4C9.2 7.8 9.5 7.1 10 6.8C10.6 6.5 11.3 6.7 11.6 7.3Z" fill="#F70A8D"/><path d="M22.1 16.7C24 15.2 26.5 14.9 28.6 15.7C29.1 15.9 29.7 15.6 30 15.1C30.2 14.5 29.9 13.9 29.3 13.7C26.6 12.7 23.3 13.1 20.9 15.1C20.4 15.4 20.3 16.1 20.7 16.5C21 17 21.7 17.1 22.1 16.7Z" fill="#F70A8D"/><path d="M6 9.7C6.7 9.7 7.2 9.2 7.2 8.5C7.2 7.9 6.7 7.4 6 7.4C5.4 7.4 4.8 7.9 4.8 8.5C4.8 9.2 5.4 9.7 6 9.7Z" fill="#F70A8D"/><path d="M26.1 8.5C26.1 9.2 25.6 9.7 25 9.7C24.3 9.7 23.8 9.2 23.8 8.5C23.8 7.9 24.3 7.4 25 7.4C25.6 7.4 26.1 7.9 26.1 8.5Z" fill="#F70A8D"/><path d="M12.5 4C12.5 4.5 12.1 4.9 11.5 4.9C11 4.9 10.6 4.5 10.6 4C10.6 3.4 11 3 11.5 3C12.1 3 12.5 3.4 12.5 4Z" fill="#F9C23C"/><path d="M25.5 24.4C25.5 24.9 25 25.4 24.5 25.4C24 25.4 23.5 24.9 23.5 24.4C23.5 23.9 24 23.4 24.5 23.4C25 23.4 25.5 23.9 25.5 24.4Z" fill="#F9C23C"/><path d="M21.6 4C21.5 3.9 21.3 3.8 21.1 3.8C20.5 3.7 20.1 4.2 20 4.7C19.9 5.8 19.2 7.8 18.9 8.5C18.9 8.5 18.9 8.5 18.9 8.5C18.9 8.5 18.9 8.5 18.9 8.5C18.8 8.6 18.8 8.8 18.7 8.9C18.6 8.8 18.5 8.6 18.4 8.5C18.1 8.3 17.8 8.1 17.4 8L17.3 8C16 7.5 14.5 8.2 14.1 9.6C13.8 10.3 13.9 10.9 14.2 11.6C14.5 12.2 15 12.7 15.7 12.9C15.8 12.9 15.8 12.9 15.9 12.9C16.4 13.1 16.9 13.1 17.4 12.9C17.3 13.1 17.3 13.2 17.3 13.3C17.1 13.9 17.4 14.4 18 14.5C18.5 14.7 19 14.4 19.2 13.8C19.4 13 19.5 12.2 19.5 11.4C20 10.7 20.4 10 20.7 9.2L20.7 9.2C20.9 8.7 21.9 6.4 22 4.8C22 4.5 21.9 4.2 21.6 4ZM16.8 9.8C17 9.9 17.3 10.1 17.4 10.7C16.9 11.1 16.6 11.1 16.3 11C16.3 11 16.3 11 16.2 11C16.1 10.9 16 10.8 15.9 10.7C15.9 10.5 15.9 10.4 15.9 10.2C16 9.9 16.4 9.7 16.7 9.8L16.8 9.8Z" fill="#00A6ED"/><path d="M18.3 18.2C21.7 17.2 25.3 17.6 28.3 19.4C28.9 19.7 29.1 20.4 28.8 21C28.5 21.6 27.8 21.8 27.2 21.4C24.6 20 21.7 19.6 18.9 20.4C16.6 21.1 14.6 22.4 13.2 24.3C12.6 23.9 11.9 23.4 11.3 22.9C13.1 20.6 15.5 18.9 18.3 18.2Z" fill="#00A6ED"/><path d="M16.6 17C16.6 17.6 16.1 18.1 15.5 18.1C14.8 18.1 14.3 17.6 14.3 17C14.3 16.4 14.8 15.8 15.5 15.8C16.1 15.8 16.6 16.4 16.6 17Z" fill="#00A6ED"/></symbol>
+<symbol id="o-books" viewBox="0 0 32 32"><path d="M17 27.3H30V13C30 11.9 29.1 11 28 11H17V27.3Z" fill="#00A6ED"/><path d="M15.7 28H30V29.3H15.7V28Z" fill="#D3D3D3"/><path d="M16 11C15.5 11 15 11.5 15 12V28.6H15.7C15.7 28.3 16 28 16.4 28H17V11H16Z" fill="#0074BA"/><path d="M16 27.3C15.5 27.3 15 27.7 15 28.3V29C15 29.5 15.5 30 16 30H29C29.4 30 29.8 29.7 29.9 29.3H16.4C16 29.3 15.7 29 15.7 28.6C15.7 28.3 16 28 16.4 28H30V27.3H16Z" fill="#0074BA"/><path d="M10 23.3H23V9C23 7.9 22.1 7 21 7H10V23.3Z" fill="#CA0B4A"/><path d="M8.7 24H23V25.3H8.7V24Z" fill="#D3D3D3"/><path d="M9 7C8.5 7 8 7.5 8 8V24.6H8.7C8.7 24.3 9 24 9.4 24H10V7H9Z" fill="#990838"/><path d="M9 23.3C8.5 23.3 8 23.7 8 24.3V25C8 25.5 8.5 26 9 26H22C22.4 26 22.8 25.7 22.9 25.3H9.4C9 25.3 8.7 25 8.7 24.6C8.7 24.3 9 24 9.4 24H23V23.3H9Z" fill="#990838"/><path d="M4 20.3H17V6C17 4.9 16.1 4 15 4H4V20.3Z" fill="#86D72F"/><path d="M2.7 21H17V22.3H2.7V21Z" fill="#D3D3D3"/><path d="M3 4C2.5 4 2 4.5 2 5V21.6H2.7C2.7 21.3 3 21 3.4 21H4V4H3Z" fill="#44911B"/><path d="M3 20.3C2.5 20.3 2 20.7 2 21.3V22C2 22.5 2.5 23 3 23H16C16.4 23 16.8 22.7 16.9 22.3H3.4C3 22.3 2.7 22 2.7 21.6C2.7 21.3 3 21 3.4 21H17V20.3H3Z" fill="#008463"/></symbol>
+<symbol id="o-cal" viewBox="0 0 32 32"><path d="M2 9L15.3 6.2C15.8 6.1 16.2 6.1 16.7 6.2L30 9V24.8C30 27.7 27.7 30 24.8 30H7.2C4.3 30 2 27.7 2 24.8V9Z" fill="#B4ACBC"/><path d="M3 10.9V24.5C3 27 5 29 7.5 29C12.8 29 18.2 29 23.5 29L29 23.3V10.9L16.5 8.5L3 10.9Z" fill="#F3EEF8"/><path d="M8.2 13C8.1 13 8 13.1 8 13.2V15.8C8 15.9 8.1 16 8.2 16H10.8C10.9 16 11 15.9 11 15.8V13.2C11 13.1 10.9 13 10.8 13H8.2Z" fill="#998EA4"/><path d="M14.7 13C14.6 13 14.5 13.1 14.5 13.2V15.8C14.5 15.9 14.6 16 14.7 16H17.3C17.4 16 17.5 15.9 17.5 15.8V13.2C17.5 13.1 17.4 13 17.3 13H14.7Z" fill="#998EA4"/><path d="M21 13.2C21 13.1 21.1 13 21.2 13H23.8C23.9 13 24 13.1 24 13.2V15.8C24 15.9 23.9 16 23.8 16H21.2C21.1 16 21 15.9 21 15.8V13.2Z" fill="#998EA4"/><path d="M8.2 18C8.1 18 8 18.1 8 18.2V20.8C8 20.9 8.1 21 8.2 21H10.8C10.9 21 11 20.9 11 20.8V18.2C11 18.1 10.9 18 10.8 18H8.2Z" fill="#998EA4"/><path d="M14.5 18.2C14.5 18.1 14.6 18 14.7 18H17.3C17.4 18 17.5 18.1 17.5 18.2V20.8C17.5 20.9 17.4 21 17.3 21H14.7C14.6 21 14.5 20.9 14.5 20.8V18.2Z" fill="#998EA4"/><path d="M8.2 23C8.1 23 8 23.1 8 23.2V25.8C8 25.9 8.1 26 8.2 26H10.8C10.9 26 11 25.9 11 25.8V23.2C11 23.1 10.9 23 10.8 23H8.2Z" fill="#998EA4"/><path d="M14.5 23.2C14.5 23.1 14.6 23 14.7 23H17.3C17.4 23 17.5 23.1 17.5 23.2V25.8C17.5 25.9 17.4 26 17.3 26H14.7C14.6 26 14.5 25.9 14.5 25.8V23.2Z" fill="#998EA4"/><path d="M21.2 23C21.1 23 21 23.1 21 23.2V25.8C21 25.9 21.1 26 21.2 26H23.8C23.9 26 24 25.9 24 25.8V23.2C24 23.1 23.9 23 23.8 23H21.2Z" fill="#998EA4"/><path d="M30 26.2V23L25.5 25.5L23 30H26.2C28.3 30 30 28.3 30 26.2Z" fill="#998EA4"/><path d="M23 26.8V30L30 23H26.8C24.7 23 23 24.7 23 26.8Z" fill="#E1D8EC"/><path d="M30 8.8V11H2V8.8C2 6.7 3.7 5 5.8 5H26.2C28.3 5 30 6.7 30 8.8Z" fill="#0084CE"/><path d="M21.2 18C21.1 18 21 18.1 21 18.2V20.8C21 20.9 21.1 21 21.2 21H23.8C23.9 21 24 20.9 24 20.8V18.2C24 18.1 23.9 18 23.8 18H21.2Z" fill="#0084CE"/><path d="M8 6.7C8 7.4 8.6 8 9.3 8C9.9 8 10.5 7.4 10.5 6.7V3.3C10.5 2.6 9.9 2 9.3 2C8.6 2 8 2.6 8 3.3V6.7Z" fill="#CDC4D6"/><path d="M21.5 6.7C21.5 7.4 22.1 8 22.8 8C23.4 8 24 7.4 24 6.7V3.3C24 2.6 23.4 2 22.8 2C22.1 2 21.5 2.6 21.5 3.3V6.7Z" fill="#CDC4D6"/></symbol>
+<symbol id="o-gem" viewBox="0 0 32 32"><path d="M24.2 7.9H7.8C7.7 7.9 7.6 7.9 7.6 8C7.5 8 7.4 8 7.4 8.1L2.2 15C2.1 15.1 2 15.2 2 15.3C2 15.5 2.1 15.6 2.2 15.7L15.6 29.9C15.6 30 15.7 30 15.8 30C15.8 30.1 15.9 30.1 16 30.1C16 30.1 16.1 30.1 16.2 30C16.2 30 16.3 30 16.4 29.9L29.8 15.7C29.9 15.6 29.9 15.5 29.9 15.3C29.9 15.2 29.9 15.1 29.8 15L24.6 8.1C24.6 8 24.5 8 24.4 8C24.4 7.9 24.3 7.9 24.2 7.9Z" fill="#00A6ED"/><path d="M15.6 29.9C15.8 30.1 15.9 30.1 16 30.1L16 30V14H2.9C2.7 14.3 2.3 14.8 2.2 15C2 15.2 1.9 15.4 2.2 15.7C2.4 15.9 15.4 29.7 15.6 29.9Z" fill="#1C5CD7"/><path d="M16 7.9H7.8C7.7 7.9 7.6 7.9 7.6 8C7.5 8 7.4 8 7.4 8.1L2.5 14.5C2.3 14.8 2.1 15.2 3 15.2C6.4 15.2 9.2 15.2 11.1 15.2C12.2 13.7 13.9 11.1 16 7.9Z" fill="#0084CE"/><path d="M16 30.1L11.1 15.2H20.9L16 30.1Z" fill="#AEDDFF"/><path d="M24 7.9H16V15.2H29.9C29.9 15.2 29.9 15.1 29.8 15C29.7 14.9 24.8 8.4 24.7 8.2C24.6 8 24.4 7.9 24 7.9Z" fill="#26EAFC"/><path d="M16 7.9L18.4 11.6L20.9 15.2H11.1L13.6 11.6L16 7.9Z" fill="#B4F6FC"/></symbol>
+<symbol id="o-play" viewBox="0 0 32 32"><path d="M2 6C2 3.8 3.8 2 6 2H26C28.2 2 30 3.8 30 6V26C30 28.2 28.2 30 26 30H6C3.8 30 2 28.2 2 26V6Z" fill="#00A6ED"/><path d="M23.5 15.1C24.2 15.5 24.2 16.5 23.5 16.9L11.5 23.8C10.8 24.2 10 23.7 10 22.9L10 9.1C10 8.3 10.8 7.8 11.5 8.2L23.5 15.1Z" fill="white"/></symbol>
+<symbol id="o-star" viewBox="0 0 256 256"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="currentColor"/></symbol>
+<symbol id="i-chev" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z" fill="currentColor"/></symbol>
+<symbol id="c-castle" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-purple-900)"/><circle cx="92" cy="112" r="112" fill="var(--ridi-purple-800)"/><circle cx="92" cy="112" r="84" fill="var(--ridi-purple-700)"/><circle cx="92" cy="104" r="56" fill="var(--ridi-yellow-200)"/><g fill="var(--ridi-yellow-100)"><circle cx="34" cy="46" r="1.4"/><circle cx="150" cy="40" r="1.4"/><circle cx="28" cy="92" r="1.1"/><circle cx="158" cy="98" r="1.1"/><circle cx="52" cy="28" r="1.1"/><circle cx="126" cy="24" r="1.7"/><circle cx="146" cy="138" r="1.4"/></g><path d="M0 184Q40 160 92 176T180 166V260H0Z" fill="var(--ridi-purple-600)"/><use href="#o-castle" x="38" y="82" width="108" height="108"/><path d="M0 206Q50 178 98 190T180 188V260H0Z" fill="var(--ridi-deepblue-900)"/><path d="M88 189Q112 206 84 222T92 260H132Q104 238 118 220T104 191Z" fill="var(--ridi-purple-300)"/><rect x="14" y="14" width="152" height="232" fill="none" stroke="var(--ridi-yellow-300)" stroke-width="1.5"/><rect x="18" y="18" width="144" height="224" fill="none" stroke="var(--ridi-yellow-300)" stroke-width="0.7"/><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-key" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-mint-900)"/><path d="M22 246V92a68 68 0 0 1 136 0V246Z" fill="var(--ridi-mint-800)"/><path d="M30 238V92a60 60 0 0 1 120 0V238Z" fill="none" stroke="var(--ridi-gold-300)" stroke-width="1.5"/><path d="M90 62a34 34 0 0 1 17 63l15 71H58l15-71a34 34 0 0 1 17-63Z" fill="var(--ridi-darknavy-900)"/><path d="M58 196h64l34 50H24Z" fill="var(--ridi-yellow-300)" opacity=".28"/><use href="#o-key" x="42" y="82" width="96" height="96"/><g fill="var(--ridi-gold-300)"><circle cx="90" cy="22" r="2.9"/><circle cx="22" cy="22" r="1.8"/><circle cx="158" cy="22" r="1.8"/></g><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-rose" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-red-100)"/><path d="M0 0H180V260H0Z" fill="var(--ridi-red-200)" opacity=".35"/><ellipse cx="92" cy="128" rx="66" ry="90" fill="var(--ridi-red-400)"/><ellipse cx="92" cy="128" rx="60" ry="84" fill="var(--ridi-red-50)"/><ellipse cx="92" cy="128" rx="54" ry="78" fill="none" stroke="var(--ridi-red-300)" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/><path d="M84 202Q48 190 46 146M100 202Q136 190 138 146" fill="none" stroke="var(--ridi-green-500)" stroke-width="2.4" stroke-linecap="round"/><g fill="var(--ridi-green-400)"><path d="M48 164q-12-2-12-14q12 2 12 14ZM56 182q-14 2-18-10q14-2 18 10ZM52 170q10-6 8-16q-10 4-8 16ZM136 164q12-2 12-14q-12 2-12 14ZM128 182q14 2 18-10q-14-2-18 10ZM132 170q-10-6-8-16q10 4 8 16Z"/></g><g fill="var(--ridi-red-400)"><circle cx="46" cy="142" r="5"/><circle cx="138" cy="142" r="5"/></g><use href="#o-rose" x="35" y="68" width="114" height="114"/><rect x="14" y="12" width="152" height="236" fill="none" stroke="var(--ridi-red-600)" stroke-width="1.2"/><g fill="var(--ridi-red-600)"><path d="M14 12h16a16 16 0 0 1-16 16ZM166 12v16a16 16 0 0 1-16-16ZM14 248v-16a16 16 0 0 1 16 16ZM166 248h-16a16 16 0 0 1 16-16Z"/></g><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-boat" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-orange-200)"/><path d="M0 0H180V54H0Z" fill="var(--ridi-orange-300)"/><circle cx="112" cy="96" r="52" fill="var(--ridi-orange-100)"/><circle cx="112" cy="96" r="38" fill="var(--ridi-yellow-300)"/><g fill="var(--ridi-neutral-white)" opacity=".85"><rect x="18" y="58" width="56" height="9" rx="4.5"/><rect x="34" y="50" width="30" height="12" rx="6"/><rect x="128" y="36" width="46" height="8" rx="4"/></g><path d="M46 96q6-7 11 0q6-7 11 0M70 80q4-5 8 0q4-5 8 0" fill="none" stroke="var(--ridi-orange-900)" stroke-width="1.8"/><rect x="0" y="166" width="180" height="94" fill="var(--ridi-blue-500)"/><use href="#o-boat" x="28" y="78" width="116" height="116"/><path d="M0 180q15-10 30 0t30 0t30 0t30 0t30 0t30 0V260H0Z" fill="var(--ridi-blue-600)"/><path d="M-15 200q15-10 30 0t30 0t30 0t30 0t30 0t30 0t30 0V260H-15Z" fill="var(--ridi-blue-700)"/><path d="M0 226q15-10 30 0t30 0t30 0t30 0t30 0t30 0V260H0Z" fill="var(--ridi-blue-800)"/><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-rocket" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-darknavy-900)"/><circle cx="180" cy="0" r="150" fill="var(--ridi-deepblue-900)"/><circle cx="180" cy="0" r="104" fill="var(--ridi-deepblue-800)"/><use href="#o-planet" x="88" y="18" width="76" height="76"/><g fill="var(--ridi-neutral-white)"><circle cx="26" cy="30" r="1.4"/><circle cx="60" cy="52" r="1.1"/><circle cx="34" cy="96" r="1.7"/><circle cx="158" cy="120" r="1.4"/><circle cx="20" cy="150" r="1.1"/><circle cx="150" cy="176" r="1.4"/><circle cx="70" cy="20" r="1.4"/><circle cx="112" cy="122" r="1.1"/></g><path d="M38 196L62 170M54 206L74 184M26 178L48 156" fill="none" stroke="var(--ridi-mint-300)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><use href="#o-rocket" x="44" y="84" width="106" height="106"/><path d="M0 226Q90 176 180 220V260H0Z" fill="var(--ridi-purple-300)"/><g fill="var(--ridi-purple-500)"><ellipse cx="46" cy="228" rx="13" ry="4.5"/><ellipse cx="112" cy="216" rx="17" ry="5.5"/><ellipse cx="146" cy="240" rx="12" ry="4.5"/><ellipse cx="88" cy="246" rx="9" ry="3.5"/></g><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-cat" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-yellow-200)"/><rect x="26" y="30" width="128" height="160" fill="var(--ridi-neutral-white)"/><rect x="34" y="38" width="112" height="148" fill="var(--ridi-blue-200)"/><circle cx="118" cy="70" r="15" fill="var(--ridi-yellow-400)"/><g fill="var(--ridi-neutral-white)"><rect x="42" y="88" width="50" height="11" rx="5.5"/><rect x="54" y="79" width="26" height="14" rx="7"/></g><path d="M34 156Q70 126 108 150T146 142V186H34Z" fill="var(--ridi-green-300)"/><rect x="87" y="38" width="6" height="148" fill="var(--ridi-neutral-white)"/><path d="M20 22H70Q66 90 24 122H20ZM160 22H110Q114 90 156 122H160Z" fill="var(--ridi-red-300)"/><rect x="14" y="16" width="152" height="8" fill="var(--ridi-orange-800)" rx="4"/><use href="#o-plant" x="106" y="132" width="56" height="56"/><use href="#o-cat" x="24" y="96" width="98" height="98"/><rect x="12" y="186" width="156" height="14" fill="var(--ridi-orange-600)" rx="3"/><rect x="12" y="197" width="156" height="5" fill="var(--ridi-orange-700)"/><g fill="var(--ridi-orange-300)"><circle cx="40" cy="226" r="3"/><circle cx="66" cy="240" r="3"/><circle cx="92" cy="226" r="3"/><circle cx="118" cy="240" r="3"/><circle cx="144" cy="226" r="3"/><circle cx="40" cy="252" r="3"/><circle cx="92" cy="252" r="3"/><circle cx="144" cy="252" r="3"/></g><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-swords" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-red-600)"/><path d="M0 0H180V34L0 154Z" fill="var(--ridi-darknavy-600)"/><path d="M180 34V46L0 166V154ZM180 56V60L0 180V176Z" fill="var(--ridi-yellow-400)"/><path d="M0 212L30 178L52 200L84 166L112 202L140 172L180 210V260H0Z" fill="var(--ridi-darknavy-900)"/><circle cx="92" cy="116" r="66" fill="var(--ridi-yellow-500)"/><circle cx="92" cy="116" r="60" fill="var(--ridi-darknavy-800)"/><circle cx="92" cy="116" r="52" fill="var(--ridi-darknavy-600)"/><use href="#o-swords" x="40" y="64" width="104" height="104"/><path d="M0 242L40 214L74 238L112 212L150 236L180 222V260H0Z" fill="var(--ridi-red-900)"/><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-lantern" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-darknavy-600)"/><circle cx="116" cy="92" r="58" fill="var(--ridi-gold-200)"/><circle cx="116" cy="92" r="58" fill="var(--ridi-gold-100)" opacity=".5"/><g fill="var(--ridi-darknavy-300)"><rect x="118" y="116" width="78" height="10" rx="5"/><rect x="96" y="129" width="62" height="8" rx="4"/></g><path d="M20 232Q64 222 82 190Q94 180 106 190Q124 222 196 230V244H20Z" fill="var(--ridi-darknavy-900)"/><rect x="30" y="242" width="150" height="18" fill="var(--ridi-red-900)"/><path d="M58 244v16M94 244v16M130 244v16" fill="none" stroke="var(--ridi-darknavy-900)" stroke-width="6"/><path d="M34 236H180" fill="none" stroke="var(--ridi-red-600)" stroke-width="4"/><path d="M84 0V74" fill="none" stroke="var(--ridi-gold-400)" stroke-width="2"/><use href="#o-lantern" x="34" y="62" width="100" height="100"/><g fill="var(--ridi-red-200)"><path d="M146 150q8-6 11 2q-6 7-11-2ZM126 172q7-5 10 2q-6 6-10-2ZM44 176q8-4 10 3q-7 5-10-3ZM40 44q8-6 11 2q-6 7-11-2ZM150 34q7-5 10 2q-6 6-10-2Z"/></g><rect x="0" y="0" width="20" height="260" fill="var(--ridi-red-800)"/><path d="M20 0V260M9 30H20M9 80H20M9 130H20M9 180H20M9 230H20" fill="none" stroke="var(--ridi-gold-300)" stroke-width="1.4"/><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="c-owl" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="180" height="260" fill="var(--ridi-green-900)"/><circle cx="92" cy="104" r="86" fill="var(--ridi-green-800)"/><circle cx="92" cy="98" r="50" fill="var(--ridi-mint-100)"/><g fill="var(--ridi-mint-100)"><circle cx="30" cy="34" r="1.4"/><circle cx="154" cy="30" r="1.4"/><circle cx="24" cy="84" r="1.1"/><circle cx="162" cy="88" r="1.4"/><circle cx="60" cy="22" r="1.1"/></g><use href="#o-tree" x="-14" y="104" width="86" height="86"/><use href="#o-tree" x="104" y="100" width="92" height="92"/><use href="#o-tree" x="-30" y="134" width="104" height="104"/><use href="#o-tree" x="108" y="136" width="104" height="104"/><path d="M0 186Q60 170 100 180T180 172" fill="none" stroke="var(--ridi-orange-900)" stroke-width="9" stroke-linecap="round"/><path d="M128 176Q144 166 146 154" fill="none" stroke="var(--ridi-orange-900)" stroke-width="4" stroke-linecap="round"/><use href="#o-owl" x="46" y="84" width="96" height="96"/><path d="M0 226Q60 200 110 220T180 212V260H0Z" fill="var(--ridi-mint-900)"/><rect x="13" y="13" width="154" height="234" rx="8" fill="none" stroke="var(--ridi-green-300)" stroke-width="1.4"/><path d="M0 0h7v260H0z" fill="var(--ridi-neutral-black)" opacity=".14"/><path d="M7 0h1.5v260H7z" fill="var(--ridi-neutral-white)" opacity=".22"/></symbol>
+<symbol id="s-castle" viewBox="0 0 364 414" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="364" height="414" fill="var(--ridi-deepblue-900)"/><circle cx="150" cy="132" r="146" fill="var(--ridi-deepblue-800)"/><circle cx="150" cy="120" r="88" fill="var(--ridi-yellow-100)"/><circle cx="122" cy="96" r="13" fill="var(--ridi-yellow-200)"/><circle cx="186" cy="150" r="18" fill="var(--ridi-yellow-200)"/><circle cx="170" cy="72" r="8" fill="var(--ridi-yellow-200)"/><g fill="var(--ridi-yellow-50)"><circle cx="42" cy="70" r="2"/><circle cx="70" cy="132" r="1.6"/><circle cx="344" cy="118" r="2"/><circle cx="332" cy="150" r="1.6"/><circle cx="262" cy="14" r="2"/><circle cx="24" cy="186" r="2"/><circle cx="318" cy="210" r="2"/><circle cx="236" cy="24" r="1.6"/><circle cx="262" cy="120" r="1.6"/><circle cx="96" cy="26" r="2"/></g><g fill="var(--ridi-darknavy-300)" opacity=".7"><rect x="-20" y="150" width="96" height="14" rx="7"/><rect x="14" y="138" width="52" height="18" rx="9"/><rect x="270" y="164" width="120" height="14" rx="7"/><rect x="292" y="152" width="50" height="18" rx="9"/></g><path d="M0 236L48 186L84 218L132 176L180 224L236 178L290 222L330 190L364 216V414H0Z" fill="var(--ridi-purple-800)"/><use href="#o-castle" x="88" y="58" width="188" height="188"/><path d="M0 262Q90 216 190 236T364 236V414H0Z" fill="var(--ridi-purple-900)"/><path d="M168 236Q214 256 176 280T190 330H262Q218 292 236 270T200 235Z" fill="var(--ridi-purple-500)"/><use href="#o-tree" x="-10" y="190" width="84" height="84"/><use href="#o-tree" x="34" y="206" width="72" height="72"/><use href="#o-tree" x="262" y="194" width="80" height="80"/><use href="#o-tree" x="308" y="184" width="92" height="92"/><path d="M0 292Q90 262 180 290T364 276V414H0Z" fill="var(--ridi-darknavy-900)"/></symbol>
+<symbol id="s-boat" viewBox="0 0 364 414" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="364" height="414" fill="var(--ridi-orange-300)"/><path d="M0 0H364V92Q270 66 180 90T0 80Z" fill="var(--ridi-red-300)"/><path d="M0 0H364V48Q280 28 190 46T0 36Z" fill="var(--ridi-red-500)"/><circle cx="214" cy="166" r="106" fill="var(--ridi-orange-200)"/><circle cx="214" cy="166" r="76" fill="var(--ridi-yellow-200)"/><g fill="var(--ridi-orange-50)"><rect x="-16" y="120" width="112" height="15" rx="7.5"/><rect x="22" y="106" width="54" height="22" rx="11"/><rect x="292" y="96" width="100" height="13" rx="6.5"/><rect x="310" y="84" width="44" height="18" rx="9"/></g><path d="M58 74q9-11 17 0q9-11 17 0M104 98q7-8 13 0q7-8 13 0M296 144q7-8 13 0q7-8 13 0" fill="none" stroke="var(--ridi-red-900)" stroke-width="2.6"/><path d="M0 234L40 198L66 216L96 190L134 234ZM288 234Q318 192 364 202V234Z" fill="var(--ridi-purple-700)"/><rect x="0" y="232" width="364" height="182" fill="var(--ridi-blue-660)"/><use href="#o-boat" x="74" y="84" width="190" height="190"/><path d="M-20 254q23-14 46 0t46 0t46 0t46 0t46 0t46 0t46 0t46 0t46 0V414H-20Z" fill="var(--ridi-deepblue-600)"/><path d="M-43 282q23-14 46 0t46 0t46 0t46 0t46 0t46 0t46 0t46 0t46 0V414H-43Z" fill="var(--ridi-deepblue-700)"/><path d="M-20 312q23-14 46 0t46 0t46 0t46 0t46 0t46 0t46 0t46 0t46 0V414H-20Z" fill="var(--ridi-deepblue-900)"/></symbol>
+<symbol id="s-space" viewBox="0 0 364 414" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="364" height="414" fill="var(--ridi-purple-900)"/><circle cx="300" cy="70" r="250" fill="var(--ridi-purple-800)"/><circle cx="300" cy="70" r="176" fill="var(--ridi-purple-700)"/><use href="#o-planet" x="200" y="6" width="166" height="166"/><circle cx="46" cy="86" r="17" fill="var(--ridi-mint-300)"/><circle cx="40" cy="81" r="5" fill="var(--ridi-mint-500)"/><circle cx="53" cy="93" r="3" fill="var(--ridi-mint-500)"/><g fill="var(--ridi-neutral-white)"><circle cx="96" cy="60" r="2.1"/><circle cx="24" cy="140" r="2.1"/><circle cx="150" cy="44" r="1.7"/><circle cx="176" cy="112" r="2.1"/><circle cx="70" cy="196" r="1.7"/><circle cx="330" cy="214" r="2.1"/><circle cx="288" cy="232" r="1.7"/><circle cx="24" cy="220" r="2.1"/><circle cx="210" cy="206" r="2.1"/><circle cx="120" cy="120" r="1.7"/><circle cx="344" cy="24" r="2.1"/></g><path d="M18 240L52 206M44 256L78 222" fill="none" stroke="var(--ridi-mint-300)" stroke-width="4" stroke-linecap="round" opacity=".85"/><use href="#o-rocket" x="44" y="66" width="176" height="176"/><path d="M0 290Q182 206 364 274V414H0Z" fill="var(--ridi-purple-300)"/><g fill="var(--ridi-purple-500)"><ellipse cx="86" cy="278" rx="28" ry="8"/><ellipse cx="222" cy="254" rx="32" ry="8"/><ellipse cx="312" cy="284" rx="24" ry="8"/><ellipse cx="172" cy="292" rx="18" ry="6"/></g></symbol>
+</defs></svg>
 
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
@@ -815,9 +892,8 @@
       <div class="hero-visual">
         <p class="catalog-dummy">더미 데이터 — 배너의 UP·↓30% 배지와 할인율, 작품 문구는 레이아웃 시연용이며 실제 작품·프로모션 정보가 아닙니다.</p>
         <div class="hero-stage">
-          <a class="hero-card hc-a" href="#">
+          <a class="hero-card" href="#"><svg class="art" aria-hidden="true"><use href="#s-castle"/></svg>
             <span class="hero-chips"><span class="hero-chip">UP</span><span class="hero-chip">↓30%</span></span>
-            <span class="hero-art">[작품 일러스트 자리]</span>
             <span class="hero-title">[홍보 문구]<br>[두 줄]</span>
             <span class="hero-sub">&lt;[작품명]&gt; UP+세트</span>
             <span class="hero-copyright">©[저작권 표기]</span>
@@ -835,6 +911,7 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">만화 홈 · 데스크톱</p>
+        <p class="catalog-dummy">일부 아이콘과 그림은 대체 그림</p>
         <p class="catalog-dummy">더미 데이터 — 배너의 UP·R ONLY(독점)·↓30%·↓10% 배지와 홍보 문구, 표지의 10%·1권무·대여·UP 배지, 별점·평가 수, 순위와 1권 무료 표기는 레이아웃 시연용이며 실제 리디 편성·순위·작품 정보가 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="screen-desk">
@@ -858,23 +935,20 @@
               <div class="pills" aria-hidden="true"><span class="pill is-on">추천</span><span class="pill">베스트</span><span class="pill">신작</span><span class="pill">BL</span><span class="pill">라노벨</span><span class="pill">판타지/SF</span><span class="pill">해외 순정</span><span class="pill">드라마</span><span class="pill">액션</span><span class="pill">코믹</span></div>
               <div class="dh-stage">
                 <div class="dh-heroes">
-                  <span class="hero-card hc-a">
+                  <span class="hero-card"><svg class="art" aria-hidden="true"><use href="#s-castle"/></svg>
                     <span class="hero-chips"><span class="hero-chip">UP</span><span class="hero-chip">↓30%</span></span>
-                    <span class="hero-art">[작품 일러스트 자리]</span>
                     <span class="hero-title">[홍보 문구]<br>[두 줄]</span>
                     <span class="hero-sub">&lt;[작품명]&gt; UP+세트</span>
                     <span class="hero-copyright">©[저작권 표기]</span>
                   </span>
-                  <span class="hero-card hc-c">
+                  <span class="hero-card"><svg class="art" aria-hidden="true"><use href="#s-boat"/></svg>
                     <span class="hero-chips"><span class="hero-chip">R ONLY</span><span class="hero-chip">↓10%</span></span>
-                    <span class="hero-art">[작품 일러스트 자리]</span>
                     <span class="hero-title">[홍보 문구]<br>[두 줄]</span>
                     <span class="hero-sub">&lt;[작품명]&gt; 후속!</span>
                     <span class="hero-copyright">©[저작권 표기]</span>
                   </span>
-                  <span class="hero-card hc-b">
+                  <span class="hero-card"><svg class="art" aria-hidden="true"><use href="#s-space"/></svg>
                     <span class="hero-chips"><span class="hero-chip">UP</span><span class="hero-chip">↓30%</span></span>
-                    <span class="hero-art">[작품 일러스트 자리]</span>
                     <span class="hero-title">[홍보 문구]<br>[두 줄]</span>
                     <span class="hero-sub">&lt;[작품명]&gt; 완결권!</span>
                     <span class="hero-copyright">©[저작권 표기]</span>
@@ -885,38 +959,38 @@
               </div>
               <div class="dh-sc">
                 <div class="sc"><span class="sc-ic"><img src="/logos/ridi.webp" alt=""></span><span class="sc-label">리디만화학과</span></div>
-                <div class="sc"><span class="sc-ic">뷔페</span><span class="sc-label">만화무료뷔페</span></div>
-                <div class="sc"><span class="sc-ic">무료</span><span class="sc-label">무료</span></div>
-                <div class="sc"><span class="sc-ic">★</span><span class="sc-label">이벤트</span></div>
-                <div class="sc"><span class="sc-ic">SET</span><span class="sc-label">최저가 세트</span></div>
-                <div class="sc"><span class="sc-ic">달력</span><span class="sc-label">월간 캘린더</span></div>
-                <div class="sc"><span class="sc-ic">ONLY</span><span class="sc-label">리디온리</span></div>
-                <div class="sc"><span class="sc-ic">▶</span><span class="sc-label">애니 원작관</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-plate"/></svg></span><span class="sc-label">만화무료뷔페</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-gift"/></svg></span><span class="sc-label">무료</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-party"/></svg></span><span class="sc-label">이벤트</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-books"/></svg></span><span class="sc-label">최저가 세트</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-cal"/></svg></span><span class="sc-label">월간 캘린더</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-gem"/></svg></span><span class="sc-label">리디온리</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-play"/></svg></span><span class="sc-label">애니 원작관</span></div>
               </div>
               <h3 class="dh-h">방금 본 작품과 비슷한</h3>
               <div class="dh-stage">
                 <div class="books">
-                  <div class="book"><div class="cover cv-plain">[표지]<span class="cover-badges"><span class="cbadge b-sale">10%</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★4.9<span class="count">(129)</span></div></div>
-                  <div class="book"><div class="cover cv-plain">[표지]<span class="cover-badges"><span class="cbadge b-free">1권무</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★4.8<span class="count">(3,745)</span></div></div>
-                  <div class="book"><div class="cover cv-plain">[표지]<span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div>
-                  <div class="book"><div class="cover cv-plain">[표지]<span class="cover-badges"><span class="cbadge b-up">UP</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★4.7<span class="count">(980)</span></div></div>
-                  <div class="book"><div class="cover cv-plain">[표지]<span class="cover-badges"><span class="cbadge b-sale">10%</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★5.0<span class="count">(612)</span></div></div>
-                  <div class="book"><div class="cover cv-plain">[표지]<span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★4.6<span class="count">(240)</span></div></div>
+                  <div class="book"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-castle"/></svg><span class="cover-badges"><span class="cbadge b-sale">10%</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(129)</span></div></div>
+                  <div class="book"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-key"/></svg><span class="cover-badges"><span class="cbadge b-free">1권무</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.8<span class="count">(3,745)</span></div></div>
+                  <div class="book"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-boat"/></svg><span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div>
+                  <div class="book"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-cat"/></svg><span class="cover-badges"><span class="cbadge b-up">UP</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.7<span class="count">(980)</span></div></div>
+                  <div class="book"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rose"/></svg><span class="cover-badges"><span class="cbadge b-sale">10%</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>5.0<span class="count">(612)</span></div></div>
+                  <div class="book"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rocket"/></svg><span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.6<span class="count">(240)</span></div></div>
                 </div>
                 <span class="arrow next" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span>
               </div>
               <h3 class="dh-h">지금 많이 읽고 있는 만화</h3>
               <div class="dh-stage">
                 <ol class="ranks dh-ranks">
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">1</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">2</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">3</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">4</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">5</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">6</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">7</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">8</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-                  <li class="rank"><div class="cover cv-plain">[표지]</div><div class="rank-no">9</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-swords"/></svg></div><div class="rank-no">1</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-lantern"/></svg></div><div class="rank-no">2</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-owl"/></svg></div><div class="rank-no">3</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-boat"/></svg></div><div class="rank-no">4</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-castle"/></svg></div><div class="rank-no">5</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-cat"/></svg></div><div class="rank-no">6</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rocket"/></svg></div><div class="rank-no">7</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rose"/></svg></div><div class="rank-no">8</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+                  <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-key"/></svg></div><div class="rank-no">9</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
                 </ol>
                 <span class="arrow next" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span>
               </div>
@@ -939,11 +1013,11 @@
               <div class="dk-cols">
                 <div class="dk-main">
                   <div class="dt-top">
-                    <div class="cover dt-cover cv-purple"><span class="ronly">R ONLY</span>[표지]</div>
+                    <div class="cover dt-cover"><svg class="art" aria-hidden="true"><use href="#c-rose"/></svg><span class="ronly">R ONLY</span></div>
                     <div class="dt-info">
-                      <div class="dt-crumb">웹툰 › 로판</div>
+                      <div class="dt-crumb">웹툰<svg class="tchev" aria-hidden="true"><use href="#i-chev"/></svg>로판</div>
                       <div class="dt-title" role="heading" aria-level="3">[작품 제목]</div>
-                      <div class="dt-line"><span><span class="dt-score">★ 4.9점</span><span class="dt-score-n">(53,798)</span></span><span class="vbar"></span><span class="dt-muted">관심 218,381</span></div>
+                      <div class="dt-line"><span><span class="dt-score"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9점</span><span class="dt-score-n">(53,798)</span></span><span class="vbar"></span><span class="dt-muted">관심 218,381</span></div>
                       <div class="dt-line"><span><b>[그림]</b> <span class="dt-role">그림</span></span><span class="vbar"></span><span><b>[글]</b> <span class="dt-role">글</span></span><span class="vbar"></span><span><b>[원작]</b> <span class="dt-role">원작</span></span></div>
                       <div class="dt-sub">[출판사] 출판</div>
                       <div class="dt-sub">총 171화</div>
@@ -972,13 +1046,13 @@
                       <div class="ep-group"><span class="check"></span><span class="ep-strong">전체 선택</span><span class="lbtn">↑↓ 신간부터</span></div>
                       <div class="ep-group"><span class="ep-strong">총 0화 <span class="ep-money">0원</span></span><span class="lbtn">카트</span><span class="lbtn blue">선택 대여</span></div>
                     </div>
-                    <div class="ep-row"><span class="check"></span><div class="cover cv-blue">표지</div><div class="ep-main"><div class="ep-titleline"><span class="ep-free">무료</span><span class="ep-title">[작품명] 1화</span></div><span class="ep-sub">[날짜], [용량]</span></div><span class="lbtn view">보기</span></div>
-                    <div class="ep-row"><span class="check"></span><div class="cover cv-deep">표지</div><div class="ep-main"><div class="ep-titleline"><span class="ep-free">무료</span><span class="ep-title">[작품명] 2화</span></div><span class="ep-sub">[날짜], [용량]</span></div><span class="lbtn view">보기</span></div>
-                    <div class="ep-row"><span class="check"></span><div class="cover cv-navy">표지</div><div class="ep-main"><div class="ep-titleline"><span class="ep-title">[작품명] 3화</span></div><span class="ep-sub">[날짜], [용량]</span></div><span class="lbtn view">보기</span></div>
+                    <div class="ep-row"><span class="check"></span><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rose"/></svg></div><div class="ep-main"><div class="ep-titleline"><span class="ep-free">무료</span><span class="ep-title">[작품명] 1화</span></div><span class="ep-sub">[날짜], [용량]</span></div><span class="lbtn view">보기</span></div>
+                    <div class="ep-row"><span class="check"></span><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rose"/></svg></div><div class="ep-main"><div class="ep-titleline"><span class="ep-free">무료</span><span class="ep-title">[작품명] 2화</span></div><span class="ep-sub">[날짜], [용량]</span></div><span class="lbtn view">보기</span></div>
+                    <div class="ep-row"><span class="check"></span><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rose"/></svg></div><div class="ep-main"><div class="ep-titleline"><span class="ep-title">[작품명] 3화</span></div><span class="ep-sub">[날짜], [용량]</span></div><span class="lbtn view">보기</span></div>
                   </div>
                 </div>
                 <div class="dk-aside">
-                  <div class="best-h">로판 베스트 ›</div>
+                  <div class="best-h">로판 베스트<svg class="tchev" aria-hidden="true"><use href="#i-chev"/></svg></div>
                   <ol class="best">
                     <li><b>1</b><span>[작품명]</span></li>
                     <li><b>2</b><span>[작품명]</span></li>
@@ -1014,30 +1088,29 @@
               </div>
               <div class="m-pills"><span class="m-pill on">추천</span><span class="m-pill">베스트</span><span class="m-pill">신작</span><span class="m-pill">BL</span><span class="m-pill">라노벨</span><span class="m-pill">판타지/SF</span></div>
               <div class="m-hero">
-                <span class="m-peek hc-b"></span>
-                <span class="hero-card hc-a">
+                <span class="m-peek"><svg aria-hidden="true"><use href="#s-space"/></svg></span>
+                <span class="hero-card"><svg class="art" aria-hidden="true"><use href="#s-castle"/></svg>
                   <span class="hero-chips"><span class="hero-chip">UP</span><span class="hero-chip">↓30%</span></span>
                   <span class="m-num">2 / 20</span>
-                  <span class="hero-art">[작품 일러스트 자리]</span>
                   <span class="hero-title">[홍보 문구]<br>[두 줄]</span>
                   <span class="hero-sub">&lt;[작품명]&gt;</span>
                   <span class="hero-copyright">©[저작권 표기]</span>
                 </span>
-                <span class="m-peek r hc-b"></span>
+                <span class="m-peek r"><svg aria-hidden="true"><use href="#s-boat"/></svg></span>
               </div>
               <div class="m-sc">
                 <div class="sc"><span class="sc-ic"><img src="/logos/ridi.webp" alt=""></span><span class="sc-label">리디만화학과</span></div>
-                <div class="sc"><span class="sc-ic">뷔페</span><span class="sc-label">만화무료뷔페</span></div>
-                <div class="sc"><span class="sc-ic">무료</span><span class="sc-label">무료</span></div>
-                <div class="sc"><span class="sc-ic">★</span><span class="sc-label">이벤트</span></div>
-                <div class="sc"><span class="sc-ic">SET</span><span class="sc-label">최저가 세트</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-plate"/></svg></span><span class="sc-label">만화무료뷔페</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-gift"/></svg></span><span class="sc-label">무료</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-party"/></svg></span><span class="sc-label">이벤트</span></div>
+                <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-books"/></svg></span><span class="sc-label">최저가 세트</span></div>
                 <span class="arrow m-more" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span>
               </div>
               <div class="m-sec">방금 본 작품과 비슷한</div>
               <div class="m-covers">
-                <div class="cover cv-plain">[표지]</div>
-                <div class="cover cv-plain">[표지]</div>
-                <div class="cover cv-plain">[표지]</div>
+                <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-castle"/></svg></div>
+                <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-key"/></svg></div>
+                <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-boat"/></svg></div>
                 <span class="arrow m-more" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span>
               </div>
             </div>
@@ -1184,9 +1257,9 @@
         <div class="pv-stage pv-stage--stack">
           <div class="shortcuts">
             <div class="sc"><span class="sc-ic"><img src="/logos/ridi.webp" alt=""></span><span class="sc-label">리디만화학과</span></div>
-            <div class="sc"><span class="sc-ic">무료</span><span class="sc-label">무료</span></div>
-            <div class="sc"><span class="sc-ic">★</span><span class="sc-label">이벤트</span></div>
-            <div class="sc"><span class="sc-ic">ONLY</span><span class="sc-label">리디온리</span></div>
+            <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-gift"/></svg></span><span class="sc-label">무료</span></div>
+            <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-party"/></svg></span><span class="sc-label">이벤트</span></div>
+            <div class="sc"><span class="sc-ic"><svg aria-hidden="true"><use href="#o-gem"/></svg></span><span class="sc-label">리디온리</span></div>
           </div>
           <div class="specs"><span class="spec">원 70 · 라벨 13 / 500</span></div>
         </div>
@@ -1203,34 +1276,34 @@
         <div class="pv-stage pv-stage--stack">
           <div class="books">
             <div class="book">
-              <div class="cover cv-blue">[표지]<span class="cover-badges"><span class="cbadge b-sale">10%</span></span></div>
+              <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-castle"/></svg><span class="cover-badges"><span class="cbadge b-sale">10%</span></span></div>
               <div class="book-title">[작품명]</div><div class="book-author">[작가]</div>
-              <div class="rating">★4.9<span class="count">(129)</span></div>
+              <div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(129)</span></div>
             </div>
             <div class="book">
-              <div class="cover cv-purple"><span class="ronly">R ONLY</span>[표지]<span class="cover-badges"><span class="cbadge b-free">1권무</span></span></div>
+              <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-key"/></svg><span class="ronly">R ONLY</span><span class="cover-badges"><span class="cbadge b-free">1권무</span></span></div>
               <div class="book-title">[작품명]</div><div class="book-author">[작가]</div>
-              <div class="rating">★4.8<span class="count">(3,745)</span></div>
+              <div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.8<span class="count">(3,745)</span></div>
             </div>
             <div class="book">
-              <div class="cover cv-navy">[표지]<span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div>
+              <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-boat"/></svg><span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div>
               <div class="book-title">[작품명]</div><div class="book-author">[작가]</div>
-              <div class="rating">★4.9<span class="count">(1,782)</span></div>
+              <div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div>
             </div>
             <div class="book">
-              <div class="cover cv-green">[표지]<span class="cover-badges"><span class="cbadge b-up">UP</span></span></div>
+              <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-cat"/></svg><span class="cover-badges"><span class="cbadge b-up">UP</span></span></div>
               <div class="book-title">[작품명]</div><div class="book-author">[작가]</div>
-              <div class="rating">★4.7<span class="count">(980)</span></div>
+              <div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.7<span class="count">(980)</span></div>
             </div>
             <div class="book">
-              <div class="cover cv-red">[표지]<span class="cover-badges"><span class="cbadge b-sale">10%</span><span class="cbadge b-free">1권무</span></span></div>
+              <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rose"/></svg><span class="cover-badges"><span class="cbadge b-sale">10%</span><span class="cbadge b-free">1권무</span></span></div>
               <div class="book-title">[작품명]</div><div class="book-author">[작가]</div>
-              <div class="rating">★5.0<span class="count">(612)</span></div>
+              <div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>5.0<span class="count">(612)</span></div>
             </div>
             <div class="book">
-              <div class="cover cv-deep">[표지]<span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div>
+              <div class="cover"><svg class="art" aria-hidden="true"><use href="#c-rocket"/></svg><span class="cover-badges"><span class="cbadge b-rent">대여</span></span></div>
               <div class="book-title">[작품명]</div><div class="book-author">[작가]</div>
-              <div class="rating">★4.6<span class="count">(240)</span></div>
+              <div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.6<span class="count">(240)</span></div>
             </div>
           </div>
           <div class="specs"><span class="spec">표지 4px · 안쪽 외곽선 dim-thumb</span><span class="spec">제목 16 / 19 / 500 · 작가 14 / 17</span><span class="spec">배지 높이 23 · 0 4px 0 0</span></div>
@@ -1242,12 +1315,12 @@
         <p class="catalog-dummy">더미 데이터 — 순위·별점·평가 수와 1권 무료 표기는 레이아웃 시연용이며 실제 리디 순위가 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <ol class="ranks">
-            <li class="rank"><div class="cover cv-orange">[표지]</div><div class="rank-no">1</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(1,782)</span></div></div></li>
-            <li class="rank"><div class="cover cv-blue">[표지]</div><div class="rank-no">2</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★4.8<span class="count">(902)</span></div></div></li>
-            <li class="rank"><div class="cover cv-purple">[표지]</div><div class="rank-no">3</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.9<span class="count">(2,410)</span></div></div></li>
-            <li class="rank"><div class="cover cv-navy">[표지]</div><div class="rank-no">4</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★4.7<span class="count">(515)</span></div></div></li>
-            <li class="rank"><div class="cover cv-green">[표지]</div><div class="rank-no">5</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating">★5.0<span class="count">(88)</span></div></div></li>
-            <li class="rank"><div class="cover cv-red">[표지]</div><div class="rank-no">6</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating">★4.8<span class="count">(1,203)</span></div></div></li>
+            <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-swords"/></svg></div><div class="rank-no">1</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(1,782)</span></div></div></li>
+            <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-lantern"/></svg></div><div class="rank-no">2</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.8<span class="count">(902)</span></div></div></li>
+            <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-owl"/></svg></div><div class="rank-no">3</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.9<span class="count">(2,410)</span></div></div></li>
+            <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-boat"/></svg></div><div class="rank-no">4</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.7<span class="count">(515)</span></div></div></li>
+            <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-castle"/></svg></div><div class="rank-no">5</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가]</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>5.0<span class="count">(88)</span></div></div></li>
+            <li class="rank"><div class="cover"><svg class="art" aria-hidden="true"><use href="#c-cat"/></svg></div><div class="rank-no">6</div><div class="rank-body"><div class="book-title">[작품명]</div><div class="book-author">[작가] · 1권 무료</div><div class="rating"><svg class="star" aria-hidden="true"><use href="#o-star"/></svg>4.8<span class="count">(1,203)</span></div></div></li>
           </ol>
         </div>
       </div>

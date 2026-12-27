@@ -4,6 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LG전자 preview</title>
+  <!-- Tabler Icons (https://github.com/tabler/tabler-icons), modified: the space around the shapes is cropped
+
+MIT License
+
+Copyright (c) 2020-2026 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -263,6 +287,78 @@
     .ic-16 { width: 16px; height: 16px; }
     .ic-22 { width: 22px; height: 22px; }
     .ic-24 { width: 24px; height: 24px; }
+
+    /* 대체 그림 — .a-* 는 두 테마에서 같다. 위 팔레트의 값이고 .a-q 만 두 값을 섞는다 */
+    .a-w { fill: var(--lg-white); }
+    .a-g { fill: var(--lg-warm-grey); }
+    .a-s { fill: var(--lg-us-strip-bg); }
+    .a-r { fill: var(--lg-active-red); }
+    .a-h { fill: var(--lg-heritage-red); }
+    .a-q { fill: color-mix(in oklab, var(--lg-heritage-red) 45%, var(--lg-black)); }
+    .a-b { fill: var(--lg-kr-light-brown); }
+    .a-o { fill: var(--lg-kr-royal-brown); }
+    .a-e { fill: var(--lg-kr-emerald); }
+    .a-v { fill: var(--lg-kr-eastern-blue); }
+    .a-1 { fill: var(--lg-kr-navy01); }
+    .a-2 { fill: var(--lg-kr-navy02); }
+    .a-3 { fill: var(--lg-kr-navy03); }
+    .a-4 { fill: var(--lg-kr-navy04); }
+    .a-5 { fill: var(--lg-kr-navy05); }
+    .a-6 { fill: var(--lg-kr-navy06); }
+    .a-7 { fill: var(--lg-kr-navy08); }
+    .a-8 { fill: var(--lg-kr-navy09); }
+    .a-9 { fill: var(--lg-kr-navy11); }
+
+    .pic {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+    }
+
+    .pic.is-fill {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .ei-scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      /* 글 쪽을 비쳐 보이게 해 스테이지의 검정이나 그라디언트가 스크림이 된다 */
+      --scene-scrim: color-mix(in oklab, var(--lg-black) 30%, transparent);
+      --scene-fade: 37%;
+      -webkit-mask-image: linear-gradient(90deg, var(--scene-scrim) 680px, var(--lg-black) 900px);
+      mask-image: linear-gradient(90deg, var(--scene-scrim) 680px, var(--lg-black) 900px);
+    }
+
+    .ei-stage,
+    .pe-stage { isolation: isolate; }
+
+    .ei-stage .ei-scene,
+    .pe-stage .ei-scene { z-index: -1; }
+
+    .pe-stage .ei-scene {
+      -webkit-mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
+      mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
+    }
+
+    .ei-card .ei-scene,
+    .pe-card .ei-scene {
+      height: 62%;
+      -webkit-mask-image: linear-gradient(var(--lg-black) 70%, transparent);
+      mask-image: linear-gradient(var(--lg-black) 70%, transparent);
+    }
+
+    .ic-t {
+      display: inline-block;
+      width: 0.8em;
+      height: 0.8em;
+      vertical-align: -0.06em;
+    }
 
     /* ── 칸 안의 그룹 면 ─────────────────────────────────────────────────── */
     .face {
@@ -642,12 +738,6 @@
       background: var(--lg-black);
       color: var(--lg-white);
       box-shadow: var(--ei-card-line);
-    }
-
-    .ei-card .ph-tag {
-      left: 24px;
-      right: auto;
-      top: 20px;
     }
 
     .ei-card h3 {
@@ -1104,9 +1194,12 @@
       flex: 1 1 auto;
       display: flex;
       align-items: center;
-      font-family: var(--lg-font-ei-text);
-      font-size: 12px;
-      color: var(--us-ink-2);
+      justify-content: center;
+      width: 100%;
+    }
+
+    .us-cat-img .pic {
+      max-width: 128px;
     }
 
     .us-cat-label {
@@ -1178,17 +1271,15 @@
       width: 96px;
       max-width: 100%;
       aspect-ratio: 1 / 1;
-      padding: 0;
+      padding: 8px;
       border: 1px solid var(--us-line);
       background: var(--us-surface);
-      color: var(--us-ink-2);
-      font-family: var(--lg-font-ei-text);
-      font-size: 10px;
       cursor: pointer;
     }
 
     .us-thumb.is-sm {
       width: 64px;
+      padding: 6px;
     }
 
     .us-thumb:hover,
@@ -1245,9 +1336,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--lg-font-ei-text);
-      font-size: 12px;
-      color: var(--us-ink-2);
+    }
+
+    .us-main-img .pic {
+      width: 76%;
     }
 
     .us-arrow {
@@ -1706,7 +1798,11 @@
 
     .kr-q-ic.is-photo {
       background: var(--kr-photo);
-      color: var(--kr-ink-3);
+      overflow: hidden;
+    }
+
+    .kr-q-ic.is-photo .pic {
+      width: 78%;
     }
 
     .kr-q-label {
@@ -1881,8 +1977,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
-      color: var(--kr-ink-2);
+    }
+
+    .kr-td-img .pic,
+    .kr-rank-img .pic {
+      width: 84%;
     }
 
     .kr-td-bar {
@@ -1959,8 +2058,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
-      color: var(--kr-ink-2);
     }
 
     .kr-rank-name {
@@ -2004,13 +2101,12 @@
       font-weight: 700;
     }
 
-    .kr-modal-ph {
+    .kr-modal-pic {
       position: absolute;
-      top: 88px;
-      right: 16px;
-      font-size: 11px;
-      line-height: 14px;
-      color: var(--kr-ink-3);
+      right: 10px;
+      bottom: 18px;
+      width: 118px;
+      height: 196px;
     }
 
     .kr-ticket {
@@ -2145,15 +2241,13 @@
       letter-spacing: -0.2px;
     }
 
-    .m-hero-ph {
+    .m-hero {
+      position: relative;
       height: 158px;
       background: var(--kr-photo);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--kr-ink-3);
     }
 
     .m-scrim {
@@ -2178,8 +2272,9 @@
       padding: 22px 20px;
     }
 
-    .m-sheet .kr-modal-ph {
-      top: 60px;
+    .m-sheet .kr-modal-pic {
+      bottom: 14px;
+      height: 178px;
     }
 
     .m-sheet .kr-ticket {
@@ -2219,9 +2314,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      font-size: 12px;
-      color: var(--kr-ink-2);
     }
 
     .kr-card .kr-sq {
@@ -2292,12 +2384,11 @@
     .kr-pdp-img {
       position: relative;
       aspect-ratio: 1 / 1;
-      background: var(--kr-surface);
+      /* 칸을 덮는 그림의 바닥색. 고지 글자가 이 색 위에 놓인다 */
+      background: var(--lg-us-strip-bg);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      color: var(--kr-ink-2);
     }
 
     .kr-pdp-note {
@@ -2309,7 +2400,7 @@
       line-height: 16px;
       font-weight: 500;
       text-align: center;
-      color: var(--kr-ink-2);
+      color: var(--lg-kr-charcoal);
     }
 
     .kr-gal-arrow {
@@ -2343,6 +2434,8 @@
     }
 
     .kr-thumb {
+      position: relative;
+      overflow: hidden;
       min-width: 0;
       aspect-ratio: 1 / 1;
       border-radius: var(--lg-kr-radius-16);
@@ -2350,8 +2443,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
-      color: var(--kr-ink-2);
+    }
+
+    .kr-thumb .pic:not(.is-fill) {
+      width: 84%;
     }
 
     .kr-buy {
@@ -2469,6 +2564,10 @@
       font-size: 16px;
     }
 
+    .kr-qty .ic {
+      margin: auto;
+    }
+
     .kr-qty button {
       width: 32px;
       height: 32px;
@@ -2569,13 +2668,18 @@
     .pe-stage {
       position: relative;
       min-height: 420px;
-      padding: 72px 16px 88px;
+      padding: 208px 16px 88px;
       background: var(--ei-stage);
       color: var(--lg-white);
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 24px;
+    }
+
+    .pe-stage .ei-scene use {
+      transform: translateY(24px) scale(1.24);
+      transform-origin: 100% 0;
     }
 
     .pe-h {
@@ -2601,6 +2705,7 @@
     }
 
     .pe-card {
+      overflow: hidden;
       position: relative;
       min-width: 0;
       height: 480px;
@@ -2613,12 +2718,6 @@
       flex-direction: column;
       justify-content: flex-end;
       gap: 12px;
-    }
-
-    .pe-card .ph-tag {
-      left: 20px;
-      right: auto;
-      top: 20px;
     }
 
     .pe-card b {
@@ -2701,14 +2800,12 @@
       gap: 20px;
     }
 
-    .us-ph {
+    .us-hero-pic {
       position: absolute;
-      top: 16px;
-      right: 24px;
-      font-family: var(--lg-font-ei-text);
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--us-ink-2);
+      right: 16px;
+      bottom: 0;
+      width: 30%;
+      height: 100%;
     }
 
     .us-overline {
@@ -2978,7 +3075,7 @@
 
     .kr-hero {
       position: relative;
-      min-height: 380px;
+      min-height: 440px;
       padding: 48px 72px 72px;
       background: var(--kr-photo);
       display: grid;
@@ -3010,6 +3107,7 @@
     }
 
     .kr-imgtext {
+      align-self: start;
       justify-self: center;
       max-width: 100%;
       padding: 18px 28px;
@@ -3033,13 +3131,12 @@
       font-weight: 700;
     }
 
-    .kr-hero-ph {
+    .kr-hero-pic {
       position: absolute;
-      top: 16px;
-      left: 72px;
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--kr-ink-3);
+      right: 72px;
+      bottom: 0;
+      width: calc(50% - 88px);
+      height: 58%;
     }
 
     .kr-hero-ctl {
@@ -3100,6 +3197,8 @@
     }
 
     .kr-banner {
+      position: relative;
+      overflow: hidden;
       margin-top: 40px;
       min-height: 180px;
       padding: 24px 96px;
@@ -3111,10 +3210,12 @@
       gap: 2px;
     }
 
-    .kr-banner small {
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--kr-ink-3);
+    .kr-banner-pic {
+      position: absolute;
+      right: 72px;
+      bottom: 0;
+      width: 300px;
+      height: 100%;
     }
 
     .kr-banner strong {
@@ -3176,6 +3277,16 @@
       .kr-quick { grid-template-columns: repeat(7, max-content); }
     }
 
+    @media (max-width: 1200px) {
+      .us-hero { padding-top: 344px; }
+      .us-hero-pic { left: 0; right: 0; top: 20px; width: 100%; height: 300px; }
+      .ei-stage { padding-top: clamp(300px, 36vw, 380px); }
+      .ei-stage .ei-scene {
+        -webkit-mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
+        mask-image: linear-gradient(var(--lg-black) var(--scene-fade), var(--scene-scrim) calc(var(--scene-fade) + 13%));
+      }
+    }
+
     @media (max-width: 900px) {
       .ei-foot-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .us-pdp-grid { grid-template-columns: minmax(0, 1fr); }
@@ -3201,7 +3312,9 @@
       .ei-nav a { padding: 14px 16px 14px 0; }
       .ei-out { margin-left: auto; }
 
-      .ei-stage { min-height: 0; padding: 72px 16px 88px; }
+      .ei-stage { min-height: 0; padding: 232px 16px 88px; }
+      .ei-stage .ei-scene { --scene-fade: 32%; }
+      .ei-stage .ei-scene use { transform: translateY(24px) scale(1.24); transform-origin: 100% 0; }
       .hero h1 { font-size: 28px; line-height: 32px; }
       .ei-pill { height: 36px; padding: 0 16px; font-size: 14px; line-height: 14px; }
       .slogan-ph { position: static; align-self: flex-start; margin-top: 24px; }
@@ -3217,7 +3330,8 @@
       .us-nav-row { flex-wrap: wrap; gap: 0 16px; padding: 12px 16px 0; }
       .us-nav { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 8px 20px; padding: 12px 0; }
       .us-icons { margin-left: auto; }
-      .us-hero { min-height: 0; padding: 56px 16px 80px; }
+      .us-hero { min-height: 0; padding: 288px 16px 80px; }
+      .us-hero-pic { top: 16px; height: 250px; }
       .us-hero-title,
       .us-sec-title { font-size: 28px; line-height: 33.04px; letter-spacing: 0; }
       .us-hero .us-cta,
@@ -3237,13 +3351,16 @@
       .us-stage-top { padding: 0 36px 0 0; justify-content: flex-start; }
 
       .kr-site { padding: 0 16px 32px; }
-      .kr-hero { grid-template-columns: minmax(0, 1fr); padding: 48px 16px 72px; }
+      .kr-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 40px 16px 240px; }
+      .kr-hero-pic { right: 16px; width: calc(100% - 32px); height: 170px; }
+      .kr-imgtext { justify-self: stretch; }
       .kr-hero-title { font-size: 24px; line-height: 32px; font-weight: 600; }
       .kr-hero-desc { font-size: 14px; line-height: 20px; letter-spacing: 0; }
       .kr-imgtext strong { font-size: 24px; line-height: 28px; }
-      .kr-hero-ph,
-      .kr-hero-ctl { left: 16px; }
+      .kr-hero-ctl { left: 16px; bottom: 188px; }
+      .kr-pdp-note { bottom: 8px; }
       .kr-hero-arrow { display: none; }
+      .kr-banner-pic { right: -44px; width: 150px; }
       .kr-banner { margin-top: 32px; min-height: 110px; padding: 16px 20px; border-radius: var(--lg-kr-radius-8); }
       .kr-banner strong { font-size: 15px; line-height: 20px; }
       .kr-edit { padding: 32px 16px; }
@@ -3335,8 +3452,8 @@
         </div>
 
         <div class="ei-stage">
-          <span class="ph-tag" lang="ko">[히어로 사진 자리]</span>
-          <template data-theme-variant="dark">
+          <svg class="ei-scene" aria-hidden="true"><use href="#s-room"/></svg>
+          <template data-theme-variant="dark" data-theme-op="insert">
             <span class="ph-tag" lang="ko">[그라디언트 04 근사 — Heritage Red→Black, 스톱 미발행]</span>
           </template>
           <div class="ei-stage-copy">
@@ -3366,14 +3483,15 @@
       <div class="pv-cells">
         <div class="pv-cell pv-cell--wide">
           <p class="pv-label">화면 재현 — lg.com/global 360폭</p>
+          <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
           <div class="pv-stage pv-stage--stack">
           <div class="repro repro-a g-ei">
             <p class="catalog-attribution">헤드라인과 카드 제목·설명 문구는 lg.com/global 홈 원문을 옮긴 것이다(2026-10-03 관측).</p>
-            <div class="screen pe" role="img" aria-label="lg.com/global 홈 360폭 첫 화면의 비공식 재현 — 헤더 로고, 히어로 사진 위 헤드라인과 Learn more 알약, 캐러셀 캡슐, 1 / 2 페이저가 붙은 카드 캐러셀" lang="en">
+            <div class="screen pe" role="img" aria-label="lg.com/global 홈 360폭 첫 화면의 비공식 재현 — 헤더 로고, 창과 소파와 조명이 있는 거실 그림 위에 헤드라인과 Learn more 알약을 얹은 히어로, 캐러셀 캡슐, 1 / 2 페이저가 붙은 카드 캐러셀" lang="en">
               <span class="pe-top"><img src="/logos/lg-electronics-logotype.svg" alt="" width="225" height="99"></span>
               <span class="pe-stage">
-                <span class="ph-tag" lang="ko">[히어로 사진 자리]</span>
-                <template data-theme-variant="dark">
+                <svg class="ei-scene" aria-hidden="true"><use href="#s-room"/></svg>
+                <template data-theme-variant="dark" data-theme-op="insert">
                   <span class="ph-tag" lang="ko">[그라디언트 04 근사 — Heritage Red→Black, 스톱 미발행]</span>
                 </template>
                 <span class="pe-h">Free up your mind for the stuff that matters.</span>
@@ -3390,13 +3508,13 @@
               </span>
               <span class="pe-cards">
                 <span class="pe-card">
-                  <span class="ph-tag" lang="ko">[사진 자리]</span>
+                  <svg class="ei-scene" aria-hidden="true"><use href="#s-sign"/></svg>
                   <b>About LG</b>
                   <span class="t">Our "Life’s Good" slogan and futuristic logo are an apt representation of what we stand for.</span>
                   <span class="ei-pill is-sm">Learn more</span>
                 </span>
                 <span class="pe-card">
-                  <span class="ph-tag" lang="ko">[사진 자리]</span>
+                  <svg class="ei-scene" aria-hidden="true"><use href="#s-night"/></svg>
                   <b>Newsroom</b>
                 </span>
               </span>
@@ -3425,7 +3543,7 @@
                 </span>
               </span>
               <span class="us-hero">
-                <span class="us-ph" lang="ko">[히어로 이미지 자리]</span>
+                <svg class="us-hero-pic" viewBox="0 0 460 480" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M20 480V230a210 210 0 0 1 420 0v250z" fill="var(--us-strip)"/><use href="#p-tvw" x="218" y="48" width="190" height="190"/><use href="#p-ref" x="-46" y="100" width="360" height="360"/><use href="#p-ovn" x="190" y="281" width="162" height="162"/><use href="#p-was" x="298" y="281" width="162" height="162"/></svg>
                 <span class="us-overline">CLEARANCE EVENT</span>
                 <span class="us-hero-title">Perfect opportunity to bring home LG Appliances</span>
                 <span class="us-hero-sub">[supporting sentence]</span>
@@ -3450,12 +3568,12 @@
               <span class="us-sec">
                 <span class="us-sec-title">Shop top appliances and electronics</span>
                 <span class="us-cats">
-                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">TVs</span></span>
-                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Refrigerators</span></span>
-                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Monitors</span></span>
-                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laundry</span></span>
-                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Cooking</span></span>
-                  <span class="us-cat"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laptops</span></span>
+                  <span class="us-cat"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></span><span class="us-cat-label">TVs</span></span>
+                  <span class="us-cat"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-ref"/></svg></span><span class="us-cat-label">Refrigerators</span></span>
+                  <span class="us-cat"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-mon"/></svg></span><span class="us-cat-label">Monitors</span></span>
+                  <span class="us-cat"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-was"/></svg></span><span class="us-cat-label">Laundry</span></span>
+                  <span class="us-cat"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-ovn"/></svg></span><span class="us-cat-label">Cooking</span></span>
+                  <span class="us-cat"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-lap"/></svg></span><span class="us-cat-label">Laptops</span></span>
                 </span>
               </span>
               <span class="us-sec">
@@ -3532,7 +3650,7 @@
                 </span>
               </span>
               <span class="kr-hero">
-                <span class="kr-hero-ph">[히어로 이미지 — 연출컷]</span>
+                <svg class="kr-hero-pic" viewBox="0 0 520 250" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#p-ref" x="-34" y="13" width="236" height="236"/><use href="#p-was" x="118" y="97" width="144" height="144"/><use href="#p-tvw" x="184" y="-24" width="150" height="150"/><use href="#p-ovn" x="236" y="97" width="144" height="144"/><use href="#p-air" x="352" y="103" width="136" height="136"/><g class="a-o"><path d="M46 238q12-14 26-4-12 10-26 4z"/><path class="a-r" d="M150 242q10-14 26-6-10 12-26 6z"/><path class="a-b" d="M392 240q14-12 26 0-14 10-26 0z"/><path class="a-r" d="M480 234q8-14 24-10-6 14-24 10z"/></g></svg>
                 <span class="kr-hero-copy">
                   <span class="kr-hero-title">가을맞이 가전 세일</span>
                   <span class="kr-hero-desc">구독 혜택까지 한 번에</span>
@@ -3550,15 +3668,15 @@
                 <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-biz"/></svg></span><span class="kr-q-label">사업자몰</span></span>
                 <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-sofa"/></svg></span><span class="kr-q-label">인테리어</span></span>
                 <span class="kr-q"><span class="kr-q-ic"><svg class="ic ic-24" aria-hidden="true"><use href="#q-chat"/></svg></span><span class="kr-q-label">커뮤니티</span></span>
-                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">남다르게</span></span>
-                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">구독세일</span></span>
-                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">홈스타일세일</span></span>
-                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">라이브</span></span>
-                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">냉장고 추천</span></span>
-                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">세탁기 추천</span></span>
-                <span class="kr-q"><span class="kr-q-ic is-photo">사진</span><span class="kr-q-label">이사&amp;웨딩</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></span><span class="kr-q-label">남다르게</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-air"/></svg></span><span class="kr-q-label">구독세일</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-sofa"/></svg></span><span class="kr-q-label">홈스타일세일</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-live"/></svg></span><span class="kr-q-label">라이브</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-ref"/></svg></span><span class="kr-q-label">냉장고 추천</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-was"/></svg></span><span class="kr-q-label">세탁기 추천</span></span>
+                <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-box"/></svg></span><span class="kr-q-label">이사&amp;웨딩</span></span>
               </span>
-              <span class="kr-banner"><small>[프로모 배너 이미지 자리]</small><strong>이번 주 라이브 특가 방송</strong><span>라이브 보러 가기</span></span>
+              <span class="kr-banner"><svg class="kr-banner-pic" viewBox="0 0 300 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="156" cy="108" r="104" fill="var(--kr-line)"/><use href="#p-vac" x="18" y="46" width="130" height="130"/><use href="#p-live" x="60" y="14" width="190" height="190"/><use href="#p-was" x="196" y="76" width="100" height="100"/></svg><strong>이번 주 라이브 특가 방송</strong><span>라이브 보러 가기</span></span>
             </div>
 
             <p class="kicker">제품 상세 — 하단 에디토리얼 영역</p>
@@ -3839,9 +3957,9 @@
                 <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-sub"/></svg></span>가전구독</a>
                 <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-drop"/></svg></span>소모품</a>
                 <a class="m-q" href="#"><span class="kr-q-ic" aria-hidden="true"><svg class="ic ic-22"><use href="#q-home"/></svg></span>홈스타일</a>
-                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>남다르게</a>
-                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>구독세일</a>
-                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true">사진</span>라이브</a>
+                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true"><svg class="pic"><use href="#p-tv"/></svg></span>남다르게</a>
+                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true"><svg class="pic"><use href="#p-air"/></svg></span>구독세일</a>
+                <a class="m-q" href="#"><span class="kr-q-ic is-photo" aria-hidden="true"><svg class="pic"><use href="#p-live"/></svg></span>라이브</a>
               </div>
               <div class="m-pager" aria-hidden="true"><span></span></div>
             </div>
@@ -3856,10 +3974,10 @@
                 <div class="us-gallery">
                   <div class="us-thumbs" data-pv-toggle="aria-pressed">
                     <button class="us-thumb-arrow" type="button" aria-label="Previous thumbnails" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-up"/></svg></button>
-                    <button class="us-thumb" type="button" aria-label="Thumbnail 1" aria-pressed="true" data-pv-option lang="ko">[썸네일]</button>
-                    <button class="us-thumb" type="button" aria-label="Thumbnail 2" aria-pressed="false" data-pv-option lang="ko">[썸네일]</button>
-                    <button class="us-thumb" type="button" aria-label="Thumbnail 3" aria-pressed="false" data-pv-option lang="ko">[썸네일]</button>
-                    <button class="us-thumb" type="button" aria-label="Thumbnail 4" aria-pressed="false" data-pv-option lang="ko">[썸네일]</button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 1" aria-pressed="true" data-pv-option><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 2" aria-pressed="false" data-pv-option><svg class="pic" aria-hidden="true"><use href="#p-tvs"/></svg></button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 3" aria-pressed="false" data-pv-option><svg class="pic" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#s-wall"/><use href="#p-tv" x="38" y="33.5" width="124" height="124"/></svg></button>
+                    <button class="us-thumb" type="button" aria-label="Thumbnail 4" aria-pressed="false" data-pv-option><svg class="pic" aria-hidden="true"><use href="#p-rem"/></svg></button>
                     <button class="us-thumb-arrow" type="button" aria-label="Next thumbnails"><svg class="ic ic-14" aria-hidden="true"><use href="#i-down"/></svg></button>
                   </div>
                   <div class="us-stage">
@@ -3870,7 +3988,7 @@
                       <button class="us-heart" type="button" aria-label="Add to wishlist"><svg class="ic ic-22" aria-hidden="true"><use href="#i-heart"/></svg></button>
                     </div>
                     <div class="us-main-img">
-                      <span lang="ko">[제품 이미지]</span>
+                      <svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg>
                       <button class="us-arrow is-prev" type="button" aria-label="Previous image" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-l"/></svg></button>
                       <button class="us-arrow is-next" type="button" aria-label="Next image"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button>
                     </div>
@@ -3881,15 +3999,15 @@
                   <span class="us-sku">[SKU]</span>
                   <span class="us-price">$1,099.99</span>
                   <div class="us-benefit">
-                    <div class="us-benefit-panel"><span>[rewards offer line]</span><span class="us-pager">‹ 1/3 ›</span></div>
+                    <div class="us-benefit-panel"><span>[rewards offer line]</span><span class="us-pager"><svg class="ic-t" aria-hidden="true"><use href="#i-prev"/></svg>1/3<svg class="ic-t" aria-hidden="true"><use href="#i-next"/></svg></span></div>
                   </div>
                 </div>
               </div>
               <div class="states">
-                <span class="st"><button class="us-thumb is-sm" type="button" aria-label="Thumbnail — default" lang="ko">[썸네일]</button><span class="st-l">default</span></span>
-                <span class="st"><button class="us-thumb is-sm is-hover" type="button" aria-label="Thumbnail — hover" lang="ko">[썸네일]</button><span class="st-l" lang="ko">hover (가정)</span></span>
-                <span class="st"><button class="us-thumb is-sm is-focus" type="button" aria-label="Thumbnail — focus" lang="ko">[썸네일]</button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
-                <span class="st"><button class="us-thumb is-sm is-on" type="button" aria-label="Thumbnail — selected" lang="ko">[썸네일]</button><span class="st-l">selected</span></span>
+                <span class="st"><button class="us-thumb is-sm" type="button" aria-label="Thumbnail — default"><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></button><span class="st-l">default</span></span>
+                <span class="st"><button class="us-thumb is-sm is-hover" type="button" aria-label="Thumbnail — hover"><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></button><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><button class="us-thumb is-sm is-focus" type="button" aria-label="Thumbnail — focus"><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><button class="us-thumb is-sm is-on" type="button" aria-label="Thumbnail — selected"><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></button><span class="st-l">selected</span></span>
                 <span class="st"><button class="us-arrow is-static" type="button" aria-label="Next image — default"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button><span class="st-l">default</span></span>
                 <span class="st"><button class="us-arrow is-static is-focus" type="button" aria-label="Next image — focus"><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-r"/></svg></button><span class="st-l" lang="ko">focus-visible (가정)</span></span>
                 <span class="st"><button class="us-arrow is-static" type="button" aria-label="Previous image — disabled" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-arr-l"/></svg></button><span class="st-l">disabled</span></span>
@@ -3935,13 +4053,13 @@
               <p class="catalog-attribution" lang="ko">아래 두 카드의 제목·설명 문구는 lg.com/global 홈 원문을 옮긴 것이다(2026-10-03 관측).</p>
               <div class="ei-cards">
                 <article class="ei-card">
-                  <span class="ph-tag" lang="ko">[사진 자리 — Life’s Good 빌보드]</span>
+                  <svg class="ei-scene" aria-hidden="true"><use href="#s-sign"/></svg>
                   <h3>About LG</h3>
                   <p>Our "Life’s Good" slogan and futuristic logo are an apt representation of what we stand for.</p>
                   <a class="ei-pill" href="#">Learn more</a>
                 </article>
                 <article class="ei-card">
-                  <span class="ph-tag" lang="ko">[사진 자리 — 도시 야경]</span>
+                  <svg class="ei-scene" aria-hidden="true"><use href="#s-night"/></svg>
                   <h3>Newsroom</h3>
                   <p>Learn more about LG’s latest innovations and stories of how the company aims to make “Life’s good.”</p>
                   <a class="ei-pill" href="#">Learn more</a>
@@ -3959,7 +4077,7 @@
                   <h3 class="kr-sec-title">MD's CHOICE</h3>
                   <p class="kr-sec-sub">놓치기 아쉬운 특별한 가격</p>
                 </div>
-                <a class="kr-more" href="#">더보기 ›</a>
+                <a class="kr-more" href="#">더보기 <svg class="ic-t" aria-hidden="true"><use href="#i-next"/></svg></a>
               </div>
               <div class="kr-controls">
                 <div class="kr-seg" role="tablist" aria-label="구매 방식 — MD's CHOICE" data-pv-toggle="aria-selected">
@@ -3976,7 +4094,7 @@
               <div class="kr-cards">
                 <span class="st">
                   <a class="kr-card" href="#">
-                    <span class="kr-card-img">[제품 이미지]<span class="kr-only">닷컴<br>ONLY</span></span>
+                    <span class="kr-card-img"><svg class="pic" aria-hidden="true"><use href="#p-ref"/></svg><span class="kr-only">닷컴<br>ONLY</span></span>
                     <span class="kr-sq">2026년 출시</span>
                     <span class="kr-card-title">LG DIOS 냉장고 (양문형)</span>
                     <span class="kr-sku">[SKU]</span>
@@ -3987,7 +4105,7 @@
                 </span>
                 <span class="st">
                   <a class="kr-card is-hover" href="#">
-                    <span class="kr-card-img">[제품 이미지]</span>
+                    <span class="kr-card-img"><svg class="pic" aria-hidden="true"><use href="#p-tvw"/></svg></span>
                     <span class="kr-sq">다품목할인</span>
                     <span class="kr-card-title">LG QNED evo AI (벽걸이형)</span>
                     <span class="kr-sku">[SKU]</span>
@@ -3998,7 +4116,7 @@
                 </span>
                 <span class="st">
                   <a class="kr-card is-focus" href="#">
-                    <span class="kr-card-img">[제품 이미지]<span class="kr-only">닷컴<br>ONLY</span></span>
+                    <span class="kr-card-img"><svg class="pic" aria-hidden="true"><use href="#p-was"/></svg><span class="kr-only">닷컴<br>ONLY</span></span>
                     <span class="kr-sq">2026년 출시</span>
                     <span class="kr-card-title">LG 트롬 세탁기 [모델명]</span>
                     <span class="kr-sku">[SKU]</span>
@@ -4019,17 +4137,17 @@
               <div class="kr-pdp">
                 <div class="kr-pdp-gal">
                   <div class="kr-pdp-img">
-                    [제품 이미지]
+                    <svg class="pic is-fill" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#s-wall"/><use href="#p-tvw" x="30" y="18" width="140" height="140"/></svg>
                     <span class="kr-only is-lg">닷컴<br>ONLY</span>
                     <span class="kr-pdp-note">※소비자의 이해를 돕기 위해 연출된 이미지입니다.</span>
                     <button class="kr-gal-arrow is-prev" type="button" aria-label="이전 이미지"><svg class="ic ic-16" aria-hidden="true"><use href="#i-prev"/></svg></button>
                     <button class="kr-gal-arrow is-next" type="button" aria-label="다음 이미지"><svg class="ic ic-16" aria-hidden="true"><use href="#i-next"/></svg></button>
                   </div>
                   <div class="kr-thumbs">
-                    <span class="kr-thumb">[썸네일]</span>
-                    <span class="kr-thumb">[썸네일]</span>
-                    <span class="kr-thumb">[썸네일]</span>
-                    <span class="kr-thumb">[썸네일]</span>
+                    <span class="kr-thumb"><svg class="pic" aria-hidden="true"><use href="#p-tvw"/></svg></span>
+                    <span class="kr-thumb"><svg class="pic" aria-hidden="true"><use href="#p-tva"/></svg></span>
+                    <span class="kr-thumb"><svg class="pic is-fill" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#s-wall"/><use href="#p-tvw" x="30" y="18" width="140" height="140"/></svg></span>
+                    <span class="kr-thumb"><svg class="pic" aria-hidden="true"><use href="#p-rem"/></svg></span>
                   </div>
                 </div>
                 <div class="kr-buy">
@@ -4041,10 +4159,10 @@
                   <button class="kr-option" type="button"><span>[사이즈] / 벽걸이형</span><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button>
                   <div class="kr-buy-line"><span>타임딜할인가</span><span>2,490,000원</span></div>
                   <div class="kr-buy-line"><span>쿠폰할인가</span><button class="kr-coupon-btn" type="button">쿠폰받기<svg class="ic ic-12" aria-hidden="true"><use href="#i-dl"/></svg></button></div>
-                  <div class="kr-buy-max"><span>최대혜택가</span><strong>2,290,000원 ›</strong></div>
+                  <div class="kr-buy-max"><span>최대혜택가</span><strong>2,290,000원 <svg class="ic-t" aria-hidden="true"><use href="#i-next"/></svg></strong></div>
                   <span class="kr-buy-fine">[혜택 계산 안내 문구]</span>
                   <div class="kr-buy-act">
-                    <span class="kr-qty"><button type="button" aria-label="수량 줄이기" disabled>−</button><span>1</span><button type="button" aria-label="수량 늘리기">+</button></span>
+                    <span class="kr-qty"><button type="button" aria-label="수량 줄이기" disabled><svg class="ic ic-14" aria-hidden="true"><use href="#i-minus"/></svg></button><span>1</span><button type="button" aria-label="수량 늘리기"><svg class="ic ic-14" aria-hidden="true"><use href="#i-plus"/></svg></button></span>
                     <a class="kr-buy-btn" href="#">[구매 버튼]</a>
                   </div>
                 </div>
@@ -4063,9 +4181,9 @@
           <div class="pv-stage pv-stage--stack">
             <div class="face g-us" lang="en">
               <div class="us-cats">
-                <span class="st"><a class="us-cat" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">TVs</span></a><span class="st-l">default</span></span>
-                <span class="st"><a class="us-cat is-hover" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Monitors</span></a><span class="st-l" lang="ko">hover (가정)</span></span>
-                <span class="st"><a class="us-cat is-focus" href="#"><span class="us-cat-img" lang="ko">[이미지]</span><span class="us-cat-label">Laundry</span></a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
+                <span class="st"><a class="us-cat" href="#"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-tv"/></svg></span><span class="us-cat-label">TVs</span></a><span class="st-l">default</span></span>
+                <span class="st"><a class="us-cat is-hover" href="#"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-mon"/></svg></span><span class="us-cat-label">Monitors</span></a><span class="st-l" lang="ko">hover (가정)</span></span>
+                <span class="st"><a class="us-cat is-focus" href="#"><span class="us-cat-img"><svg class="pic" aria-hidden="true"><use href="#p-was"/></svg></span><span class="us-cat-label">Laundry</span></a><span class="st-l" lang="ko">focus-visible (가정)</span></span>
               </div>
             </div>
           </div>
@@ -4120,15 +4238,15 @@
               <p class="catalog-dummy">타임딜 마감 표기(D-3·D-1·D-5)와 베스트 랭킹의 순위는 시연용 더미이며 실제 판매 순위·행사 기간이 아니다.</p>
               <span class="kr-sec-title">LGE.COM 타임딜</span>
               <div class="kr-td-grid">
-                <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-3</b></div><span class="kr-td-name">[제품명]</span></div>
-                <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-1</b></div><span class="kr-td-name">[제품명]</span></div>
-                <div class="kr-td-item"><div class="kr-td-img">[제품 이미지]</div><div class="kr-td-bar">타임딜 <b>D-5</b></div><span class="kr-td-name">[제품명]</span></div>
+                <div class="kr-td-item"><div class="kr-td-img"><svg class="pic" aria-hidden="true"><use href="#p-vac"/></svg></div><div class="kr-td-bar">타임딜 <b>D-3</b></div><span class="kr-td-name">[제품명]</span></div>
+                <div class="kr-td-item"><div class="kr-td-img"><svg class="pic" aria-hidden="true"><use href="#p-air"/></svg></div><div class="kr-td-bar">타임딜 <b>D-1</b></div><span class="kr-td-name">[제품명]</span></div>
+                <div class="kr-td-item"><div class="kr-td-img"><svg class="pic" aria-hidden="true"><use href="#p-ac"/></svg></div><div class="kr-td-bar">타임딜 <b>D-5</b></div><span class="kr-td-name">[제품명]</span></div>
               </div>
               <span class="kr-sec-title">베스트 랭킹</span>
               <ol class="kr-rank-list">
-                <li><span class="kr-rank-chip">1</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
-                <li><span class="kr-rank-chip">2</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
-                <li><span class="kr-rank-chip">3</span><span class="kr-rank-img">[이미지]</span><span class="kr-rank-name">[제품명]</span></li>
+                <li><span class="kr-rank-chip">1</span><span class="kr-rank-img"><svg class="pic" aria-hidden="true"><use href="#p-was"/></svg></span><span class="kr-rank-name">[제품명]</span></li>
+                <li><span class="kr-rank-chip">2</span><span class="kr-rank-img"><svg class="pic" aria-hidden="true"><use href="#p-lap"/></svg></span><span class="kr-rank-name">[제품명]</span></li>
+                <li><span class="kr-rank-chip">3</span><span class="kr-rank-img"><svg class="pic" aria-hidden="true"><use href="#p-ref"/></svg></span><span class="kr-rank-name">[제품명]</span></li>
               </ol>
             </div>
           </div>
@@ -4148,7 +4266,7 @@
                 <div class="kr-modal-body">
                   <span class="kr-modal-sub">세일도 혜택도</span>
                   <strong class="kr-modal-title">남다르게</strong>
-                  <span class="kr-modal-ph">[제품 연출 이미지]</span>
+                  <svg class="kr-modal-pic" viewBox="0 0 130 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><use href="#p-ref" x="-52" y="-4" width="214" height="214"/><use href="#p-air" x="52" y="90" width="112" height="112"/></svg>
                   <span class="kr-ticket"><span class="kr-ticket-main"><span>앱 전용 쿠폰</span><strong>50,000원</strong></span><span class="kr-ticket-side"><svg class="ic ic-16"><use href="#i-dl"/></svg></span></span>
                 </div>
                 <div class="kr-modal-actions"><span class="kr-ghost">닫기</span><span class="kr-ghost">다시 보지 않기</span></div>
@@ -4169,14 +4287,14 @@
                     <span class="m-menu-items"><span>제품/소모품</span><span>가전 구독</span><span>고객지원</span><span>혜택/이벤트</span></span>
                     <span class="m-arrow"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span>
                   </span>
-                  <span class="m-hero-ph">[히어로 배너 자리]</span>
+                  <span class="m-hero"><svg class="pic is-fill" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#s-wall"/><use href="#p-tvw" x="30" y="18" width="140" height="140"/></svg></span>
                 </span>
                 <span class="m-scrim">
                   <span class="m-sheet">
                     <span class="kr-modal-body">
                       <span class="kr-modal-sub">세일도 혜택도</span>
                       <strong class="kr-modal-title">남다르게</strong>
-                      <span class="kr-modal-ph">[제품 연출 이미지]</span>
+                      <svg class="kr-modal-pic" viewBox="0 0 130 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><use href="#p-ref" x="-52" y="-4" width="214" height="214"/><use href="#p-air" x="52" y="90" width="112" height="112"/></svg>
                       <span class="kr-ticket"><span class="kr-ticket-main"><span>앱 전용 쿠폰팩</span><strong>30,000원</strong></span><span class="kr-ticket-side"><svg class="ic ic-16"><use href="#i-dl"/></svg></span></span>
                     </span>
                     <span class="kr-modal-actions"><span class="kr-ghost">닫기</span><span class="kr-ghost">다시 보지 않기</span></span>
@@ -4195,8 +4313,33 @@
   </main>
 
   <svg class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-prev" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-next" viewBox="0 0 12 12"><path d="m4.5 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- 대체 그림 — 가전의 종류만 보이게 직접 그렸다. 칠은 a- 클래스(위 스타일)가 준다 -->
+    <symbol id="s-dusk" viewBox="0 0 110 62" preserveAspectRatio="xMidYMid slice"><path class="a-h" d="M0 0h110v62H0z"/><circle class="a-r" cx="72" cy="32" r="24"/><circle class="a-g" cx="72" cy="32" r="13"/><path class="a-o" d="M0 40q18-20 36-6t30 6 44-8v30H0z"/><path class="a-2" d="M0 52q24-14 48-2t62-6v18H0z"/></symbol>
+    <symbol id="s-wave" viewBox="0 0 110 62" preserveAspectRatio="xMidYMid slice"><path class="a-2" d="M0 0h110v62H0z"/><path class="a-v" d="M0 22q28-26 56-4t54-10v54H0z"/><path class="a-e" d="M0 40q30-22 58-2t52-12v36H0z"/><path class="a-g" d="M0 56q34-18 62-4t48-8v18H0z"/></symbol>
+    <symbol id="p-tvw" viewBox="0 0 120 120"><rect class="a-4" x="3" y="26" width="114" height="66" rx="2"/><rect class="a-1" x="4" y="27" width="112" height="64" rx="1.5"/><use href="#s-dusk" x="5.5" y="28.5" width="109" height="61"/><path class="a-w" d="M62 28.5h30L52 89.500H22z" opacity=".07"/></symbol>
+    <symbol id="p-tv" viewBox="0 0 120 120"><ellipse cx="60" cy="102" rx="50" ry="3" opacity=".14"/><path class="a-4" d="M26 88h7l-4 13H18zM94 88h-7l4 13h11z"/><use href="#p-tvw" y="-3" width="120" height="120"/></symbol>
+    <symbol id="p-tva" viewBox="0 0 120 120"><path class="a-5" d="m16 20 5-2v84l-5-2z"/><use href="#p-tvw" width="120" height="120" transform="matrix(.7 .11 0 1.12 19 -14)"/></symbol>
+    <symbol id="p-tvs" viewBox="0 0 120 120"><ellipse cx="62" cy="103" rx="30" ry="3" opacity=".14"/><path class="a-4" d="m62 88 20 14h-6L62 94 50 102h-6z"/><path class="a-5" d="M62 40h5q5 4 5 14v20q0 10-5 14h-5z"/><path class="a-4" d="M58 16h4v76h-4z"/><path class="a-r" d="M57 18h1v72h-1z"/></symbol>
+    <symbol id="p-rem" viewBox="0 0 120 120"><g transform="rotate(18 60 60)"><rect class="a-1" x="46" y="12" width="32" height="98" rx="12" opacity=".14"/><rect class="a-4" x="44" y="9" width="32" height="98" rx="12"/><circle class="a-r" cx="60" cy="21" r="4"/><circle class="a-7" cx="60" cy="44" r="11"/><circle class="a-4" cx="60" cy="44" r="4.5"/><path class="a-7" d="M50 62h6v13h-6zM64 62h6v13h-6zM50 81h6v5h-6zM57 81h6v5h-6zM64 81h6v5h-6zM50 90h6v5h-6zM57 90h6v5h-6zM64 90h6v5h-6z"/></g></symbol>
+    <symbol id="p-mon" viewBox="0 0 120 120"><ellipse cx="60" cy="103" rx="36" ry="3" opacity=".14"/><path class="a-5" d="M54 82h12v17H54z"/><rect class="a-6" x="36" y="98" width="48" height="4" rx="2"/><rect class="a-4" x="3" y="32" width="114" height="54" rx="3"/><use href="#s-wave" x="5" y="34" width="110" height="50"/><rect class="a-g" x="14" y="42" width="34" height="24" rx="2"/><path class="a-r" d="M14 44q0-2 2-2h30q2 0 2 2v3H14z"/><path class="a-7" d="M18 52h20v2H18zM18 57h26v2H18z"/></symbol>
+    <symbol id="p-lap" viewBox="0 0 120 120"><ellipse cx="60" cy="97" rx="54" ry="3" opacity=".14"/><rect class="a-4" x="17" y="28" width="86" height="59" rx="4"/><use href="#s-wave" x="20" y="31" width="80" height="52"/><circle class="a-g" cx="82" cy="45" r="6"/><path class="a-8" d="M4 87h112v3q0 5-6 5H10q-6 0-6-5z"/><path class="a-6" d="M48 87h24q0 3-3 3H51q-3 0-3-3z"/></symbol>
+    <symbol id="p-ref" viewBox="0 0 120 120"><ellipse cx="60" cy="110" rx="36" ry="3" opacity=".14"/><path class="a-3" d="M32 106h56v4H32z"/><rect class="a-8" x="28" y="6" width="64" height="102" rx="3"/><path class="a-9" d="M29 9q0-2 2-2h28v100H31q-2 0-2-2z"/><path class="a-7" d="M59.5 7h1.200v100h-1.200zM86 7h3q2 0 2 2v96q0 2-2 2h-3z"/><path class="a-5" d="M54 38h3v36h-3zM63 38h3v36h-3z"/><circle class="a-r" cx="38" cy="30" r="2.5"/><path class="a-g" d="M36 32h11v13H36z"/><circle class="a-r" cx="41.5" cy="33" r="1.5"/></symbol>
+    <symbol id="p-was" viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="44" ry="3" opacity=".14"/><path class="a-3" d="M26 104h68v4H26z"/><rect class="a-9" x="21" y="17" width="78" height="89" rx="4"/><path class="a-8" d="M21 21q0-4 4-4h70q4 0 4 4v13H21z"/><path class="a-7" d="M94 34h5v68q0 4-5 4z"/><rect class="a-2" x="53" y="21" width="28" height="9" rx="2"/><path class="a-g" d="M57 25h9v1.500h-9z"/><circle class="a-5" cx="89" cy="25.5" r="4"/><path class="a-7" d="M26 22h20v7H26z"/><circle class="a-6" cx="59" cy="69" r="30"/><circle class="a-2" cx="59" cy="69" r="24"/><path class="a-r" d="M37 76q8-9 18-3t26-4q0 10-6 16t-16 6q-15 0-22-15z"/><path class="a-g" d="M43 86q10-8 18-3t14-1q-6 9-16 9t-16-5z"/><path class="a-w" d="M41 60q4-9 13-12l2 4q-7 2-11 10z" opacity=".5"/></symbol>
+    <symbol id="p-ovn" viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="44" ry="3" opacity=".14"/><path class="a-r" d="M32 14h30v14q0 4-4 4H36q-4 0-4-4zM27 17h40v3H27z"/><path class="a-h" d="M31 11h32v3H31zM45 7h4v4h-4z"/><path class="a-3" d="M26 104h68v4H26zM19 32h82v5H19z"/><path class="a-8" d="M21 37h78v66q0 3-3 3H24q-3 0-3-3z"/><path class="a-7" d="M94 37h5v66q0 3-3 3h-2z"/><path class="a-3" d="M28 43a4 4 0 1 0 8 0 4 4 0 1 0-8 0M41 43a4 4 0 1 0 8 0 4 4 0 1 0-8 0M66 43a4 4 0 1 0 8 0 4 4 0 1 0-8 0M79 43a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/><rect class="a-2" x="27" y="52" width="62" height="40" rx="3"/><rect class="a-o" x="33" y="62" width="50" height="25" rx="2"/><path class="a-b" d="M42 82q1-12 16-12t16 12z"/><path class="a-g" d="M33 82h50v1.500H33zM31 55h54v3H31z"/><path class="a-6" d="M50 97h16v2H50z"/></symbol>
+    <symbol id="p-air" viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="26" ry="3" opacity=".14"/><path class="a-8" d="M38 20h44v84q0 4-22 4t-22-4z"/><path class="a-7" d="M74 20h8v84q0 3-8 3.500z"/><path d="M43 46v50M50 46v52M57 46v52M64 46v52M71 46v51" fill="none" stroke="var(--lg-kr-navy05)" stroke-width="3" stroke-dasharray="1.8 2.6"/><ellipse class="a-9" cx="60" cy="20" rx="22" ry="6"/><ellipse class="a-3" cx="60" cy="20" rx="16" ry="4"/><circle class="a-e" cx="60" cy="35" r="3"/></symbol>
+    <symbol id="p-vac" viewBox="0 0 120 120"><ellipse cx="60" cy="108" rx="28" ry="3" opacity=".14"/><path class="a-6" d="M57 46h6v54h-6z"/><path class="a-3" d="M38 100q0-4 4-4h36q4 0 4 4v7H38z"/><path class="a-r" d="M38 104h44v3H38z"/><path d="M56 26C42 24 42 8 55 8h9q9 0 9 9 0 5-6 9" fill="none" stroke="var(--lg-kr-navy04)" stroke-width="5"/><rect class="a-8" x="50" y="22" width="20" height="16" rx="4"/><rect class="a-h" x="51" y="37" width="18" height="20" rx="4"/><path class="a-r" d="M53 47h14v6q0 2-2 2H55q-2 0-2-2z"/></symbol>
+    <symbol id="p-ac" viewBox="0 0 120 120"><rect class="a-8" x="4" y="32" width="112" height="36" rx="7"/><path class="a-9" d="M4 39q0-7 7-7h98q7 0 7 7v13H4z"/><path class="a-3" d="M14 58h92q-2 6-8 6H22q-6 0-8-6z"/><circle class="a-e" cx="104" cy="46" r="2"/><path d="M34 74q-6 10 0 18t-2 14M60 74q-6 10 0 18t-2 14M86 74q-6 10 0 18t-2 14" fill="none" stroke="var(--lg-kr-sky-blue)" stroke-width="3" stroke-linecap="round" opacity=".45"/></symbol>
+    <symbol id="p-live" viewBox="0 0 120 120"><rect class="a-5" x="31" y="5" width="58" height="112" rx="9"/><rect class="a-1" x="32" y="6" width="56" height="110" rx="8"/><rect class="a-h" x="35" y="9" width="50" height="104" rx="6"/><circle class="a-r" cx="60" cy="55" r="22"/><use href="#p-air" x="38" y="32" width="44" height="44"/><circle class="a-w" cx="43" cy="17" r="3"/><path class="a-w" d="M49 15.500h14v3H49z"/><path class="a-w" d="M42 84h24v4H42zM42 91h32v4H42z" opacity=".55"/><rect class="a-w" x="40" y="100" width="40" height="8" rx="4"/></symbol>
+    <symbol id="p-box" viewBox="0 0 120 120"><ellipse cx="60" cy="104" rx="48" ry="4" opacity=".14"/><path class="a-b" d="M14 44h92v60H14z"/><path class="a-o" d="M14 44 26 28h68l12 16z"/><path class="a-g" d="M52 28h16l3 16v14H49V44z"/><path class="a-r" d="M60 92 46 78a8 8 0 0 1 14-9 8 8 0 0 1 14 9z"/></symbol>
+    <symbol id="p-sofa" viewBox="0 0 120 120"><ellipse cx="60" cy="101" rx="54" ry="3" opacity=".14"/><path class="a-3" d="M16 92h5v9h-5zM99 92h5v9h-5z"/><path class="a-o" d="M14 60q0-12 12-12h68q12 0 12 12v20H14z"/><path class="a-b" d="M22 70h76v14H22z"/><path class="a-b" d="M4 68q0-7 7-7t7 7v14h84V68q0-7 7-7t7 7v20q0 6-6 6H10q-6 0-6-6z"/><path class="a-o" d="M59.5 70h1v13h-1zM18 82h84v1.500H18z"/><rect class="a-r" x="24" y="54" width="19" height="19" rx="3" transform="rotate(-10 33 63)"/><rect class="a-g" x="78" y="54" width="19" height="19" rx="3" transform="rotate(8 87 63)"/></symbol>
+    <symbol id="p-plant" viewBox="0 0 60 100"><path class="a-e" d="M29 72Q4 60 6 32q20 8 24 34Q28 30 38 8q16 18-4 58 6-22 22-26 2 24-24 34z"/><path class="a-g" d="M16 70h30l-4 28H20z"/><path class="a-b" d="M16 70h30l-1 6H17z"/></symbol>
+    <symbol id="s-city" viewBox="0 0 540 300"><path class="a-3" d="M0 190h30v-60h44v40h26V96h38v74h30V120h52v60h22V80l22-16 22 16v90h32v-54h46v60h24V104h44v70h28v-40h40v166H0z"/><path class="a-2" d="M0 226h46v-52h50v40h36v-84h48v96h34v-60h58v50h32V120h14V96h6v24h14v96h40v-44h52v52h34v-70h76v146H0z"/><path d="M58 186v80M72 186v80M86 186v80M144 144v130M158 144v130M170 144v130M226 180v90M242 180v90M258 180v90M316 134v130M328 134v130M392 186v80M408 186v80M424 186v80M480 168v100M498 168v100M516 168v100" fill="none" stroke="var(--lg-kr-light-brown)" stroke-width="6" stroke-dasharray="6 9 6 9 0 15 6 24"/></symbol>
+    <symbol id="s-night" viewBox="0 0 540 340" preserveAspectRatio="xMidYMid slice"><path class="a-1" d="M0 0h540v340H0z"/><circle class="a-g" cx="392" cy="62" r="24"/><circle class="a-1" cx="382" cy="56" r="22"/><path class="a-g" d="M60 50h3v3h-3zM150 30h3v3h-3zM214 72h3v3h-3zM300 34h3v3h-3zM466 90h3v3h-3zM106 92h3v3h-3z"/><use href="#s-city" y="-14" width="540" height="300"/><path class="a-3" d="M0 268h540v72H0z"/><path d="M150 278v46M250 282v30M322 276v54M408 282v36M98 284v24M498 280v36" fill="none" stroke="var(--lg-kr-light-brown)" stroke-width="16" stroke-dasharray="3 6" opacity=".6"/></symbol>
+    <symbol id="s-sign" viewBox="0 0 540 340" preserveAspectRatio="xMidYMid slice"><path class="a-v" d="M0 0h540v340H0z"/><circle class="a-g" cx="452" cy="150" r="64" opacity=".5"/><use href="#s-city" y="60" width="540" height="300"/><path class="a-4" d="M204 200h9v140h-9zM327 200h9v140h-9z"/><rect class="a-9" x="146" y="58" width="248" height="148" rx="4"/><use href="#s-dusk" x="153" y="65" width="234" height="134"/><path class="a-g" d="M172 206h24l-7 10h-10zM258 206h24l-7 10h-10zM344 206h24l-7 10h-10z"/></symbol>
+    <symbol id="s-room" viewBox="0 0 900 535" preserveAspectRatio="xMaxYMin meet" overflow="visible"><path class="a-q" d="M-900-99H999v1599H-900z"/><path class="a-1" d="M-900 372H999v1128H-900z" opacity=".55"/><path class="a-7" d="M196 62h252v232H196z"/><path class="a-1" d="M204 70h236v216H204z"/><circle class="a-g" cx="386" cy="112" r="18"/><use href="#s-city" x="204" y="126" width="288" height="160" clip-path="inset(0 52px 0 0)"/><path class="a-7" d="M318 70h8v216h-8zM186 288h272v10H186z"/><path class="a-g" d="M180 48h34v250q-22-6-34 0zM430 48h34v250q-12-6-34 0z" opacity=".85"/><path class="a-7" d="M560 112h132v92H560z"/><use href="#s-wave" x="568" y="120" width="116" height="76"/><circle class="a-b" cx="826" cy="150" r="150" opacity=".22"/><circle class="a-b" cx="826" cy="150" r="96" opacity=".3"/><path class="a-5" d="M823 160h6v232h-6zM802 390h48v5h-48z"/><path class="a-g" d="M804 112h44l18 56h-80z"/><ellipse class="a-o" cx="600" cy="424" rx="280" ry="34" opacity=".5"/><use href="#p-sofa" x="446" y="106" width="340" height="340"/><use href="#p-air" x="292" y="206" width="190" height="190"/></symbol>
+    <symbol id="s-wall" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><path class="a-g" d="M0 0h200v200H0z"/><path class="a-s" d="M0 160h200v40H0z"/><path class="a-3" d="M42 152h4v14h-4zM154 152h4v14h-4z"/><path class="a-b" d="M34 138h132v16H34z"/><path class="a-o" d="M77 138h1v16h-1zM122 138h1v16h-1zM34 152h132v2H34z"/><path class="a-r" d="M132 132h20v3h-20zM135 135h15v3h-15z"/><use href="#p-plant" x="168" y="112" width="32" height="54"/></symbol>
+    <symbol id="i-prev" viewBox="3 3 18 18"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6"/></g></symbol>
+    <symbol id="i-next" viewBox="3 3 18 18"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6"/></g></symbol>
     <symbol id="i-pause" viewBox="0 0 12 12"><path d="M4 2.5v7M8 2.5v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></g></symbol>
     <symbol id="i-user" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></g></symbol>
@@ -4216,6 +4359,8 @@
     <symbol id="q-biz" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20v-3h4v3"/></g></symbol>
     <symbol id="q-sofa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 17v2M19 17v2"/></g></symbol>
     <symbol id="q-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-minus" viewBox="2 2 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/></g></symbol>
+    <symbol id="i-plus" viewBox="2 2 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></g></symbol>
   </svg>
 
 </body>
