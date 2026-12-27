@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>배달의민족 preview</title>
-<!-- Lucide (https://github.com/lucide-icons/lucide), modified: some stroke widths differ from the set, and the search icon of the selected tab is filled
+<!-- Lucide (https://github.com/lucide-icons/lucide), modified: some stroke widths differ from the set, and the icon of the selected tab is filled
 
 ISC License
 
@@ -812,7 +812,7 @@ SOFTWARE.
   .tabbar .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .tabbar .tab[aria-selected="true"] { color: var(--bm-fg-1); font-weight: 700; }
   .tabbar .tab .lu { font-size: 24px; }
-  .tabbar .tab .lu-fill { fill: currentColor; stroke-width: 3; }
+  .tabbar .tab[aria-selected="true"] .lu { fill: currentColor; stroke-width: 3; }
 
   /* ============ TOAST ============ */
   .toast-stage {
@@ -1221,7 +1221,7 @@ SOFTWARE.
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
 <svg class="sprite" aria-hidden="true">
-  <symbol id="lu-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></symbol>
+  <symbol id="lu-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol>
   <symbol id="lu-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></symbol>
   <symbol id="lu-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></symbol>
   <symbol id="lu-receipt-text" viewBox="0 0 24 24"><path d="M13 16H8"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></symbol>
@@ -1315,7 +1315,7 @@ SOFTWARE.
 
             <div class="search-app-bar">
               <button class="iconbtn" aria-label="뒤로">
-                <svg class="lu" aria-hidden="true"><use href="#lu-chevron-left"></use></svg>
+                <svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg>
               </button>
               <div class="search-field-compact">
                 <svg class="lu search-glyph" aria-hidden="true"><use href="#lu-search"></use></svg>
@@ -1482,7 +1482,7 @@ SOFTWARE.
         <div class="demo">
           <div class="tabbar" role="tablist" aria-label="하단 탭" data-pv-toggle="aria-selected">
             <button class="tab" type="button" role="tab" data-pv-option aria-selected="true">
-              <svg class="lu lu-fill" aria-hidden="true"><use href="#lu-search"></use></svg>
+              <svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg>
               <span>검색</span>
             </button>
             <button class="tab" type="button" role="tab" data-pv-option aria-selected="false">
