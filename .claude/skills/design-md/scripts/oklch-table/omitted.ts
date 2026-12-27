@@ -13,9 +13,9 @@ import { colourRows } from "./table"
 
 const SECTIONS = ["## Color tokens", "## Components"]
 
-// The draft copies the colour table's rounded numbers, so the two agree up to
-// the last digit. The shared `DELTA_E_TOLERANCE` is wider than the step between
-// neighbouring greys and would take one for the other.
+// Takes in a last digit of the table's lightness or chroma. A vivid colour whose
+// hue is half a degree off is listed though the draft has it; a wider width, like
+// `DELTA_E_TOLERANCE`, would take a neighbouring grey for the colour.
 const ROUNDING = 0.0015
 const ALPHA_ROUNDING = 0.005
 

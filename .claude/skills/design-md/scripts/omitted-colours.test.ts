@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
@@ -203,7 +209,7 @@ describe("the command the skill runs before the reviewer", () => {
         "--import",
         "tsx",
         DESIGN_MD_OMITTED_COLOURS_SCRIPT,
-        ...names.map((name) => join(dir, name)),
+        ...names.map((name) => `${dir}/${name}`),
       ],
       { encoding: "utf8", timeout: 60_000 }
     )
@@ -225,6 +231,26 @@ describe("the command the skill runs before the reviewer", () => {
     expect(run("research.md", "draft.md", "list.json").status).toBe(0)
     expect(list()).toEqual({ items: [] })
   }, 120_000)
+
+  // The list written over the research or the draft would lose it, and a
+  // document held against itself would always come out complete.
+  it.each([
+    ["research.md", "draft.md", "research.md"],
+    ["research.md", "draft.md", "./draft.md"],
+    ["research.md", "research.md", "list.json"],
+  ])(
+    "refuses one file given twice (%s %s %s)",
+    (...names) => {
+      const research = researchOf({ components: ["- **칩**: #FF0000"] })
+      writeFileSync(join(dir, "research.md"), research)
+      writeFileSync(join(dir, "draft.md"), "없음")
+      expect(run(...names).status).toBe(2)
+      expect(readFileSync(join(dir, "research.md"), "utf8")).toBe(research)
+      expect(readFileSync(join(dir, "draft.md"), "utf8")).toBe("없음")
+      expect(existsSync(join(dir, "list.json"))).toBe(false)
+    },
+    120_000
+  )
 
   it("tells a bad call from files it cannot read", () => {
     expect(run("research.md", "draft.md").status).toBe(2)

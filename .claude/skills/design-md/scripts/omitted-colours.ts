@@ -8,9 +8,10 @@
 //
 // Exit 0: the list is written, empty or not (it blocks nothing).
 // Exit 1: a file could not be read or written, or the research lacks a section.
-// Exit 2: wrong arguments.
+// Exit 2: wrong arguments, one file given twice among them.
 
 import { readFileSync, writeFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { omittedColours } from "./oklch-table/omitted"
 
 const [researchPath, draftPath, listPath, ...rest] = process.argv.slice(2)
@@ -18,6 +19,14 @@ const [researchPath, draftPath, listPath, ...rest] = process.argv.slice(2)
 if (!researchPath || !draftPath || !listPath || rest.length > 0) {
   console.error(
     "usage: pnpm list:omitted-colours <research.md> <draft.md> <omitted-colours.json>"
+  )
+  process.exit(2)
+}
+const paths = [researchPath, draftPath, listPath].map((path) => resolve(path))
+if (new Set(paths).size < paths.length) {
+  console.error(
+    "omitted colours: the research, the draft and the list must be three files, " +
+      `got ${[researchPath, draftPath, listPath].join(", ")}`
   )
   process.exit(2)
 }
