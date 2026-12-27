@@ -86,7 +86,8 @@ function isColour(prose: string, index: number, match: string): boolean {
 // `isn't`, `aren't`, `be`, `being`, `get`, `gets`, `has been`, `have been`. It also
 // passes right after `'s` or `'re`. `was used to` tells one and is reported.
 // The two words may not be `was`, `were` or a subject pronoun, so `is what we used to`
-// is reported, while `is what used to happen` passes and review reads it.
+// is reported. Any other words pass, a past story among them, and review reads those:
+// `is what used to happen`, `is what users used to do`.
 // `'s` gets no two-word slot, since `the app's old loader used to` is a possessive.
 // `was being used to` passes too, since `being` is on the list.
 // Each comment line is read alone, so a phrase split over two lines passes too.
