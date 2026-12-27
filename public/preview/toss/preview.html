@@ -103,6 +103,7 @@ SOFTWARE.
     --tds-fg-tertiary:       oklch(0.155 0.060 261 / 0.58);
     --tds-fg-quaternary:     oklch(0.155 0.060 261 / 0.28);
     --tds-fg-alt:            var(--tds-white);
+    --tds-fg-on-fill:        var(--tds-white); /* 색 바탕 위 글자와 체크. TDS 의 fill 버튼처럼 다크에서도 흰색이라 다크 시트가 다시 정의하지 않는다 */
     --tds-fg-brand:          var(--tds-blue-500);
     --tds-fg-danger:         var(--tds-red-500);
 
@@ -150,7 +151,6 @@ SOFTWARE.
 
     /* 다크에서 값이 달라지는 자리. 다크 시트가 같은 이름을 다시 정의한다 */
     --tds-bg-canvas: var(--tds-white);
-    --tds-fg-on-fill: #fff;
     --tds-bg-chip-x: oklch(0 0 0 / 0.08);
     --tds-bg-chip-x-active: oklch(1 0 0 / 0.18);
     --tds-bg-badge-red: oklch(0.940 0.040 18);
@@ -379,10 +379,10 @@ SOFTWARE.
     cursor: pointer;
     transition: background-color 120ms;
   }
-  .chip.active { background: var(--tds-grey-900); color: var(--tds-fg-on-fill); border-color: var(--tds-grey-900); }
+  .chip.active { background: var(--tds-grey-900); color: var(--tds-fg-alt); border-color: var(--tds-grey-900); }
   .chip.brand  { background: var(--tds-blue-50); color: var(--tds-blue-500); border-color: var(--tds-blue-50); }
   .chip .x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; background: var(--tds-bg-chip-x); color: var(--tds-fg-primary); font-weight: 700; font-size: 11px; margin-right: -6px; margin-left: 2px; }
-  .chip.active .x { background: var(--tds-bg-chip-x-active); color: var(--tds-fg-on-fill); }
+  .chip.active .x { background: var(--tds-bg-chip-x-active); color: var(--tds-fg-alt); }
 
   .badge {
     display: inline-flex;
@@ -1477,11 +1477,9 @@ SOFTWARE.
 
     /* Mapped onto runtime tokens */
     --card: var(--tds-grey-100);
-    --primary-foreground: var(--tds-near-black);
 
     /* 라이트 :root 의 같은 이름을 다크 값으로 다시 정의한다 */
     --tds-bg-canvas: var(--tds-near-black);
-    --tds-fg-on-fill: var(--tds-near-black);
     --tds-bg-chip-x: oklch(1 0 0 / 0.12);
     --tds-bg-chip-x-active: oklch(0 0 0 / 0.22);
     --tds-bg-badge-red: oklch(0.220 0.062 18);
