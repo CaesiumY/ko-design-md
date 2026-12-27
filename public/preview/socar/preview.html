@@ -4,7 +4,7 @@
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SOCAR Frame 2.0 preview</title>
-  <!-- Lucide (https://github.com/lucide-icons/lucide), modified: the status icons leave out the outer ring of the set's circle icons
+  <!-- Lucide (https://github.com/lucide-icons/lucide), modified: the status icons leave out the outer ring of the set's circle icons, and the checkbox tick has a thicker stroke
 
 ISC License
 
@@ -421,7 +421,17 @@ SOFTWARE.
     .sprite { position: absolute; }
 
     /* 대체 아이콘. 크기는 놓인 자리의 글자 크기를 따른다 */
-    .ico { display: block; flex: none; width: 1em; height: 1em; }
+    .ico {
+      display: block;
+      flex: none;
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
     /* SOCAR icon-button — full circle */
     .sf-icon-button {
@@ -931,7 +941,7 @@ SOFTWARE.
     .acc-badge.gray { background: var(--sf-gray-100); color: var(--sf-text-secondary); }
 
     .acc-chev {
-      flex: none;
+      font-size: 20px;
       color: var(--sf-text-primary);
       transition: transform 0.1s var(--sf-ease-standard);
     }
@@ -1001,6 +1011,7 @@ SOFTWARE.
 
     .ck-box.on { background: var(--sf-primary-strong); border-color: var(--sf-primary-strong); }
     .ck-box.dis { background: var(--sf-gray-300); border-color: var(--sf-gray-300); }
+    .ck-box .ico { font-size: 12px; stroke-width: 3; color: var(--sf-white); }
     .rd-box.on { border-color: var(--sf-primary-strong); }
     .control-input:checked + .ck-box { background: var(--sf-primary-strong); border-color: var(--sf-primary-strong); }
     .control-input:not(:checked) + .ck-box svg { visibility: hidden; }
@@ -1624,25 +1635,25 @@ SOFTWARE.
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
-<symbol id="i-chevron-left" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></g></symbol>
-<symbol id="i-chevron-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g></symbol>
-<symbol id="i-chevron-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></symbol>
-<symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g></symbol>
-<symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></g></symbol>
-<symbol id="i-zap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></g></symbol>
-<symbol id="i-map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g></symbol>
-<symbol id="i-key-round" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></g></symbol>
-<symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></g></symbol>
-<symbol id="i-ellipsis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g></symbol>
-<symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></g></symbol>
-<symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></g></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g></symbol>
-<symbol id="i-status-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16v-4"/><path d="M12 8h.01"/></g></symbol>
-<symbol id="i-status-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 9-5.5 5.5L8 12"/></g></symbol>
-<symbol id="i-status-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></g></symbol>
-<symbol id="i-status-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 9-6 6"/><path d="m9 9 6 6"/></g></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+<symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-status-info" viewBox="0 0 24 24"><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-status-check" viewBox="0 0 24 24"><path d="m16 9-5.5 5.5L8 12"/></symbol>
+<symbol id="i-status-alert" viewBox="0 0 24 24"><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+<symbol id="i-status-x" viewBox="0 0 24 24"><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
 <symbol id="art-car" viewBox="0 0 84 64">
 <path d="M8 50h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
 <path d="M14 46c-2 0-3-1-3-3v-7c0-4 2-6 6-7l7-1 8-9c1.5-1.7 3-2 5-2h13c2 0 4 .6 5.5 2l9 9 5 1c3 .7 4.5 3 4.5 6v8c0 2-1 3-3 3z" fill="var(--sf-blue-500)"/>
@@ -1962,11 +1973,11 @@ SOFTWARE.
               <div class="control-legend">옵션 선택</div>
               <div class="control-rows">
                 <label class="control-row">
-                  <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box on"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   자차 손해 보험
                 </label>
                 <label class="control-row is-pressed">
-                  <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box on"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   부속품 보장
                 </label>
                 <label class="control-row">
@@ -1974,7 +1985,7 @@ SOFTWARE.
                   운전자 추가
                 </label>
                 <label class="control-row dis">
-                  <span class="ck-box dis"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box dis"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   일일 한도 해제
                 </label>
               </div>
@@ -2007,12 +2018,12 @@ SOFTWARE.
               <div class="control-rows">
                 <label class="control-row">
                   <input class="control-input" type="checkbox" checked>
-                  <span class="ck-box" data-pv-mark><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box" data-pv-mark><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   자차 손해 보험
                 </label>
                 <label class="control-row">
                   <input class="control-input" type="checkbox">
-                  <span class="ck-box" data-pv-mark><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box" data-pv-mark><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   운전자 추가
                 </label>
               </div>
@@ -2139,7 +2150,7 @@ SOFTWARE.
               <summary class="acc-trigger">
                 <span class="acc-label">대여 요금은 어떻게 계산되나요?</span>
                 <span class="acc-badge">필수</span>
-                <svg class="acc-chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                <svg class="ico acc-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
               </summary>
               <div class="acc-panel">기본 요금과 시간당 요금을 합산해 계산합니다. 보험 옵션에 따라 금액이 달라질 수 있습니다.</div>
             </details>
@@ -2147,13 +2158,13 @@ SOFTWARE.
               <summary class="acc-trigger">
                 <span class="acc-label">취소 수수료가 발생하나요?</span>
                 <span class="acc-badge gray">기본</span>
-                <svg class="acc-chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                <svg class="ico acc-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
               </summary>
             </details>
             <details class="acc-item">
               <summary class="acc-trigger">
                 <span class="acc-label">반납 시 주의 사항이 있나요?</span>
-                <svg class="acc-chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                <svg class="ico acc-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
               </summary>
             </details>
           </div>
