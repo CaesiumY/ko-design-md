@@ -6,7 +6,8 @@ import { hasHeading, markdownSection } from "./markdown-section"
  *
  * A bare number takes only the letters a to d, the ones the skill's sub-stages
  * use, so units (`90s`, `2x`) are not read as stages. Of a list, only what
- * stands on its own is read: `Stages 6 and 9` gives nothing.
+ * stands on its own is read: `Stages 6 and 9` gives nothing, and a hyphen
+ * range gives its first end alone (`Stages 9a-9c` is `9a`).
  */
 export function stageRefs(text: string): Array<string> {
   return [

@@ -43,6 +43,8 @@ describe("stageRefs", () => {
   it.each([
     ["stages without letters in a plural", "Stages 6 and 9", []],
     ["the rest of a slash list", "Stage 8/10/11", ["8"]],
+    ["the far end of a hyphen range", "Stages 9a-9c", ["9a"]],
+    ["the far end after a singular", "Stage 6a-6d", ["6a"]],
     ["a bare sub-stage past d, the last letter in use", "go to 9e", []],
   ])("leaves out %s", (_what, text, want) => {
     expect(stageRefs(text)).toEqual(want)

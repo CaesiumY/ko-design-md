@@ -20,8 +20,10 @@ paths:
   (`design-md-preview-disclaimer.test.ts`)이다. 배선 대조도 프롬프트에서 값을 뽑을 **기준 문구**
   (`same widths (…)`·`Capture the answers as:`·`## Stage N —` 헤딩·Stage 12 의
   `**Design-board cross-check` 단계 제목 같은 문장 꼴)를 쓰므로, 그 꼴을 바꾸면 테스트도
-  함께 고친다. 그 밖의 문구 다듬기는 이 테스트를 고칠 필요가 없다. 테스트가 프롬프트에서 한 절을 잘라 읽을 때는
-  손으로 자르지 않고 `src/lib/markdown-section.ts` 의 `markdownSection` 을 쓴다(`skill-asset-paths.ts` 가 함께 내보낸다).
+  함께 고친다. 그 밖의 문구 다듬기는 이 테스트를 고칠 필요가 없다. 테스트가 프롬프트에서 제목 단위의
+  한 절을 읽을 때는 손으로 자르지 않고 `src/lib/markdown-section.ts` 의 `markdownSection`, `markdownIntro`(둘 다
+  `skill-asset-paths.ts` 가 함께 내보낸다)나 `src/lib/stage-refs.ts` 의 `stageSection` 을 쓴다. 절 안의 굵은 글씨나 목록
+  항목을 경계로 삼는 자르기는 대상이 아니다.
 - **스킬 본문은 단계의 세부를 `references/stage-*.md` 에 두고, 그 단계 안의 부르는 줄(``Read `.claude/skills/design-md/references/…` now``, 본문의 다른 읽기 지시처럼 저장소 기준 경로)로
   넘긴다.** 계약 테스트는 프롬프트를 `readAsAgentReads` 로 읽는다. 부르는 줄을 그 참고 파일 내용으로 바꿔 끼운 글,
   곧 에이전트가 그 단계에서 읽는 글이라 기준 문구의 단계와 순서가 그대로 남는다. 새 단계 참고 파일은
