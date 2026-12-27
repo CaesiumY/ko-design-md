@@ -28,6 +28,5 @@ export const DARK_OVERRIDE_RULES: Readonly<Record<string, number>> = {
   teamsparta: 1,
   toss: 2,
   "vapor-ui": 1,
-  wanted: 1,
   zigbang: 2,
 }

@@ -418,6 +418,7 @@
              color: color-mix(in oklab, var(--toast-ink) 72%, var(--toast-bg)); }
   .toast .x { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: var(--r4);
               background: color-mix(in oklab, var(--toast-ink) 26%, transparent); }
+  .toast .isl { background: color-mix(in oklab, var(--toast-ink) 26%, transparent); }
   .toast-inline { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r4);
                   background: var(--bg-2); min-width: 0; }
   .toast-inline .body { flex: 1; min-width: 0; font-size: 14px; line-height: 22.4px; color: var(--text-2);
@@ -593,30 +594,30 @@
     --g-purple-500: oklch(0.553 0.160 300.6);
     --g-magenta-500: oklch(0.642 0.177 349.3);
 
-    /* ── murkyBlue — 태그 recipe 가 참조하는 두 단계 (라이트 정의값) ────── */
-    --g-murky-blue-50: oklch(0.956 0.019 248.0);
-    --g-murky-blue-100: oklch(0.919 0.029 244.9);
-    --g-murky-blue-200: oklch(0.861 0.042 245.0);
-    --g-murky-blue-300: oklch(0.799 0.061 246.3);
-    --g-murky-blue-400: oklch(0.740 0.080 247.3);
-    --g-murky-blue-500: oklch(0.659 0.096 247.7);
-    --g-murky-blue-600: oklch(0.588 0.095 248.8);
-    --g-murky-blue-700: oklch(0.524 0.089 248.0);
-    --g-murky-blue-800: oklch(0.449 0.074 248.6);
-    --g-murky-blue-900: oklch(0.394 0.064 247.6);
+    /* ── murkyBlue — murky 램프 표본 (다크 정의값) ────────────────────── */
+    --g-murky-blue-50: oklch(0.348 0.038 247.5);
+    --g-murky-blue-100: oklch(0.410 0.051 247.2);
+    --g-murky-blue-200: oklch(0.480 0.066 247.2);
+    --g-murky-blue-300: oklch(0.548 0.077 247.6);
+    --g-murky-blue-400: oklch(0.615 0.075 247.3);
+    --g-murky-blue-500: oklch(0.684 0.065 246.6);
+    --g-murky-blue-600: oklch(0.775 0.058 246.1);
+    --g-murky-blue-700: oklch(0.834 0.040 246.0);
+    --g-murky-blue-800: oklch(0.884 0.029 246.5);
+    --g-murky-blue-900: oklch(0.939 0.018 250.6);
 
-    /* ── murky 12색 램프 500 대표값 — 태그·라벨 팔레트 앵커 ─────────────── */
-    --g-murky-red-500: oklch(0.637 0.076 8.5);
-    --g-murky-volcano-500: oklch(0.612 0.072 27.2);
-    --g-murky-orange-500: oklch(0.677 0.063 53.1);
-    --g-murky-gold-500: oklch(0.686 0.067 72.6);
-    --g-murky-yellow-500: oklch(0.719 0.093 100.6);
-    --g-murky-lime-500: oklch(0.639 0.081 126.3);
-    --g-murky-green-500: oklch(0.705 0.091 155.0);
-    --g-murky-cyan-500: oklch(0.716 0.076 207.7);
-    --g-murky-ultraviolet-500: oklch(0.648 0.079 281.4);
-    --g-murky-purple-500: oklch(0.636 0.092 297.3);
-    --g-murky-magenta-500: oklch(0.623 0.061 338.0);
+    /* ── murky 12색 램프 500 대표값 (다크 정의값) — 태그·라벨 팔레트 ─────────────── */
+    --g-murky-red-500: oklch(0.667 0.069 8.3);
+    --g-murky-volcano-500: oklch(0.652 0.057 27.3);
+    --g-murky-orange-500: oklch(0.711 0.051 54.6);
+    --g-murky-gold-500: oklch(0.689 0.050 74.2);
+    --g-murky-yellow-500: oklch(0.737 0.075 102.0);
+    --g-murky-lime-500: oklch(0.702 0.076 126.1);
+    --g-murky-green-500: oklch(0.731 0.067 155.5);
+    --g-murky-cyan-500: oklch(0.740 0.059 205.8);
+    --g-murky-ultraviolet-500: oklch(0.689 0.069 283.5);
+    --g-murky-purple-500: oklch(0.684 0.077 296.7);
+    --g-murky-magenta-500: oklch(0.679 0.045 337.5);
 
     /* ── SystemColor (다크 실측값) ──────────────────────────────────────
        brand 는 다크에서 blue500 자리가 한 단계 어두워진 값이다. link 는
@@ -662,9 +663,6 @@
     --toast-ink: var(--g-gray-0);
     /* 선택 행은 라이트의 blue50 자리를 brand 틴트로 대신한다. */
     --sel-row: color-mix(in oklab, var(--brand) 22%, var(--base-bg));
-    /* 태그 recipe — 램프가 반전되므로 fill 100 / text 800 의 자리도 뒤바뀐다. */
-    --tag-mb-fill: var(--g-murky-blue-800);
-    --tag-mb-ink: var(--g-murky-blue-100);
     /* 채워진 서피스의 hover/press 는 어두워질 뿐이다 (opacity·transform 없음). */
     --brand-hover: color-mix(in oklab, var(--brand) 88%, oklch(0 0 0));
     --brand-press: color-mix(in oklab, var(--brand) 76%, oklch(0 0 0));
@@ -938,7 +936,7 @@
                   <div class="ta-file"><i class="isl"></i><span>지원서.pdf</span><span class="lbl">128 KB</span></div>
                   <div class="ta-tools">
                     <i class="isl"></i><i class="isl"></i><i class="isl"></i>
-                    <span class="ta-count">0/ 50</span>
+                    <span class="ta-count">18/ 50</span>
                     <button type="button" class="btn btn-fill btn-32"><span>전송</span></button>
                   </div>
                 </div>
