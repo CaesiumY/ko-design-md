@@ -4,6 +4,52 @@
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SOCAR Frame 2.0 preview</title>
+  <!-- Lucide (https://github.com/lucide-icons/lucide), modified: the status icons leave out the outer ring of the set's circle icons, and the checkbox tick has a thicker stroke
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
   <script src="/preview/_runtime/iframe.js" defer=""></script>
@@ -106,6 +152,9 @@
       --pv-line: var(--shell-line);
       --pv-radius: 16px;
     }
+
+    /* 칸은 다크에서도 흰 바탕이라, 이름표와 같은 색을 두 테마에 쓴다 */
+    .catalog-dummy { color: var(--pv-ink-muted); }
 
     body {
       min-width: 320px;
@@ -350,7 +399,7 @@
       border-radius: 9999px;
       background: transparent;
       color: var(--sf-text-strong);
-      font-size: 20px;
+      font-size: 24px;
       cursor: pointer;
     }
 
@@ -372,6 +421,21 @@
       gap: 2px;
     }
 
+    .sprite { position: absolute; }
+
+    /* 대체 아이콘. 크기는 놓인 자리의 글자 크기를 따른다 */
+    .ico {
+      display: block;
+      flex: none;
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     /* SOCAR icon-button — full circle */
     .sf-icon-button {
       display: grid;
@@ -382,7 +446,7 @@
       border-radius: 9999px;
       color: var(--sf-text-primary);
       background: transparent;
-      font-size: 17px;
+      font-size: 20px;
       cursor: pointer;
     }
 
@@ -563,8 +627,6 @@
       height: 64px;
       border-radius: 12px;
       background: var(--sf-status-information-weak);
-      color: var(--sf-primary-regular);
-      font-size: 30px;
     }
 
     .car-card .car-tagrow { display: flex; gap: 5px; margin-bottom: 5px; }
@@ -607,6 +669,8 @@
     }
 
     .screen-snackbar span { font-size: 13px; font-weight: 500; }
+    .screen-snackbar .snack-msg { display: flex; align-items: center; gap: 6px; }
+    .screen-snackbar .snack-msg .ico { font-size: 16px; }
     .screen-snackbar b { color: oklch(0.781 0.150 257); font-size: 13px; font-weight: 600; }
 
     /* Bottom CTA inside the screen */
@@ -710,8 +774,8 @@
     }
 
     .sf-icon-button.framed.fill { border: 0; background: var(--sf-primary-regular); color: var(--sf-white); }
-    .sf-icon-button.framed.lg { width: 52px; height: 52px; font-size: 20px; }
-    .sf-icon-button.framed.sm { width: 36px; height: 36px; font-size: 15px; }
+    .sf-icon-button.framed.lg { width: 52px; height: 52px; font-size: 24px; }
+    .sf-icon-button.framed.sm { width: 36px; height: 36px; font-size: 18px; }
 
     /* Badge demo */
     .badge-host { position: relative; display: inline-flex; }
@@ -724,7 +788,7 @@
       border: 1px solid var(--sf-border-regular);
       border-radius: 12px;
       color: var(--sf-text-primary);
-      font-size: 18px;
+      font-size: 20px;
     }
 
     .sf-badge-content {
@@ -814,9 +878,7 @@
       height: 22px;
       border-radius: 9999px;
       color: var(--sf-white);
-      font-size: 12px;
-      font-weight: 700;
-      font-style: normal;
+      font-size: 22px;
       flex-shrink: 0;
     }
 
@@ -882,7 +944,7 @@
     .acc-badge.gray { background: var(--sf-gray-100); color: var(--sf-text-secondary); }
 
     .acc-chev {
-      flex: none;
+      font-size: 20px;
       color: var(--sf-text-primary);
       transition: transform 0.1s var(--sf-ease-standard);
     }
@@ -952,6 +1014,7 @@
 
     .ck-box.on { background: var(--sf-primary-strong); border-color: var(--sf-primary-strong); }
     .ck-box.dis { background: var(--sf-gray-300); border-color: var(--sf-gray-300); }
+    .ck-box .ico { font-size: 12px; stroke-width: 3; color: var(--sf-white); }
     .rd-box.on { border-color: var(--sf-primary-strong); }
     .control-input:checked + .ck-box { background: var(--sf-primary-strong); border-color: var(--sf-primary-strong); }
     .control-input:not(:checked) + .ck-box svg { visibility: hidden; }
@@ -1135,7 +1198,7 @@
       border-radius: 9999px;
       background: var(--sf-gray-300);
       color: var(--sf-white);
-      font-size: 11px;
+      font-size: 12px;
       flex: none;
     }
 
@@ -1285,15 +1348,19 @@
 
     .carousel-slide {
       display: grid;
-      place-items: center;
+      place-content: center;
+      justify-items: center;
+      gap: 6px;
       min-width: 0;
-      min-height: 84px;
+      padding: 12px 4px;
       border-radius: 12px;
       background: var(--sf-status-information-weak);
       color: var(--sf-primary-regular);
       font-size: 13px;
       font-weight: 600;
     }
+
+    .carousel-slide svg { width: 100%; max-width: 96px; aspect-ratio: 84 / 56; }
 
     .carousel-dots { display: flex; justify-content: center; gap: 5px; }
     .carousel-dots i { width: 5px; height: 5px; border-radius: 9999px; background: var(--sf-border-regular); }
@@ -1308,7 +1375,7 @@
       border: 1px solid var(--sf-border-regular);
       background: var(--sf-white);
       color: var(--sf-text-primary);
-      font-size: 14px;
+      font-size: 16px;
       cursor: pointer;
     }
 
@@ -1322,7 +1389,7 @@
 
     .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .cal-month { font-size: 16px; line-height: 24px; font-weight: 700; color: var(--sf-text-strong); }
-    .cal-nav { color: var(--sf-text-secondary); font-size: 16px; }
+    .cal-nav { color: var(--sf-text-secondary); font-size: 18px; }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 
@@ -1574,6 +1641,63 @@
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+<symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-status-info" viewBox="0 0 24 24"><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-status-check" viewBox="0 0 24 24"><path d="m16 9-5.5 5.5L8 12"/></symbol>
+<symbol id="i-status-alert" viewBox="0 0 24 24"><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+<symbol id="i-status-x" viewBox="0 0 24 24"><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+<symbol id="art-car" viewBox="0 0 84 64">
+<path d="M8 50h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
+<path d="M14 46c-2 0-3-1-3-3v-7c0-4 2-6 6-7l7-1 8-9c1.5-1.7 3-2 5-2h13c2 0 4 .6 5.5 2l9 9 5 1c3 .7 4.5 3 4.5 6v8c0 2-1 3-3 3z" fill="var(--sf-blue-500)"/>
+<path d="M29 28l6-6.5c.8-.9 1.6-1.2 2.8-1.2H42V28zM46 28v-7.7h4.6c1.2 0 2.2.4 3 1.2L60 28z" fill="var(--sf-white)"/>
+<path d="M44 32v10" fill="none" stroke="var(--sf-blue-700)" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M47 33h4M32 33h4" fill="none" stroke="var(--sf-blue-700)" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M67 33h4v3h-4z" fill="var(--sf-white)"/>
+<circle cx="25" cy="46" r="6.5" fill="var(--sf-gray-1000)"/><circle cx="25" cy="46" r="2.5" fill="var(--sf-gray-300)"/>
+<circle cx="60" cy="46" r="6.5" fill="var(--sf-gray-1000)"/><circle cx="60" cy="46" r="2.5" fill="var(--sf-gray-300)"/>
+</symbol>
+<symbol id="art-pass" viewBox="0 0 84 56">
+<path d="M8 52h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
+<rect x="24" y="7" width="48" height="31" rx="5" fill="var(--sf-blue-200)"/>
+<rect x="13" y="15" width="50" height="32" rx="5" fill="var(--sf-blue-500)"/>
+<path d="M13 22h50v6H13z" fill="var(--sf-blue-700)"/>
+<rect x="19" y="34" width="9" height="7" rx="1.5" fill="var(--sf-white)"/>
+<path d="M44 38h12" fill="none" stroke="var(--sf-white)" stroke-width="2.5" stroke-linecap="round"/>
+</symbol>
+<symbol id="art-weekend" viewBox="0 0 84 56">
+<path d="M8 52h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
+<rect x="15" y="9" width="42" height="39" rx="5" fill="var(--sf-white)"/>
+<path d="M15 20v-6a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v6z" fill="var(--sf-blue-500)"/>
+<path d="M25 6v6M47 6v6" fill="none" stroke="var(--sf-gray-1000)" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M21 26h6v6h-6zM30 26h6v6h-6zM21 36h6v6h-6zM30 36h6v6h-6z" fill="var(--sf-gray-300)"/>
+<path d="M39 26h5v6h-5zM47 26h5v6h-5z" fill="var(--sf-blue-500)"/>
+<path d="M52 33l8-5 10 6v14a3 3 0 0 1-3 3H53a3 3 0 0 1-3-3V36z" fill="var(--sf-orange-500)"/>
+<circle cx="60" cy="35" r="2" fill="var(--sf-white)"/>
+<path d="M56 43h8" fill="none" stroke="var(--sf-white)" stroke-width="2.5" stroke-linecap="round"/>
+</symbol>
+<symbol id="art-ev" viewBox="0 0 84 56">
+<path d="M8 52h68" fill="none" stroke="var(--sf-blue-200)" stroke-width="2" stroke-linecap="round"/>
+<rect x="64" y="12" width="13" height="40" rx="3" fill="var(--sf-gray-800)"/>
+<rect x="67" y="16" width="7" height="8" rx="1.5" fill="var(--sf-green-500)"/>
+<path d="M64 30h-1c-4 0-2 10-7 10" fill="none" stroke="var(--sf-gray-800)" stroke-width="2.5" stroke-linecap="round"/>
+<use href="#art-car" y="13" width="65.5" height="49.9"/>
+</symbol>
+</svg>
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
     <div class="site-header">
@@ -1629,18 +1753,19 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">홈, 모바일</p>
+        <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
         <div class="pv-stage pv-stage--stack">
           <div class="device-stage" aria-label="SOCAR product surface">
             <div class="phone-wrap">
               <div class="phone">
                 <div class="screen">
                   <div class="app-top">
-                    <button class="app-back" aria-label="뒤로가기">‹</button>
+                    <button class="app-back" aria-label="뒤로가기"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
                     <div class="app-title">SOCAR</div>
                     <div class="top-actions">
-                      <button class="sf-icon-button" aria-label="검색">⌕</button>
+                      <button class="sf-icon-button" aria-label="검색"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
                       <button class="sf-icon-button bell" aria-label="알림">
-                        ◔<span class="sf-badge-dot"></span>
+                        <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="sf-badge-dot"></span>
                       </button>
                     </div>
                   </div>
@@ -1681,7 +1806,7 @@
                     </div>
 
                     <div class="car-card">
-                      <span class="car-thumb">⛟</span>
+                      <span class="car-thumb"><svg viewBox="0 0 84 64" width="84" height="64" aria-hidden="true"><use href="#art-car"/></svg></span>
                       <div>
                         <div class="car-tagrow">
                           <span class="sf-tag electric">전기차</span>
@@ -1753,10 +1878,10 @@
         <p class="pv-label">IconButton — full circle, sm / md / lg</p>
         <div class="pv-stage">
           <div class="demo-row">
-            <button class="sf-icon-button framed sm" aria-label="차량">⛟</button>
-            <button class="sf-icon-button framed" aria-label="충전">⚡</button>
-            <button class="sf-icon-button framed lg" aria-label="위치">⌖</button>
-            <button class="sf-icon-button framed fill lg" aria-label="대여">▸</button>
+            <button class="sf-icon-button framed sm" aria-label="차량"><svg class="ico" aria-hidden="true"><use href="#i-car"/></svg></button>
+            <button class="sf-icon-button framed" aria-label="충전"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg></button>
+            <button class="sf-icon-button framed lg" aria-label="위치"><svg class="ico" aria-hidden="true"><use href="#i-map-pin"/></svg></button>
+            <button class="sf-icon-button framed fill lg" aria-label="대여"><svg class="ico" aria-hidden="true"><use href="#i-key-round"/></svg></button>
           </div>
         </div>
       </div>
@@ -1774,7 +1899,7 @@
               <label>이름</label>
               <div class="input-wrap filled">
                 <span class="input-text">홍길동</span>
-                <span class="input-clear">×</span>
+                <span class="input-clear" role="img" aria-label="입력 지우기"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></span>
               </div>
               <span class="input-help">filled · 기본</span>
             </div>
@@ -1816,9 +1941,9 @@
         <div class="pv-stage pv-stage--stack">
           <div class="cal">
             <div class="cal-head">
-              <span class="cal-nav">‹</span>
+              <span class="cal-nav" role="img" aria-label="이전 달"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></span>
               <span class="cal-month">5월</span>
-              <span class="cal-nav">›</span>
+              <span class="cal-nav" role="img" aria-label="다음 달"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
             </div>
             <div class="cal-grid">
               <span class="cal-dow">일</span><span class="cal-dow">월</span><span class="cal-dow">화</span><span class="cal-dow">수</span><span class="cal-dow">목</span><span class="cal-dow">금</span><span class="cal-dow">토</span>
@@ -1881,11 +2006,11 @@
               <div class="control-legend">옵션 선택</div>
               <div class="control-rows">
                 <label class="control-row">
-                  <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box on"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   자차 손해 보험
                 </label>
                 <label class="control-row is-pressed">
-                  <span class="ck-box on"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box on"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   부속품 보장
                 </label>
                 <label class="control-row">
@@ -1893,7 +2018,7 @@
                   운전자 추가
                 </label>
                 <label class="control-row dis">
-                  <span class="ck-box dis"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box dis"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   일일 한도 해제
                 </label>
               </div>
@@ -1926,12 +2051,12 @@
               <div class="control-rows">
                 <label class="control-row">
                   <input class="control-input" type="checkbox" checked>
-                  <span class="ck-box" data-pv-mark><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box" data-pv-mark><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   자차 손해 보험
                 </label>
                 <label class="control-row">
                   <input class="control-input" type="checkbox">
-                  <span class="ck-box" data-pv-mark><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8l3 3 7-7" stroke="white" stroke-width="2" fill="none"></path></svg></span>
+                  <span class="ck-box" data-pv-mark><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
                   운전자 추가
                 </label>
               </div>
@@ -1995,12 +2120,12 @@
         <p class="pv-label">TopAppBar — min height 52px (max 3 trailing)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="app-top" style="border:1px solid var(--sf-border-regular);border-radius:12px;">
-            <button class="app-back" aria-label="뒤로가기">‹</button>
+            <button class="app-back" aria-label="뒤로가기"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
             <div class="app-title">예약 내역</div>
             <div class="top-actions">
-              <button class="sf-icon-button" aria-label="검색">⌕</button>
-              <button class="sf-icon-button" aria-label="필터">⚙</button>
-              <button class="sf-icon-button" aria-label="더보기">⋯</button>
+              <button class="sf-icon-button" aria-label="검색"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
+              <button class="sf-icon-button" aria-label="필터"><svg class="ico" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg></button>
+              <button class="sf-icon-button" aria-label="더보기"><svg class="ico" aria-hidden="true"><use href="#i-ellipsis"/></svg></button>
             </div>
           </div>
         </div>
@@ -2026,15 +2151,15 @@
         <div class="pv-stage">
           <div class="demo-row" style="gap:14px;">
             <span class="badge-host">
-              <span class="host-box">◔</span>
+              <span class="host-box" role="img" aria-label="알림"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></span>
               <span class="sf-badge-content">9+</span>
             </span>
             <span class="badge-host">
-              <span class="host-box">✉</span>
+              <span class="host-box" role="img" aria-label="메일"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span>
               <span class="sf-badge-content">3</span>
             </span>
             <span class="badge-host">
-              <span class="host-box">⚑</span>
+              <span class="host-box" role="img" aria-label="깃발"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg></span>
               <span class="sf-badge-dot"></span>
             </span>
           </div>
@@ -2058,7 +2183,7 @@
               <summary class="acc-trigger">
                 <span class="acc-label">대여 요금은 어떻게 계산되나요?</span>
                 <span class="acc-badge">필수</span>
-                <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+                <svg class="ico acc-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
               </summary>
               <div class="acc-panel">기본 요금과 시간당 요금을 합산해 계산합니다. 보험 옵션에 따라 금액이 달라질 수 있습니다.</div>
             </details>
@@ -2066,13 +2191,13 @@
               <summary class="acc-trigger">
                 <span class="acc-label">취소 수수료가 발생하나요?</span>
                 <span class="acc-badge gray">기본</span>
-                <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+                <svg class="ico acc-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
               </summary>
             </details>
             <details class="acc-item">
               <summary class="acc-trigger">
                 <span class="acc-label">반납 시 주의 사항이 있나요?</span>
-                <svg class="acc-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+                <svg class="ico acc-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
               </summary>
             </details>
           </div>
@@ -2083,16 +2208,16 @@
         <div class="pv-stage pv-stage--stack">
           <div class="carousel-demo">
             <div class="carousel-track">
-              <span class="carousel-slide">쏘카패스</span>
-              <span class="carousel-slide">주말 특가</span>
-              <span class="carousel-slide">전기차</span>
+              <span class="carousel-slide"><svg aria-hidden="true"><use href="#art-pass"/></svg>쏘카패스</span>
+              <span class="carousel-slide"><svg aria-hidden="true"><use href="#art-weekend"/></svg>주말 특가</span>
+              <span class="carousel-slide"><svg aria-hidden="true"><use href="#art-ev"/></svg>전기차</span>
             </div>
             <div class="demo-row" style="justify-content:space-between;">
-              <span class="carousel-nav">‹</span>
+              <span class="carousel-nav" role="img" aria-label="이전"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></span>
               <div class="carousel-dots">
                 <i class="active"></i><i></i><i></i><i></i>
               </div>
-              <span class="carousel-nav">›</span>
+              <span class="carousel-nav" role="img" aria-label="다음"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
             </div>
           </div>
         </div>
@@ -2108,16 +2233,16 @@
         <div class="pv-stage pv-stage--stack">
           <div class="status-demo">
             <div class="status-bar information">
-              <i>i</i><span>예약 확정까지 결제만 남았습니다</span>
+              <i role="img" aria-label="정보"><svg class="ico" aria-hidden="true"><use href="#i-status-info"/></svg></i><span>예약 확정까지 결제만 남았습니다</span>
             </div>
             <div class="status-bar positive">
-              <i>✓</i><span>차량 잠금이 해제되었습니다</span>
+              <i role="img" aria-label="성공"><svg class="ico" aria-hidden="true"><use href="#i-status-check"/></svg></i><span>차량 잠금이 해제되었습니다</span>
             </div>
             <div class="status-bar caution">
-              <i>!</i><span>반납 시간 30분 전입니다</span>
+              <i role="img" aria-label="주의"><svg class="ico" aria-hidden="true"><use href="#i-status-alert"/></svg></i><span>반납 시간 30분 전입니다</span>
             </div>
             <div class="status-bar negative">
-              <i>×</i><span>결제 수단을 확인해 주세요</span>
+              <i role="img" aria-label="오류"><svg class="ico" aria-hidden="true"><use href="#i-status-x"/></svg></i><span>결제 수단을 확인해 주세요</span>
             </div>
           </div>
         </div>
@@ -2199,7 +2324,7 @@
         <div class="pv-stage pv-stage--stack">
           <div class="snack-pair">
             <div class="screen-snackbar" style="position:static;">
-              <span>✓ 쿠폰이 적용되었어요</span>
+              <span class="snack-msg"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>쿠폰이 적용되었어요</span>
               <b>실행 취소</b>
             </div>
             <div class="screen-snackbar" style="position:static;">

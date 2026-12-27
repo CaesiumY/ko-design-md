@@ -6,6 +6,54 @@
   <title>지마켓 preview</title>
   <link rel="stylesheet" href="/preview/_runtime/tokens.css">
   <link rel="stylesheet" href="/preview/_runtime/frame.css">
+  <!-- Fluent Emoji (https://github.com/microsoft/fluentui-emoji)
+
+MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+-->
+  <!-- Phosphor Icons (https://github.com/phosphor-icons/core)
+
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
   <!-- Gmarket Design System webfonts: design.md 의 font-heading-src, font-body-src, font-latin-src 와 같은 주소.
        Gmarket Sans 는 커밋 고정이 글꼴 파일까지 덮는다(시트가 파일을 상대 경로로 부른다) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans@6e540c26aa0aef8a3316eff984d614647cd7340f/subsets/GmarketSans-dynamic-subset.css">
@@ -139,6 +187,11 @@
       --pv-radius: var(--gds-r-l);
     }
     section { scroll-margin-top: 24px; }
+
+    /* 대체 그림. 아이콘은 20px 이상이면 regular, 더 작으면 bold 나 fill 판을 옮긴다 */
+    .sprite { position: absolute; }
+    .icon { display: block; flex-shrink: 0; width: 16px; height: 16px; fill: currentColor; }
+    .art { display: block; width: 56%; aspect-ratio: 1; }
 
     /* ===== HERO ================================================= */
     .hero {
@@ -284,7 +337,9 @@
       color: var(--gds-text-secondary);
       padding: 8px 4px;
       font-weight: 500;
+      gap: 4px;
     }
+    .btn--action .icon { width: 1em; height: 1em; }
     .btn--action:hover { color: var(--gds-text-primary); }
     .btn-state {
       font-size: 0.62rem;
@@ -316,8 +371,8 @@
       border-radius: var(--gds-r-m);
       background: var(--gds-bg-off-white);
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem;
     }
+    .badge-host .icon { width: 22px; height: 22px; }
     .badge-host .badge {
       position: absolute;
       top: -6px; right: -6px;
@@ -478,8 +533,8 @@
       border-radius: var(--gds-r-m);
       background: linear-gradient(135deg, var(--thumb-from), var(--thumb-to));
       display: flex; align-items: center; justify-content: center;
-      font-size: 2rem;
     }
+    .thumb .art { width: 50%; }
     .thumb--circle { border-radius: var(--gds-r-full); }
     .thumb__label {
       position: absolute;
@@ -520,7 +575,6 @@
     .item__thumb {
       aspect-ratio: 1 / 1;
       display: flex; align-items: center; justify-content: center;
-      font-size: 3rem;
       position: relative;
     }
     .item__thumb--a { background: linear-gradient(135deg, var(--thumb-a-from), var(--thumb-a-to)); }
@@ -588,6 +642,11 @@
       color: var(--gds-text-tertiary);
     }
     .item__nudges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+    .item__rating {
+      display: inline-flex; align-items: center; align-self: flex-start; gap: 3px;
+      font-size: 0.7rem; font-weight: 700; color: var(--gds-blue-500);
+    }
+    .item__rating .icon { width: 12px; height: 12px; }
 
     /* item-card list variant */
     .item-list {
@@ -605,7 +664,6 @@
       border-radius: var(--gds-r-m);
       background: linear-gradient(135deg, var(--thumb-a-from), var(--thumb-list-to));
       display: flex; align-items: center; justify-content: center;
-      font-size: 2.4rem;
     }
     .item-list__body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 
@@ -636,7 +694,8 @@
       border-bottom: 1px solid var(--gds-border-tertiary);
       gap: 8px;
     }
-    .mock-gnb__back { font-size: 1.1rem; color: var(--gds-text-primary); }
+    .mock-gnb__back { color: var(--gds-text-primary); }
+    .mock-gnb .icon { width: 24px; height: 24px; }
     .mock-gnb__title {
       flex: 1;
       text-align: center;
@@ -647,8 +706,8 @@
     }
     .mock-gnb__cart {
       position: relative;
-      font-size: 1.1rem;
-      width: 28px; text-align: center;
+      width: 28px; height: 25.5px;
+      display: flex; align-items: center; justify-content: center;
     }
     .mock-gnb__cart .badge {
       position: absolute;
@@ -680,11 +739,11 @@
       background: var(--gds-bg-divider);
       margin: 0 auto 7px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.62rem;
       color: var(--primary-foreground);
       position: relative;
       z-index: 1;
     }
+    .step__dot .icon { width: 13px; height: 13px; }
     .step--done .step__dot { background: var(--gds-green-500); }
     .step--now .step__dot {
       background: var(--gds-green-500);
@@ -724,7 +783,6 @@
       border-radius: var(--gds-r-m);
       background: linear-gradient(135deg, var(--thumb-a-from), var(--thumb-a-to));
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.8rem;
     }
     .mock-prod__info { flex: 1; }
     .mock-prod__name {
@@ -752,7 +810,7 @@
       padding: 11px 12px;
       margin-top: 12px;
     }
-    .mock-delivery__ic { color: var(--gds-green-600); font-size: 0.9rem; }
+    .mock-delivery__ic { color: var(--gds-green-600); }
     .mock-delivery__txt { font-size: 0.74rem; color: var(--gds-green-700); line-height: 1.45; }
     .mock-delivery__txt b { font-weight: 700; }
     .mock-docked {
@@ -778,7 +836,8 @@
       color: var(--gds-text-primary);
     }
     .mock-bnav__item--active { color: var(--gds-green-500); font-weight: 700; }
-    .mock-bnav__ic { font-size: 1rem; }
+    .mock-bnav__ic { display: flex; align-items: center; height: 23px; }
+    .mock-bnav__ic .icon { width: 22px; height: 22px; }
 
     /* footer lines, now under the hero */
     .hero-meta {
@@ -843,7 +902,7 @@
       border: 1.5px solid var(--gds-border-secondary);
       border-radius: var(--gds-r-s);
       display: inline-flex; align-items: center; justify-content: center;
-      color: transparent; font-size: 0.78rem;
+      color: transparent;
     }
     .sel-check.is-on, .sel-in:checked + .sel-check { background: var(--gds-green-500); border-color: var(--gds-green-500); color: var(--primary-foreground); }
     .sel-radio {
@@ -866,9 +925,6 @@
     .sel-toggle.is-on, .sel-in:checked + .sel-toggle { background: var(--gds-green-500); }
     .sel-toggle.is-on::after, .sel-in:checked + .sel-toggle::after { transform: translateX(20px); }
     .sel-direct { position: relative; cursor: pointer; }
-    .sel-in:checked + .sel-check::after { content: "✓"; }
-    /* 강제 색상 모드는 글자 뒤에 바탕색 판을 깔아 틀이 채운 강조색 위의 체크를 가린다(ADR 0015) */
-    @media (forced-colors: active) { .sel-in:checked + .sel-check::after { forced-color-adjust: none; } }
     .sel-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
     .direct-tag { margin: 6px 0 0; font-size: 0.74rem; font-weight: 700; color: var(--gds-text-secondary); }
 
@@ -880,7 +936,7 @@
       background: var(--card);
       font-size: 0.76rem; line-height: 1.5; color: var(--gds-text-secondary);
     }
-    .infobox__ic { flex-shrink: 0; }
+    .infobox__ic { flex-shrink: 0; margin-top: 1px; }
     .infobox__ic--default { color: var(--gds-text-tertiary); }
     .infobox b { color: var(--gds-text-primary); }
     .infobox--highlight { background: var(--gds-blue-50); border-color: var(--gds-blue-50); color: var(--gds-blue-800); }
@@ -897,6 +953,7 @@
     }
     .lrow:last-child { border-bottom: 0; }
     .lrow__ic { flex-shrink: 0; }
+    .lrow__ic .icon { width: 20px; height: 20px; }
     .lrow__title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lrow__alert { font-size: 0.78rem; color: var(--gds-text-secondary); white-space: nowrap; }
     .lrow__alert b { color: var(--gds-blue-500); }
@@ -918,7 +975,7 @@
       transform: rotate(45deg);
     }
     .popover__title { font-size: 0.82rem; font-weight: 700; color: var(--gds-text-primary); margin: 0 0 8px; padding-right: 24px; }
-    .popover__close { position: absolute; top: 12px; right: 14px; color: var(--gds-text-primary); font-size: 0.84rem; cursor: pointer; }
+    .popover__close { position: absolute; top: 12px; right: 14px; color: var(--gds-text-primary); display: flex; align-items: center; height: 19.5px; cursor: pointer; }
     .popover ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
     .popover li { position: relative; padding-left: 12px; font-size: 0.78rem; color: var(--gds-text-secondary); }
     .popover li::before { content: ""; position: absolute; left: 0; top: 8px; width: 3px; height: 3px; border-radius: 50%; background: var(--gds-border-secondary); }
@@ -935,7 +992,7 @@
     .banner__thumb {
       width: 56px; height: 56px; flex-shrink: 0;
       border-radius: var(--gds-r-m); background: var(--card);
-      display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+      display: flex; align-items: center; justify-content: center;
     }
 
     /* slide indicators */
@@ -1055,6 +1112,30 @@
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="i-cart" viewBox="0 0 256 256"><path d="M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Zm4-74.57A8,8,0,0,1,196.1,136H77.22L65.59,72H214.41Z"/></symbol>
+<symbol id="i-house" viewBox="0 0 256 256"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></symbol>
+<symbol id="i-orders" viewBox="0 0 256 256"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></symbol>
+<symbol id="i-user" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 256 256"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 256 256"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a40,40,0,0,0,0,78.4Z"/></symbol>
+<symbol id="i-caret-left" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></symbol>
+<symbol id="i-caret-right" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></symbol>
+<symbol id="i-caret-down" viewBox="0 0 256 256"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol>
+<symbol id="i-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 256 256"><path d="M255.43,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A8.13,8.13,0,0,0,255.43,117ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208ZM32,136V72H176v64Zm160,72a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm0-96V88h34.58l9.6,24Z"/></symbol>
+<symbol id="i-info" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z"/></symbol>
+<symbol id="i-warning" viewBox="0 0 256 256"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"/></symbol>
+<symbol id="i-star" viewBox="0 0 256 256"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></symbol>
+<symbol id="art-running-shoe" viewBox="0 0 32 32"><path d="M18.5 11.41L14.79 7.69995L15.22 7.26995C16.73 5.75995 19.3 6.36995 19.97 8.38995L21.68 12.89L18.5 11.41Z" fill="#635994"/><path d="M26.3202 23.53L21.2702 11.74C21.0102 11.13 21.1002 11.04 20.6302 10.57L20.1102 10.05C19.7002 9.64 19.0302 9.64 18.6202 10.05C18.2102 10.46 17.5402 10.46 17.1302 10.05L12.7002 5.60999C12.2902 5.19999 12.2902 4.52999 12.7002 4.11999C13.1102 3.70999 13.1102 3.04 12.7002 2.63L12.6802 2.61C11.8602 1.79 10.5202 1.79 9.7002 2.61L2.3502 9.97C1.9002 10.42 1.9002 11.15 2.3502 11.6L23.1702 28.84C23.6202 29.29 27.8402 29.7 28.2902 29.25L29.1102 28.69C32.2002 25.97 27.0702 25.27 26.3202 23.53Z" fill="#9B9B9B"/><path fill-rule="evenodd" clip-rule="evenodd" d="M18.7402 14.1001C18.5502 13.9101 18.4302 13.6501 18.4302 13.3601C18.4302 12.7801 18.9002 12.3101 19.4802 12.3101H21.9202C22.5002 12.3101 22.9702 12.7801 22.9702 13.3601C22.9702 13.9401 22.5002 14.4101 21.9202 14.4101H19.4802C19.2002 14.4101 18.9302 14.2901 18.7402 14.1001ZM20.3301 17.4401C20.1401 17.2501 20.0201 16.9901 20.0201 16.7001C20.0201 16.1201 20.4901 15.6501 21.0701 15.6501H23.5101C24.0901 15.6501 24.5601 16.1201 24.5601 16.7001C24.5601 17.2801 24.0901 17.7501 23.5101 17.7501H21.0701C20.7901 17.7501 20.5201 17.6301 20.3301 17.4401ZM21.3401 20.2301C21.3401 20.5201 21.4601 20.7801 21.6501 20.9701C21.8401 21.1601 22.1001 21.2701 22.3901 21.2801H24.8301C25.4101 21.2801 25.8801 20.8101 25.8801 20.2301C25.8801 19.6501 25.4101 19.1801 24.8301 19.1801H22.3901C21.8101 19.1801 21.3401 19.6501 21.3401 20.2301Z" fill="#E6E6E6"/><path d="M7.3402 4.96997L12.3502 10.08C13.5302 11.29 14.1902 12.91 14.1902 14.61L14.1802 17.54L4.2002 8.06997L7.3402 4.96997Z" fill="#635994"/><path d="M26.1999 29.8C26.1999 29.8 22.1999 29.4 17.2699 26.07C12.9399 23.16 2.34988 11.6 2.34988 11.6C1.88988 11.14 1.88988 10.39 2.34988 9.93002L5.25988 7.02002C5.25988 7.02002 14.3099 15.58 15.7199 19.97C18.2599 27.93 29.2399 28.66 29.2399 28.66L28.5399 29.36C28.0799 29.82 27.4499 30 26.1999 29.8Z" fill="#BEBEBE"/></symbol>
+<symbol id="art-headphone" viewBox="0 0 32 32"><path d="M5.99032 29.1445L4.05032 22.9645C3.89032 22.4345 4.12031 21.8545 4.62031 21.5745L7.14032 20.2045L10.0903 29.6345L7.24032 29.9545C6.68032 30.0245 6.16032 29.6845 5.99032 29.1445Z" fill="#998EA4"/><path d="M26.5702 29.1445L28.5102 22.9645C28.6802 22.4345 28.4502 21.8545 27.9402 21.5745L25.4202 20.2045L22.4702 29.6345L25.3202 29.9545C25.8802 30.0245 26.4002 29.6845 26.5702 29.1445Z" fill="#998EA4"/><path d="M26.7201 16.1106C26.6201 16.4106 26.7501 16.7406 27.0201 16.8906C28.0601 17.4406 28.4601 18.7106 27.9401 19.7806L27.3801 20.9106C27.2501 21.1806 26.9801 21.3306 26.7001 21.3306C26.5601 21.3306 26.4101 21.2806 26.2701 21.1906C25.9501 20.9806 25.8601 20.5406 26.0301 20.2006L26.5801 19.1006C26.7401 18.7806 26.6001 18.4106 26.2901 18.2406C25.3801 17.7406 24.9501 16.6506 25.2701 15.6506C25.5601 14.7406 25.7101 13.7806 25.7101 12.8106V12.7906C25.7101 11.6806 25.4101 10.5906 24.8501 9.64058C23.1301 6.71058 19.9401 4.7506 16.3001 4.7506C12.6501 4.7506 9.47007 6.71058 7.74007 9.64058C7.18007 10.5906 6.88007 11.6806 6.88007 12.7906V12.8106C6.88007 13.7806 7.03007 14.7406 7.32007 15.6506C7.65007 16.6606 7.22007 17.7406 6.30007 18.2406C5.99007 18.4106 5.85006 18.7806 6.01006 19.1006L6.56006 20.2006C6.73006 20.5406 6.64007 20.9706 6.32007 21.1906C6.19007 21.2906 6.04006 21.3306 5.89006 21.3306C5.61006 21.3306 5.34007 21.1806 5.21007 20.9106L4.65006 19.7806C4.12006 18.7206 4.53007 17.4606 5.57007 16.9006C5.84007 16.7606 5.97006 16.4306 5.87006 16.1206C5.44006 14.7906 5.28007 13.4006 5.38007 11.9906C5.57007 9.42059 6.69006 7.00059 8.50006 5.18059C10.5701 3.09059 13.3401 1.9706 16.2801 2.0006H16.3001C19.2201 1.9706 21.9501 3.07058 24.0201 5.11058C26.1001 7.15058 27.2401 9.89059 27.2401 12.8006C27.2401 13.9306 27.0601 15.0406 26.7201 16.1106Z" fill="#CDC4D6"/><path d="M9.58021 18.3745L7.65021 18.9745C7.12021 19.1445 6.83022 19.7045 6.99022 20.2345L9.92021 29.6045C10.0902 30.1345 10.6502 30.4245 11.1802 30.2645L13.1102 29.6645C13.6402 29.4945 13.9302 28.9345 13.7702 28.4045L10.8402 19.0345C10.6802 18.5045 10.1102 18.2145 9.58021 18.3745Z" fill="#CDC4D6"/><path d="M22.9803 18.3745L24.9103 18.9745C25.4403 19.1445 25.7303 19.7045 25.5703 20.2345L22.6403 29.6045C22.4703 30.1345 21.9103 30.4245 21.3803 30.2645L19.4503 29.6645C18.9203 29.4945 18.6303 28.9345 18.7903 28.4045L21.7203 19.0345C21.8903 18.5045 22.4503 18.2145 22.9803 18.3745Z" fill="#CDC4D6"/></symbol>
+<symbol id="art-cup-with-straw" viewBox="0 0 32 32"><path d="M15.25 2.75C15.25 2.33579 15.5858 2 16 2H20V3.5H16.75V8C16.75 8.41421 16.4142 8.75 16 8.75C15.5858 8.75 15.25 8.41421 15.25 8V2.75Z" fill="#CA0B4A"/><path d="M20.5 2.75C20.5 3.16421 20.2761 3.5 20 3.5C19.7239 3.5 19.5 3.16421 19.5 2.75C19.5 2.33579 19.7239 2 20 2C20.2761 2 20.5 2.33579 20.5 2.75Z" fill="#990838"/><path d="M11.0002 9L11.5002 8C11.5024 7.99569 11.5046 7.99137 11.5068 7.98705C11.7511 7.50692 12.0091 7 13.0002 7H19.0002C20.0002 7 20.2629 7.5088 20.5002 8L21.0002 9V10H11.0002V9Z" fill="#CDC4D6"/><path d="M9.50016 29L8.5835 18L8.78162 17.8589L15.9828 14.3927L23.1841 17.8589L23.4168 18L22.5002 29C22.4592 29.5558 22.0002 30 21.5002 30H10.5002C10.0002 30 9.56521 29.5504 9.50016 29Z" fill="#CDC4D6"/><path d="M23.4167 18H8.58333L8 11L16 10.5L24 11L23.4167 18Z" fill="#E5336D"/><path d="M7 10C7 9.44772 7.44772 9 8 9H24C24.5523 9 25 9.44772 25 10C25 10.5523 24.5523 11 24 11H8C7.44772 11 7 10.5523 7 10Z" fill="#F3EEF8"/></symbol>
+<symbol id="art-lotion-bottle" viewBox="0 0 32 32"><path d="M14 6.5V4H18V6.5C18.0034 7 18.5043 7.14 18.5043 7.14L16 8.5L13.4952 7.14206C13.4952 7.14206 14.0005 7 14 6.5Z" fill="#F8312F"/><path d="M7 15C7 10.5817 10.5817 7 15 7H17C21.4183 7 25 10.5817 25 15V26C25 28.2091 23.2091 30 21 30H11C8.79086 30 7 28.2091 7 26V15Z" fill="#FBB8AB"/><path d="M17 14C17 14 16 12 15 14C15 14 12 18.5 12 21.5C12 22.5 12.5 24.9999 16 25C19.5 25 20 22.5 20 21.5C20 18.5 17 14 17 14Z" fill="#F3EEF8"/><path d="M14 5C12 4 13 2 15 2C16 2 21 3 21 3C22.5 3.5 22 5 21 5H14Z" fill="#FF8687"/></symbol>
+<symbol id="art-wrapped-gift" viewBox="0 0 32 32"><path d="M24.8881 30H7.11191C5.94084 30 5 29.0705 5 27.9136V15L15.8771 11.9399L27 15V27.9136C27 29.0606 26.0592 30 24.8881 30Z" fill="#FCD53F"/><path d="M27 5.84722C27 2.46288 22.9547 0.740668 20.5335 3.08368L16 7.47933L11.4665 3.08368C9.04531 0.730655 5 2.46288 5 5.84722C5 7.03876 5.95655 8 7.14223 8L16 10.1696L24.8578 8C26.0435 7.98999 27 7.02874 27 5.84722Z" fill="#F8312F"/><path d="M27.6615 8H4.33845C3.5993 8 3 8.60086 3 9.34192V13.6581C3 14.3991 3.5993 15 4.33845 15H27.6615C28.4007 15 29 14.3991 29 13.6581V9.34192C29 8.60086 28.4007 8 27.6615 8Z" fill="#FFB02E"/><path d="M16.0049 3C14.3443 3 13 4.36912 13 6.0604V30H18.9999V6.0604C19.0098 4.36912 17.6655 3 16.0049 3Z" fill="#CA0B4A"/></symbol>
+<symbol id="art-stopwatch" viewBox="0 0 32 32"><path d="M18.015 6L16.015 5L14.015 6V9H18.015V6ZM10.645 11.19L8.195 13.64C7.695 14.14 6.895 14.14 6.405 13.64L5.375 12.61C4.875 12.11 4.875 11.31 5.375 10.82L7.825 8.37C8.325 7.87 9.125 7.87 9.615 8.37L10.655 9.41C11.145 9.89 11.145 10.7 10.645 11.19ZM23.825 13.64L21.375 11.19C20.875 10.7 20.875 9.88999 21.375 9.39999L22.415 8.35999C22.905 7.85999 23.705 7.85999 24.205 8.35999L26.655 10.81C27.155 11.3 27.155 12.1 26.655 12.6L25.615 13.64C25.125 14.14 24.325 14.14 23.825 13.64Z" fill="#D3D3D3"/><path d="M13.275 6H18.745C19.445 6 20.015 5.43 20.005 4.73V3.27C20.005 2.57 19.435 2 18.735 2H13.275C12.575 2 12.015 2.57 12.005 3.27V4.73C12.005 5.43 12.575 6 13.275 6ZM27.015 19C27.015 25.0751 22.0901 30 16.015 30C9.93988 30 5.01501 25.0751 5.01501 19C5.01501 12.9249 9.93988 8 16.015 8C22.0901 8 27.015 12.9249 27.015 19Z" fill="#636363"/><path d="M16.015 28C20.9856 28 25.015 23.9706 25.015 19C25.015 14.0294 20.9856 10 16.015 10C11.0445 10 7.01501 14.0294 7.01501 19C7.01501 23.9706 11.0445 28 16.015 28Z" fill="white"/><path d="M19.545 14.0499L20.255 13.3399C20.645 12.9499 21.275 12.9499 21.665 13.3399C22.055 13.7299 22.055 14.3599 21.665 14.7499L20.955 15.4599C20.565 15.8499 19.935 15.8499 19.545 15.4599C19.155 15.0799 19.155 14.4399 19.545 14.0499Z" fill="#9B9B9B"/><path d="M15.015 13V12C15.015 11.45 15.465 11 16.015 11C16.565 11 17.015 11.45 17.015 12V13C17.015 13.55 16.565 14 16.015 14C15.455 14 15.015 13.55 15.015 13ZM15.015 26V25C15.015 24.45 15.465 24 16.015 24C16.565 24 17.015 24.45 17.015 25V26C17.015 26.55 16.565 27 16.015 27C15.455 27 15.015 26.55 15.015 26ZM23.015 18H22.015C21.455 18 21.015 18.45 21.015 19C21.015 19.55 21.465 20 22.015 20H23.015C23.565 20 24.015 19.55 24.015 19C24.015 18.45 23.565 18 23.015 18ZM9.01501 18H10.015C10.565 18 11.015 18.45 11.015 19C11.015 19.55 10.565 20 10.015 20H9.01501C8.46501 20 8.01501 19.55 8.01501 19C8.01501 18.45 8.45501 18 9.01501 18ZM21.675 23.2501L20.965 22.5401C20.565 22.1501 19.935 22.1501 19.555 22.5401C19.165 22.9301 19.165 23.5601 19.555 23.9501L20.265 24.6601C20.655 25.0501 21.285 25.0501 21.675 24.6601C22.065 24.2701 22.065 23.6401 21.675 23.2501ZM11.765 13.35L12.475 14.06C12.865 14.45 12.865 15.08 12.475 15.47C12.085 15.86 11.455 15.86 11.065 15.47L10.355 14.76C9.965 14.37 9.965 13.74 10.355 13.35C10.745 12.95 11.375 12.95 11.765 13.35ZM11.065 22.53L10.355 23.24C9.965 23.64 9.965 24.27 10.355 24.65C10.745 25.04 11.375 25.04 11.765 24.65L12.475 23.94C12.865 23.55 12.865 22.92 12.475 22.53C12.085 22.14 11.455 22.14 11.065 22.53Z" fill="#D3D3D3"/><path d="M15.305 19.7101C14.915 19.3201 14.915 18.6901 15.305 18.3001L20.255 13.3501C20.645 12.9601 21.275 12.9601 21.665 13.3501C22.055 13.7401 22.055 14.3701 21.665 14.7601L16.715 19.7101C16.325 20.1001 15.695 20.1001 15.305 19.7101Z" fill="#F8312F"/></symbol>
+</svg>
   <main class="pv-page">
     <header class="pv-hero" data-pv-zone="hero">
       <div class="hero">
@@ -1109,6 +1190,7 @@
           <div class="pv-cell pv-cell--wide">
             <p class="pv-label">주문 배송 조회 화면</p>
             <p class="catalog-dummy">아래 화면의 주문·배송 상태, 상품·가격, 송장번호와 택배사명은 모두 레이아웃 시연용 더미 데이터이며, 실제 주문 내역이나 배송 조회 정보가 아닙니다.</p>
+            <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
             <div class="pv-stage pv-stage--stack">
             <div class="mock-frame">
               <div class="mock-status">
@@ -1116,9 +1198,9 @@
                 <span>5G &nbsp;100%</span>
               </div>
               <div class="mock-gnb">
-                <span class="mock-gnb__back">‹</span>
+                <span class="mock-gnb__back" role="img" aria-label="뒤로 가기"><svg class="icon" aria-hidden="true"><use href="#i-caret-left"/></svg></span>
                 <span class="mock-gnb__title">주문 배송 조회</span>
-                <span class="mock-gnb__cart">🛒<span class="badge badge--cta">3</span></span>
+                <span class="mock-gnb__cart" role="img" aria-label="장바구니 3"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="badge badge--cta">3</span></span>
               </div>
 
               <div class="mock-scroll">
@@ -1128,17 +1210,17 @@
                   <div class="steps">
                     <div class="step step--done">
                       <div class="step__line"></div>
-                      <div class="step__dot">✓</div>
+                      <div class="step__dot" role="img" aria-label="완료"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
                       <div class="step__label">결제완료</div>
                     </div>
                     <div class="step step--done">
                       <div class="step__line"></div>
-                      <div class="step__dot">✓</div>
+                      <div class="step__dot" role="img" aria-label="완료"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
                       <div class="step__label">상품준비</div>
                     </div>
                     <div class="step step--now">
                       <div class="step__line"></div>
-                      <div class="step__dot">🚚</div>
+                      <div class="step__dot"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></div>
                       <div class="step__label">배송중</div>
                     </div>
                     <div class="step">
@@ -1151,7 +1233,7 @@
                 <div class="mock-block">
                   <h4 class="mock-block__hd">주문 상품</h4>
                   <div class="mock-prod">
-                    <div class="mock-prod__thumb">👟</div>
+                    <div class="mock-prod__thumb"><svg class="art" aria-hidden="true"><use href="#art-running-shoe"/></svg></div>
                     <div class="mock-prod__info">
                       <p class="mock-prod__name">나이키 에어맥스 97 트리플 화이트 러닝화</p>
                       <p class="mock-prod__opt">270mm / 화이트 · 1개</p>
@@ -1159,7 +1241,7 @@
                     </div>
                   </div>
                   <div class="mock-delivery">
-                    <span class="mock-delivery__ic">●</span>
+                    <span class="mock-delivery__ic"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span>
                     <span class="mock-delivery__txt">
                       <b>스마일배송</b> 상품입니다. 송장번호 6184-2057-3391 (한진택배)
                     </span>
@@ -1172,10 +1254,10 @@
                 </div>
 
                 <div class="mock-bnav">
-                  <div class="mock-bnav__item"><span class="mock-bnav__ic">🏠</span>홈</div>
-                  <div class="mock-bnav__item"><span class="mock-bnav__ic">▦</span>카테고리</div>
-                  <div class="mock-bnav__item mock-bnav__item--active"><span class="mock-bnav__ic">📋</span>구매내역</div>
-                  <div class="mock-bnav__item"><span class="mock-bnav__ic">👤</span>MyG</div>
+                  <div class="mock-bnav__item"><span class="mock-bnav__ic"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg></span>홈</div>
+                  <div class="mock-bnav__item"><span class="mock-bnav__ic"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>카테고리</div>
+                  <div class="mock-bnav__item mock-bnav__item--active"><span class="mock-bnav__ic"><svg class="icon" aria-hidden="true"><use href="#i-orders"/></svg></span>구매내역</div>
+                  <div class="mock-bnav__item"><span class="mock-bnav__ic"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>MyG</div>
                 </div>
               </div>
             </div>
@@ -1205,7 +1287,7 @@
               </div>
               <div class="row">
                 <button type="button" class="btn btn--secondary btn--sm">취소</button>
-                <button type="button" class="btn btn--action">전체보기 ›</button>
+                <button type="button" class="btn btn--action">전체보기<svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></button>
               </div>
             </div>
             </div>
@@ -1255,7 +1337,7 @@
                 <span class="dropdown__label">배송지</span>
                 <span class="dropdown__value">서울특별시 강남구 테헤란로</span>
               </div>
-              <span class="dropdown__chev">⌄</span>
+              <span class="dropdown__chev"><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></span>
             </div>
             </div>
           </div>
@@ -1269,14 +1351,14 @@
             <p class="pv-label">선택 컨트롤 <code class="cname">selection-controls</code></p>
             <div class="pv-stage pv-stage--stack">
             <div class="col">
-              <span class="sel-row"><span class="sel-check is-on">✓</span> 전체 동의</span>
+              <span class="sel-row"><span class="sel-check is-on" role="img" aria-label="선택됨"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span> 전체 동의</span>
               <span class="sel-row"><span class="sel-check"></span> 마케팅 수신 동의</span>
               <span class="sel-row"><span class="sel-radio is-on"></span> 스마일페이</span>
               <span class="sel-row"><span class="sel-radio"></span> 신용카드</span>
               <span class="sel-row"><span class="sel-toggle is-on"></span> 알림 받기</span>
               <p class="direct-tag">직접 선택</p>
-              <label class="sel-row sel-direct"><input class="sel-in" type="checkbox" checked><span class="sel-check" data-pv-mark></span> 전체 동의</label>
-              <label class="sel-row sel-direct"><input class="sel-in" type="checkbox"><span class="sel-check" data-pv-mark></span> 마케팅 수신 동의</label>
+              <label class="sel-row sel-direct"><input class="sel-in" type="checkbox" checked><span class="sel-check" data-pv-mark><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span> 전체 동의</label>
+              <label class="sel-row sel-direct"><input class="sel-in" type="checkbox"><span class="sel-check" data-pv-mark><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span> 마케팅 수신 동의</label>
               <label class="sel-row sel-direct"><input class="sel-in" type="radio" name="gm-pay" checked><span class="sel-radio" data-pv-mark></span> 스마일페이</label>
               <label class="sel-row sel-direct"><input class="sel-in" type="radio" name="gm-pay"><span class="sel-radio" data-pv-mark></span> 신용카드</label>
               <label class="sel-row sel-direct"><input class="sel-in" type="checkbox" role="switch" checked><span class="sel-toggle" data-pv-mark></span> 알림 받기</label>
@@ -1331,9 +1413,9 @@
             <p class="pv-label">카운터 뱃지 <code class="cname">badge-basic</code></p>
             <div class="pv-stage pv-stage--stack">
             <div class="row" style="gap:20px">
-              <span class="badge-host">🛒<span class="badge badge--cta">3</span></span>
-              <span class="badge-host">🔔<span class="badge badge--primary">5</span></span>
-              <span class="badge-host">🎟️<span class="badge badge--smile">2</span></span>
+              <span class="badge-host" role="img" aria-label="장바구니 3"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="badge badge--cta">3</span></span>
+              <span class="badge-host" role="img" aria-label="알림 5"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="badge badge--primary">5</span></span>
+              <span class="badge-host" role="img" aria-label="쿠폰 2"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg><span class="badge badge--smile">2</span></span>
             </div>
             </div>
           </div>
@@ -1353,14 +1435,14 @@
             <div class="pv-stage pv-stage--stack">
             <div class="row" style="gap:16px">
               <span class="thumb">
-                👟
+                <svg class="art" aria-hidden="true"><use href="#art-running-shoe"/></svg>
                 <span class="thumb__label">쿠폰</span>
                 <span class="thumb__badge">2</span>
               </span>
               <span class="thumb thumb--circle" style="background:linear-gradient(135deg,oklch(0.977 0.011 49),oklch(0.931 0.038 47))">
-                ⏱️
+                <svg class="art" aria-hidden="true"><use href="#art-stopwatch"/></svg>
               </span><template data-theme-variant="dark" data-theme-op="swap"><span class="thumb thumb--circle" style="background:linear-gradient(135deg,oklch(0.36 0.07 45),oklch(0.42 0.10 44))">
-                ⏱️
+                <svg class="art" aria-hidden="true"><use href="#art-stopwatch"/></svg>
               </span></template>
             </div>
             </div>
@@ -1373,14 +1455,14 @@
                 <summary class="acc__hd">
                   <span class="acc__title">배송 정보</span>
                   <span class="acc__alert">오늘(수) 도착</span>
-                  <span class="acc__chev">⌄</span>
+                  <span class="acc__chev"><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></span>
                 </summary>
                 <div class="acc__body">스마일배송 · 오후 6시 이전 도착 예정입니다.</div>
               </details>
               <details class="acc">
                 <summary class="acc__hd">
                   <span class="acc__title">교환·반품 안내</span>
-                  <span class="acc__chev">⌄</span>
+                  <span class="acc__chev"><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></span>
                 </summary>
               </details>
             </div>
@@ -1390,9 +1472,9 @@
             <p class="pv-label">리스트 <code class="cname">list-row</code></p>
             <div class="pv-stage pv-stage--stack">
             <div>
-              <div class="lrow"><span class="lrow__ic">🔔</span><span class="lrow__title">알림 설정</span><span class="lrow__alert"><b>2</b> 새 알림</span><span class="lrow__chev">›</span></div>
-              <div class="lrow"><span class="lrow__ic">📋</span><span class="lrow__title">주문 내역</span><span class="lrow__chev">›</span></div>
-              <div class="lrow"><span class="lrow__ic">🎟️</span><span class="lrow__title">쿠폰함</span><span class="lrow__alert"><b>5</b></span><span class="lrow__chev">›</span></div>
+              <div class="lrow"><span class="lrow__ic"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="lrow__title">알림 설정</span><span class="lrow__alert"><b>2</b> 새 알림</span><span class="lrow__chev"><svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></span></div>
+              <div class="lrow"><span class="lrow__ic"><svg class="icon" aria-hidden="true"><use href="#i-orders"/></svg></span><span class="lrow__title">주문 내역</span><span class="lrow__chev"><svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></span></div>
+              <div class="lrow"><span class="lrow__ic"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="lrow__title">쿠폰함</span><span class="lrow__alert"><b>5</b></span><span class="lrow__chev"><svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></span></div>
             </div>
             </div>
           </div>
@@ -1404,7 +1486,7 @@
                 <p class="banner__title">스마일클럽 7일 무료</p>
                 <p class="banner__sub">지금 가입하고 혜택 받기</p>
               </div>
-              <div class="banner__thumb">🎁</div>
+              <div class="banner__thumb"><svg class="art" aria-hidden="true"><use href="#art-wrapped-gift"/></svg></div>
             </div>
             </div>
           </div>
@@ -1415,7 +1497,7 @@
             <div class="items-row">
               <!-- normal + sale -->
               <article class="item">
-                <div class="item__thumb item__thumb--a">👟</div>
+                <div class="item__thumb item__thumb--a"><svg class="art" aria-hidden="true"><use href="#art-running-shoe"/></svg></div>
                 <div class="item__body">
                   <div class="item__brand">
                     <span class="official">공식</span> 나이키
@@ -1436,7 +1518,7 @@
               </article>
               <!-- informative star + card label -->
               <article class="item">
-                <div class="item__thumb item__thumb--b">🎧</div>
+                <div class="item__thumb item__thumb--b"><svg class="art" aria-hidden="true"><use href="#art-headphone"/></svg></div>
                 <div class="item__body">
                   <div class="item__brand">
                     <span class="official">공식</span> 소니
@@ -1451,13 +1533,13 @@
                   </div>
                   <div class="item__nudges">
                     <span class="nlabel nlabel--card">카드 즉시할인</span>
-                    <span style="font-size:0.7rem;color:var(--gds-blue-500);font-weight:700">★ 4.9 (2,184)</span>
+                    <span class="item__rating"><svg class="icon" role="img" aria-label="별점"><use href="#i-star"/></svg>4.9 (2,184)</span>
                   </div>
                 </div>
               </article>
               <!-- soldout -->
               <article class="item">
-                <div class="item__thumb item__thumb--c item__thumb--soldout">☕</div>
+                <div class="item__thumb item__thumb--c item__thumb--soldout"><svg class="art" aria-hidden="true"><use href="#art-cup-with-straw"/></svg></div>
                 <div class="item__body">
                   <div class="item__brand">
                     <span class="official">공식</span> 스타벅스
@@ -1479,7 +1561,7 @@
             <p class="catalog-dummy">상품명·브랜드·가격·할인율·평점과 '공식' 배지, 쿠폰·사은품 혜택 표기는 모두 레이아웃 시연용 더미 데이터이며, 실제 판매 정보나 공식 판매자 인증이 아닙니다.</p>
             <div class="pv-stage pv-stage--stack">
             <div class="item-list">
-              <div class="item-list__thumb">🧴</div>
+              <div class="item-list__thumb"><svg class="art" aria-hidden="true"><use href="#art-lotion-bottle"/></svg></div>
               <div class="item-list__body">
                 <div class="item__brand"><span class="official">공식</span> 라운드랩</div>
                 <div class="item__name" style="-webkit-line-clamp:1;min-height:auto">라운드랩 1025 독도 토너 대용량 500ml 기획세트</div>
@@ -1523,15 +1605,15 @@
             <div class="pv-stage pv-stage--stack">
             <div class="col">
               <div class="infobox infobox--highlight">
-                <span class="infobox__ic">ℹ️</span>
+                <span class="infobox__ic"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></span>
                 <span><b>쿠폰 적용됨</b><br>최대 10%까지 중복 할인됩니다.</span>
               </div>
               <div class="infobox infobox--warning">
-                <span class="infobox__ic">⚠️</span>
+                <span class="infobox__ic"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg></span>
                 <span><b>품절 임박</b><br>재고가 3개 남았습니다.</span>
               </div>
               <div class="infobox">
-                <span class="infobox__ic infobox__ic--default">●</span>
+                <span class="infobox__ic infobox__ic--default"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></span>
                 <span>주문 후 평균 1~2일 내 출고됩니다.</span>
               </div>
             </div>
@@ -1542,7 +1624,7 @@
             <div class="pv-stage pv-stage--stack">
             <div class="popover">
               <span class="popover__caret"></span>
-              <span class="popover__close">✕</span>
+              <span class="popover__close" role="img" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></span>
               <p class="popover__title">스마일클럽 혜택</p>
               <ul>
                 <li>무료 배송 쿠폰</li>
