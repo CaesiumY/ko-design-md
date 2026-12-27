@@ -212,6 +212,7 @@ SOFTWARE.
       --us-surface: var(--lg-white);
       --us-ink: var(--lg-us-ink-strong);
       --us-ink-2: var(--lg-us-ink-muted);
+      --us-off: var(--lg-us-ink-muted);
       --us-strip: var(--lg-us-strip-bg);
       --us-tabrow: var(--lg-us-tab-row-bg);
       --us-line: var(--lg-us-strip-bg);
@@ -229,6 +230,9 @@ SOFTWARE.
       --kr-ink-3: var(--lg-kr-storm-grey);
       --kr-line: var(--lg-kr-gray500);
       --kr-line-soft: var(--lg-kr-gray300);
+      --kr-off: var(--lg-kr-storm-grey);
+      --kr-off-line: var(--lg-kr-gray300);
+      --kr-float: var(--lg-kr-white);
       --kr-price: var(--lg-kr-red);
       --kr-dday: var(--lg-kr-red-orange2);
       --kr-sel-bg: var(--lg-kr-black111);
@@ -937,16 +941,16 @@ SOFTWARE.
 
     .us-cta:disabled {
       background: transparent;
-      color: var(--us-ink-2);
-      box-shadow: inset 0 0 0 1px var(--us-ink-2);
+      color: var(--us-off);
+      box-shadow: inset 0 0 0 1px var(--us-off);
       text-decoration: none;
       cursor: default;
     }
 
     .us-outline:disabled {
       background: transparent;
-      border-color: var(--us-ink-2);
-      color: var(--us-ink-2);
+      border-color: var(--us-off);
+      color: var(--us-off);
       text-decoration: none;
       cursor: default;
     }
@@ -1031,15 +1035,21 @@ SOFTWARE.
     .us-promo-msg {
       flex: 1 1 auto;
       min-width: 0;
-      text-align: center;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
       white-space: nowrap;
+    }
+
+    .us-promo-text {
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .us-promo-msg a,
     .us-promo-msg u {
-      margin-left: 8px;
+      flex: none;
       font-weight: 700;
     }
 
@@ -1263,7 +1273,7 @@ SOFTWARE.
     }
 
     .us-thumb-arrow:disabled {
-      color: var(--us-ink-2);
+      color: var(--us-off);
       cursor: default;
     }
 
@@ -1368,8 +1378,8 @@ SOFTWARE.
     }
 
     .us-arrow:disabled {
-      border-color: var(--us-ink-2);
-      color: var(--us-ink-2);
+      border-color: var(--us-off);
+      color: var(--us-off);
       cursor: default;
     }
 
@@ -1612,8 +1622,8 @@ SOFTWARE.
     .kr-seg-b:disabled,
     .kr-chip:disabled,
     .kr-option:disabled {
-      border-color: var(--kr-line-soft);
-      color: var(--kr-ink-3);
+      border-color: var(--kr-off-line);
+      color: var(--kr-off);
       text-decoration: none;
       cursor: default;
     }
@@ -1897,11 +1907,12 @@ SOFTWARE.
     }
 
     .kr-search.is-off {
-      border-color: var(--kr-line-soft);
+      border-color: var(--kr-off-line);
+      color: var(--kr-off);
     }
 
-    .kr-search.is-off input {
-      color: var(--kr-ink-3);
+    .kr-search.is-off input::placeholder {
+      color: var(--kr-off);
     }
 
     /* 뱃지 · 라벨 */
@@ -2580,7 +2591,7 @@ SOFTWARE.
     }
 
     .kr-qty button:disabled {
-      color: var(--kr-ink-3);
+      color: var(--kr-off);
       cursor: default;
     }
 
@@ -2899,7 +2910,7 @@ SOFTWARE.
     }
 
     .us-sec .us-cats {
-      grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -3043,6 +3054,11 @@ SOFTWARE.
       min-width: 0;
     }
 
+    .kr-gnb-row .m-arrow,
+    .kr-site .m-pager {
+      display: none;
+    }
+
     .kr-menu {
       flex: none;
       display: flex;
@@ -3173,7 +3189,7 @@ SOFTWARE.
       height: 48px;
       margin-top: -24px;
       border-radius: 50%;
-      background: var(--kr-panel);
+      background: var(--kr-float);
       color: var(--kr-ink);
       display: flex;
       align-items: center;
@@ -3186,8 +3202,8 @@ SOFTWARE.
     /* 퀵메뉴 14열은 라벨 폭 합계(15px 기준 약 950px)에 간격 13 × 8 을 더해
        약 1,055px 가 필요하다. 이 틀은 .wrap 거터 48 + 재현 칸 여백 40 +
        국내 거터 80 을 빼므로 약 1,223px 이하에서 7 + 7 로 접는다(여유를 두어
-       1,240px). 7열은 약 598px 가 필요해 800px 이하부터는 4열 가변 트랙으로
-       접는다. */
+       1,240px). 7열은 약 598px 가 필요해 800px 이하부터는 모바일 웹의 모양
+       (3열 × 2행의 첫 장과 막대 페이저)으로 바꾼다. */
     .kr-quick {
       margin-top: 40px;
       display: grid;
@@ -3278,6 +3294,9 @@ SOFTWARE.
     }
 
     @media (max-width: 1200px) {
+      .ei-foot-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .face .us-trust { flex-direction: column; align-items: flex-start; }
+      .us-sec .us-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .us-hero { padding-top: 344px; }
       .us-hero-pic { left: 0; right: 0; top: 20px; width: 100%; height: 300px; }
       .ei-stage { padding-top: clamp(300px, 36vw, 380px); }
@@ -3288,7 +3307,6 @@ SOFTWARE.
     }
 
     @media (max-width: 900px) {
-      .ei-foot-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .us-pdp-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
@@ -3296,11 +3314,16 @@ SOFTWARE.
       .kr-pdp { grid-template-columns: minmax(0, 1fr); }
     }
 
-    /* 400px 아래에서는 12px 라벨이 열보다 넓을 수 있다 — 낱말 사이에서만
-       나누고, 낱말 하나가 열보다 넓을 때만 글자 사이에서 나눈다. */
     @media (max-width: 800px) {
-      .kr-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; }
-      .kr-quick .kr-q-label { font-size: 12px; line-height: 16px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+      .kr-gnb-row { display: flex; align-items: center; gap: 10px; padding: 4px 0 16px; }
+      .kr-gnb-row .m-arrow { display: flex; }
+      .kr-gnb-menu { flex: 1 1 auto; padding: 0; }
+      .kr-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; gap: 14px 8px; }
+      .kr-quick .kr-q { gap: 6px; }
+      .kr-quick .kr-q:nth-child(n + 7) { display: none; }
+      .kr-quick .kr-q-ic { width: 48px; height: 48px; }
+      .kr-quick .kr-q-label { font-size: 12px; line-height: 16px; }
+      .kr-site .m-pager { display: flex; margin: 16px auto 0; }
     }
 
     @media (max-width: 720px) {
@@ -3328,7 +3351,7 @@ SOFTWARE.
       .ei-foot-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
       .us-nav-row { flex-wrap: wrap; gap: 0 16px; padding: 12px 16px 0; }
-      .us-nav { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 8px 20px; padding: 12px 0; }
+      .us-nav { order: 3; flex-basis: calc(100% + 16px); margin-right: -16px; gap: 20px; padding: 12px 0; overflow-x: auto; scrollbar-width: none; }
       .us-icons { margin-left: auto; }
       .us-hero { min-height: 0; padding: 288px 16px 80px; }
       .us-hero-pic { top: 16px; height: 250px; }
@@ -3336,7 +3359,7 @@ SOFTWARE.
       .us-sec-title { font-size: 28px; line-height: 33.04px; letter-spacing: 0; }
       .us-hero .us-cta,
       .us-sec .us-cta { align-self: stretch; }
-      .us-trust { padding: 16px; justify-content: flex-start; }
+      .us-trust { padding: 16px; flex-direction: column; align-items: flex-start; }
       .us-sec { padding: 40px 16px; }
       .us-sec .us-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .us-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3351,6 +3374,8 @@ SOFTWARE.
       .us-stage-top { padding: 0 36px 0 0; justify-content: flex-start; }
 
       .kr-site { padding: 0 16px 32px; }
+      .kr-gnb-top { padding: 12px 0; }
+      .kr-util > span:first-child { padding-left: 0; }
       .kr-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 40px 16px 240px; }
       .kr-hero-pic { right: 16px; width: calc(100% - 32px); height: 170px; }
       .kr-imgtext { justify-self: stretch; }
@@ -3377,6 +3402,10 @@ SOFTWARE.
       .kr-td-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kr-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .opt-states { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 440px) {
+      .ei-foot-map { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
   <style>
@@ -3405,6 +3434,7 @@ SOFTWARE.
       --us-surface: var(--lg-us-ink-strong);
       --us-ink: var(--lg-white);
       --us-ink-2: var(--lg-warm-grey);
+      --us-off: var(--lg-us-ink-muted);
       --us-strip: var(--lg-us-promo-bar);
       --us-tabrow: var(--lg-us-ink-strong);
       --us-line: var(--lg-us-ink-muted);
@@ -3422,6 +3452,9 @@ SOFTWARE.
       --kr-ink-3: var(--lg-kr-navy07);
       --kr-line: var(--lg-kr-navy03);
       --kr-line-soft: var(--lg-kr-navy03);
+      --kr-off: var(--lg-kr-navy04);
+      --kr-off-line: var(--lg-kr-navy02);
+      --kr-float: var(--lg-kr-navy03);
       --kr-price: var(--lg-kr-red-orange);
       --kr-dday: var(--lg-kr-red-orange);
       --kr-sel-bg: var(--lg-kr-white);
@@ -3530,7 +3563,7 @@ SOFTWARE.
             <p class="catalog-dummy">프로모 띠·히어로의 행사명(CLEARANCE EVENT)과 문구, 혜택 띠의 Free Delivery·14 Day Return·Extended Coverage 항목은 레이아웃 시연용이며 현재 제공되는 행사·배송·반품·보증 조건이 아니다.</p>
             <div class="screen us-site" role="img" aria-label="lg.com/us 홈의 비공식 재현 — 프로모 띠, 내비 행, Shop Now 알약이 있는 히어로, 혜택 띠, 카테고리 카드 줄, Discover LG Deals 와 View All Deals 알약·카테고리 탭" lang="en">
               <span class="us-promo">
-                <span class="us-promo-msg">[promo message]<u>Shop Now</u></span>
+                <span class="us-promo-msg"><span class="us-promo-text">[promo message]</span><u>Shop Now</u></span>
                 <span class="us-count"><span class="uc"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>2 / 4<span class="uc"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span></span>
               </span>
               <span class="us-nav-row">
@@ -3622,7 +3655,7 @@ SOFTWARE.
           <div class="repro g-kr">
             <p class="catalog-dummy">히어로 헤드라인·설명·할인율은 시연용 더미이며 실제 진행 중인 행사가 아니다.</p>
             <p class="catalog-dummy">프로모 배너의 방송 문구는 시연용 더미이며 실제 편성이 아니다.</p>
-            <div class="screen kr-site" role="img" aria-label="lge.co.kr 홈의 비공식 재현 — 두 줄 GNB, 히어로 배너, 원형 아이콘 14개 퀵메뉴, 프로모 배너">
+            <div class="screen kr-site" role="img" aria-label="lge.co.kr 홈의 비공식 재현 — 두 줄 GNB, 히어로 배너, 원형 아이콘 퀵메뉴, 프로모 배너">
               <span class="kr-gnb">
                 <span class="kr-gnb-top">
                   <img class="kr-logo" src="/logos/lg-electronics.webp" alt="" width="512" height="512">
@@ -3634,19 +3667,23 @@ SOFTWARE.
                   </span>
                   <span class="kr-util"><span>회사소개</span><i>|</i><span>지속가능경영</span><i>|</i><span>사업자몰</span></span>
                 </span>
-                <span class="kr-gnb-menu">
-                  <span class="kr-menu">
-                    <span>제품/소모품</span>
-                    <span>가전 구독</span>
-                    <span>고객지원</span>
-                    <span>혜택/이벤트</span>
-                    <span>스토리<span class="kr-dot"></span></span>
-                    <span>베스트샵</span>
-                    <span>LG AI</span>
+                <span class="kr-gnb-row">
+                  <span class="m-arrow"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></span>
+                  <span class="kr-gnb-menu">
+                    <span class="kr-menu">
+                      <span>제품/소모품</span>
+                      <span>가전 구독</span>
+                      <span>고객지원</span>
+                      <span>혜택/이벤트</span>
+                      <span>스토리<span class="kr-dot"></span></span>
+                      <span>베스트샵</span>
+                      <span>LG AI</span>
+                    </span>
+                    <span class="kr-sep"></span>
+                    <span class="kr-homestyle">홈스타일</span>
+                    <span class="kr-brands"><span>SKS</span><span>LG SIGNATURE</span><span>LG ThinQ</span><span>Let's gram</span></span>
                   </span>
-                  <span class="kr-sep"></span>
-                  <span class="kr-homestyle">홈스타일</span>
-                  <span class="kr-brands"><span>SKS</span><span>LG SIGNATURE</span><span>LG ThinQ</span><span>Let's gram</span></span>
+                  <span class="m-arrow"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></span>
                 </span>
               </span>
               <span class="kr-hero">
@@ -3676,6 +3713,7 @@ SOFTWARE.
                 <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-was"/></svg></span><span class="kr-q-label">세탁기 추천</span></span>
                 <span class="kr-q"><span class="kr-q-ic is-photo"><svg class="pic" aria-hidden="true"><use href="#p-box"/></svg></span><span class="kr-q-label">이사&amp;웨딩</span></span>
               </span>
+              <span class="m-pager" aria-hidden="true"><span></span></span>
               <span class="kr-banner"><svg class="kr-banner-pic" viewBox="0 0 300 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="156" cy="108" r="104" fill="var(--kr-line)"/><use href="#p-vac" x="18" y="46" width="130" height="130"/><use href="#p-live" x="60" y="14" width="190" height="190"/><use href="#p-was" x="196" y="76" width="100" height="100"/></svg><strong>이번 주 라이브 특가 방송</strong><span>라이브 보러 가기</span></span>
             </div>
 
@@ -3905,7 +3943,7 @@ SOFTWARE.
           <div class="pv-stage pv-stage--stack">
             <div class="face g-us" lang="en">
               <div class="us-promo">
-                <span class="us-promo-msg">[promo message]<a href="#">Shop Now</a></span>
+                <span class="us-promo-msg"><span class="us-promo-text">[promo message]</span><a href="#">Shop Now</a></span>
                 <span class="us-count"><button class="uc" type="button" aria-label="Previous message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-prev"/></svg></button>2 / 4<button class="uc" type="button" aria-label="Next message"><svg class="ic ic-12" aria-hidden="true"><use href="#i-next"/></svg></button></span>
               </div>
               <div class="states">
