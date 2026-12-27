@@ -9,6 +9,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 import { afterAll, describe, expect, it } from "vitest"
 import { STAGED_CONTRAST_RULE } from "./staged-contrast-report"
 import type { MachineReport } from "./staged-contrast-report"
@@ -289,6 +290,33 @@ describe("observe-staged-contrast CLI — without a browser", () => {
       expect(reason).toMatch(/\S/)
       expect(report.issues).toEqual([])
       expect(report.verdict).toContain("skipped")
+    }
+  )
+
+  it(
+    "ends the same way when Playwright itself cannot be loaded",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const hook = join(scratch, "no-playwright.mjs")
+      writeFileSync(
+        hook,
+        `import { registerHooks } from "node:module"
+registerHooks({
+  resolve(name, context, next) {
+    if (name === "playwright") throw new Error("no playwright here")
+    return next(name, context)
+  },
+})
+`
+      )
+      const out = join(scratch, "no-playwright.json")
+      const r = run(["--staged", STAGED, "--json-out", out], {
+        NODE_OPTIONS: `--import ${pathToFileURL(hook).href}`,
+      })
+      expect(r.status, r.out).toBe(0)
+      expect(readJson(out).render).toEqual({
+        skipped: { reason: expect.stringContaining("no playwright here") },
+      })
     }
   )
 

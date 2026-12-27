@@ -7,7 +7,6 @@
 
 import { mkdirSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
-import { errors } from "playwright"
 import {
   PICTURE_SIZES,
   isPictureFile,
@@ -124,6 +123,9 @@ async function open(
   } catch (e) {
     waiting.forEach(missed)
     await context.close()
+    // Loaded here and not at the top, so that a machine without Playwright
+    // still gets the CLI's own answer: exit 2 for a bad call, else a skip.
+    const { errors } = await import("playwright")
     if (e instanceof errors.TimeoutError) return null
     throw e
   }
