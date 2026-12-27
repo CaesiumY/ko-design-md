@@ -3404,6 +3404,11 @@ SOFTWARE.
       .opt-states { grid-template-columns: minmax(0, 1fr); }
     }
 
+    /* 메뉴가 넘치는 폭에서만 오른쪽 끝을 흐린다 */
+    @media (max-width: 404px), (min-width: 721px) and (max-width: 773px) {
+      .us-nav { padding-right: 36px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, black calc(100% - 36px), transparent); }
+    }
+
     @media (max-width: 440px) {
       .ei-foot-map { grid-template-columns: minmax(0, 1fr); }
     }
