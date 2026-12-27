@@ -34,7 +34,7 @@
 스키마 키로 읽기 때문이다. 모션 이징과 duration 은 본문 ```` ```text ```` 펜스에 적는다.
 독자에게는 닿고 린터는 읽지 않는다. 명세에는 frontmatter `motion:` 맵이 있지만 이 카탈로그는
 쓰지 않는다(까닭은 `stitch-format.md` 의 "Token expression"). 컴포넌트는 두 곳에
-쓴다 — 명세의 여덟 속성은 frontmatter `components:` 에, 전체 스펙은 본문 펜스에(규칙은
+쓴다 — 대표 부분의 값 가운데 명세의 여덟 속성에 드는 것은 frontmatter `components:` 에, 전체 스펙은 본문 펜스에(규칙은
 `stitch-format.md` 의 "Component tokens in the frontmatter `components:` map").
 
 ## 스켈레톤
@@ -229,7 +229,7 @@ components:
 - **참조를 따옴표 없이 쓰기.** `backgroundColor: {colors.x}` 는 YAML 이 맵으로 읽어 표준 도구에
   색이 아닌 값으로 남는다.
 - **보조 부분의 값을 자리에 싣기.** 맵의 한 자리에는 대표 부분의 값 하나만 싣는다. 글자 자리(`textColor`, `typography`)는
-  주된 글자, 바탕 자리(`backgroundColor`)는 컴포넌트의 면을 이루는 색, 상자 자리(`rounded`, `padding`, `size`, `height`,
+  주된 글자, 바탕 자리(`backgroundColor`)는 컴포넌트의 면을 이루는 색(본문에 자신의 바탕이 없으면 반복 칸의 바탕), 상자 자리(`rounded`, `padding`, `size`, `height`,
   `width`)는 컴포넌트 자신의 바깥 상자다. 배지, 머리 칸, 안쪽 입력 홀더 같은 보조 부분의 값은 본문에만 두고, 대표 부분의
   값이 본문에 없으면 그 자리를 비운다(`stitch-format.md` 의 "Each slot carries the value of one part").
 
