@@ -214,6 +214,7 @@ the preview names the set and its address, says "modified" when the shapes
 were changed, and holds the full licence text, with the set's own NOTICE
 file after it when it has one. A CC0 set needs no comment.
 
+11st: Lucide https://github.com/lucide-icons/lucide, ISC, Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis, modified
 baemin: Lucide https://github.com/lucide-icons/lucide, ISC, Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis, modified
 banksalad: Flowbite Illustrations https://github.com/themesberg/flowbite-illustrations, MIT, Copyright (c) 2025 Themesberg, modified
 banksalad: Phosphor Icons https://github.com/phosphor-icons/react, MIT, Copyright (c) 2020 Phosphor Icons
@@ -226,8 +227,3 @@ ridi: Phosphor Icons https://github.com/phosphor-icons/core, MIT, Copyright (c) 
 toss: Lucide https://github.com/lucide-icons/lucide, ISC, Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis, modified
 zigbang: Fluent Emoji https://github.com/microsoft/fluentui-emoji, MIT, Copyright (c) Microsoft Corporation., modified
 zigbang: Tabler Icons https://github.com/tabler/tabler-icons, MIT, Copyright (c) 2020-2026 Paweł Kuna
-
-The 11st preview, published before this section, draws icons it labels
-as Lucide substitutes. Some are simplified from shapes of Lucide
-(github.com/lucide-icons/lucide, ISC) and Feather, which Lucide derives
-from (MIT). Their line and comment are still to be added.
