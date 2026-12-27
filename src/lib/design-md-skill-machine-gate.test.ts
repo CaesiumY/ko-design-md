@@ -1507,6 +1507,27 @@ describe("/design-md machine gates", () => {
     )
   })
 
+  // Without the flag no picture is taken, and a run that took none must reach
+  // the person as a line of its own.
+  it("asks 9a3 for pictures and reports exactly the results it records", () => {
+    const command = /```bash\n([\s\S]*?)```/.exec(skillSection("### 9a3."))?.[1]
+    expect(command).toMatch(
+      /--pictures "?\$\{repo_root\}\/\.claude\/cache\/design-md\/\{slug\}\//
+    )
+
+    const values = (text: string): Array<string> =>
+      [
+        ...new Set(
+          [...text.matchAll(/`pictures_result = (\w+)`/g)].map((m) =>
+            captured(m, 1)
+          )
+        ),
+      ].sort()
+    const recorded = values(skillSection("### 9a3."))
+    expect(recorded, "Stage 9a3 must record pictures_result").not.toEqual([])
+    expect(values(skillSection("## Stage 13 —"))).toEqual(recorded)
+  })
+
   // The skill, the rubric and both preview agents tell a model to read named
   // fields of the 9a3 report (`render.observed.omittedDarkText` decides
   // whether the reviewer goes back to the CSS). A field renamed in code would

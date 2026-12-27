@@ -1,5 +1,12 @@
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
@@ -97,6 +104,20 @@ describe("observe-staged-contrast CLI — arguments", () => {
       ])
       expect(r.status).toBe(2)
       expect(r.out).toContain("--iteration")
+    }
+  )
+
+  it(
+    "refuses a picture folder that cannot be one",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const file = join(scratch, "pictures.txt")
+      writeFileSync(file, "")
+      const out = join(scratch, "g.json")
+      const r = run(["--staged", STAGED, "--json-out", out, "--pictures", file])
+      expect(r.status).toBe(2)
+      expect(r.out).toContain(`--pictures ${file}`)
+      expect(readFileSync(file, "utf8")).toBe("")
     }
   )
 
@@ -272,6 +293,25 @@ describe("observe-staged-contrast CLI — without a browser", () => {
       expect(r.out.split("\n")).toContain(
         `NOT MEASURED: contrast and everything else read from the rendered page (${reason})`
       )
+    }
+  )
+
+  it(
+    "leaves no picture of an earlier draft behind, and touches nothing else",
+    { timeout: CLI_TIMEOUT },
+    () => {
+      const dir = join(scratch, "pictures")
+      mkdirSync(dir)
+      for (const name of ["light-375-01.png", "dark-1440-12.png", "mine.png"]) {
+        writeFileSync(join(dir, name), "")
+      }
+      const out = join(scratch, "stale-pictures.json")
+      const r = run(
+        ["--staged", STAGED, "--json-out", out, "--pictures", dir],
+        env
+      )
+      expect(r.status, r.out).toBe(0)
+      expect(readdirSync(dir)).toEqual(["mine.png"])
     }
   )
 

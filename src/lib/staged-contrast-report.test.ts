@@ -15,10 +15,12 @@ import {
 } from "./staged-contrast-report"
 import { NO_CELLS, foldCellReadings } from "./cell-overflow"
 import { totalsBySlug } from "./contrast-report"
+import { NO_PICTURES } from "./preview-pictures"
 import type { ComponentValues } from "@/lib/component-values"
 import type { DedupedFinding, Judgement } from "./contrast-report"
 import type { CellOverflow, CellResult } from "./cell-overflow"
 import type { PageOverflow } from "./page-overflow"
+import type { PicturesResult } from "./preview-pictures"
 import type { MachineReport } from "./staged-contrast-report"
 
 const SWEPT = {
@@ -212,6 +214,7 @@ describe("observedRender", () => {
       unusedFonts: [],
       overflow: [],
       cellOverflow: { places: [] },
+      pictures: { skipped: { reason: NO_PICTURES } },
     })
   })
 
@@ -857,5 +860,37 @@ describe("observedRender — what each component was drawn with", () => {
     expect(again.issues).toEqual(stage9a2Report().issues)
     expect(again.render).toEqual({ skipped: { reason: "no browser" } })
     expect(again.verdict).not.toContain("components marked")
+  })
+})
+
+describe("the pictures the reviewer looks at", () => {
+  const observePictures = (pictures?: PicturesResult) =>
+    observedRender(AT_FLOOR, SWEPT, MAX_RENDER_ISSUES, { pictures })
+
+  it("names every file taken, and adds no item for them", () => {
+    const pictures = {
+      files: ["/c/light-375-01.png", "/c/dark-375-01.png"],
+      notLoaded: [],
+    }
+    const { render, issues } = observePictures(pictures)
+    expect(render.observed.pictures).toEqual(pictures)
+    expect(issues).toEqual([])
+    const merged = mergeIntoMachineReport(
+      stage9a2Report(),
+      observePictures(pictures),
+      { iteration: 2 }
+    )
+    expect(merged.verdict).toContain("; 2 picture(s) taken")
+  })
+
+  it("keeps the measurement when the pictures fail, and says why", () => {
+    const pictures = { skipped: { reason: "disk full" } }
+    const merged = mergeIntoMachineReport(
+      stage9a2Report(),
+      observePictures(pictures),
+      { iteration: 2 }
+    )
+    expect(merged.render).toMatchObject({ observed: { pictures } })
+    expect(merged.verdict).toContain("; no pictures (disk full)")
   })
 })
