@@ -863,8 +863,9 @@ SOFTWARE.
   .vp-table td.num {
     font-family: inherit;
     font-feature-settings: "tnum";
-    text-align: right;
   }
+  .vp-table th.num,
+  .vp-table td.num { text-align: right; }
   .vp-table .cell-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
   /* === Callout === */
@@ -1189,6 +1190,36 @@ SOFTWARE.
     .hero { padding: 48px 0 32px; }
   }
 
+  /* 좁은 폭의 표는 한 행을 카드 하나로 쌓고, 숨긴 제목 줄 대신 칸마다 이름을 붙인다 */
+  @media (max-width: 640px) {
+    .table-wrap { border: 0; border-radius: 0; }
+    .vp-table, .mock-table { display: block; min-width: 0; }
+    .vp-table thead, .mock-table thead { display: none; }
+    .vp-table tbody, .mock-table tbody { display: grid; gap: 12px; }
+    .vp-table tr, .mock-table tr {
+      display: grid;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 1px solid var(--vp-border-normal);
+      border-radius: 8px;
+    }
+    .vp-table td, .mock-table td {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 12px;
+      min-width: 0;
+      padding: 0;
+      border-bottom: 0;
+      overflow-wrap: anywhere;
+    }
+    .vp-table td[data-label]::before, .mock-table td[data-label]::before {
+      content: attr(data-label);
+      color: var(--vp-fg-normal-100);
+    }
+  }
+
   @media (max-width: 480px) {
     .hero h1 { font-size: 40px; line-height: 46px; }
     .container { padding: 0 16px; }
@@ -1365,14 +1396,14 @@ SOFTWARE.
                 <span class="path">console.goorm.io / projects / vapor-ui</span>
               </div>
               <div class="mock-tabs">
-                <div class="mock-tab active">개요</div>
-                <div class="mock-tab">컨테이너</div>
+                <div class="mock-tab">개요</div>
+                <div class="mock-tab active">컨테이너</div>
                 <div class="mock-tab">멤버</div>
                 <div class="mock-tab">설정</div>
               </div>
               <div class="mock-body">
                 <p class="mock-h1">컨테이너 목록</p>
-                <p class="mock-sub">현재 활성화된 컨테이너 4개 · 총 사용량 12.4GB / 50GB</p>
+                <p class="mock-sub">전체 컨테이너 4개 · 총 사용량 12.4GB / 50GB</p>
 
                 <div class="mock-toolbar">
                   <button class="vp-btn vp-btn-md vp-btn-primary" type="button"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill="currentColor" d="M7.334 8.667H4a.65.65 0 0 1-.475-.192A.65.65 0 0 1 3.334 8q0-.283.191-.475A.65.65 0 0 1 4 7.333h3.334V4q0-.283.191-.475A.65.65 0 0 1 8 3.333q.283 0 .475.192A.65.65 0 0 1 8.667 4v3.333H12q.284 0 .475.192a.65.65 0 0 1 .192.475.65.65 0 0 1-.192.475.65.65 0 0 1-.475.192H8.667V12a.65.65 0 0 1-.192.475.65.65 0 0 1-.475.192.65.65 0 0 1-.475-.192.65.65 0 0 1-.192-.475z"/></svg>새 컨테이너</button>
@@ -1394,31 +1425,31 @@ SOFTWARE.
                     <tbody>
                       <tr>
                         <td><strong>vapor-design-tokens</strong></td>
-                        <td>Node.js 20</td>
-                        <td><span class="vp-badge vp-badge-success">실행 중</span></td>
-                        <td>방금 전</td>
-                        <td class="num" style="text-align:right;">512 MB</td>
+                        <td data-label="스택">Node.js 20</td>
+                        <td data-label="상태"><span class="vp-badge vp-badge-success">실행 중</span></td>
+                        <td data-label="마지막 실행">방금 전</td>
+                        <td data-label="메모리" class="num" style="text-align:right;">512 MB</td>
                       </tr>
                       <tr>
                         <td><strong>vapor-ui-docs</strong></td>
-                        <td>Next.js 15</td>
-                        <td><span class="vp-badge vp-badge-success">실행 중</span></td>
-                        <td>3분 전</td>
-                        <td class="num" style="text-align:right;">1.2 GB</td>
+                        <td data-label="스택">Next.js 15</td>
+                        <td data-label="상태"><span class="vp-badge vp-badge-success">실행 중</span></td>
+                        <td data-label="마지막 실행">3분 전</td>
+                        <td data-label="메모리" class="num" style="text-align:right;">1.2 GB</td>
                       </tr>
                       <tr>
                         <td><strong>color-generator-test</strong></td>
-                        <td>Python 3.12</td>
-                        <td><span class="vp-badge vp-badge-warning">대기 중</span></td>
-                        <td>2시간 전</td>
-                        <td class="num" style="text-align:right;">256 MB</td>
+                        <td data-label="스택">Python 3.12</td>
+                        <td data-label="상태"><span class="vp-badge vp-badge-warning">대기 중</span></td>
+                        <td data-label="마지막 실행">2시간 전</td>
+                        <td data-label="메모리" class="num" style="text-align:right;">256 MB</td>
                       </tr>
                       <tr>
                         <td><strong>icons-storybook</strong></td>
-                        <td>Node.js 20</td>
-                        <td><span class="vp-badge vp-badge-danger">실패</span></td>
-                        <td>어제</td>
-                        <td class="num" style="text-align:right;">— MB</td>
+                        <td data-label="스택">Node.js 20</td>
+                        <td data-label="상태"><span class="vp-badge vp-badge-danger">실패</span></td>
+                        <td data-label="마지막 실행">어제</td>
+                        <td data-label="메모리" class="num" style="text-align:right;">—</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1519,7 +1550,7 @@ SOFTWARE.
             <div class="vp-field">
               <label for="vp-i1">이메일</label>
               <input id="vp-i1" class="vp-input" type="email" placeholder="goorm@example.com">
-              <p class="helper">로그인 ID로 사용된다.</p>
+              <p class="helper">로그인 ID로 사용됩니다.</p>
             </div>
             <div class="vp-field">
               <label for="vp-i2">조직 도메인</label>
@@ -1529,7 +1560,7 @@ SOFTWARE.
             <div class="vp-field">
               <label for="vp-i3">비밀번호</label>
               <input id="vp-i3" class="vp-input error" type="password" value="•••••">
-              <p class="helper error">8자 이상 입력해야 한다.</p>
+              <p class="helper error">8자 이상 입력해야 합니다.</p>
             </div>
           </div>
         </div>
@@ -1541,12 +1572,12 @@ SOFTWARE.
             <div class="vp-field">
               <label for="vp-fa">워크스페이스 이름</label>
               <input id="vp-fa" class="vp-input error" type="text" value="vapor ui">
-              <p class="helper error">공백은 사용할 수 없다. 하이픈으로 연결한다.</p>
+              <p class="helper error">공백은 사용할 수 없습니다. 하이픈으로 연결합니다.</p>
             </div>
             <div class="vp-field">
               <label for="vp-fb">워크스페이스 이름</label>
               <input id="vp-fb" class="vp-input" type="text" value="vapor-ui">
-              <p class="helper success">사용 가능한 이름이다.</p>
+              <p class="helper success">사용 가능한 이름입니다.</p>
             </div>
             <div class="vp-field">
               <label for="vp-fc">슬러그</label>
@@ -1564,7 +1595,7 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="vp-field">
             <label for="vp-ta">릴리스 노트</label>
-            <textarea id="vp-ta" class="vp-textarea focused" placeholder="변경 사항을 입력한다.">릴리스 노트를 여기에 적는다. 여러 줄 입력은 세로로만 늘어나고 가로 크기는 컨테이너를 따른다.</textarea>
+            <textarea id="vp-ta" class="vp-textarea focused" placeholder="변경 사항을 입력합니다.">릴리스 노트를 여기에 적습니다. 여러 줄 입력은 세로로만 늘어나고 가로 크기는 컨테이너를 따릅니다.</textarea>
             <p class="helper">line-height 22px · padding 6 12</p>
           </div>
         </div>
@@ -1583,7 +1614,7 @@ SOFTWARE.
             <div class="vp-field">
               <label>리전 (placeholder)</label>
               <div class="vp-select placeholder">
-                <span class="val">리전을 선택한다</span>
+                <span class="val">리전을 선택합니다</span>
                 <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </div>
             </div>
@@ -1635,11 +1666,11 @@ SOFTWARE.
               <span class="vp-checkbox checked" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </span>
-              <span>약관에 동의한다</span>
+              <span>약관에 동의합니다</span>
             </label>
             <label class="control-line">
               <span class="vp-checkbox" aria-hidden="true"></span>
-              <span>마케팅 수신에 동의한다 (선택)</span>
+              <span>마케팅 수신에 동의합니다 (선택)</span>
             </label>
             <label class="control-line">
               <span class="vp-radio checked" aria-hidden="true"></span>
@@ -1663,7 +1694,7 @@ SOFTWARE.
             <label class="control-line">
               <input class="ctl-input" type="checkbox" checked>
               <span class="vp-checkbox" aria-hidden="true" data-pv-mark><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-              <span>약관에 동의한다</span>
+              <span>약관에 동의합니다</span>
             </label>
             <label class="control-line">
               <input class="ctl-input" type="radio" name="vp-billing" checked>
@@ -1692,7 +1723,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">Cloud IDE</span>
-                <span class="rc-desc">브라우저에서 바로 컨테이너를 띄워 개발한다.</span>
+                <span class="rc-desc">브라우저에서 바로 컨테이너를 띄워 개발합니다.</span>
               </span>
             </label>
             <label class="vp-radio-card">
@@ -1700,7 +1731,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">로컬 연결</span>
-                <span class="rc-desc">로컬 머신을 원격 컨테이너에 연결한다.</span>
+                <span class="rc-desc">로컬 머신을 원격 컨테이너에 연결합니다.</span>
               </span>
             </label>
             <label class="vp-radio-card">
@@ -1708,7 +1739,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">팀 워크스페이스</span>
-                <span class="rc-desc">멤버를 초대해 환경을 공유한다.</span>
+                <span class="rc-desc">멤버를 초대해 환경을 공유합니다.</span>
               </span>
             </label>
             <label class="vp-radio-card">
@@ -1716,7 +1747,7 @@ SOFTWARE.
               <span class="vp-radio" aria-hidden="true" style="margin-top: 1px;" data-pv-mark></span>
               <span class="rc-body">
                 <span class="rc-title">템플릿에서 시작</span>
-                <span class="rc-desc">미리 구성된 스택으로 빠르게 시작한다.</span>
+                <span class="rc-desc">미리 구성된 스택으로 빠르게 시작합니다.</span>
               </span>
             </label>
           </div>
@@ -1860,9 +1891,9 @@ SOFTWARE.
                       <span>최준영</span>
                     </span>
                   </td>
-                  <td>Vapor Squad 리더</td>
-                  <td><span class="vp-badge vp-badge-success">활성</span></td>
-                  <td class="num">12</td>
+                  <td data-label="역할">Vapor Squad 리더</td>
+                  <td data-label="상태"><span class="vp-badge vp-badge-success">활성</span></td>
+                  <td data-label="컨테이너" class="num">12</td>
                 </tr>
                 <tr>
                   <td>
@@ -1871,9 +1902,9 @@ SOFTWARE.
                       <span>이태성</span>
                     </span>
                   </td>
-                  <td>CDO</td>
-                  <td><span class="vp-badge vp-badge-success">활성</span></td>
-                  <td class="num">8</td>
+                  <td data-label="역할">CDO</td>
+                  <td data-label="상태"><span class="vp-badge vp-badge-success">활성</span></td>
+                  <td data-label="컨테이너" class="num">8</td>
                 </tr>
                 <tr>
                   <td>
@@ -1882,9 +1913,9 @@ SOFTWARE.
                       <span>김지원</span>
                     </span>
                   </td>
-                  <td>Frontend</td>
-                  <td><span class="vp-badge vp-badge-warning">초대 대기</span></td>
-                  <td class="num">3</td>
+                  <td data-label="역할">Frontend</td>
+                  <td data-label="상태"><span class="vp-badge vp-badge-warning">초대 대기</span></td>
+                  <td data-label="컨테이너" class="num">3</td>
                 </tr>
                 <tr>
                   <td>
@@ -1893,9 +1924,9 @@ SOFTWARE.
                       <span>박서연</span>
                     </span>
                   </td>
-                  <td>Design</td>
-                  <td><span class="vp-badge vp-badge-danger">정지</span></td>
-                  <td class="num">0</td>
+                  <td data-label="역할">Design</td>
+                  <td data-label="상태"><span class="vp-badge vp-badge-danger">정지</span></td>
+                  <td data-label="컨테이너" class="num">0</td>
                 </tr>
               </tbody>
             </table>
@@ -1914,29 +1945,29 @@ SOFTWARE.
           <div class="vp-callout vp-callout-primary">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="16" x2="12" y2="11"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
             <div class="ct-body">
-              <strong>새로운 워크스페이스 정책이 적용된다.</strong>
-              <span>개인 프로젝트는 자동으로 private으로 생성된다. 기존 프로젝트는 영향을 받지 않는다.</span>
+              <strong>새로운 워크스페이스 정책이 적용됩니다.</strong>
+              <span>개인 프로젝트는 자동으로 private으로 생성됩니다. 기존 프로젝트는 영향을 받지 않습니다.</span>
             </div>
           </div>
           <div class="vp-callout vp-callout-success">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
             <div class="ct-body">
-              <strong>배포가 완료되었다.</strong>
-              <span>vapor-ui-1.3.0이 production에 배포되었다. 페이지를 새로고침해 변경 사항을 확인한다.</span>
+              <strong>배포가 완료되었습니다.</strong>
+              <span>vapor-ui-1.3.0이 production에 배포되었습니다. 페이지를 새로고침해 변경 사항을 확인합니다.</span>
             </div>
           </div>
           <div class="vp-callout vp-callout-warning">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="8" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
             <div class="ct-body">
-              <strong>저장하지 않은 변경 사항이 있다.</strong>
-              <span>다른 페이지로 이동하기 전에 저장한다.</span>
+              <strong>저장하지 않은 변경 사항이 있습니다.</strong>
+              <span>다른 페이지로 이동하기 전에 저장합니다.</span>
             </div>
           </div>
           <div class="vp-callout vp-callout-danger">
             <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="8" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
             <div class="ct-body">
-              <strong>토큰 빌드에 실패했다.</strong>
-              <span>colors_and_type.css에서 정의되지 않은 변수를 참조했다. 빌드 로그를 확인한다.</span>
+              <strong>토큰 빌드에 실패했습니다.</strong>
+              <span>colors_and_type.css에서 정의되지 않은 변수를 참조했습니다. 빌드 로그를 확인합니다.</span>
             </div>
           </div>
         </div>
@@ -1946,11 +1977,11 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="stack" style="gap: 12px;">
             <div class="vp-toast success">
-              <span class="toast-msg">컨테이너가 시작되었다.</span>
+              <span class="toast-msg">컨테이너가 시작되었습니다.</span>
               <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
             </div>
             <div class="vp-toast danger">
-              <span class="toast-msg">빌드에 실패했다. 로그를 확인한다.</span>
+              <span class="toast-msg">빌드에 실패했습니다. 로그를 확인합니다.</span>
               <span class="toast-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
             </div>
           </div>
@@ -1976,7 +2007,7 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="vp-popover">
             <p class="pop-title">컨테이너를 중지할까요?</p>
-            <p class="pop-body">중지하면 실행 중인 작업이 종료된다. 저장되지 않은 변경 사항은 사라질 수 있다.</p>
+            <p class="pop-body">중지하면 실행 중인 작업이 종료됩니다. 저장되지 않은 변경 사항은 사라질 수 있습니다.</p>
             <div class="pop-footer">
               <button class="vp-btn vp-btn-sm vp-btn-secondary" type="button">취소</button>
               <button class="vp-btn vp-btn-sm vp-btn-primary" type="button">중지</button>
@@ -1990,7 +2021,7 @@ SOFTWARE.
           <div class="vp-dialog-scrim">
             <div class="vp-dialog">
               <p class="dlg-title">컨테이너를 삭제할까요?</p>
-              <p class="dlg-body">vapor-design-tokens 컨테이너와 연결된 볼륨이 영구히 삭제된다. 이 작업은 되돌릴 수 없다.</p>
+              <p class="dlg-body">vapor-design-tokens 컨테이너와 연결된 볼륨이 영구히 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p>
               <div class="dlg-actions">
                 <button class="vp-btn vp-btn-md vp-btn-secondary" type="button">취소</button>
                 <button class="vp-btn vp-btn-md vp-btn-danger" type="button">삭제</button>
