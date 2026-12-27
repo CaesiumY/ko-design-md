@@ -5,7 +5,6 @@
 // the draft has anywhere counts as carried, so a common one (white) left out of
 // one component is not listed.
 
-import { markdownSection } from "../../../../../src/lib/markdown-section"
 import { deltaE, parseOklch } from "../../../../../src/lib/oklch-convert"
 import { colourRows } from "./table"
 
@@ -17,7 +16,7 @@ const SECTIONS = ["## Color tokens", "## Components"]
 const ROUNDING = 0.0015
 const ALPHA_ROUNDING = 0.005
 
-export interface OmittedItem {
+interface ResearchItem {
   /** The research document's `## ` heading it stands under. */
   section: string
   /** Where its text starts in the research document, from 1. */
@@ -25,6 +24,9 @@ export interface OmittedItem {
   /** Its bold name, a table row's first cell, or the text itself. */
   item: string
   text: string
+}
+
+export interface OmittedItem extends ResearchItem {
   /** Its colours the draft has nowhere, as `colourRows` spells them. */
   colours: Array<string>
 }
@@ -55,54 +57,59 @@ export function omittedColours(
             Math.abs(alpha - (own.alpha ?? 1)) <= ALPHA_ROUNDING)
       )
     )
-  return SECTIONS.flatMap((heading) =>
-    itemsOf(research, heading).flatMap((item) => {
-      const colours = colourRows(item.text)
-        .filter(
-          ([written, oklch]) => written.startsWith("#") && !isCarried(oklch)
-        )
-        .map(([written]) => written)
-      return colours.length === 0
-        ? []
-        : [{ ...item, colours: [...new Set(colours)] }]
-    })
-  )
+  return itemsOf(research).flatMap((item) => {
+    const colours = colourRows(item.text)
+      .filter(
+        ([written, oklch]) => written.startsWith("#") && !isCarried(oklch)
+      )
+      .map(([written]) => written)
+    return colours.length === 0
+      ? []
+      : [{ ...item, colours: [...new Set(colours)] }]
+  })
 }
 
+const FENCE = /^\s*(`{3,}|~{3,})/
 const BOLD_NAME = /^\s*(?:[-*+]|\d+[.)])\s+\*\*(.+?)\*\*/
 const FIRST_CELL = /^\s*\|\s*([^|]+?)\s*\|/
 
 // An item is a list line with a bold name, with the lines indented under it, or
 // a table row. A line that is part of neither is an item of its own, so no
-// colour of the section goes unread.
-function itemsOf(
-  research: string,
-  heading: string
-): Array<Omit<OmittedItem, "colours">> {
-  const cut = markdownSection(research, heading)
-  const first = research.slice(0, research.indexOf(cut)).split("\n").length
-  const [section = heading, ...lines] = cut
-    .split("\n")
-    .map((line) => line.trimEnd())
-  const items: Array<Omit<OmittedItem, "colours">> = []
-  let named: Omit<OmittedItem, "colours"> | null = null
-  lines.forEach((raw, i) => {
+// colour of the two sections goes unread.
+function itemsOf(research: string): Array<ResearchItem> {
+  const items: Array<ResearchItem> = []
+  const missing = new Set(SECTIONS)
+  let section: string | null = null
+  let fence: string | null = null
+  let named: ResearchItem | null = null
+  research.split(/\r?\n/).forEach((raw, i) => {
     const text = raw.trim()
-    if (text === "") return
+    const mark = FENCE.exec(raw)?.[1]
+    if (fence !== null) {
+      if (mark?.startsWith(fence) && text === mark) fence = null
+    } else if (mark !== undefined) {
+      fence = mark
+    } else if (/^##? /.test(raw)) {
+      const heading = SECTIONS.find((start) => raw.startsWith(start))
+      if (heading !== undefined) missing.delete(heading)
+      section = heading === undefined ? null : text
+      named = null
+      return
+    }
+    if (section === null || text === "") return
     const bold = BOLD_NAME.exec(raw)?.[1]
     if (named && bold === undefined && /^\s/.test(raw)) {
       named.text += `\n${text}`
       return
     }
     const cell = FIRST_CELL.exec(raw)?.[1]?.replaceAll("`", "")
-    const item = {
-      section,
-      line: first + i + 1,
-      item: bold ?? cell ?? text,
-      text,
-    }
+    const item = { section, line: i + 1, item: bold ?? cell ?? text, text }
     named = bold === undefined ? null : item
     items.push(item)
   })
+  if (missing.size > 0)
+    throw new Error(
+      `the research document has no ${[...missing].join(" or ")} section`
+    )
   return items
 }

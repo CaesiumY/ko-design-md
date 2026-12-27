@@ -136,6 +136,27 @@ describe("colours of the research a draft leaves out", () => {
     ])
   })
 
+  it("reads on after a comment in a code fence and a subsection of the same name", () => {
+    const research = researchOf({
+      colours: [
+        "### Components",
+        "",
+        "```bash",
+        "# 받은 스타일",
+        "## 버튼",
+        "--line: #00FF00",
+        "```",
+        "- **선**: #FF0000",
+      ],
+      components: ["- **칩**: #0000FF"],
+    })
+    expect(leftOut(research, "")).toEqual([
+      ["--line: #00FF00", ["#00FF00"]],
+      ["선", ["#FF0000"]],
+      ["칩", ["#0000FF"]],
+    ])
+  })
+
   it("reads a document with Windows line ends", () => {
     const research = researchOf({ components: ["- **칩**: #FF0000"] })
     expect(omittedColours(research.replaceAll("\n", "\r\n"), "")).toEqual(

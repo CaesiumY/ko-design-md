@@ -34,7 +34,8 @@ corrects an earlier version of the entry — nothing to apply):
   if you keep the entry's, mark it as your inference.
 - **Scope disclosures.** Values the catalog recommends rather than the brand publishing them
   (e.g. breakpoints), or areas the sources didn't cover. Use them, but don't present them
-  as the brand's spec.
+  as the brand's spec. A bullet that starts with `싣지 않은 색:` is the exception: it names
+  colours the entry leaves out on purpose, so don't apply them.
 - **Package tokens with no map key.** A bullet that starts with a package path and
   `— 키 미정(패키지 컴포넌트 토큰)` names a component token the brand *did* publish, but
   the catalog has no rule yet for its `components:` map key. Take its value from the

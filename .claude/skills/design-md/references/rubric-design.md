@@ -99,9 +99,11 @@ A tagline line that fails any of the three is a `block` issue whatever the score
 Give every item one verdict in `omitted_colours`, with the reason:
 
 - **`carry`**: the entry should have the colour. It belongs to a component or a role the draft documents or should document, and nothing says to leave it out. Add a `warn` issue with the section and the colour in `fix`.
-- **`leave out`**: a decision at `decisions_path`, a note in research.md (서술만) or the entry's scope keeps it out. Add a `warn` issue whose `fix` asks for a bullet under `## Known Gaps` in the form stitch-format.md gives (`싣지 않은 색:`), so that the item is not listed in the next round.
+- **`leave out`**: a decision at `decisions_path`, a note in research.md (서술만) or the entry's scope keeps it out. Add a `warn` issue whose `fix` asks for a bullet under `## Known Gaps` in the form stitch-format.md gives (`싣지 않은 색:`), so that the entry says so and a later round does not list it.
 
-One issue may hold every colour that shares a reason. When an item's colours part ways, give one verdict for each group. A colour with no row in a colour table that says a colour it lacks is not used is `leave out` without an issue: the draft may not write it, under `## Known Gaps` either.
+One issue may hold every colour that shares a reason. When an item's colours part ways, give one verdict for each group. A colour with no row in a colour table that says a colour it lacks is not used is `leave out` without an issue: the draft may not write it, under `## Known Gaps` either, so every round lists it again.
+
+The list skips a colour the draft already gives in a `싣지 않은 색:` bullet. Read those bullets too, and add a `warn` issue for one whose reason nothing at `decisions_path` or in research.md supports.
 
 A verdict takes no points and is never a `block` by itself. A colour that also breaks a rule of another item, such as a published role layer the draft lacks (Item 3) or an approved decision it goes against (Item 4), is raised there as that item says.
 
