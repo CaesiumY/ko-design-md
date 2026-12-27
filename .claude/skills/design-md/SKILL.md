@@ -215,7 +215,7 @@ cd "${repo_root}" && pnpm validate:draft .claude/cache/design-md/{slug}/draft.md
 
 ### 6b. Dispatch design-md-reviewer
 
-First list the colours research.md has and this draft does not, anew for every dispatch. An empty list is a good result, and a full one blocks nothing: the reviewer judges each item. A non-zero exit means there is no list: fix what the message names and run it again.
+First list the hex colours of research.md's `## Color tokens` and `## Components` that this draft does not have, anew for every dispatch. An empty list is a good result, and a full one blocks nothing: the reviewer judges each item. A non-zero exit means there is no list: fix what the message names and run it again.
 
 ```bash
 cd "${repo_root}" && pnpm list:omitted-colours \

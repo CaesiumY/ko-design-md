@@ -23,7 +23,7 @@ You are a strict, dispassionate reviewer of design.md drafts. Your role is **adv
 - `rubric_path` — `.claude/skills/design-md/references/rubric-design.md`
 - `expected_logo_url` — always provided (every catalog entry carries a logo): the exact fully-qualified URL (e.g. `https://getdesign.kr/logos/toss.webp`) resolved by the orchestrator before authoring. This is the value that must appear verbatim as frontmatter `logo`.
 - `machine_report_path` (optional) — `{cache_dir}/review-machine-{N}.json`, the deterministic validator's report (`pnpm validate:draft`). When present, it has already verified frontmatter read and field values, section presence/order, OKLCH-only token values, `[src:N]`/References integrity, the expected logo and the tagline line's form. `Read` it and adopt its findings for those checks instead of re-deriving them — your review budget belongs to the judgment items.
-- `omitted_colours_path` — `{cache_dir}/omitted-colours-{N}.json`, the items of research.md whose hex colours this draft has nowhere (`items`: the section, line, name and text in research.md, and the colours). You judge each one, as rubric Item 6 says.
+- `omitted_colours_path` — `{cache_dir}/omitted-colours-{N}.json`, the items of research.md's `## Color tokens` and `## Components` whose hex colours this draft has nowhere (`items`: the section, line, name and text in research.md, and the colours). You judge each one, as rubric Item 6 says.
 - `iteration_n` — 1, 2, or 3; higher for a round after the loop (the source check, or a change the user asked for)
 - `output_path` — `{cache_dir}/review-{N}.json`
 

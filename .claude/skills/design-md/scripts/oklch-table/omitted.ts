@@ -1,11 +1,11 @@
-// The colours the research document has and the draft does not: the reviewer
-// judges each one, so a value lost between the two is seen before the preview.
+// The hex colours in the research document's colour and component sections that
+// the draft does not have: the reviewer judges each one, so a value lost between
+// the two is seen before the preview.
 //
-// Known limits. Only a colour written as hex in the research is read. A colour
-// the draft has anywhere counts as carried, so a common one (white) left out of
-// one component is not listed. A code fence that is never closed runs to the end
-// of the document, as in Markdown, so no heading after it is read, nor is an
-// indented heading.
+// Known limits. A colour the draft has anywhere counts as carried, so a common
+// one (white) left out of one component is not listed. A code fence that is never
+// closed runs to the end of the document, as in Markdown, so no heading after it
+// is read, nor is an indented heading.
 // A reference number of three, four, six or eight digits (`#762`) is also a
 // well-formed hex (`#333`), so it is listed, and one in the draft counts as a
 // colour it has; the reviewer passes over the listed one.
@@ -80,7 +80,7 @@ const FIRST_CELL = /^\s*\|\s*((?:\\.|[^|\\])+?)\s*\|/
 
 // An item is a list line with a bold name, with the lines indented under it, or
 // a table row. A line that is part of neither is an item of its own, so no
-// colour of the two sections goes unread.
+// line of the two sections but their headings goes unread.
 function itemsOf(research: string): Array<ResearchItem> {
   const items: Array<ResearchItem> = []
   const missing = new Set(SECTIONS)

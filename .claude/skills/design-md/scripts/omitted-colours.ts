@@ -1,5 +1,5 @@
-// The list of colours the research has and the draft does not, written by the
-// /design-md skill for the draft reviewer.
+// The list of hex colours in the research's colour and component sections that
+// the draft does not have, written by the /design-md skill for the reviewer.
 //
 // Usage:
 //   tsx omitted-colours.ts <research.md> <draft.md> <omitted-colours.json>
