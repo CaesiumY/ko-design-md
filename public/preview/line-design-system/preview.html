@@ -572,6 +572,7 @@ SOFTWARE.
       color: var(--ui-slot-fg);
     }
     .icon-btn.small { width: 32px; height: 32px; border-radius: var(--ldsg-radius-100); }
+    .icon-sprite { position: absolute; }
     .icon-btn svg { width: 20px; height: 20px; }
     .icon-btn.small svg { width: 16px; height: 16px; }
 
@@ -1375,6 +1376,12 @@ SOFTWARE.
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs>
+</svg>
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
     <div class="hero-wrap">
@@ -1523,18 +1530,18 @@ SOFTWARE.
           <div class="cell-body">
             <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 14px;">
               <button type="button" class="icon-btn" aria-label="검색">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"/></svg>
               </button>
               <button type="button" class="icon-btn outlined" aria-label="추가">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
               </button>
               <button type="button" class="icon-btn slot" aria-label="설정">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gear"/></svg>
               </button>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
               <button type="button" class="icon-btn small" aria-label="검색">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"/></svg>
               </button>
               <button type="button" class="icon-btn small outlined" aria-label="추가">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
@@ -1627,7 +1634,7 @@ SOFTWARE.
               <div class="pdmenu-title korean">계정</div>
               <div class="pdmenu-item korean"><span class="avatar">김</span><span class="txt">프로필 보기</span><span class="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
               <div class="pdmenu-divider"></div>
-              <div class="pdmenu-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span class="txt">설정</span></div>
+              <div class="pdmenu-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gear"/></svg><span class="txt">설정</span></div>
               <div class="pdmenu-item disabled korean" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"></path></svg><span class="txt">관리자 (비활성)</span></div>
             </div>
           </div>
@@ -1872,7 +1879,7 @@ SOFTWARE.
                 <div class="drawer-item active korean"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 10.8V21h6v-6h7v6h6V10.8L12 3z"></path></svg>홈</div>
                 <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5h16v11H8L4 21V6.5z"></path></svg>채팅</div>
                 <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5"></path></svg>친구</div>
-                <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>설정</div>
+                <div class="drawer-item korean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gear"/></svg>설정</div>
                 <div class="drawer-footer korean">이용약관 · 개인정보처리방침</div>
               </div>
               <div class="drawer-dim"></div>
@@ -1890,7 +1897,7 @@ SOFTWARE.
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 10.8V21h6v-6h7v6h6V10.8L12 3z"></path></svg></div>홈
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ldsg-gray-600); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></div>검색
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"/></svg></div>검색
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ldsg-gray-600); min-width: 0;">
                 <div class="bnav-ic" style="width: 24px; height: 24px; position: relative;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.5h16v11H8L4 21V6.5z"></path></svg><span style="position: absolute; top: -4px; right: -6px; background: var(--ldsg-role-negative); color: var(--ldsg-white); font-size: 9px; font-weight: 700; border-radius: 999px; min-width: 14px; height: 14px; padding: 0 3px; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--ldsg-white);">5</span></div>채팅
@@ -1899,14 +1906,14 @@ SOFTWARE.
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5"></path></svg></div>친구
               </div>
               <div class="bnav-tab" aria-disabled="true" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ldsg-disabled-gray); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></div>설정
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gear"/></svg></div>설정
               </div>
             </div><template data-theme-variant="dark" data-theme-op="swap"><div class="bnav" style="background: var(--shell-card-elev); border-radius: var(--ldsg-radius-300); box-shadow: var(--ldsg-shadow-on-gray-200); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 10px 0 14px; border: 1px solid var(--shell-line);">
               <div class="bnav-tab sel" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-ink-900); font-weight: 700; min-width: 0;">
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 10.8V21h6v-6h7v6h6V10.8L12 3z"></path></svg></div>홈
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-ink-600); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></div>검색
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"/></svg></div>검색
               </div>
               <div class="bnav-tab" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-ink-600); min-width: 0;">
                 <div class="bnav-ic" style="width: 24px; height: 24px; position: relative;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.5h16v11H8L4 21V6.5z"></path></svg><span style="position: absolute; top: -4px; right: -6px; background: var(--ldsg-role-negative); color: var(--ldsg-white); font-size: 9px; font-weight: 700; border-radius: 999px; min-width: 14px; height: 14px; padding: 0 3px; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--shell-card-elev);">5</span></div>채팅
@@ -1915,7 +1922,7 @@ SOFTWARE.
                 <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5"></path></svg></div>친구
               </div>
               <div class="bnav-tab" aria-disabled="true" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--d-surface-200); min-width: 0;">
-                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></div>설정
+                <div class="bnav-ic" style="width: 24px; height: 24px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gear"/></svg></div>설정
               </div>
             </div></template>
           </div>
