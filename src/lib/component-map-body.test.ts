@@ -357,8 +357,22 @@ describe("a row keyed by a package path", () => {
       row("button-solid-icon", "backgroundColor", '"{colors.brand}"'),
       table(`| ${path} | \`{colors.brand}\` | |`)
     )
-    expect(issues[0]?.fix).toContain("no `### button-solid-icon` entry")
+    expect(issues).toHaveLength(1)
   })
+
+  it.each([
+    ["button-solid", "`button.solid.border`"],
+    ["button-solid", "`button.size.solid.icon`"],
+    ["button-solid-hover", "`button.solid.background`"],
+  ])(
+    "reads `%s` against its component when the table has only %s",
+    (name, path) => {
+      const cells = table(`| ${path} | \`{colors.white}\` | |`)
+      const map = row(name, "rounded", "12px")
+      expect(found(map, `${cells}\n\n### Button\n\n반경 12px`)).toEqual([])
+      expect(found(map, `${cells}\n\n### Button\n\n반경 8px`)).toHaveLength(1)
+    }
+  )
 
   it("reads an indented table", () => {
     expect(

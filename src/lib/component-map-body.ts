@@ -19,6 +19,8 @@ interface ComponentsBody {
   /** Each `###` name with the text under it. */
   entries: Map<string, string>
   packageColours: Array<PackageColour>
+  /** Every package token's path without its last step, whatever that names. */
+  packageComponents: Array<Array<string>>
 }
 
 const TABLE_ROW = /^\s*\|\s*`([\w-]+(?:\.[\w-]+)+)`\s*\|(.*)$/
@@ -46,6 +48,7 @@ const SOURCES = /\[src:[^\]]*\]|(?<=\])\([^)]*\)|https?:[^\s)]+/g
 function readComponents(body: string): ComponentsBody {
   const entries = new Map<string, string>()
   const packageColours: Array<PackageColour> = []
+  const packageComponents: Array<Array<string>> = []
   let inside = false
   let name: string | undefined
   for (const { line: written, prose } of markdownLines(body)) {
@@ -58,6 +61,8 @@ function readComponents(body: string): ComponentsBody {
     const heading = prose ? /^### (.+)$/.exec(line)?.[1] : undefined
     const colour = prose ? packageColour(line) : undefined
     if (colour) packageColours.push(colour)
+    const path = prose ? TABLE_ROW.exec(line)?.[1] : undefined
+    if (path !== undefined) packageComponents.push(path.split(".").slice(0, -1))
     if (heading !== undefined) name = markName(heading)
     if (name !== undefined)
       entries.set(
@@ -67,7 +72,7 @@ function readComponents(body: string): ComponentsBody {
           : (entries.get(name) ?? "")
       )
   }
-  return { entries, packageColours }
+  return { entries, packageColours, packageComponents }
 }
 
 const REFERENCE = /^\{(\w+\.(.+))\}$/
@@ -162,6 +167,20 @@ function packageColoursOf(
   )
 }
 
+/** The component a row keyed by a package path belongs to, found from a path of
+ *  any last step: a package may publish only a border for it, or only the plain
+ *  colour of a `-hover` row. */
+function ownerOf(
+  name: string,
+  { packageComponents }: ComponentsBody
+): string | undefined {
+  const key = joined([name])
+  const plain = key.replace(/hover$/, "")
+  return packageComponents.find(
+    (steps) => dropsTo(steps, key) || dropsTo(steps, plain)
+  )?.[0]
+}
+
 /** The text of the path's component: the entries whose name, or one of the names
  *  its heading lists, is the component's, as `### Button` and `### Card, button`
  *  for `button.solidPrimary`. `### button-ghost` and `### Button group` are other
@@ -220,7 +239,6 @@ export function valuesNotInBody(
       .filter(({ value }) => gives("", value) !== undefined)
 
     const colours = packageColoursOf(name, rowNames, components)
-    const [published] = colours
     const missing: Array<string> = []
     const rest = values.filter(({ prop, value }) => {
       const paired = colours.filter((colour) => colour.prop === prop)
@@ -237,7 +255,7 @@ export function valuesNotInBody(
     })
     if (rest.length === 0) return missing
 
-    const owner = published?.component[0]
+    const owner = colours[0]?.component[0] ?? ownerOf(name, components)
     const own = entries.get(name)
     const text =
       own ?? (owner === undefined ? undefined : entriesOfPath(entries, owner))

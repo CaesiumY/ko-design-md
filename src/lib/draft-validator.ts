@@ -1678,7 +1678,8 @@ const GLUED_PROPERTY = /^([A-Za-z]+):(\S.*)$/
  * reference reaches it as a YAML map, a shorthand or a note as raw text, `48`
  * as a bare number — so this is the only check on the form. Whether
  * a reference resolves is `checkTokenReferences`'s and the linter's; whether
- * the body gives the value is `valuesNotInBody`'s.
+ * the body names the value is `valuesNotInBody`'s, and whether it gives the
+ * value to that part is the reviewer's.
  *
  * A component that is YAML `null` (a head row with nothing under it) leaves
  * the linter no model: it then resolves no colours and no type scale, and the
