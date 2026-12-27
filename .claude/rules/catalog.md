@@ -145,7 +145,8 @@ Google Labs 의 DESIGN.md 명세를 **공식 린터로** 판정한다. 명세를
   - `last_updated` 는 올리지 않고 `Skip-Last-Updated` 트레일러를 단다(`audit-notes.md` 의 날짜 항).
 - **새 항목은 컴포넌트를 명세의 `components:` 맵에도 싣는다**(기존 항목은 소급하지 않는다). 저작 규칙의
   정본은 `stitch-format.md` 의 "Component tokens in the frontmatter `components:` map" 이다. 본문 스펙 펜스
-  (`text`)도 그대로 남는다 — 두 벌의 어긋남은 리뷰 루브릭이 본다.
+  (`text`)도 그대로 남는다. 맵의 값을 짝이 되는 본문에서 찾지 못하면 초안 검사기가 경고하고
+  (`component-value-not-in-body`), 그 밖의 어긋남(다른 부분, 속성, 테마의 값, 빠진 행)과 대표 부분인지는 리뷰 루브릭이 본다.
   - **맵의 한 자리에는 대표 부분의 값 하나를 싣는다**(ADR 0027). 새로 더하는 행과, 이미 있는 행에서 고치는 자리에 건다.
     고치지 않은 자리는 소급하지 않는다. 글자 자리(`textColor`, `typography`)는 주된 글자, 바탕 자리(`backgroundColor`)는
     컴포넌트의 면을 이루는 색(본문에 자신의 바탕이 없으면 면의 대부분을 이루는 반복 칸의 바탕), 상자 자리(`rounded`,
