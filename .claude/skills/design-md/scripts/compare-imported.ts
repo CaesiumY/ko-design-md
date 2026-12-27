@@ -12,13 +12,14 @@
 // Exit codes: 0 compared, 3 no value ledger to compare with, 2 a bad call,
 // 1 failed.
 
-import { existsSync, mkdirSync, readFileSync } from "node:fs"
+import { existsSync, mkdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, writeJson } from "./board-prep/board-files"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import { diffSection, importedDiff } from "./board-prep/compare-imported"
 import { readTextFiles } from "./board-prep/inventory"
 import { readBoardArgs } from "./board-prep/args"
+import type { WrittenEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -44,7 +45,7 @@ function main(): number {
     )
     return 3
   }
-  const entries = JSON.parse(readFileSync(ledgerPath, "utf8")).entries
+  const entries = readJson<{ entries: Array<WrittenEntry> }>(ledgerPath).entries
   const files = readTextFiles(paths)
   const diff = importedDiff(files, entries)
   mkdirSync(join(cacheDir, "board-prep"), { recursive: true })

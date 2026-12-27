@@ -18,8 +18,8 @@ export interface CallShape {
   takes?: Array<string>
   /** Flags without a value. */
   switches?: Array<string>
-  /** Those of `needs` and `takes` whose value is what the user said. */
-  text?: Array<string>
+  /** Those of `needs` and `takes` whose value is the user's words: it may start with dashes. */
+  freeText?: Array<string>
   /** Arguments that are not flags: exactly one, or one and more. */
   operands?: "one" | "some"
 }
@@ -63,7 +63,7 @@ export function parseBoardArgs<TMode extends string = never>(
   if (modes !== undefined && !Object.hasOwn(modes, mode))
     throw bad(`the first argument is ${Object.keys(modes).join(", ")}`)
   const shape: CallShape = modes === undefined ? spec : modes[mode as TMode]
-  const { needs = [], takes = [], switches = [], text = [] } = shape
+  const { needs = [], takes = [], switches = [], freeText = [] } = shape
   const valued = ["--cache", ...needs, ...takes]
 
   const values = new Map<string, string>()
@@ -87,7 +87,7 @@ export function parseBoardArgs<TMode extends string = never>(
     }
     const value = rest.at(++i)
     // What the user said may start with dashes, unless it is another flag.
-    const isFlag = text.includes(arg)
+    const isFlag = freeText.includes(arg)
       ? [...valued, ...switches].includes(value ?? "")
       : value?.startsWith("--")
     if (value === undefined || isFlag) throw bad(`${arg} requires a value`)

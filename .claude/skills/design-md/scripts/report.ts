@@ -20,7 +20,7 @@
 import { copyFileSync, existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, writeJson } from "./board-prep/board-files"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import { readBoardArgs } from "./board-prep/args"
 import {
   LEFTOVER_FILE,
@@ -64,9 +64,7 @@ function check(cacheDir: string): number {
   if (!existsSync(valueCheck))
     return fail(`NO_VALUE_CHECK: run the report workflow again (${valueCheck})`)
 
-  const evidence = (
-    JSON.parse(readFileSync(sources, "utf8")) as { evidence: Array<Evidence> }
-  ).evidence
+  const evidence = readJson<{ evidence: Array<Evidence> }>(sources).evidence
   const leftoverPath = join(cacheDir, LEFTOVER_FILE)
   const leftover = existsSync(leftoverPath)
     ? leftoverIds(readFileSync(leftoverPath, "utf8"))

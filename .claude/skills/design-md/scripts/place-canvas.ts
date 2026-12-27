@@ -22,7 +22,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseBoardArgs } from "./board-prep/args"
-import { boardPaths, writeJson } from "./board-prep/board-files"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import {
   BOARD_SUFFIX,
   checkCanvas,
@@ -43,7 +43,7 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
 function readPrevious(file: string): CanvasIndex | null {
   if (!existsSync(file)) return null
   try {
-    return readIndex(JSON.parse(readFileSync(file, "utf8")))
+    return readIndex(readJson(file))
   } catch (error) {
     throw new UsageError(`cannot read ${file}: ${(error as Error).message}`)
   }
@@ -60,7 +60,7 @@ function main(): number {
     const layout = args.required("--layout")
     paths = boardPaths(args.cacheDir)
     try {
-      plan = readPlan(JSON.parse(readFileSync(layout, "utf8")))
+      plan = readPlan(readJson(layout))
     } catch (error) {
       throw new UsageError(
         `--layout: cannot read ${layout}: ${(error as Error).message}`

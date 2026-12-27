@@ -292,8 +292,8 @@ describe("/design-md board prep wiring", () => {
   })
 
   // Every flag the reference writes anywhere, command line or prose, is one
-  // board prep's scripts parse. A flag lives in the script's own file or, for
-  // the collector, in the argument parser it calls.
+  // board prep's scripts parse. Each script names its own flags; `--cache`
+  // and the collector's flags are named in the argument reader.
   it("passes only flags the scripts parse", () => {
     const scripts = pkgScripts()
     const sources = Object.entries(scripts)

@@ -23,7 +23,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths, writeJson } from "./board-prep/board-files"
+import { boardPaths, readJson, writeJson } from "./board-prep/board-files"
 import { checkLedger, ledgerSources, mergeLedger } from "./board-prep/ledger"
 import { readBoardArgs } from "./board-prep/args"
 import {
@@ -32,6 +32,7 @@ import {
   roundDir,
   roundsIn,
 } from "./board-prep/research"
+import type { AdoptedRow } from "./board-prep/adopt"
 import type { Evidence, WrittenEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -47,7 +48,7 @@ function sources(cacheDir: string, dir: string): number {
   const tables = roundsIn(research).flatMap((round) => {
     const path = join(roundDir(research, round), ADOPTED_FILE)
     return existsSync(path)
-      ? [{ round, table: JSON.parse(readFileSync(path, "utf8")) }]
+      ? [{ round, table: readJson<{ adopted: Array<AdoptedRow> }>(path) }]
       : []
   })
   const { evidence, layers } = ledgerSources(tables)
@@ -89,8 +90,7 @@ function check(dir: string): number {
     console.error(`[ledger] NO_SOURCES: run sources first (${sourcesPath})`)
     return 3
   }
-  const evidence = JSON.parse(readFileSync(sourcesPath, "utf8"))
-    .evidence as Array<Evidence>
+  const evidence = readJson<{ evidence: Array<Evidence> }>(sourcesPath).evidence
   const files: Array<{ file: string; entries: Array<WrittenEntry> }> = []
   const unread: Array<string> = []
   for (const name of readdirSync(dir).sort()) {

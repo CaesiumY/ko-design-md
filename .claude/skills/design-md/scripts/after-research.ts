@@ -10,11 +10,16 @@
 // Exit codes: 0 go on (or the answer is kept), 4 ask the user (the facts are
 // printed as FACT lines), 2 a bad call, 1 failed.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { readBoardArgs } from "./board-prep/args"
-import { boardPaths, readOrNull, writeJson } from "./board-prep/board-files"
+import {
+  boardPaths,
+  readJson,
+  readOrNull,
+  writeJson,
+} from "./board-prep/board-files"
 import {
   findSurprises,
   nextStep,
@@ -22,7 +27,7 @@ import {
 } from "./board-prep/after-research"
 import { COLLECT_DIR, DONE_FILE, doneTargets } from "./board-prep/plan"
 import { LEFTOVER_FILE } from "./board-prep/report"
-import type { Surprise } from "./board-prep/after-research"
+import type { CheckedRecord, Surprise } from "./board-prep/after-research"
 import type { FollowUpDecision } from "./board-prep/rounds"
 
 // This file sits in .claude/skills/design-md/scripts/.
@@ -65,11 +70,8 @@ function check(cacheDir: string, keptPath: string): number {
   const records = doneTargets(
     readOrNull(join(cacheDir, COLLECT_DIR, DONE_FILE))
   ).map((t) =>
-    JSON.parse(
-      readFileSync(
-        join(cacheDir, COLLECT_DIR, `${t.name}-${t.width}.json`),
-        "utf8"
-      )
+    readJson<CheckedRecord>(
+      join(cacheDir, COLLECT_DIR, `${t.name}-${t.width}.json`)
     )
   )
   const surprises = findSurprises({

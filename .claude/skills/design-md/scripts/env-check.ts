@@ -14,12 +14,12 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { readJson, readOrNull } from "./board-prep/board-files"
 import {
   ANSWER_FILE,
   ENV_CHECK_DIR,
@@ -83,13 +83,13 @@ function main(): number {
     )
     return 2
   }
-  const { code } = JSON.parse(readFileSync(codeFile, "utf8")) as {
+  const { code } = readJson<{
     code: string
-  }
+  }>(codeFile)
   // One verify per drawing: a later verify with no new prepare cannot pass on
   // an earlier run's answer.
   rmSync(codeFile, { force: true })
-  const text = existsSync(answerFile) ? readFileSync(answerFile, "utf8") : ""
+  const text = readOrNull(answerFile) ?? ""
   const verdict = judgeAnswer(code, text.trim() === "" ? undefined : text)
   if (verdict.ok) {
     console.log(

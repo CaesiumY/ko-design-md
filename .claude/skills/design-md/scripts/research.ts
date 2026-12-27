@@ -31,7 +31,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { readJson, writeJson } from "./board-prep/board-files"
+import { readJson, readOrNull, writeJson } from "./board-prep/board-files"
 import { readBoardArgs } from "./board-prep/args"
 import { adoptRound, readRound } from "./board-prep/adopt"
 import {
@@ -261,9 +261,7 @@ function placedTasks(
   tasks: Array<GapTask>
 ): Array<GapTask> | number {
   const markerPath = join(cacheDir, COLLECT_DIR, DONE_FILE)
-  const marker = existsSync(markerPath)
-    ? readFileSync(markerPath, "utf8")
-    : null
+  const marker = readOrNull(markerPath)
   const placed = placeTasks(
     tasks,
     { done: doneTargets(marker), set_aside: setAsideTargets(marker) },

@@ -315,7 +315,7 @@ function main(): number {
         boards: perRound,
         done: perRound,
         more: perRound,
-        user: { needs: ["--boards", "--say"], text: ["--say"] },
+        user: { needs: ["--boards", "--say"], freeText: ["--say"] },
       },
       usage:
         "next --cache <c> | check|values|boards|done|more --cache <c> --round <n> | user --cache <c> --boards <a,b> --say <text>",

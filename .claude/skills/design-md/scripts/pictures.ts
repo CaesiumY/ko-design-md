@@ -25,7 +25,7 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { writeJson } from "./board-prep/board-files"
+import { readOrNull, writeJson } from "./board-prep/board-files"
 import { parseBoardArgs } from "./board-prep/args"
 import {
   CANVAS_RECORD,
@@ -113,7 +113,7 @@ function add(cacheDir: string, file: string, address: string): number {
       `"${file}" is not a logo candidate or a page capture of this entry`
     )
   const table = join(cacheDir, PICTURE_TABLE)
-  const text = existsSync(table) ? readFileSync(table, "utf8") : EMPTY_TABLE
+  const text = readOrNull(table) ?? EMPTY_TABLE
   // Two files of the same bytes may share an upload; any others would show one
   // picture in the other's place.
   const bytes = (name: string) => readFileSync(join(cacheDir, name))

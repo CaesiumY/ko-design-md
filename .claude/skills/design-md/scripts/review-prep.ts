@@ -29,7 +29,12 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseBoardArgs } from "./board-prep/args"
-import { boardPaths, readOrNull, writeJson } from "./board-prep/board-files"
+import {
+  boardPaths,
+  readJson,
+  readOrNull,
+  writeJson,
+} from "./board-prep/board-files"
 import { COLLECT_DIR, DONE_FILE, UsageError } from "./board-prep/plan"
 import {
   boardValues,
@@ -44,6 +49,7 @@ import {
 } from "./board-prep/revise-files"
 import type { ReviewArgs } from "./board-prep/revise-files"
 import type { BoardList } from "./board-prep/board-list"
+import type { LedgerEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -54,8 +60,8 @@ function main(): number {
     const paths = boardPaths(cacheDir)
     for (const file of [paths.boardList, paths.briefText, paths.ledger])
       if (!existsSync(file)) throw new UsageError(`${file} is not there`)
-    const list = JSON.parse(readFileSync(paths.boardList, "utf8")) as BoardList
-    const ledger = JSON.parse(readFileSync(paths.ledger, "utf8"))
+    const list = readJson<BoardList>(paths.boardList)
+    const ledger = readJson<{ entries: Array<LedgerEntry> }>(paths.ledger)
     const decoration = decorationColours(readFileSync(paths.briefText, "utf8"))
     if (decoration === null)
       throw new UsageError(

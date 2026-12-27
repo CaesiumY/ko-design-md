@@ -5,8 +5,9 @@
 // the bundles and the absence groups as its args, since a workflow script
 // cannot read files itself.
 
-import { readFileSync, readdirSync } from "node:fs"
+import { readdirSync } from "node:fs"
 import { join, posix } from "node:path"
+import { readJson } from "./board-files"
 import type { AbsenceCheck, Angle } from "./research-design"
 
 /**
@@ -82,11 +83,9 @@ export function readClaimFiles(claimsDir: string): {
     const file = `claims/${name}`
     let claims: unknown
     try {
-      claims = (
-        JSON.parse(readFileSync(join(claimsDir, name), "utf8")) as {
-          claims?: unknown
-        }
-      ).claims
+      claims = readJson<{
+        claims?: unknown
+      }>(join(claimsDir, name)).claims
     } catch {
       problems.push(`${file} is not JSON`)
       continue

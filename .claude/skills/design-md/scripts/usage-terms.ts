@@ -45,7 +45,7 @@ function main(): number {
   const args = readBoardArgs("terms", REPO_ROOT, {
     modes: {
       check: {},
-      answer: { needs: ["--said"], takes: ["--without"], text: ["--said"] },
+      answer: { needs: ["--said"], takes: ["--without"], freeText: ["--said"] },
     },
     usage: USAGE,
   })

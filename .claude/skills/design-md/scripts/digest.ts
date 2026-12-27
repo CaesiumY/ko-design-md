@@ -11,12 +11,13 @@
 // Exit codes: 0 written, 3 no ledger (the run goes on with the digest "none"),
 // 2 a bad call, 1 failed.
 
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs"
+import { existsSync, renameSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { boardPaths } from "./board-prep/board-files"
+import { boardPaths, readJson } from "./board-prep/board-files"
 import { DIGEST_FILE, buildResearchDigest } from "./board-prep/digest"
 import { readBoardArgs } from "./board-prep/args"
+import type { LedgerEntry } from "./board-prep/ledger"
 
 // This file sits in .claude/skills/design-md/scripts/.
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url))
@@ -34,7 +35,7 @@ function main(): number {
     )
     return 3
   }
-  const ledger = JSON.parse(readFileSync(ledgerPath, "utf8"))
+  const ledger = readJson<{ entries: Array<LedgerEntry> }>(ledgerPath)
   const out = join(cacheDir, DIGEST_FILE)
   writeFileSync(`${out}.partial`, buildResearchDigest(ledger), "utf8")
   renameSync(`${out}.partial`, out)

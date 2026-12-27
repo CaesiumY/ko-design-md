@@ -12,7 +12,7 @@ const parse = (...argv: Array<string>) =>
     modes: {
       show: {},
       add: { needs: ["--file"], takes: ["--note"], switches: ["--again"] },
-      say: { needs: ["--words"], takes: ["--boards"], text: ["--words"] },
+      say: { needs: ["--words"], takes: ["--boards"], freeText: ["--words"] },
       answer: { operands: "one" },
       compare: { operands: "some" },
     },

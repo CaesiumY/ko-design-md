@@ -17,16 +17,10 @@
 // answered or its answer does not hold (PROBLEM lines), 4 back to the author
 // with review-source.json, 2 a bad call, 1 failed.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  statSync,
-} from "node:fs"
+import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { readOrNull, writeJson } from "./board-prep/board-files"
+import { readJson, readOrNull, writeJson } from "./board-prep/board-files"
 import { readBoardArgs } from "./board-prep/args"
 import { COLLECT_DIR, DONE_FILE, doneTargets } from "./board-prep/plan"
 import {
@@ -47,7 +41,7 @@ function originalsOf(cacheDir: string): Originals {
   const dir = join(cacheDir, COLLECT_DIR)
   return sheetsOfRecords(
     doneTargets(readOrNull(join(dir, DONE_FILE))).map((t) =>
-      JSON.parse(readFileSync(join(dir, `${t.name}-${t.width}.json`), "utf8"))
+      readJson(join(dir, `${t.name}-${t.width}.json`))
     )
   )
 }
