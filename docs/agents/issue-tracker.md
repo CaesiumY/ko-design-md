@@ -79,7 +79,9 @@ GitHub 이슈를 만든다. 그때 아래를 본다.
 2. **집기**: 고른 이슈에 `gh issue edit <n> --add-assignee @me` 를 한다. 이것이 세션의 첫 쓰기다. GraphQL 이 막힌 환경에서는 `gh issue edit` 도 실패하니 REST 로 지정한다: `gh api --method POST "repos/{owner}/{repo}/issues/<n>/assignees" -f "assignees[]=$(gh api user --jq .login)"`. REST 에서는 `@me` 가 풀리지 않아 로그인 이름을 `gh api user --jq .login` 으로 얻는다. 브랜치를 만들거나 파일을 고치기 전에 한다. 담당자는 모든 세션과 사람에게 보이는 흔적이지만, 로컬 브랜치는 이 클론에서만, 원격에 올리지 않은 커밋은 그 워크트리에서만 보인다.
 3. "진행 중일 수 있음"인 이슈는 단서(그 브랜치의 커밋, 담당자)를 확인해 멈춘 일로 판단될 때만 집는다. 이 저장소는 PR 을 squash 로 머지하므로 머지된 브랜치의 커밋도 `origin/main` 에 없는 것으로 남아, 로컬 브랜치를 지우기 전까지 단서로 나온다. 브랜치 단서는 `gh pr list --head <브랜치> --state merged` 로 머지됐는지 먼저 본다. 단서의 한계는 둘 더 있다. 두 브랜치가 나눈 커밋은 그중 한 브랜치에만 세어지고, 날짜나 폭 같은 숫자가 이슈 번호와 같으면 그 번호의 단서로 잡힌다.
 4. **읽기**: 구현하기 전에 위 「이슈 읽기」대로 본문과 댓글을 함께 읽는다.
-5. 일을 놓으면 `gh issue edit <n> --remove-assignee @me` 로 담당자를 푼다. GraphQL 이 막혔으면 2단계의 REST 명령을 `--method DELETE` 로, 같은 `assignees[]` 인자와 함께 쓴다.
+5. **그림의 화풍**: 프리뷰 둘 이상의 그림(`.claude/rules/preview.md` 「대체 그림」)을 채우는 티켓인데 화풍이 적혀 있지 않으면, 프리뷰 하나를 먼저 채우고 그 화면을 메인테이너에게 보여 화풍을 확인받은 뒤 나머지를 채운다. 확인받은 화풍은 그 티켓의 댓글에 적고 PR 본문에서 그 댓글을 가리킨다. 프리뷰 하나만 채우는 일, 온보딩, 티켓 없이 하는 일은 대상이 아니다.
+   - 근거: 티켓 #1354, #1355 에 화풍이 없어 구현하는 에이전트가 각자 골랐고, 다 만든 뒤 네 프리뷰의 그림을 다시 채웠다(PR #1401, 이슈 #1404).
+6. 일을 놓으면 `gh issue edit <n> --remove-assignee @me` 로 담당자를 푼다. GraphQL 이 막혔으면 2단계의 REST 명령을 `--method DELETE` 로, 같은 `assignees[]` 인자와 함께 쓴다.
 
 본문이나 제목에 `@claude` 가 든 이슈는 담당자를 지정하는 순간 Claude Code 워크플로가 돈다(`.github/workflows/claude.yml` 의 `assigned` 이벤트). 그런 이슈는 담당자를 지정하기 전에 사용자에게 확인한다.
 

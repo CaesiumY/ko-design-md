@@ -411,7 +411,9 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   colour, change that accent to the brand's colour. Where text sits on a picture (a rank, a badge), the picture must not
   hide it or make it hard to read. Do not use a file with a signature or text drawn into it. Skip Fluent
   Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes
-  in the brand's colours.
+  in the brand's colours. A spot that has to show the object itself, such as a product photo, may be drawn that way
+  even when a file fits. Never use an icon set's shape as the picture in a picture spot, at any size. Where the brand's own screen
+  shows an icon in that spot, it is an icon spot.
 - **Fills.** Leave the fills of a copied icon or picture, the brand's own published ones included, in the hex the file
   came with. Write the fills you change to a brand colour, and your own shapes, in the design.md's OKLCH values or tokens.
   A machine warn about chromatic hex or rgb values needs no fix when every such value in the file is a copied fill; it lists
@@ -550,7 +552,7 @@ A preview with CSS motion — `@keyframes`, or any `animation` or `transition` d
 
 - Override with brand-specific OKLCH values every predefined variable that a `tokens.css` rule applying to your page reads through `var()` — its `body` and `::selection` rules always apply, its utility classes when you use them — and every one your own styles read. Leave the `--catalog-note-` ones alone: they colour the catalog's own lines.
 - For dark mode, choose brand-appropriate dark surfaces (a warm brand needs a warm dark, not gray) and adjust primary lightness +5–10 for sufficient contrast.
-- The dark sheet holds only what changes in dark, as token redefinitions. Under `[data-theme="dark"]`, redefine your custom properties (the `--pv-` variables follow them, since they reference your tokens). Never write a light rule into the dark sheet: the gate blocks a copy. Change a property itself only where a token cannot carry the change (a logo inverted with `filter`), with `[data-theme="dark"]` at the very start of a flat selector.
+- The dark sheet holds only what changes in dark, as token redefinitions. Under `[data-theme="dark"]`, redefine your custom properties (the `--pv-` variables follow them, since they reference your tokens). A dark rule that changes at least one custom property may repeat other custom properties at their light value, never an ordinary property. Never write a light rule into the dark sheet: the gate blocks a copy. Change a property itself only where a token cannot carry the change (a logo inverted with `filter`), with `[data-theme="dark"]` at the very start of a flat selector.
 - Ink on colored surfaces comes from a token, never hardcoded white. Text sitting on a primary/accent fill must use `var(--primary-foreground)` (or the equivalent on-color token you declare), not `#fff`/`white` — when dark mode lightens the primary, hardcoded white ink collapses to ~1.8:1 contrast.
 - A swatch whose label names a value must show that theme's value. Where the two themes differ, the dark label belongs in a `<template data-theme-variant="dark">` beside the light one; never reuse the light label for both.
 
