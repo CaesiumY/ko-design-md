@@ -4,6 +4,30 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>그리팅 · Doodlin UI preview</title>
+<!-- Phosphor Icons (https://github.com/phosphor-icons/core)
+
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <link rel="stylesheet" href="/preview/_runtime/tokens.css">
 <link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -12,8 +36,8 @@
   /* ==========================================================================
      그리팅 — Doodlin UI preview (LIGHT)
      값은 services/greeting.md 의 라이트 토큰을 그대로 옮긴 것이다.
-     아이콘 글리프 도형은 비공개이므로 재현하지 않는다 — 아이콘 자리는
-     중립 슬롯(.isl)으로 비워 둔다. 제품 UI에 이미지·그라디언트·일러스트는 없다.
+     아이콘 글리프 도형은 비공개이므로 재현하지 않는다 — 아이콘 자리(.isl)는
+     대체 세트의 아이콘으로 채운다. 제품 UI에 이미지·그라디언트·일러스트는 없다.
      ========================================================================== */
   :root {
     /* ── gray — 불투명 무채색 램프 (라이트) ─────────────────────────────── */
@@ -265,7 +289,8 @@
   .tf.is-off { background: var(--bg-3); border-color: transparent; color: var(--text-off); }
   .tf.multi { flex-wrap: wrap; height: auto; min-height: 56px; padding: 8px 16px; gap: 4px; }
   .step { display: flex; flex-direction: column; gap: 2px; flex: none; }
-  .step i { width: 20px; height: 12px; border-radius: var(--r4); background: var(--bg-3); }
+  .step i { display: grid; place-items: center; width: 20px; height: 12px; border-radius: var(--r4); background: var(--bg-3); }
+  .step svg { display: block; width: 10px; height: 10px; }
   .ta { border: 1px solid var(--border-3); border-radius: var(--r4); background: var(--base-bg); min-width: 0; }
   .ta-in { padding: 8px 12px 0; font-size: 14px; line-height: 21px; min-height: 52px; color: var(--text-1); }
   .ta-file { display: flex; align-items: center; gap: 6px; margin: 8px 12px 0; padding: 5px 8px;
@@ -306,13 +331,13 @@
   .av-24 { width: 24px; height: 24px; font-size: 11px; line-height: 16px; }
 
   /* ── control primitives ────────────────────────────────────────────────── */
-  .isl { width: 16px; height: 16px; border-radius: var(--r4); background: var(--bg-4); flex: none; }
+  .isl { display: block; width: 16px; height: 16px; flex: none; }
   .isl-20 { width: 20px; height: 20px; }
   .isl-24 { width: 24px; height: 24px; }
-  .isl-info { background: color-mix(in oklab, var(--info) 34%, var(--bg-3)); }
-  .isl-success { background: color-mix(in oklab, var(--success) 34%, var(--bg-3)); }
-  .isl-warning { background: color-mix(in oklab, var(--warning) 34%, var(--bg-3)); }
-  .isl-danger { background: color-mix(in oklab, var(--danger) 34%, var(--bg-3)); }
+  .isl-info { color: var(--info); }
+  .isl-success { color: var(--success); }
+  .isl-warning { color: var(--warning); }
+  .isl-danger { color: var(--danger); }
   .caret { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
            transform: translateY(-2px) rotate(45deg); flex: none; color: var(--text-3); }
   .cb { width: 16px; height: 16px; border-radius: var(--r4); background: var(--base-bg);
@@ -410,15 +435,14 @@
   .callout p { margin: 2px 0 0; font-size: 14px; line-height: 22.4px; color: var(--text-2); }
   .callout-inline { display: flex; gap: 8px; align-items: flex-start; padding: 0; background: transparent;
                     font-size: 14px; line-height: 22.4px; color: var(--text-2); min-width: 0; }
+  .callout-inline .isl { margin-top: 3px; }
   .toast { position: relative; display: flex; gap: 12px; padding: 12px 48px 12px 12px; border-radius: var(--r4);
            background: var(--toast-bg); color: var(--toast-ink); box-shadow: var(--sh-overlay); min-width: 0; }
   .toast .body { min-width: 0; }
   .toast .t-hd { display: block; margin: 0; font-size: 16px; line-height: 22.4px; font-weight: 600; }
   .toast p { margin: 4px 0 0; font-size: 14px; line-height: 22.4px;
              color: color-mix(in oklab, var(--toast-ink) 72%, var(--toast-bg)); }
-  .toast .x { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: var(--r4);
-              background: color-mix(in oklab, var(--toast-ink) 26%, transparent); }
-  .toast .isl { background: color-mix(in oklab, var(--toast-ink) 26%, transparent); }
+  .toast .x { position: absolute; top: 14px; right: 14px; }
   .toast-inline { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r4);
                   background: var(--bg-2); min-width: 0; }
   .toast-inline .body { flex: 1; min-width: 0; font-size: 14px; line-height: 22.4px; color: var(--text-2);
@@ -694,6 +718,43 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-caret-up" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></symbol>
+  <symbol id="i-caret-down" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+  <symbol id="i-pencil-simple" viewBox="0 0 256 256" fill="currentColor"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 256 256" fill="currentColor"><path d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"/></symbol>
+  <symbol id="i-clipboard-text" viewBox="0 0 256 256" fill="currentColor"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></symbol>
+  <symbol id="i-user-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,181.19,138.09,168,108,168s-57.75,13.19-77.87,37.15a8,8,0,0,1-12.25-10.3c14.94-17.78,33.52-30.41,54.17-37.17a68,68,0,1,1,71.9,0C164.6,164.44,183.18,177.07,198.13,194.85ZM108,152a52,52,0,1,0-52-52A52.06,52.06,0,0,0,108,152Z"/></symbol>
+  <symbol id="i-chart-bar" viewBox="0 0 256 256" fill="currentColor"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></symbol>
+  <symbol id="i-buildings" viewBox="0 0 256 256" fill="currentColor"><path d="M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V88a16,16,0,0,0,16,16v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V104a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM208,192H48V104H208ZM224,88H32V64H224V88ZM96,136a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,136Z"/></symbol>
+  <symbol id="i-user-circle-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M168,56a8,8,0,0,1,8-8h16V32a8,8,0,0,1,16,0V48h16a8,8,0,0,1,0,16H208V80a8,8,0,0,1-16,0V64H176A8,8,0,0,1,168,56Zm62.56,54.68a103.92,103.92,0,1,1-85.24-85.24,8,8,0,0,1-2.64,15.78A88.07,88.07,0,0,0,40,128a87.62,87.62,0,0,0,22.24,58.41A79.66,79.66,0,0,1,98.3,157.66a48,48,0,1,1,59.4,0,79.66,79.66,0,0,1,36.06,28.75A87.62,87.62,0,0,0,216,128a88.85,88.85,0,0,0-1.22-14.68,8,8,0,1,1,15.78-2.64ZM128,152a32,32,0,1,0-32-32A32,32,0,0,0,128,152Zm0,64a87.57,87.57,0,0,0,53.92-18.5,64,64,0,0,0-107.84,0A87.57,87.57,0,0,0,128,216Z"/></symbol>
+  <symbol id="i-file-pdf" viewBox="0 0 256 256" fill="currentColor"><path d="M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z"/></symbol>
+  <symbol id="i-list-bullets" viewBox="0 0 256 256" fill="currentColor"><path d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 256 256" fill="currentColor"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 256 256" fill="currentColor"><path d="M248,120a48.05,48.05,0,0,0-48-48H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48.07,48.07,0,0,0,248,120ZM48,199.93V40h0c42.81,35.91,86.63,45,104,47.24v65.48C134.65,155,90.84,164.07,48,199.93Zm131,8,0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z"/></symbol>
+  <symbol id="i-caret-double-left-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M208,48V208a8,8,0,0,1-13.66,5.66L128,147.31V208a8,8,0,0,1-13.66,5.66l-80-80a8,8,0,0,1,0-11.32l80-80A8,8,0,0,1,128,48v60.69l66.34-66.35A8,8,0,0,1,208,48Z"/></symbol>
+  <symbol id="i-lock-open" viewBox="0 0 256 256" fill="currentColor"><path d="M208,80H96V56a32,32,0,0,1,32-32c15.37,0,29.2,11,32.16,25.59a8,8,0,0,0,15.68-3.18C171.32,24.15,151.2,8,128,8A48.05,48.05,0,0,0,80,56V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm0,128H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></symbol>
+  <symbol id="i-calendar-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-48-56a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V160H104a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,152Z"/></symbol>
+  <symbol id="i-calendar-dots" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-68-76a12,12,0,1,1-12-12A12,12,0,0,1,140,132Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,132ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,140,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 256 256" fill="currentColor"><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></symbol>
+  <symbol id="i-handshake" viewBox="0 0 256 256" fill="currentColor"><path d="M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l55.07-55.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41ZM41.53,64,62,74.22,36.43,125.27,16,115.06Zm116,119.13L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm62-57.87-25.52-51L214.47,64,240,115.06Zm-87.75,92.67a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z"/></symbol>
+  <symbol id="i-plugs-connected" viewBox="0 0 256 256" fill="currentColor"><path d="M237.66,18.34a8,8,0,0,0-11.32,0l-52.4,52.41-5.37-5.38a32.05,32.05,0,0,0-45.26,0L100,88.69l-6.34-6.35A8,8,0,0,0,82.34,93.66L88.69,100,65.37,123.31a32,32,0,0,0,0,45.26l5.38,5.37-52.41,52.4a8,8,0,0,0,11.32,11.32l52.4-52.41,5.37,5.38a32,32,0,0,0,45.26,0L156,167.31l6.34,6.35a8,8,0,0,0,11.32-11.32L167.31,156l23.32-23.31a32,32,0,0,0,0-45.26l-5.38-5.37,52.41-52.4A8,8,0,0,0,237.66,18.34Zm-116.29,161a16,16,0,0,1-22.62,0L76.69,157.25a16,16,0,0,1,0-22.62L100,111.31,144.69,156Zm57.94-57.94L156,144.69,111.31,100l23.32-23.31a16,16,0,0,1,22.62,0l22.06,22A16,16,0,0,1,179.31,121.37ZM88.57,35A8,8,0,0,1,103.43,29l8,20A8,8,0,0,1,96.57,55ZM24.57,93A8,8,0,0,1,35,88.57l20,8A8,8,0,0,1,49,111.43l-20-8A8,8,0,0,1,24.57,93ZM231.43,163a8,8,0,0,1-10.4,4.46l-20-8A8,8,0,1,1,207,144.57l20,8A8,8,0,0,1,231.43,163Zm-64,58.06A8,8,0,0,1,152.57,227l-8-20A8,8,0,0,1,159.43,201Z"/></symbol>
+  <symbol id="i-envelope-simple" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></symbol>
+  <symbol id="i-envelope-simple-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-8,144H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 256 256" fill="currentColor"><path d="M209.66,122.34a8,8,0,0,1,0,11.32l-82.05,82a56,56,0,0,1-79.2-79.21L147.67,35.73a40,40,0,1,1,56.61,56.55L105,193A24,24,0,1,1,71,159L154.3,74.38A8,8,0,1,1,165.7,85.6L82.39,170.31a8,8,0,1,0,11.27,11.36L192.93,81A24,24,0,1,0,159,47L59.76,147.68a40,40,0,1,0,56.53,56.62l82.06-82A8,8,0,0,1,209.66,122.34Z"/></symbol>
+  <symbol id="i-text-b" viewBox="0 0 256 256" fill="currentColor"><path d="M178.48,115.7A44,44,0,0,0,148,40H80a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8h80a48,48,0,0,0,18.48-92.3ZM88,56h60a28,28,0,0,1,0,56H88Zm72,136H88V128h72a32,32,0,0,1,0,64Z"/></symbol>
+  <symbol id="i-link-simple" viewBox="0 0 256 256" fill="currentColor"><path d="M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 256 256" fill="currentColor"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></symbol>
+  <symbol id="i-warning-circle" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></symbol>
+  <symbol id="i-paper-plane-tilt" viewBox="0 0 256 256" fill="currentColor"><path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/></symbol>
+</defs></svg>
+
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
     <div class="topbar">
@@ -758,6 +819,7 @@
       <div class="pv-cells">
           <div class="pv-cell pv-cell--wide">
             <p class="pv-label">Greeting — 채용 관리</p>
+            <p class="catalog-dummy">아이콘은 대체 그림</p>
             <div class="pv-stage pv-stage--stack">
               <div class="card-bd">
                 <div class="shell">
@@ -766,15 +828,15 @@
                       <img class="mark-sym" src="/logos/greeting.svg" alt="" width="20" height="20">
                       <b>그리팅</b>
                     </div>
-                    <span class="mi on"><i class="isl"></i><span class="nm">채용</span><span class="ct">48</span></span>
-                    <span class="mi"><i class="isl"></i><span class="nm">채용 홈페이지</span></span>
-                    <span class="mi"><i class="isl"></i><span class="nm">설문</span><span class="ct">3</span></span>
-                    <span class="mi"><i class="isl"></i><span class="nm">인재영입</span></span>
-                    <span class="mi"><i class="isl"></i><span class="nm">분석</span></span>
+                    <span class="mi on"><svg class="isl" aria-hidden="true"><use href="#i-briefcase"/></svg><span class="nm">채용</span><span class="ct">48</span></span>
+                    <span class="mi"><svg class="isl" aria-hidden="true"><use href="#i-globe"/></svg><span class="nm">채용 홈페이지</span></span>
+                    <span class="mi"><svg class="isl" aria-hidden="true"><use href="#i-clipboard-text"/></svg><span class="nm">설문</span><span class="ct">3</span></span>
+                    <span class="mi"><svg class="isl" aria-hidden="true"><use href="#i-user-plus"/></svg><span class="nm">인재영입</span></span>
+                    <span class="mi"><svg class="isl" aria-hidden="true"><use href="#i-chart-bar"/></svg><span class="nm">분석</span></span>
                     <p class="side-lbl">공고</p>
-                    <span class="mi"><i class="isl"></i><span class="nm">경영지원팀</span><span class="ct">12</span></span>
-                    <span class="mi"><i class="isl"></i><span class="nm">지원서 보관함</span></span>
-                    <span class="mi off" aria-disabled="true"><i class="isl"></i><span class="nm">추천인</span></span>
+                    <span class="mi"><svg class="isl" aria-hidden="true"><use href="#i-buildings"/></svg><span class="nm">경영지원팀</span><span class="ct">12</span></span>
+                    <span class="mi"><svg class="isl" aria-hidden="true"><use href="#i-archive"/></svg><span class="nm">지원서 보관함</span></span>
+                    <span class="mi off" aria-disabled="true"><svg class="isl" aria-hidden="true"><use href="#i-user-circle-plus"/></svg><span class="nm">추천인</span></span>
                   </aside>
 
                   <div class="shell-main">
@@ -897,7 +959,7 @@
                   <button type="button" class="btn btn-fill" disabled=""><span>disabled</span></button>
                 </div>
                 <div class="row">
-                  <button type="button" class="btn btn-fill btn-40"><i class="isl isl-20" style="background:var(--on-color)"></i><span>메일쓰기</span></button>
+                  <button type="button" class="btn btn-fill btn-40"><svg class="isl isl-20" aria-hidden="true"><use href="#i-pencil-simple"/></svg><span>메일쓰기</span></button>
                   <button type="button" class="btn btn-out btn-40"><i class="dot dot-ready"></i><span>면접 준비됨</span></button>
                   <button type="button" class="btn btn-out btn-32"><span>바로가기</span></button>
                 </div>
@@ -917,7 +979,7 @@
                 <div class="tf"><span class="ph">알림 제목을 입력해주세요.</span></div>
                 <div class="tf is-focus"><span class="val">경영지원팀</span><span class="affix">Suffix</span></div>
                 <div class="tf"><span class="val">전체 공고</span><i class="caret"></i></div>
-                <div class="tf"><span class="val">3</span><span class="step"><i></i><i></i></span></div>
+                <div class="tf"><span class="val">3</span><span class="step"><i><svg aria-hidden="true"><use href="#i-caret-up"/></svg></i><i><svg aria-hidden="true"><use href="#i-caret-down"/></svg></i></span></div>
                 <div class="tf multi">
                   <span class="tag tag-mb"><span>면접 일정</span></span>
                   <span class="tag tag-m" style="--ramp:var(--g-murky-cyan-500)"><span>공고</span></span>
@@ -933,9 +995,9 @@
               <div class="card-bd">
                 <div class="ta">
                   <div class="ta-in">공고 내 모든 멤버에게 알립니다.</div>
-                  <div class="ta-file"><i class="isl"></i><span>지원서.pdf</span><span class="lbl">128 KB</span></div>
+                  <div class="ta-file"><svg class="isl" aria-hidden="true"><use href="#i-file-pdf"/></svg><span>지원서.pdf</span><span class="lbl">128 KB</span></div>
                   <div class="ta-tools">
-                    <i class="isl"></i><i class="isl"></i><i class="isl"></i>
+                    <svg class="isl" role="img" aria-label="파일 첨부"><use href="#i-paperclip"/></svg><svg class="isl" role="img" aria-label="굵게"><use href="#i-text-b"/></svg><svg class="isl" role="img" aria-label="링크"><use href="#i-link-simple"/></svg>
                     <span class="ta-count">18/ 50</span>
                     <button type="button" class="btn btn-fill btn-32"><span>전송</span></button>
                   </div>
@@ -949,8 +1011,8 @@
               <div class="card-bd">
                 <div class="picker"><span>전체 공고</span><i class="caret"></i></div>
                 <div class="fbox">
-                  <span class="fitem on"><i class="isl"></i><span class="nm">전체 공고</span></span>
-                  <span class="fitem"><i class="isl"></i><span class="nm">경영지원팀</span></span>
+                  <span class="fitem on"><svg class="isl" aria-hidden="true"><use href="#i-list-bullets"/></svg><span class="nm">전체 공고</span></span>
+                  <span class="fitem"><svg class="isl" aria-hidden="true"><use href="#i-buildings"/></svg><span class="nm">경영지원팀</span></span>
                   <span class="fitem avr"><span class="av av-24">최민</span><span class="nm">최민준</span></span>
                   <span class="fitem avr"><span class="av av-24">한지</span><span class="nm">한지우</span></span>
                   <span class="fitem"><span class="nm">면접 일정</span><i class="tick"></i></span>
@@ -1015,9 +1077,9 @@
                 </div>
                 <div class="row row-t row-16">
                   <span class="rail" style="min-width:120px">
-                    <span class="rail-item on"><i class="isl"></i><span>지원자</span></span>
-                    <span class="rail-item"><i class="isl"></i><span>지원서</span></span>
-                    <span class="rail-item"><i class="isl"></i><span>추천인</span></span>
+                    <span class="rail-item on"><svg class="isl" aria-hidden="true"><use href="#i-users"/></svg><span>지원자</span></span>
+                    <span class="rail-item"><svg class="isl" aria-hidden="true"><use href="#i-file-text"/></svg><span>지원서</span></span>
+                    <span class="rail-item"><svg class="isl" aria-hidden="true"><use href="#i-user-circle-plus"/></svg><span>추천인</span></span>
                   </span>
                   </div>
               </div>
@@ -1027,10 +1089,10 @@
             <p class="pv-label">MenuItem</p>
             <div class="pv-stage pv-stage--stack">
               <div class="card-bd">
-                <span class="mi on"><i class="isl"></i><span class="nm">공고</span><span class="ct">12</span></span>
-                <span class="mi is-hover"><i class="isl"></i><span class="nm">지원자</span><span class="ct">48</span></span>
-                <span class="mi"><i class="isl"></i><span class="nm">지원서</span><span class="badge">9</span></span>
-                <span class="mi off" aria-disabled="true"><i class="isl"></i><span class="nm">추천인</span></span>
+                <span class="mi on"><svg class="isl" aria-hidden="true"><use href="#i-megaphone"/></svg><span class="nm">공고</span><span class="ct">12</span></span>
+                <span class="mi is-hover"><svg class="isl" aria-hidden="true"><use href="#i-users"/></svg><span class="nm">지원자</span><span class="ct">48</span></span>
+                <span class="mi"><svg class="isl" aria-hidden="true"><use href="#i-file-text"/></svg><span class="nm">지원서</span><span class="badge">9</span></span>
+                <span class="mi off" aria-disabled="true"><svg class="isl" aria-hidden="true"><use href="#i-user-circle-plus"/></svg><span class="nm">추천인</span></span>
               </div>
             </div>
           </div>
@@ -1115,20 +1177,20 @@
             <div class="pv-stage pv-stage--stack">
               <div class="card-bd">
                 <div class="row">
-                  <span class="tag"><i class="isl"></i><span>arrowChevronDefaultBottom</span></span>
-                  <span class="tag"><i class="isl"></i><span>arrowSolidDoubleLeft</span></span>
-                  <span class="tag"><i class="isl"></i><span>lockBorderUnlock</span></span>
-                  <span class="tag"><i class="isl"></i><span>mailBorder / mailSolid</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-caret-down"/></svg><span>arrowChevronDefaultBottom</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-caret-double-left-fill"/></svg><span>arrowSolidDoubleLeft</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-lock-open"/></svg><span>lockBorderUnlock</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-envelope-simple"/></svg><svg class="isl" aria-hidden="true"><use href="#i-envelope-simple-fill"/></svg><span>mailBorder / mailSolid</span></span>
                 </div>
                 <div class="row">
-                  <span class="tag"><i class="isl"></i><span>calendarRequest</span></span>
-                  <span class="tag"><i class="isl"></i><span>calendarChangeRequest</span></span>
-                  <span class="tag"><i class="isl"></i><span>codingTest</span></span>
-                  <span class="tag"><i class="isl"></i><span>shakeHands</span></span>
-                  <span class="tag"><i class="isl"></i><span>interworkJobplanet</span></span>
-                  <span class="tag"><i class="isl"></i><span>blockOpeningList</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-calendar-plus"/></svg><span>calendarRequest</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-calendar-dots"/></svg><span>calendarChangeRequest</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-code"/></svg><span>codingTest</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-handshake"/></svg><span>shakeHands</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-plugs-connected"/></svg><span>interworkJobplanet</span></span>
+                  <span class="tag"><svg class="isl" aria-hidden="true"><use href="#i-list-bullets"/></svg><span>blockOpeningList</span></span>
                 </div>
-                <div class="row"><i class="isl"></i><i class="isl isl-20"></i><i class="isl isl-24"></i><span class="lbl">16px 버튼·태그·입력·메뉴 행 · 20px 단독/Callout 선두 · 24px 56px 버튼 안</span></div>
+                <div class="row"><svg class="isl" aria-hidden="true"><use href="#i-envelope-simple"/></svg><svg class="isl isl-20" aria-hidden="true"><use href="#i-envelope-simple"/></svg><svg class="isl isl-24" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span class="lbl">16px 버튼·태그·입력·메뉴 행 · 20px 단독/Callout 선두 · 24px 56px 버튼 안</span></div>
               </div>
             </div>
           </div>
@@ -1138,9 +1200,9 @@
               <div class="card-bd">
                 <div class="shell mini">
                   <aside class="shell-side">
-                    <span class="mi on"><i class="isl"></i></span>
-                    <span class="mi"><i class="isl"></i></span>
-                    <span class="mi"><i class="isl"></i></span>
+                    <span class="mi on"><svg class="isl" role="img" aria-label="채용"><use href="#i-briefcase"/></svg></span>
+                    <span class="mi"><svg class="isl" role="img" aria-label="채용 홈페이지"><use href="#i-globe"/></svg></span>
+                    <span class="mi"><svg class="isl" role="img" aria-label="분석"><use href="#i-chart-bar"/></svg></span>
                   </aside>
                   <div class="shell-main">
                     <div class="shell-head"><span class="h-ttl">지원자</span><span class="h-r"><span class="av av-24">최민</span></span></div>
@@ -1219,13 +1281,13 @@
             <div class="pv-stage pv-stage--stack">
               <div class="card-bd">
                 <div class="callout">
-                  <i class="isl isl-20 isl-info"></i>
+                  <svg class="isl isl-20 isl-info" aria-hidden="true"><use href="#i-info"/></svg>
                   <div class="body"><h3>알림</h3><p>공고 내 모든 멤버에게 알립니다.</p></div>
                 </div>
-                <div class="callout-inline"><i class="isl isl-success"></i><span>지원서가 저장되었습니다.</span></div>
-                <div class="callout-inline"><i class="isl isl-warning"></i><span>응답일이 지난 지원서가 있습니다.</span></div>
-                <div class="callout-inline"><i class="isl isl-danger"></i><span>내보냈을 시 해당 공고에 속해있는 지원자 정보를 열람할 수 없습니다.</span></div>
-                <div class="callout-inline"><i class="isl"></i><span>보관된 지원서입니다.</span></div>
+                <div class="callout-inline"><svg class="isl isl-success" aria-hidden="true"><use href="#i-check-circle"/></svg><span>지원서가 저장되었습니다.</span></div>
+                <div class="callout-inline"><svg class="isl isl-warning" aria-hidden="true"><use href="#i-warning"/></svg><span>응답일이 지난 지원서가 있습니다.</span></div>
+                <div class="callout-inline"><svg class="isl isl-danger" aria-hidden="true"><use href="#i-warning-circle"/></svg><span>내보냈을 시 해당 공고에 속해있는 지원자 정보를 열람할 수 없습니다.</span></div>
+                <div class="callout-inline"><svg class="isl" aria-hidden="true"><use href="#i-archive"/></svg><span>보관된 지원서입니다.</span></div>
               </div>
             </div>
           </div>
@@ -1266,7 +1328,7 @@
               <div class="card-bd">
                 <div class="stage right">
                   <div class="panel">
-                    <div class="panel-hd"><b>지원자 정보</b><span class="badge badge-mute" style="margin-left:auto">03</span><i class="isl"></i></div>
+                    <div class="panel-hd"><b>지원자 정보</b><span class="badge badge-mute" style="margin-left:auto">03</span><svg class="isl" role="img" aria-label="닫기"><use href="#i-x"/></svg></div>
                     <div class="panel-bd">
                       <div class="rec"><span class="av">이수</span><span class="body"><b>이수민</b><i>경영지원팀 · 지원서</i></span></div>
                       <div class="qa"><p class="q">면접 일정</p><p class="a">1월 11일 (수) 오후 2:00 ~ 오후 3:00</p></div>
@@ -1285,12 +1347,12 @@
             <div class="pv-stage pv-stage--stack">
               <div class="card-bd">
                 <div class="toast">
-                  <i class="isl isl-20"></i>
+                  <svg class="isl isl-20" aria-hidden="true"><use href="#i-paper-plane-tilt"/></svg>
                   <div class="body"><b class="t-hd">전송</b><p>공고 내 모든 멤버에게 알립니다.</p></div>
-                  <i class="x"></i>
+                  <svg class="isl isl-20 x" role="img" aria-label="닫기"><use href="#i-x"/></svg>
                 </div>
                 <div class="toast-inline">
-                  <i class="isl"></i>
+                  <svg class="isl" aria-hidden="true"><use href="#i-archive"/></svg>
                   <span class="body">지원서를 보관함으로 옮겼습니다.</span>
                   <button type="button" class="undo">실행 취소</button>
                 </div>
@@ -1341,7 +1403,7 @@
             <p class="pv-label">Forms</p>
             <div class="pv-stage pv-stage--stack">
               <div class="card-bd">
-                <div class="banner"><i class="isl isl-20 isl-info"></i><b>2023 상반기 만족도 조사</b><span class="lbl" style="margin-left:auto">응답일 2023. 08. 31</span></div>
+                <div class="banner"><svg class="isl isl-20 isl-info" aria-hidden="true"><use href="#i-clipboard-text"/></svg><b>2023 상반기 만족도 조사</b><span class="lbl" style="margin-left:auto">응답일 2023. 08. 31</span></div>
                 <div class="rec"><span class="av">안은</span><span class="body"><b>안은결</b><i>Respondent · 경영지원팀</i></span></div>
                 <div class="qa"><p class="q">현재 업무에 만족하십니까? <span class="lbl">단일 선택</span></p><p class="a">매우 만족</p></div>
                 <div class="qa"><p class="q">개선이 필요한 점 <span class="lbl">짧은 글</span></p><p class="a archived">보관된 응답입니다 — ArchivedAnswer</p></div>

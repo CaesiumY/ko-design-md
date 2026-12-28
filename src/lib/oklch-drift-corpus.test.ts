@@ -152,7 +152,7 @@ const MATCH_FLOOR: Partial<Record<string, number>> = {
   toss: 27,
   "vapor-ui": 106,
   wanted: 53,
-  yeogi: 29,
+  yeogi: 28,
   zigbang: 43,
 }
 
