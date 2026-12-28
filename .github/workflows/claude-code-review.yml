@@ -4,9 +4,10 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
 
-# 같은 PR에 새 커밋이 푸시되면 진행 중이던 이전 리뷰는 취소 (중복 비용 방지)
+# 초안이 아닌 PR에 새 커밋이 푸시되면 진행 중이던 이전 리뷰는 취소 (중복 비용 방지).
+# 실행은 잡의 if 보다 먼저 묶음에 들어오므로, 초안 여부로 나누지 않으면 뒤이어 시작된 초안 실행이 건너뛰면서도 진짜 리뷰를 취소한다.
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number }}
+  group: claude-review-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}
   cancel-in-progress: true
 
 jobs:
