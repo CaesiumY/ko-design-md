@@ -4,7 +4,7 @@
 //   - `## References` is the entry's one list of sources
 //     (docs/adr/0004-public-sources-listed-once.md).
 //   - `[src:N]`, in the body or the frontmatter, cites the Nth entry of
-//     `## References`. There is no mapping beyond this list.
+//     `## References`.
 //   - Every entry must be an externally-accessible public URL — label-only /
 //     ephemeral placeholder entries are NOT allowed (`non-public-reference`),
 //     and no URL may be an ephemeral handoff link or a cache/relative/file
@@ -247,7 +247,7 @@ export function auditSourceCitations(
       issues.push({
         severity: "block",
         rule: "citation-range",
-        message: `[${slug}] [src:${n}] in ${where} is out of range: ## References has ${R} entries (valid range 1..${R}).`,
+        message: `[${slug}] [src:${n}] in ${where} is out of range: ## References has ${R} entries (valid range 1..${R}). Correct the number, or add its source to ## References.`,
       })
     }
   }
