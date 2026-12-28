@@ -1,6 +1,6 @@
 /**
- * The GitHub reads the trailer checks make, passed in so their judgment does not
- * reach the network itself.
+ * The GitHub reads the trailer checks and `check:pull-reads` make, passed in so
+ * their judgment does not reach the network itself.
  */
 export interface PullRequestReads {
   /**

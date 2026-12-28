@@ -630,6 +630,32 @@ describe("pnpm gates ↔ CI build job (contract)", () => {
     expect(at("pnpm test:http")).toBeGreaterThan(at("pnpm build"))
   })
 
+  // Only a push run has a squash commit to read a PR behind; anywhere else the
+  // script skips and passes, so a condition that never holds would go unseen.
+  it("reads a real PR on every push to main, with the token the date check reads with", () => {
+    const { on, jobs } = parse(workflow) as {
+      on: { push?: { branches?: Array<string> } }
+      jobs: {
+        build: {
+          steps: Array<{
+            if?: string
+            run?: string
+            env?: Record<string, string>
+          }>
+        }
+      }
+    }
+    const step = jobs.build.steps.find((s) => s.run === "pnpm check:pull-reads")
+    expect(on.push?.branches).toEqual(["main"])
+    expect(step?.if).toBe(
+      "${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'push' }}"
+    )
+    expect(step?.env).toEqual({ GITHUB_TOKEN: "${{ github.token }}" })
+    expect(pkg.scripts["check:pull-reads"]).toBe(
+      "tsx scripts/check-pull-reads-live.ts"
+    )
+  })
+
   it("runs the same steps as CI's build job, in the same order", () => {
     const mismatch = stepListMismatch(
       ci,
