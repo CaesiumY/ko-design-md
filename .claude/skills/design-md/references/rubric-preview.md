@@ -127,7 +127,7 @@ Render contrast never adds a `block`. Under `render.skipped` nothing was rendere
 
 **Pass criteria**:
 - 2 pts: the dark scope shows considered dark adaptation; primary still recognizable but contrast-adjusted; no text below WCAG AA (of the measured shortfalls, only those **Render observation (9a3)** counts).
-- 1 pt: the dark scope exists and is distinct, but one or two tokens that need a dark value forgotten at light values, or contrast borderline. A token repeated at its light value beside ones that change is allowed and is not by itself a forgotten one.
+- 1 pt: the dark scope exists and is distinct, but one or two tokens that need a dark value forgotten at light values, or contrast borderline. A token repeated at its light value beside ones that change is allowed and is not by itself a forgotten one. In a dark rule whose only change is an ordinary property the repeat is not allowed, and the validator passes it: name it in the notes.
 - 0 pts: the dark scope repeats the light one, or just sets `body { background: black; color: white }` without per-token thinking.
 
 **Failure modes**: copying the light scope and only flipping `background` and `color`; leaving the primary at its light-mode OKLCH; illegible accent text on dark.
@@ -244,7 +244,7 @@ matches, emit nothing for them rather than guess:
 - *(needs the index)* a picture from Fluent Emoji when the design.md forbids emoji;
 - *(needs the index)* icons from more than one substitute set, or from a set other than the one the design.md names when it
   names one under MIT, ISC, Apache-2.0 or CC0 (when you cannot tell that set's licence, emit nothing). The brand's own icons and simple shapes drawn by hand are fine;
-- *(needs the index)* a picture spot filled with an icon set's shape enlarged. A simple shape drawn by hand is not one, and a spot
+- *(needs the index)* a picture spot with an icon set's shape as its picture, at any size. A simple shape drawn by hand is not one, and a spot
   where the brand's own screen shows an icon is an icon spot;
 - a picture that resembles a real work, product or person, or carries an invented title, author or rank;
 - pictures in more than one drawing style, or in a style unlike the one the design.md describes for the

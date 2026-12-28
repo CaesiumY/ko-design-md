@@ -412,7 +412,7 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   hide it or make it hard to read. Do not use a file with a signature or text drawn into it. Skip Fluent
   Emoji files when the design.md forbids emoji. Where no file fits, draw it yourself from simple shapes
   in the brand's colours. A spot that has to show the object itself, such as a product photo, may be drawn that way
-  even when a file fits. Never fill a picture spot with an icon set's shape enlarged. Where the brand's own screen
+  even when a file fits. Never use an icon set's shape as the picture in a picture spot, at any size. Where the brand's own screen
   shows an icon in that spot, it is an icon spot.
 - **Fills.** Leave the fills of a copied icon or picture, the brand's own published ones included, in the hex the file
   came with. Write the fills you change to a brand colour, and your own shapes, in the design.md's OKLCH values or tokens.
