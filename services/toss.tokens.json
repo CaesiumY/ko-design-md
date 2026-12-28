@@ -32,6 +32,12 @@
       "group": "Brand"
     },
     {
+      "name": "blue-800",
+      "value": "oklch(0.486 0.179 261)",
+      "note": "#1957C2 — TDS 발행값 blue800",
+      "group": "Brand"
+    },
+    {
       "name": "blue-700",
       "value": "oklch(0.532 0.194 260)",
       "note": "#1B64DA — TDS 발행값 blue700",
@@ -328,6 +334,12 @@
       "name": "dark-blue-900",
       "value": "oklch(0.913 0.046 241)",
       "note": "#C8E7FF — TDS 발행값 blue900 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-blue-800",
+      "value": "oklch(0.825 0.095 244)",
+      "note": "#8FCDFF — TDS 발행값 blue800 (colors.dark.css)",
       "group": "Dark palette (TDS adaptive)"
     },
     {
@@ -706,7 +718,7 @@
       "name": "space-2",
       "value": "8px",
       "px": 8,
-      "note": "이 문서가 정한 값. TDS 의 TextField 는 label 아래를 6px 로 띄운다"
+      "note": "이 문서가 정한 값. 입력창의 label 과 상자 사이는 6px 이다"
     },
     {
       "name": "space-3",
@@ -786,13 +798,13 @@
       "name": "radius-m",
       "value": "12px",
       "px": 12,
-      "note": "icon-button (48px), text inputs. 입력창에 쓰는 것은 TDS 의 TextField 와 다르다"
+      "note": "icon-button (48px), search-field"
     },
     {
       "name": "radius-l",
       "value": "14px",
       "px": 14,
-      "note": "large button (48px)"
+      "note": "large button (48px), text-field, large segmented-control"
     },
     {
       "name": "radius-xl",
