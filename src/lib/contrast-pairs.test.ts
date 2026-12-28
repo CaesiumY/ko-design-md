@@ -8,6 +8,7 @@ import {
   readArtifactPalettes,
   readingClass,
   renderPairTable,
+  renderReadings,
   splitColourPairs,
   tallyPairs,
   toleranceBand,
@@ -617,6 +618,27 @@ describe("tallyPairs in a theme", () => {
       "fail"
     )
     expect(got.map((t) => [t.bothPublished, t.oneToken])).toEqual([[1, 1]])
+  })
+})
+
+describe("renderReadings", () => {
+  it("names each count apart: readings, the two bands, the rows a wider tolerance publishes", () => {
+    // `#ffffff` is a token. `#808080` is 0.003 from `grey`, so in the band
+    // both times it is read; the light-only veil over white is 0.00338 from
+    // it, so in the composite band once. `#7f7f7f` is that composite exactly.
+    // At the wider tolerance all three rows are published pairs.
+    const p: Palette = {
+      ...palette(entry("white", 1), entry("grey", greyLab.L + 0.003)),
+      translucent: [{ ...VEIL, theme: "light" }],
+    }
+    const rows = [
+      row({ fg: "#808080" }),
+      row({ fg: "#808080", theme: "dark" }),
+      row({ fg: "#7f7f7f" }),
+    ]
+    expect(renderReadings(rows, () => p, "fail")).toBe(
+      "readings 6, nearest token in (0.002, 0.005]: 2 · nearest composite there, no token matched: 1 · both-published at 0.005: 3"
+    )
   })
 })
 

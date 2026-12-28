@@ -4,8 +4,8 @@
 // were held for with the held-row count under it — to read. Writing them into
 // the record is `pnpm audit:contrast:rebaseline <run id>`, which makes the same
 // tables with the same functions and reads the palettes the same way
-// (`readArtifactPalettes`); this command also prints the tolerance bands the
-// document describes, which that one does not.
+// (`readArtifactPalettes`). Both print the tolerance bands the document
+// describes, as the same `readings …` lines (`renderReadings`).
 //
 //   pnpm audit:contrast:pairs --findings <contrast-findings.json>
 //
@@ -24,14 +24,12 @@
 
 import {
   CLASSIFIED_VERDICTS,
-  PUBLISHED_PAIR_TOLERANCE,
-  WIDER_TOLERANCE,
   paletteLookup,
   readArtifactPalettes,
   renderPairTable,
+  renderReadings,
   sumPairTally,
   tallyPairs,
-  toleranceBand,
 } from "../src/lib/contrast-pairs"
 import {
   dedupeFindings,
@@ -104,21 +102,7 @@ function main(): void {
     console.log(
       `\ntotal ${t.total}: both-published ${t.bothPublished} · observed-pair ${t.observedPair} · one-token ${t.oneToken} · no-token ${t.noToken}`
     )
-    // What the document's tolerance paragraphs describe without a number —
-    // the band the tolerance was read off, and how much a wider one would
-    // move — printed so whoever reruns this sees whether that still holds.
-    // The composite count is the same band for the second way a reading can
-    // match: a translucent token over what the collector laid it on.
-    const band = toleranceBand(rows, paletteFor, verdict, [
-      PUBLISHED_PAIR_TOLERANCE,
-      WIDER_TOLERANCE,
-    ])
-    const wider = sumPairTally(
-      tallyPairs(rows, paletteFor, verdict, WIDER_TOLERANCE)
-    )
-    console.log(
-      `readings ${band.readings}, nearest token in (${PUBLISHED_PAIR_TOLERANCE}, ${WIDER_TOLERANCE}]: ${band.inBand} · nearest composite there, no token matched: ${band.compositeInBand} · both-published at ${WIDER_TOLERANCE}: ${wider.bothPublished}\n`
-    )
+    console.log(`${renderReadings(rows, paletteFor, verdict)}\n`)
   }
   // The same fold and tally as the sweep's `held for:` line, so this table and
   // that line cannot disagree. The run id is left for whoever pastes it, as on

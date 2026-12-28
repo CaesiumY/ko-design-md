@@ -485,32 +485,46 @@ describe("rebaseline", () => {
     )
   })
 
-  it("leaves the recount lists alone when the run's bands do not hold the shape they state", () => {
+  it("leaves the recount list alone when the run's bands do not hold the shape it states", () => {
     // Run 222's fail reading sits well away from every token, so the fail band
-    // the lists call non-empty is empty here.
+    // the list calls non-empty is empty here.
     const got = ok({ ...INPUT, measuredOn: "2026-12-19" })
     expect(got.files.doc).toContain(JUDGEMENT[1])
     expect(got.remaining.join("\n")).toContain("did not hold the shape")
   })
 
-  it("asks for a run an earlier rebaseline added, with or without the day, when the bands did not hold", () => {
-    const earlier = (input: RebaselineInput) =>
-      ok(input).remaining.some((r) => r.includes("earlier rebaseline"))
-    expect(earlier({ ...INPUT, measuredOn: "2026-12-19" })).toBe(true)
-    expect(earlier(INPUT)).toBe(true)
-  })
-
-  it("asks for a run an earlier rebaseline added whether or not this run joined the lists", () => {
-    const earlier = (listsWritten: boolean) =>
+  it("leaves the recount list to a person as one item, an earlier run of this branch included", () => {
+    const items = (listWritten: boolean) =>
       remainingWork({
         run: "222",
         previousRun: "111",
         dated: true,
-        listsWritten,
+        listWritten,
         baseRead: true,
-      }).some((r) => r.includes("earlier rebaseline"))
-    expect(earlier(true)).toBe(true)
-    expect(earlier(false)).toBe(true)
+      }).filter((r) => r.includes("recount list"))
+    // An earlier rebaseline on the same branch may have added its run whether
+    // or not this one joined the list.
+    for (const got of [items(true), items(false)]) {
+      expect(got).toHaveLength(1)
+      expect(got[0]).toContain("earlier rebaseline")
+    }
+  })
+
+  it("prints the day the run was created and the readings each table's bands were read from", () => {
+    // toss's fail row reads #777777 on #ffffff and its borderline row #000000
+    // on #ffffff: two readings each, none just outside the tolerance. At the
+    // wider tolerance the borderline pair is still the only published one.
+    expect(ok({ ...INPUT, measuredOn: "2026-12-19" }).evidence).toEqual([
+      "run 222 was created on 2026-12-19 (KST)",
+      "borderline: readings 2, nearest token in (0.002, 0.005]: 0 · nearest composite there, no token matched: 0 · both-published at 0.005: 1",
+      "fail: readings 2, nearest token in (0.002, 0.005]: 0 · nearest composite there, no token matched: 0 · both-published at 0.005: 0",
+    ])
+  })
+
+  it("says the day is unknown rather than leaving it out", () => {
+    expect(ok(INPUT).evidence[0]).toBe(
+      "run 222 was created on an unknown day (gh could not say)"
+    )
   })
 
   it("says the moved rows need the base read by hand when the base's record is missing", () => {
@@ -547,21 +561,12 @@ describe("rebaseline", () => {
   })
 })
 
-describe("the dated recount lists", () => {
+describe("the dated recount list", () => {
   const emptyPairs = {
     table: [PAIR_HEADER, PAIR_RULE].join("\n"),
     total: 0,
     both: 0,
   }
-  // Two lists in the borderline section and one in the fail section, as the
-  // real record has them; the first in the older `run … · date` form.
-  const doc = DOC.replace(
-    JUDGEMENT[1],
-    `${JUDGEMENT[1]}\n합성 띠도 재집계(run \`111\`(2026-11-01))에서 비었다.`
-  ).replace(
-    JUDGEMENT[2],
-    `재집계(run \`111\`(2026-11-01))의 fail 읽기에는 그 구간에 든 것이 있었다.\n${JUDGEMENT[2]}`
-  )
   const write = (from: string, bandsHeld: boolean) =>
     rewriteRecord(
       { doc: from, baseline: FILES.baseline },
@@ -576,30 +581,34 @@ describe("the dated recount lists", () => {
       }
     )
 
-  it("adds the run with its day to all three when the bands held", () => {
-    const got = write(doc, true)
+  it("takes the run with its day when the bands held", () => {
+    const got = write(DOC, true)
     expect(got.reasons).toEqual([])
     expect(got.doc).toContain(
       "세 재집계(run `100` · 2026-10-26, run `111` · 2026-11-01, run `222`(2026-12-19))의"
     )
-    expect(got.doc).toContain(
-      "합성 띠도 재집계(run `111`(2026-11-01), run `222`(2026-12-19))에서 비었다."
-    )
-    expect(got.doc).toContain(
-      "재집계(run `111`(2026-11-01), run `222`(2026-12-19))의 fail 읽기에는"
-    )
   })
 
-  it("adds the run once, however often it is written", () => {
-    const once = write(doc, true).doc
+  it("takes the run once, however often it is written", () => {
+    const once = write(DOC, true).doc
     expect(write(once, true).doc).toBe(once)
   })
 
-  it("leaves all three as they were when the bands did not hold", () => {
-    const got = write(doc, false)
+  it("stays as it was when the bands did not hold", () => {
+    const got = write(DOC, false)
     expect(got.reasons).toEqual([])
     expect(got.doc).toContain(JUDGEMENT[1])
     expect(got.doc).not.toContain("run `222`(2026-12-19)")
+  })
+
+  it("is refused when it is missing or a second copy came back", () => {
+    const reasons = (doc: string) => write(doc, true).reasons.join("\n")
+    expect(reasons(DOC.replace(JUDGEMENT[1], "목록 없음"))).toMatch(
+      /^found 0 matches/
+    )
+    expect(
+      reasons(DOC.replace(JUDGEMENT[1], `${JUDGEMENT[1]}\n${JUDGEMENT[1]}`))
+    ).toMatch(/^found 2 matches/)
   })
 })
 
@@ -635,7 +644,7 @@ describe("the places it writes, in the real record", () => {
     expect(got.reasons).toEqual([])
   })
 
-  it("finds every dated place once, and the three recount lists, in the document", () => {
+  it("finds every dated place once, and the one recount list, in the document", () => {
     const emptyPairs = {
       table: [PAIR_HEADER, PAIR_RULE].join("\n"),
       total: 0,
@@ -657,7 +666,9 @@ describe("the places it writes, in the real record", () => {
       }
     )
     expect(got.reasons).toEqual([])
-    expect(got.doc.match(/run `1`\(2099-01-01\)\)/g)).toHaveLength(3)
+    expect(got.doc.match(/run `1`\(2099-01-01\)\)/g)).toHaveLength(1)
+    // Anywhere in the document, not only where the command looks for it.
+    expect(got.doc.match(/재집계\(run `/g)).toHaveLength(1)
   })
 })
 
