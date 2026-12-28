@@ -7,6 +7,7 @@
 // writes the files.
 
 import {
+  CLASSIFIED_VERDICTS,
   PUBLISHED_PAIR_TOLERANCE,
   WIDER_TOLERANCE,
   noEntryReason,
@@ -14,6 +15,7 @@ import {
   paletteLookup,
   readArtifactPalettes,
   renderPairTable,
+  renderReadings,
   sumPairTally,
   tallyPairs,
   toleranceBand,
@@ -79,6 +81,12 @@ export type RebaselineResult =
        * document nor the constant changed.
        */
       remaining: Array<string>
+      /**
+       * The day the run was created and what each table's tolerance bands
+       * held, as lines to print: what the document's tolerance prose is
+       * checked against.
+       */
+      evidence: Array<string>
       /**
        * Tokens a palette left out because their form cannot be read, as the
        * lines the classification command prints for them.
@@ -219,13 +227,14 @@ class DocEditor {
   }
 
   /**
-   * Replace the one match of `pattern` inside `range` with `replacement`.
+   * Replace the one match of `pattern` inside `range` with `replacement`, or
+   * with what it returns for the match and its first group.
    * `pattern` must be global, so that a second match is seen and refused.
    */
   phrase(
     range: [number, number] | null,
     pattern: RegExp,
-    replacement: string
+    replacement: string | ((match: string, group: string) => string)
   ): void {
     if (range === null) return
     const text = this.lines.slice(range[0], range[1]).join("\n")
@@ -239,35 +248,10 @@ class DocEditor {
     this.lines.splice(
       range[0],
       range[1] - range[0],
-      ...text.replace(pattern, replacement).split("\n")
-    )
-  }
-
-  /**
-   * Replace each of exactly `count` matches of `pattern` inside `range` with
-   * what `replace` returns for it (given the match and its first group).
-   */
-  phrases(
-    range: [number, number] | null,
-    pattern: RegExp,
-    count: number,
-    replace: (match: string, group: string) => string
-  ): void {
-    if (range === null) return
-    const text = this.lines.slice(range[0], range[1]).join("\n")
-    const found = text.match(pattern)?.length ?? 0
-    if (found !== count) {
-      this.reasons.push(
-        `found ${found} matches of ${pattern} under "${this.line(range[0])}", expected ${count}`
-      )
-      return
-    }
-    this.lines.splice(
-      range[0],
-      range[1] - range[0],
-      ...text
-        .replace(pattern, (m: string, g: string) => replace(m, g))
-        .split("\n")
+      ...(typeof replacement === "string"
+        ? text.replace(pattern, replacement)
+        : text.replace(pattern, (m: string, g: string) => replacement(m, g))
+      ).split("\n")
     )
   }
 
@@ -353,9 +337,9 @@ function movedRows(before: Array<SlugTotals>, after: Array<SlugTotals>) {
 type Band = { inBand: number; compositeInBand: number }
 
 /**
- * Whether the run's tolerance bands keep the shape the dated recount lists
- * state: the borderline readings leave both bands empty, the fail readings
- * fill both. Only then is the run added to those lists.
+ * Whether the run's tolerance bands keep the shape the dated recount list
+ * states: the borderline readings leave both bands empty, the fail readings
+ * fill both. Only then is the run added to that list.
  */
 export const bandsHoldListedShape = (borderline: Band, fail: Band): boolean =>
   borderline.inBand === 0 &&
@@ -371,7 +355,7 @@ export const remainingWork = (w: {
   run: string
   previousRun: string | null
   dated: boolean
-  listsWritten: boolean
+  listWritten: boolean
   baseRead: boolean
 }): Array<string> => [
   ...(w.dated
@@ -381,12 +365,14 @@ export const remainingWork = (w: {
         "「발행색끼리의 경계선」 and 「미달의 발행색 분류」 headings, and the 「어느 슬러그부터」 heading: the recount date",
       ]),
   `「발행색끼리의 경계선」: what follows "입력은 run \`${w.run}\`" — the head commit the run measured and what it changed`,
-  w.listsWritten
-    ? "the dated recount lists: this run was added to all three, because the tolerance bands held their recorded shape"
-    : 'the dated recount lists ("재집계(run …(date), …)") in both published-pair sections: the tolerance bands did not hold the shape the lists describe (or the day is unknown), so read the `readings …` lines of `pnpm audit:contrast:pairs` and rewrite the prose before adding the run',
-  // Asked whether or not this run joined the lists: an earlier rebaseline on
-  // the same branch may have added its run while this one did not.
-  "the dated recount lists: if an earlier rebaseline on this branch added its run to them, main holds no such recount, so delete that run",
+  // The earlier run is asked about whether or not this one joined the list: an
+  // earlier rebaseline on the same branch may have added its run while this
+  // one did not.
+  `「발행색끼리의 경계선」, the dated recount list ("재집계(run …(date), …)"): ${
+    w.listWritten
+      ? "this run was added, because the tolerance bands held their recorded shape"
+      : "this run was not added, because the tolerance bands did not hold the shape the list describes (or the day is unknown) — read the `readings …` lines above, and rewrite the prose there and wherever the document points at the list before adding it"
+  }; if an earlier rebaseline on this branch added its run, main holds no such recount, so delete that run`,
   "「유보 사유」: the paragraph above the table that compares earlier hold reasons",
   w.dated
     ? "「어느 슬러그부터」: the order, read against the new fail table — its heading already names this recount's day, so the order under it must match this run before the PR merges"
@@ -535,7 +521,7 @@ export function rewriteRecord(
 
 const DATE = String.raw`\d{4}-\d{2}-\d{2}`
 
-// The last entry of a dated recount list and the list's closing bracket. Older
+// The last entry of the dated recount list and the list's closing bracket. Older
 // entries are written `run … · date`, newer ones `run …(date)`; a new entry is
 // written the newer way.
 const LIST_END = new RegExp(
@@ -545,8 +531,8 @@ const LIST_END = new RegExp(
 
 /**
  * The places that pair a run with the day it was created. The totals sentence
- * and the three headings always take the new day; the dated recount lists
- * take the run only when `listed`, since each of them states what the bands
+ * and the three headings always take the new day; the dated recount list takes
+ * the run only when `listed`, since the prose around it states what the bands
  * looked like in every run it names.
  */
 function writeDates(
@@ -579,16 +565,11 @@ function writeDates(
     `**어느 슬러그부터 (${day} 재집계 기준).**`
   )
   if (!listed) return
-  // The borderline section holds two lists (the direct band and the composite
-  // band), the fail section one.
-  for (const [heading, lists] of [
-    [BORDERLINE_SECTION, 2],
-    [FAIL_SECTION, 1],
-  ] as const) {
-    doc.phrases(doc.section(heading), LIST_END, lists, (end, last) =>
-      last === run ? end : `${end.slice(0, -1)}, run \`${run}\`(${day}))`
-    )
-  }
+  // The document holds one list; the composite band's paragraph and the fail
+  // section point at it.
+  doc.phrase(doc.section(BORDERLINE_SECTION), LIST_END, (end, last) =>
+    last === run ? end : `${end.slice(0, -1)}, run \`${run}\`(${day}))`
+  )
 }
 
 /**
@@ -682,9 +663,15 @@ export function rebaseline(input: RebaselineInput): RebaselineResult {
           run: input.run,
           previousRun: previousRun(input.files.classifiedRun),
           dated: input.measuredOn !== undefined,
-          listsWritten: input.measuredOn !== undefined && bandsHeld,
+          listWritten: input.measuredOn !== undefined && bandsHeld,
           baseRead: input.baseBaseline !== undefined,
         }),
+    evidence: [
+      `run ${input.run} was created on ${input.measuredOn === undefined ? "an unknown day (gh could not say)" : `${input.measuredOn} (KST)`}`,
+      ...CLASSIFIED_VERDICTS.map(
+        (verdict) => `${verdict}: ${renderReadings(rows, paletteFor, verdict)}`
+      ),
+    ],
     notes,
   }
 }

@@ -391,6 +391,27 @@ export function toleranceBand(
 }
 
 /**
+ * `toleranceBand` of one verdict's rows as the line both commands print, with
+ * how many rows a tolerance at the band's upper edge would call published:
+ * what the document's tolerance paragraphs describe without a number, so that
+ * whoever reruns them sees whether that still holds.
+ */
+export function renderReadings(
+  rows: Array<DedupedFinding>,
+  paletteFor: (slug: string) => Palette,
+  verdict: ClassifiedVerdict
+): string {
+  const band = toleranceBand(rows, paletteFor, verdict, [
+    PUBLISHED_PAIR_TOLERANCE,
+    WIDER_TOLERANCE,
+  ])
+  const wider = sumPairTally(
+    tallyPairs(rows, paletteFor, verdict, WIDER_TOLERANCE)
+  )
+  return `readings ${band.readings}, nearest token in (${PUBLISHED_PAIR_TOLERANCE}, ${WIDER_TOLERANCE}]: ${band.inBand} · nearest composite there, no token matched: ${band.compositeInBand} · both-published at ${WIDER_TOLERANCE}: ${wider.bothPublished}`
+}
+
+/**
  * What a measured colour is: a published token, an observed one, or neither.
  * A value the entry carries as both counts as published — NOL's observed
  * `membership-dia-main` is the published `nol-blue`.

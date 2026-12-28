@@ -24,12 +24,12 @@
 // palette the classification read), and the borderline section's
 // "입력은 run" id. With the day the run was created (`gh run view`, in KST) it
 // also writes the totals sentence, the three dated headings, and the run into
-// the dated recount lists when the tolerance bands held the shape they state.
+// the dated recount list when the tolerance bands held the shape it states.
 // The rewrite itself is `rebaseline` in `src/lib/contrast-rebaseline.ts`; this
 // file only reads, downloads and writes. It then prints the ratchet rows that
 // moved, the rows that differ from the record of the base the run merged (a PR
-// body's evidence),
-// and the judgement prose it left for a person.
+// body's evidence), the day the run was created with the `readings …` lines of
+// both tables, and the judgement prose it left for a person.
 //
 // Exit 2 for a bad invocation, a run that did not measure HEAD's tree,
 // unreadable input, or an artifact this checkout cannot take (the reasons are
@@ -222,6 +222,8 @@ async function main(): Promise<void> {
     )
     for (const line of got.movedFromBase) console.log(line)
   }
+  console.log("")
+  for (const line of got.evidence) console.log(line)
   if (got.remaining.length > 0) {
     console.log("")
     console.log("Left for a person (prose this did not write):")
