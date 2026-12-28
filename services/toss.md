@@ -205,7 +205,7 @@ typography:
     letterSpacing: 0em
 spacing:
   space-1: 4px   # 이 문서가 정한 값
-  space-2: 8px   # 이 문서가 정한 값
+  space-2: 8px   # 이 문서가 정한 값. TDS 의 TextField 는 label 아래를 6px 로 띄운다
   space-3: 12px   # 이 문서가 정한 값
   space-4: 16px   # 이 문서가 정한 값
   space-5: 20px   # 이 문서가 정한 값
@@ -232,7 +232,7 @@ elevation:
   shadow-3: 0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06)   # dialog, 이 문서가 정한 값(TDS 의 Modal 에는 그림자 선언이 없다)
   shadow-toast: 0 8px 24px oklch(0.155 0.060 261 / 0.16)   # toast, 번들의 값이고 TDS 와 다르다
 opacity:
-  disabled-opacity: 0.30   # 컴포넌트 전체 노드에 적용. TDS 는 fill 버튼만 전체에 적용하고 다른 컴포넌트는 다르다
+  disabled-opacity: 0.30   # 컴포넌트 전체 노드에 적용. TDS 의 Button 은 fill 만 전체이고 weak 는 글자만이라 다르다
   tds-disabled-opacity: 0.30   # 이 문서가 정한 이름(TDS 에 이 이름의 토큰이 없다)
 fonts:
   font-family-emoji: "Tossface"   # 타입 스케일 밖: 이모지 글리프. 빈 상태, 성공 화면 같은 자리의 일러스트 자산. 이모지 전용이라는 쓰임은 이 문서가 정한 규칙
@@ -253,7 +253,7 @@ font-family-emoji-src: https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a
 
 대상 사용자는 일반 소비자 전 연령대이지만, 디자인 시스템(TDS) 자체는 약 **2,000명 규모의 메이커**가 단일 시스템 위에서 일한다는 전제로 설계되었다 [src:2]. 일관성과 확장성은 디자인 가이드라인 차원이 아니라 인프라 차원에서 다뤄지며, 컴포넌트는 "**레고 블록**"으로 비유된다 [src:2]. 새 컴포넌트 결정은 디자이너 직관이 아니라 A/B 테스트 결과로 검증된다 — 예를 들어 Menu 컴포넌트는 10일간의 A/B 테스트에서 Android item-click rate가 10% 더 높게 나온 뒤에야 정식 채택되었다 [src:4]. Apps-in-Toss 미니앱 플랫폼은 제3자 미니앱을 토스 셸 안에서 돌리되 토스와의 경계를 흐리지 못하게 한다 — 탭바가 필요하면 토스가 제공하는 플로팅 탭바를 써야 하고, 토스 메인 화면의 기본 하단 탭과 형태가 겹치는 탭바는 사용자가 현재 위치를 헷갈린다는 이유로 허용하지 않으며, 브랜드 로고·이름·컬러를 노출해 "사용자가 토스와 앱인토스를 혼동하지 않도록" 하라고 요구한다 [src:6].
 
-전체 무드는 **차갑고 절제된, 거의 무채색에 가까운 화이트 캔버스 + 선명한 토스 블루 강조색**으로 요약된다. 깊은 한기 어린 cool-blue 중성색(`grey-900`부터 `grey-100`까지)이 표면 전체를 차지하고, 채도가 높은 브랜드 블루(`blue-500`)가 TDS Button 의 기본 채움색이고, 그 색으로 채운 fill 버튼은 주요 액션을 강조하는 데 쓴다 [src:14]. Button 의 color 에는 primary 밖에 dark, danger, light 도 있다 [src:14]. 모서리는 **공격적으로 둥글지만 결코 귀엽지 않다** — 버튼·카드·hero 블록에 16~32px 라운드(카드와 hero 블록의 라운드는 이 문서가 정한 값), chips·primary CTA에 999px full pill을 쓰며(버튼과 CTA 의 라운드는 TDS 와 다르다. `## Shapes`), iOS류 squircle/blob 라운드는 `Templates/Squircle` 전용 페이지를 제외하면 명시적으로 회피된다. 배경은 평면이 기본이고, 그라디언트는 하단 버튼 위쪽의 보호 띠, 로딩 중인 버튼의 번짐, 스켈레톤처럼 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다 [src:17](`## Shapes`). 텍스처·노이즈·전면 사진은 chrome에 사용되지 않는다.
+전체 무드는 **차갑고 절제된, 거의 무채색에 가까운 화이트 캔버스 + 선명한 토스 블루 강조색**으로 요약된다. 깊은 한기 어린 cool-blue 중성색(`grey-900`부터 `grey-100`까지)이 표면 전체를 차지하고, 채도가 높은 브랜드 블루(`blue-500`)가 TDS Button 의 기본 채움색이고, 그 색으로 채운 fill 버튼은 주요 액션을 강조하는 데 쓴다 [src:14]. Button 의 color 에는 primary 밖에 dark, danger, light 도 있다 [src:14]. 모서리는 **공격적으로 둥글지만 결코 귀엽지 않다** — 버튼·카드·hero 블록에 16~32px 라운드(카드와 hero 블록의 라운드는 이 문서가 정한 값), chips·primary CTA에 999px full pill을 쓰며(버튼과 CTA 의 라운드는 TDS 와 다르다. `## Shapes`), iOS류 squircle/blob 라운드는 `Templates/Squircle` 전용 페이지를 제외하면 명시적으로 회피된다(번들의 규칙이고 TDS 와 다르다. `## Rounded`). 배경은 평면이 기본이고, 그라디언트는 하단 버튼 위쪽의 보호 띠, 로딩 중인 버튼의 번짐, 스켈레톤처럼 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다 [src:17](`## Shapes`). 텍스처·노이즈·전면 사진은 chrome에 사용되지 않는다.
 
 Voice는 **해요체(대화형 존댓말) + 위임형 + 일상어**로 요약된다 [src:10]. 종결어미 `-요`로 통일되며 격식체(~니다/~합니다)도, 방송 헤드라인의 단정형 `-다`도 사용하지 않는다 — 한 문장은 목적을 말하고, 다음 한 문장은 *언제 쓰는지*를 말하는 패턴이 표준이다. 토스가 잘못해 발생한 에러 화면에서조차 격식체가 아닌 해요체를 유지하며, 반복되는 시스템 상황은 Figma preset과 개발자 에러 메시지 라이브러리로 템플릿화되어 좋은 카피가 기본 선택지가 되도록 운영된다 [src:10]. 본 카탈로그 메타 문서는 토스 자체 카피와 달리 `~다` 평서체로 기술하며, 토스의 해요체 정책은 product surface 카피에 한해 적용되는 규칙임을 분리해 둔다.
 
@@ -454,7 +454,7 @@ yellow→orange 일러스트 그라디언트는 이 문서가 정한 값이다. 
 
 ## Components
 
-> **값 정정(2026-12-27).** `loading`, switch 와 slider 의 움직임, badge 의 라이트 초록 글자색을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. badge 의 다크 초록은 아직 TDS 와 다르다. bottom-sheet, toast, segmented-control, tooltip 은 그림자를, icon 은 크기와 채운 변형의 쓰임을, 일러스트는 글 안에 쓰지 않는 규칙을 맞대어, TDS 와 다르거나 이 문서가 정한 것이면 그 자리에 적었다. `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter는 배포 코드의 `NumberKeypad`에 없고, `result`의 일러스트는 송금 완료 화면에 없다. `result`의 실패 화면, 나머지 컴포넌트, 위에서 항목을 짚은 컴포넌트의 다른 값은 이번에 맞대지 않았다. 라운드를 맞댄 결과는 `## Rounded`에 있다.
+> **값 정정(2026-12-27).** `loading`, switch 와 slider 의 움직임, badge 의 라이트 초록 글자색을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. badge 의 다크 초록은 아직 TDS 와 다르다. bottom-sheet, toast, segmented-control, tooltip 은 그림자를, button 은 라운드와 비활성의 불투명도를, icon 은 크기, 색, 채운 변형의 쓰임을, 일러스트는 글 안에 쓰지 않는 규칙을 맞대어, TDS 와 다르거나 이 문서가 정한 것이면 그 자리에 적었다. `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter는 배포 코드의 `NumberKeypad`에 없고, `result`의 일러스트는 송금 완료 화면에 없다. `result`의 실패 화면, 나머지 컴포넌트, 위에서 항목을 짚은 컴포넌트의 다른 값은 이번에 맞대지 않았다. 라운드를 맞댄 결과는 `## Rounded`에 있다.
 
 본 섹션은 핸드오프 번들 Figma 라이브러리의 **41개 컴포넌트 페이지**를 functional kind 별로 분해한다. 정확한 token 값(`{spacing.*}`, `{rounded.*}`, `{colors.*}`)이 모두 surface되어 있으므로 prose 본문에서 `{group.name}` 토큰 참조로 호출한다.
 

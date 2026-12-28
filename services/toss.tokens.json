@@ -666,7 +666,7 @@
       "name": "space-2",
       "value": "8px",
       "px": 8,
-      "note": "이 문서가 정한 값"
+      "note": "이 문서가 정한 값. TDS 의 TextField 는 label 아래를 6px 로 띄운다"
     },
     {
       "name": "space-3",
