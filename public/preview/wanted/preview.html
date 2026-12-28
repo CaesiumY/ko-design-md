@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>원티드 preview</title>
-  <!-- Montage 아이콘, @montage-ui/icon (https://github.com/wanteddev/montage-web). 옮긴 것은 수량, 쪽 번호, 경로, 목록 칸의 꺾쇠, 더하기, 빼기, 머리글의 메뉴와 검색이다
+  <!-- Montage 아이콘, @montage-ui/icon (https://github.com/wanteddev/montage-web). 옮긴 것은 수량, 쪽 번호, 경로, 목록 칸의 꺾쇠, 더하기, 빼기, 머리글의 메뉴와 검색, 안내 상자의 상태 아이콘이다
 
 MIT License
 
@@ -143,7 +143,7 @@ SOFTWARE.
     --w-jobcard-pay-fg: var(--w-fg-brand);
     --w-toast-fg: oklch(1 0 0);
     --w-alert-info-bg: color-mix(in srgb, var(--w-bg-brand) 5%, var(--w-bg-surface));
-    --w-alert-info-icon-bg: var(--w-bg-brand);
+    --w-alert-info-icon: var(--w-bg-brand);
 
     --pv-font: var(--w-font-sans);
     --pv-ink: var(--w-fg-strong);
@@ -522,16 +522,16 @@ SOFTWARE.
 
   .walert { display: flex; gap: 10px; padding: 14px 16px; border-radius: 12px; align-items: flex-start; font-size: 13px; font-weight: 500; line-height: 1.5; font-family: inherit; }
   .walert b { font-size: 14px; font-weight: 600; line-height: 1.4; font-family: inherit; display: block; margin-bottom: 2px; color: var(--w-fg-strong); }
-  .walert-ic { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 9999px; }
+  .walert-ic { flex: none; width: 18px; height: 18px; margin-top: 1px; }
   /* md alert 절 · 몽타주 SectionMessage — 중립 배경 opacity[88] 위에 상태색(info 는 브랜드 surface) opacity[5] 를 얹는다(montage-web packages/core/src/components/section-message/style.ts). md 의 상태색을 md opacity 사다리 alpha-5 로 bg-surface 위에 한 색으로 칠한다 — 바탕 위가 bg-surface 라 88% 층은 같은 색이 된다. 글자는 상태와 무관하게 제목 fg-strong · 설명 fg-default, 상태색은 왼쪽 아이콘 자리(.walert-ic — 흐름 안의 가상 요소로 그리면 측정기가 알림 글자의 배경을 판정 보류한다)에만. 상태색·surface 가 바뀌면 다시 잰다. */
   .walert.info { background: var(--w-alert-info-bg); color: var(--w-fg-default); }
-  .walert.info .walert-ic { background: var(--w-alert-info-icon-bg); }
+  .walert.info .walert-ic { color: var(--w-alert-info-icon); }
   .walert.danger { background: color-mix(in srgb, var(--w-fg-danger) 5%, var(--w-bg-surface)); color: var(--w-fg-default); }
-  .walert.danger .walert-ic { background: var(--w-fg-danger); }
+  .walert.danger .walert-ic { color: var(--w-fg-danger); }
   .walert.success { background: color-mix(in srgb, var(--w-fg-success) 5%, var(--w-bg-surface)); color: var(--w-fg-default); }
-  .walert.success .walert-ic { background: var(--w-fg-success); }
+  .walert.success .walert-ic { color: var(--w-fg-success); }
   .walert.warning { background: color-mix(in srgb, var(--w-fg-warning) 5%, var(--w-bg-surface)); color: var(--w-fg-default); }
-  .walert.warning .walert-ic { background: var(--w-fg-warning); }
+  .walert.warning .walert-ic { color: var(--w-fg-warning); }
 
   .wscrim { background: oklch(0 0 0 / 0.5); border-radius: 16px; padding: 28px; display: flex; align-items: center; justify-content: center; min-height: 220px; }
   .wmodal { background: var(--w-bg-elevated); border-radius: 20px; width: 100%; max-width: 320px; padding: 24px 20px 18px; box-shadow: var(--w-shadow-4); }
@@ -649,7 +649,7 @@ SOFTWARE.
     --w-jobcard-pay-fg: oklch(0.715 0.155 255);
     --w-toast-fg: oklch(0.184 0 0);
     --w-alert-info-bg: color-mix(in srgb, var(--w-brand-surface) 5%, var(--w-bg-surface));
-    --w-alert-info-icon-bg: var(--w-brand-surface);
+    --w-alert-info-icon: var(--w-brand-surface);
   }
 </style></head>
 <body>
@@ -1208,10 +1208,10 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div>
             <div class="comp-stack">
-              <div class="walert info"><i class="walert-ic" aria-hidden="true"></i><span><b>맞춤 제안 도착</b>새 포지션 3건이 등록됐어요.</span></div>
-              <div class="walert success"><i class="walert-ic" aria-hidden="true"></i><span><b>지원 완료</b>결과는 1주일 안에 알려드려요.</span></div>
-              <div class="walert warning"><i class="walert-ic" aria-hidden="true"></i><span><b>이력서 확인</b>누락된 항목이 있어요.</span></div>
-              <div class="walert danger"><i class="walert-ic" aria-hidden="true"></i><span><b>오류</b>잠시 후 다시 시도해 주세요.</span></div>
+              <div class="walert info"><svg class="walert-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.09998 11.9996C2.09998 6.53199 6.53234 2.09961 11.9999 2.09961C17.4675 2.09961 21.8999 6.53199 21.8999 11.9996C21.8999 17.4672 17.4675 21.8996 11.9999 21.8996C6.53234 21.8996 2.09998 17.4672 2.09998 11.9996ZM12.9999 7.99951C12.9999 8.5518 12.5522 8.99951 11.9999 8.99951C11.4476 8.99951 10.9999 8.5518 10.9999 7.99951C10.9999 7.44723 11.4476 6.99951 11.9999 6.99951C12.5522 6.99951 12.9999 7.44723 12.9999 7.99951ZM12 10.5995C12.4971 10.5995 12.9 11.0025 12.9 11.4995V15.9995C12.9 16.4966 12.4971 16.8995 12 16.8995C11.503 16.8995 11.1 16.4966 11.1 15.9995V11.4995C11.1 11.0025 11.503 10.5995 12 10.5995Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg><span><b>맞춤 제안 도착</b>새 포지션 3건이 등록됐어요.</span></div>
+              <div class="walert success"><svg class="walert-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.10004 11.9996C2.10004 6.53199 6.5324 2.09961 12 2.09961C17.4676 2.09961 21.9 6.53199 21.9 11.9996C21.9 17.4672 17.4676 21.8996 12 21.8996C6.5324 21.8996 2.10004 17.4672 2.10004 11.9996ZM16.6467 9.87545C16.9924 9.51829 16.9831 8.94852 16.6259 8.60283C16.2688 8.25713 15.699 8.26642 15.3533 8.62357L10.6774 13.4545L8.64757 11.3517C8.30236 10.9941 7.73261 10.984 7.37498 11.3292C7.01736 11.6745 7.0073 12.2442 7.3525 12.6018L10.029 15.3746C10.1984 15.5501 10.4319 15.6493 10.6759 15.6495C10.9199 15.6497 11.1535 15.5508 11.3232 15.3754L16.6467 9.87545Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg><span><b>지원 완료</b>결과는 1주일 안에 알려드려요.</span></div>
+              <div class="walert warning"><svg class="walert-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.8203 3.10033C11.5711 2.76604 12.4285 2.76604 13.1793 3.10033C13.7027 3.33333 14.0805 3.76043 14.4088 4.22516C14.7343 4.68589 15.0924 5.30622 15.5282 6.06096L20.639 14.9133C21.0748 15.668 21.4329 16.2883 21.6692 16.8006C21.9075 17.3173 22.0885 17.858 22.0286 18.4277C21.9427 19.2451 21.514 19.9877 20.8491 20.4708C20.3856 20.8075 19.8268 20.9211 19.2602 20.9731C18.6984 21.0246 17.9821 21.0246 17.1106 21.0246H6.88896C6.01747 21.0246 5.30117 21.0246 4.73942 20.9731C4.17278 20.9211 3.614 20.8075 3.15055 20.4708C2.48563 19.9877 2.05693 19.2451 1.97102 18.4277C1.91114 17.858 2.09211 17.3173 2.33041 16.8006C2.56666 16.2883 2.92482 15.668 3.36057 14.9132L8.47142 6.06097C8.90715 5.30622 9.26529 4.68589 9.5908 4.22516C9.91914 3.76043 10.2969 3.33333 10.8203 3.10033ZM12 8.09961C12.497 8.09961 12.9 8.50255 12.9 8.99961V12.9996C12.9 13.4967 12.497 13.8996 12 13.8996C11.5029 13.8996 11.1 13.4967 11.1 12.9996V8.99961C11.1 8.50255 11.5029 8.09961 12 8.09961ZM12.9998 16.4996C12.9998 17.0519 12.5521 17.4996 11.9998 17.4996C11.4476 17.4996 10.9998 17.0519 10.9998 16.4996C10.9998 15.9473 11.4476 15.4996 11.9998 15.4996C12.5521 15.4996 12.9998 15.9473 12.9998 16.4996Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg><span><b>이력서 확인</b>누락된 항목이 있어요.</span></div>
+              <div class="walert danger"><svg class="walert-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.10004 11.9996C2.10004 6.53199 6.5324 2.09961 12 2.09961C17.4676 2.09961 21.9 6.53199 21.9 11.9996C21.9 17.4672 17.4676 21.8996 12 21.8996C6.5324 21.8996 2.10004 17.4672 2.10004 11.9996ZM9.1364 7.86324C8.78493 7.51177 8.21508 7.51177 7.86361 7.86324C7.51214 8.21471 7.51214 8.78456 7.86361 9.13603L10.7272 11.9996L7.86361 14.8632C7.51214 15.2147 7.51214 15.7846 7.86361 16.136C8.21508 16.4875 8.78493 16.4875 9.1364 16.136L12 13.2724L14.8636 16.136C15.2151 16.4875 15.7849 16.4875 16.1364 16.136C16.4878 15.7846 16.4878 15.2147 16.1364 14.8632L13.2728 11.9996L16.1364 9.13603C16.4878 8.78456 16.4878 8.21471 16.1364 7.86324C15.7849 7.51177 15.2151 7.51177 14.8636 7.86324L12 10.7268L9.1364 7.86324Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg><span><b>오류</b>잠시 후 다시 시도해 주세요.</span></div>
             </div>
           </div>
         </div>

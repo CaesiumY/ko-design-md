@@ -631,6 +631,14 @@ Copyright 2025 주식회사 당근마켓
       margin-top: 3px;
     }
 
+    .list-item .prefix {
+      display: grid;
+      place-items: center;
+      color: var(--brand-text);
+    }
+
+    .prefix .kr-ic { width: 22px; height: 22px; }
+
     .suffix {
       color: var(--fg-muted);
     }
@@ -1751,6 +1759,7 @@ Copyright 2025 주식회사 당근마켓
       background: var(--layer);
     }
     .sd-thumb .ph { width: 100%; height: 100%; display: grid; place-items: center; }
+    .sd-thumb .ph svg { width: 26px; height: 26px; }
 
     .sd-copy { min-width: 0; }
     .sd-title {
@@ -2008,6 +2017,12 @@ Copyright 2025 주식회사 당근마켓
 <symbol id="kr-plus-fill" viewBox="0 0 24 24"><path d="M 13.199 4.001 C 13.199 3.338 12.662 2.801 11.999 2.801 C 11.336 2.801 10.799 3.338 10.799 4.001 L 10.799 10.801 H 4.001 C 3.338 10.801 2.801 11.338 2.801 12.001 C 2.801 12.664 3.338 13.201 4.001 13.201 H 10.799 L 10.799 20.001 C 10.799 20.663 11.336 21.201 11.999 21.201 C 12.662 21.201 13.199 20.663 13.199 20.001 V 13.201 H 20.001 C 20.663 13.201 21.201 12.664 21.201 12.001 C 21.201 11.338 20.663 10.801 20.001 10.801 H 13.199 V 4.001 Z" fill="currentColor"/></symbol>
 <symbol id="kr-exclaim" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M 12 1 C 18.075 1 23 5.925 23 12 C 23 18.075 18.075 23 12 23 C 5.925 23 1 18.075 1 12 C 1 5.925 5.925 1 12 1 Z M 12 15.183 C 11.313 15.183 10.75 15.739 10.75 16.433 C 10.75 17.126 11.313 17.683 12 17.683 C 12.687 17.683 13.25 17.126 13.25 16.433 C 13.25 15.739 12.687 15.183 12 15.183 Z M 12 5.93 C 11.448 5.93 11 6.378 11 6.931 V 12.431 C 11 12.983 11.448 13.431 12 13.431 C 12.552 13.431 13 12.983 13 12.431 V 6.931 C 13 6.378 12.552 5.93 12 5.93 Z" fill="currentColor"/></symbol>
 <symbol id="kr-question" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M 12 1 C 5.93 1 1 5.93 1 12 C 1 18.07 5.93 23 12 23 C 18.07 23 23 18.07 23 12 C 23 5.93 18.08 1 12 1 Z M 12 17.75 C 11.31 17.75 10.75 17.19 10.75 16.5 C 10.75 15.81 11.31 15.25 12 15.25 C 12.69 15.25 13.25 15.81 13.25 16.5 C 13.25 17.19 12.69 17.75 12 17.75 Z M 13.61 12.12 C 13.03 12.42 13.03 12.65 13.03 12.81 C 13.03 13.36 12.58 13.81 12.03 13.81 C 11.48 13.81 11.03 13.36 11.03 12.81 C 11.03 12.08 11.32 11.05 12.69 10.35 C 13.61 9.87 13.61 9.47 13.61 9.25 C 13.61 8.72 13.04 8.32 12.28 8.32 C 11.45 8.32 10.81 8.82 10.81 9.45 C 10.81 10 10.36 10.45 9.81 10.45 C 9.26 10.45 8.81 10 8.81 9.45 C 8.81 7.69 10.34 6.31 12.28 6.31 C 14.22 6.31 15.61 7.6 15.61 9.25 C 15.61 10.47 14.94 11.43 13.61 12.13 V 12.12 Z" fill="currentColor"/></symbol>
+<symbol id="kr-bell-fill" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M 11.987 20.46 C 10.647 20.46 9.377 20.31 8.227 20.11 C 8.767 21.79 10.087 23.06 11.987 23.06 C 13.887 23.06 15.207 21.79 15.757 20.11 C 14.607 20.31 13.327 20.46 11.987 20.46 Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M 11.996 1.01 C 7.386 1.01 3.866 4.53 3.866 8.9 V 12.16 C 3.866 13.84 3.646 14.9 3.126 15.82 C 2.956 16.13 2.956 16.51 3.136 16.81 C 3.276 17.06 3.526 17.23 3.796 17.28 C 8.846 18.92 15.596 18.9 20.326 17.24 C 20.606 17.14 20.826 16.93 20.936 16.65 C 21.036 16.37 21.016 16.07 20.876 15.81 C 20.356 14.88 20.136 13.82 20.136 12.15 V 8.89 C 20.136 4.52 16.606 1.01 12.006 1.01 L 11.996 1.01 Z" fill="currentColor"/></symbol>
+<symbol id="kr-comment-fill" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M 1.02 19.65 C 1.11 19.23 1.44 18.92 1.86 18.86 C 2.461 18.86 3.52 18.382 3.52 17.69 C 3.52 17.037 2.895 16.373 2.55 15.87 C 1.89 14.87 1.24 13.52 1.24 11.24 C 1.24 5.34 5.94 1 12.12 1 C 18.3 1 23 6.02 23 11.77 C 23 15.2 21.62 18.04 19.34 20 C 17.08 21.95 14.05 23 10.6 23 C 7.15 23 4.07 22.3 1.48 20.71 C 1.12 20.49 0.93 20.06 1.02 19.65 Z M 18.879 12 C 18.879 12.762 18.261 13.38 17.499 13.38 C 16.737 13.38 16.119 12.762 16.119 12 C 16.119 11.238 16.737 10.62 17.499 10.62 C 18.261 10.62 18.879 11.238 18.879 12 Z M 11.999 13.38 C 12.761 13.38 13.379 12.762 13.379 12 C 13.379 11.238 12.761 10.62 11.999 10.62 C 11.237 10.62 10.619 11.238 10.619 12 C 10.619 12.762 11.237 13.38 11.999 13.38 Z M 7.879 12 C 7.879 12.762 7.261 13.38 6.499 13.38 C 5.737 13.38 5.119 12.762 5.119 12 C 5.119 11.238 5.737 10.62 6.499 10.62 C 7.261 10.62 7.879 11.238 7.879 12 Z" fill="currentColor"/></symbol>
+<symbol id="kr-appointment-fill" viewBox="0 0 24 24"><path d="M 7.501 1.15 C 8.164 1.15 8.701 1.687 8.701 2.35 V 3.35 H 15.301 V 2.35 C 15.301 1.687 15.838 1.15 16.501 1.15 C 17.163 1.15 17.701 1.687 17.701 2.35 V 3.35 H 19.6 C 21.202 3.35 22.5 4.648 22.5 6.25 V 8.851 L 1.5 8.851 V 6.25 C 1.5 4.648 2.798 3.35 4.4 3.35 H 6.301 V 2.35 C 6.301 1.687 6.838 1.15 7.501 1.15 Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M 1.5 10.851 L 22.5 10.851 V 19.95 C 22.5 21.552 21.202 22.85 19.6 22.85 H 4.4 C 2.798 22.85 1.5 21.552 1.5 19.95 V 10.851 Z M 16.707 14.757 C 17.098 14.366 17.098 13.733 16.707 13.343 C 16.317 12.952 15.683 12.952 15.293 13.343 L 10.938 17.698 L 8.639 15.786 C 8.215 15.433 7.584 15.491 7.231 15.916 C 6.878 16.34 6.936 16.971 7.361 17.324 L 10.361 19.819 C 10.758 20.149 11.342 20.122 11.707 19.757 L 16.707 14.757 Z" fill="currentColor"/></symbol>
+<symbol id="kr-person-fill" viewBox="0 0 24 24"><path d="M 6.848 6.5 C 6.848 3.66 9.157 1.351 11.997 1.351 C 14.837 1.351 17.146 3.66 17.146 6.5 C 17.146 9.34 14.837 11.649 11.997 11.649 C 9.157 11.649 6.848 9.34 6.848 6.5 Z" fill="currentColor"/><path d="M 12.001 14.25 C 7.613 14.25 3.817 16.812 2.63 19.977 C 2.348 20.728 2.549 21.456 3.001 21.967 C 3.439 22.46 4.102 22.75 4.801 22.75 H 19.201 C 19.899 22.75 20.563 22.46 21 21.967 C 21.453 21.456 21.654 20.728 21.372 19.977 C 20.185 16.812 16.389 14.25 12.001 14.25 Z" fill="currentColor"/></symbol>
+<symbol id="kr-person-flower-fill" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M 12 0.5 C 9.849 0.5 7.996 1.694 7.041 3.448 C 5.049 3.401 3.086 4.398 2.008 6.247 C 0.93 8.098 1.044 10.301 2.082 12 C 1.044 13.699 0.93 15.902 2.008 17.753 C 3.084 19.599 5.046 20.609 7.044 20.555 C 7.999 22.298 9.849 23.5 12 23.5 C 14.151 23.5 16.004 22.306 16.959 20.552 C 18.951 20.599 20.914 19.602 21.991 17.753 C 23.07 15.902 22.956 13.699 21.918 12 C 22.956 10.301 23.07 8.098 21.991 6.247 C 20.916 4.401 18.953 3.391 16.956 3.445 C 16.001 1.702 14.151 0.5 12 0.5 Z M 9 8.5 C 9 6.843 10.343 5.5 12 5.5 C 13.657 5.5 15 6.843 15 8.5 C 15 10.157 13.657 11.5 12 11.5 C 10.343 11.5 9 10.157 9 8.5 Z M 7.103 16.222 C 6.863 16.709 7.056 17.298 7.537 17.549 L 7.573 17.568 C 7.591 17.577 7.616 17.589 7.646 17.604 C 7.708 17.633 7.793 17.671 7.902 17.717 C 8.118 17.807 8.426 17.924 8.814 18.04 C 9.587 18.271 10.685 18.5 12 18.5 C 13.315 18.5 14.413 18.271 15.186 18.04 C 15.574 17.924 15.882 17.807 16.098 17.717 C 16.207 17.671 16.292 17.633 16.354 17.604 C 16.384 17.589 16.409 17.577 16.427 17.568 L 16.45 17.556 L 16.458 17.552 L 16.461 17.551 L 16.463 17.549 C 16.944 17.298 17.137 16.709 16.897 16.222 C 16.083 14.566 14.241 13.5 12 13.5 C 9.758 13.5 7.917 14.566 7.103 16.222 Z" fill="currentColor"/></symbol>
+<symbol id="kr-face-smile-fill" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M 1 12 C 1 5.925 5.925 1 12 1 C 18.075 1 23 5.925 23 12 C 23 18.075 18.075 23 12 23 C 5.925 23 1 18.075 1 12 Z M 9.801 8.745 C 9.801 8.193 9.353 7.745 8.801 7.745 C 8.248 7.745 7.801 8.193 7.801 8.745 V 9.745 C 7.801 10.297 8.248 10.745 8.801 10.745 C 9.353 10.745 9.801 10.297 9.801 9.745 V 8.745 Z M 15.199 7.745 C 15.752 7.745 16.199 8.193 16.199 8.745 V 9.745 C 16.199 10.297 15.752 10.745 15.199 10.745 C 14.647 10.745 14.199 10.297 14.199 9.745 V 8.745 C 14.199 8.193 14.647 7.745 15.199 7.745 Z M 7.736 13.676 C 8.266 13.53 8.813 13.84 8.962 14.368 L 8.964 14.373 C 9.081 14.745 9.299 15.097 9.55 15.392 C 9.985 15.903 10.72 16.44 12 16.44 C 13.28 16.44 14.015 15.903 14.451 15.392 C 14.846 14.927 15.017 14.434 15.037 14.373 L 15.037 14.372 L 15.038 14.369 C 15.184 13.846 15.742 13.532 16.265 13.676 C 16.798 13.822 17.111 14.372 16.965 14.905 L 16.963 14.909 C 16.78 15.56 16.408 16.178 15.973 16.688 C 15.217 17.577 13.951 18.44 12 18.44 C 10.049 18.44 8.784 17.577 8.027 16.688 C 7.658 16.255 7.416 15.824 7.265 15.5 C 7.175 15.309 7.094 15.113 7.037 14.909 L 7.036 14.906 L 7.036 14.905 C 6.89 14.372 7.203 13.822 7.736 13.676 Z" fill="currentColor"/></symbol>
 </defs></svg>
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
@@ -2086,7 +2101,7 @@ Copyright 2025 주식회사 당근마켓
                 <div class="sd-list">
 
                 <article class="sd-item">
-                  <span class="sd-thumb"><span class="ph" role="img" aria-label="이미지 자리표시자"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4.5"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M3.8 17.2l3.9-3.9a2 2 0 0 1 2.8 0l3.1 3.1"></path><path d="M14.2 15.1l1.5-1.5a2 2 0 0 1 2.8 0l1.7 1.7"></path></svg></span></span>
+                  <span class="sd-thumb"><span class="ph"><svg class="kr-ic" aria-hidden="true"><use href="#kr-person-fill"></use></svg></span></span>
                   <span class="sd-copy">
                     <strong class="sd-title">김이웃</strong>
                     <span class="sd-meta">역삼1동 · 12분 전</span>
@@ -2096,7 +2111,7 @@ Copyright 2025 주식회사 당근마켓
                 </article>
 
                 <article class="sd-item">
-                  <span class="sd-thumb"><span class="ph" role="img" aria-label="이미지 자리표시자"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4.5"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M3.8 17.2l3.9-3.9a2 2 0 0 1 2.8 0l3.1 3.1"></path><path d="M14.2 15.1l1.5-1.5a2 2 0 0 1 2.8 0l1.7 1.7"></path></svg></span></span>
+                  <span class="sd-thumb"><span class="ph"><svg class="kr-ic" aria-hidden="true"><use href="#kr-person-flower-fill"></use></svg></span></span>
                   <span class="sd-copy">
                     <strong class="sd-title">박이웃</strong>
                     <span class="sd-meta">논현2동 · 26분 전</span>
@@ -2106,7 +2121,7 @@ Copyright 2025 주식회사 당근마켓
                 </article>
 
                 <article class="sd-item">
-                  <span class="sd-thumb"><span class="ph" role="img" aria-label="이미지 자리표시자"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4.5"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M3.8 17.2l3.9-3.9a2 2 0 0 1 2.8 0l3.1 3.1"></path><path d="M14.2 15.1l1.5-1.5a2 2 0 0 1 2.8 0l1.7 1.7"></path></svg></span></span>
+                  <span class="sd-thumb"><span class="ph"><svg class="kr-ic" aria-hidden="true"><use href="#kr-face-smile-fill"></use></svg></span></span>
                   <span class="sd-copy">
                     <strong class="sd-title">이이웃</strong>
                     <span class="sd-meta">대치4동 · 1시간 전</span>
@@ -2306,17 +2321,17 @@ Copyright 2025 주식회사 당근마켓
         <div class="pv-stage pv-stage--stack">
           <div class="list-demo">
             <div class="list-item">
-              <span class="prefix"></span>
+              <span class="prefix"><svg class="kr-ic" aria-hidden="true"><use href="#kr-bell-fill"></use></svg></span>
               <span><strong>새 알림이 있어요</strong><span>관심 목록 상품 가격이 내려갔어요.</span></span>
               <span class="suffix"><svg class="kr-ic" aria-hidden="true"><use href="#kr-right"></use></svg></span>
             </div>
             <div class="list-item">
-              <span class="prefix"></span>
+              <span class="prefix"><svg class="kr-ic" aria-hidden="true"><use href="#kr-comment-fill"></use></svg></span>
               <span><strong>동네생활 댓글</strong><span>이웃이 답변을 남겼어요.</span></span>
               <span class="suffix"><svg class="kr-ic" aria-hidden="true"><use href="#kr-right"></use></svg></span>
             </div>
             <div class="list-item">
-              <span class="prefix"></span>
+              <span class="prefix"><svg class="kr-ic" aria-hidden="true"><use href="#kr-appointment-fill"></use></svg></span>
               <span><strong>거래 약속</strong><span>오늘 오후 6시, 선릉역 1번 출구</span></span>
               <span class="suffix"><svg class="kr-ic" aria-hidden="true"><use href="#kr-right"></use></svg></span>
             </div>

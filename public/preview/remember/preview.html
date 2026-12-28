@@ -747,14 +747,17 @@
       border-radius: var(--rui-radius-full);
       background: var(--rui-bg300);
       color: var(--rui-contents150);
-      font-size: 12px;
-      font-weight: 600;
     }
 
     .avatar.sm {
       width: 28px;
       height: 28px;
-      font-size: 11px;
+    }
+
+    .avatar svg {
+      width: 58%;
+      height: 58%;
+      fill: currentColor;
     }
 
     .toast {
@@ -1548,6 +1551,17 @@
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mark-a" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Zm0 6-4 4 4 4 4-4Z" fill-rule="evenodd"></path></symbol>
+<symbol id="mark-b" viewBox="0 0 24 24"><path d="M3 3h9v9H3ZM12 12h9v9h-9Z"></path></symbol>
+<symbol id="mark-c" viewBox="0 0 24 24"><path d="M3 21V3L21 21Z"></path></symbol>
+<symbol id="mark-d" viewBox="0 0 24 24"><path d="M3 3h18v4H3ZM3 10h12v4H3ZM3 17h18v4H3Z"></path></symbol>
+<symbol id="mark-e" viewBox="0 0 24 24"><path d="M3 3h18v18H3Zm5 5v8h8V8Z" fill-rule="evenodd"></path></symbol>
+<symbol id="mark-f" viewBox="0 0 24 24"><path d="M8 3h5L7 21H2ZM17 3h5l-6 18h-5Z"></path></symbol>
+<symbol id="ms-person" viewBox="0 -960 960 960"><path d="M372-523q-42-42-42-108t42-108q42-42 108-42t108 42q42 42 42 108t-42 108q-42 42-108 42t-108-42ZM160-160v-94q0-38 19-65t49-41q67-30 128.5-45T480-420q62 0 123 15.5T731-360q31 14 50 41t19 65v94H160Z"></path></symbol>
+<symbol id="ms-person-3" viewBox="0 -960 960 960"><path d="M400-400q-50 0-85-35t-35-85q0-22 7-41.5t21-35.5q-4-10-6-21t-2-22q0-38 20.5-67.5T374-751q20-23 47-36t59-13q32 0 59 13t47 36q33 14 53.5 43.5T660-640q0 11-2 22t-6 21q14 16 21 35.5t7 41.5q0 50-35 85t-85 35H400ZM160-80v-94q0-38 19-65t49-41q67-30 128.5-45T480-340q62 0 123 15.5T731-280q31 14 50 41t19 65v94H160Z"></path></symbol>
+<symbol id="ms-person-4" viewBox="0 -960 960 960"><path d="M367-487q-47-47-47-113v-140q0-25 17.5-42.5T380-800q15 0 28.5 7t21.5 20q8-13 21.5-20t28.5-7q15 0 28.5 7t21.5 20q8-13 21.5-20t28.5-7q25 0 42.5 17.5T640-740v140q0 66-47 113t-113 47q-66 0-113-47ZM160-120v-94q0-38 19-65t49-41q67-30 128.5-45T480-380q62 0 123 15.5T731-320q31 14 50 41t19 65v94H160Z"></path></symbol>
+</defs></svg>
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
     <div class="hero">
@@ -1567,7 +1581,7 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">career 공고 목록</p>
-        <p class="catalog-dummy">아이콘은 대체 그림</p>
+        <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
         <p class="catalog-dummy">아래 화면의 회사명·포지션 수·경력 구간·등록 시점·연봉 필터 라벨과 ‘프리미엄 대표기업’·‘열람함’·‘마감 N일 전’ 같은 표기는 모두 레이아웃 시연을 위해 꾸며 낸 더미 값입니다. 실제 채용 공고나 기업 자격·순위·연봉 정보를 나타내지 않습니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="screen" role="img" aria-label="리멤버 career 공고 목록 화면의 비공식 재현">
@@ -1597,28 +1611,28 @@
               <h3 class="biz-head">프리미엄 대표기업</h3>
               <div class="biz-grid">
                 <span class="biz">
-                  <span class="avatar sm">[A]</span>
+                  <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-a"></use></svg></span>
                   <span class="biz-name">[회사명 A]</span>
                   <span class="biz-meta">[N]개 포지션</span>
                 </span>
                 <span class="biz">
-                  <span class="avatar sm">[B]</span>
+                  <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-b"></use></svg></span>
                   <span class="biz-name">[회사명 B]</span>
                   <span class="biz-meta">[N]개 포지션</span>
                 </span>
                 <span class="biz">
-                  <span class="avatar sm">[C]</span>
+                  <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-c"></use></svg></span>
                   <span class="biz-name">[회사명 C]</span>
                   <span class="biz-meta">[N]개 포지션</span>
                 </span>
                 <span class="biz">
-                  <span class="avatar sm">[D]</span>
+                  <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-d"></use></svg></span>
                   <span class="biz-name">[회사명 D]</span>
                   <span class="biz-meta">[N]개 포지션</span>
                 </span>
               </div>
               <div class="hl-row">
-                <span class="avatar sm">[E]</span>
+                <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-e"></use></svg></span>
                 <span class="hl-main">
                   <span class="hl-title">[회사명 E] · 프로덕트 디자이너</span>
                   <span class="hl-meta">서울 · 경력 [N]년 이상 · [N]일 전 등록</span>
@@ -1626,7 +1640,7 @@
                 <span class="rb rb-blue">열람함</span>
               </div>
               <div class="hl-row">
-                <span class="avatar sm">[F]</span>
+                <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-f"></use></svg></span>
                 <span class="hl-main">
                   <span class="hl-title">[회사명 F] · 백엔드 엔지니어</span>
                   <span class="hl-meta">경기 · 경력 무관 · [N]일 전 등록</span>
@@ -1662,7 +1676,7 @@
                   </span>
                   <span class="cmty-card">
                     <span class="cmty-write">
-                      <span class="avatar sm">[나]</span>
+                      <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ms-person"></use></svg></span>
                       <span class="cmty-write-text">
                         <span class="cmty-meta">[회원명] 님</span>
                         <span class="cmty-meta">[글쓰기 안내 문구]</span>
@@ -1826,9 +1840,9 @@
         <p class="pv-label">avatar</p>
         <div class="pv-stage pv-stage--stack">
           <div class="row">
-            <span class="avatar">[이]</span>
-            <span class="avatar sm">[김]</span>
-            <span class="avatar sm">[박]</span>
+            <span class="avatar" role="img" aria-label="프로필"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ms-person"></use></svg></span>
+            <span class="avatar sm" role="img" aria-label="프로필"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ms-person-3"></use></svg></span>
+            <span class="avatar sm" role="img" aria-label="프로필"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ms-person-4"></use></svg></span>
           </div>
         </div>
       </div>
@@ -1867,7 +1881,7 @@
         <p class="catalog-dummy">아래 목록의 회사명·포지션 수·경력 구간·마감일과 ‘프리미엄 대표기업’·‘신규’ 표기는 레이아웃 시연용 더미 값입니다. 실제 채용 공고나 기업 자격·순위를 나타내지 않습니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="hl-row">
-            <span class="avatar sm">[A]</span>
+            <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-a"></use></svg></span>
             <span class="hl-main">
               <span class="hl-title">[회사명 A] · 프로덕트 디자이너</span>
               <span class="hl-meta">서울 · 경력 [N]년 이상 · [N]개 포지션</span>
@@ -1875,7 +1889,7 @@
             <span class="rb rb-hl">프리미엄 대표기업</span>
           </div>
           <div class="hl-row">
-            <span class="avatar sm">[B]</span>
+            <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-b"></use></svg></span>
             <span class="hl-main">
               <span class="hl-title">[회사명 B] · 프론트엔드 엔지니어</span>
               <span class="hl-meta">경기 · 경력 무관 · [N]개 포지션</span>
@@ -1883,7 +1897,7 @@
             <span class="rb rb-red">마감 [N]일 전</span>
           </div>
           <div class="hl-row">
-            <span class="avatar sm">[C]</span>
+            <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mark-c"></use></svg></span>
             <span class="hl-main">
               <span class="hl-title">[회사명 C] · 데이터 애널리스트</span>
               <span class="hl-meta">부산 · 경력 [N]년 이상 · [N]개 포지션</span>
