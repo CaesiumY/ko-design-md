@@ -2,7 +2,7 @@
 name: 토스
 slug: toss
 category: finance
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 created_at: "2026-05-11"
 lang: ko
 logo: https://getdesign.kr/logos/toss.webp
@@ -245,7 +245,7 @@ font-family-emoji-src: https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a
 
 > 비바리퍼블리카가 운영하는 금융 앱 [src:15]. 본 문서는 Toss Design System 핸드오프 번들(`TDS_Mobile_for_Apps_in_Toss_(2602-3-2).fig` export → `toss-design-system/{README, chats/chat1, project/{README, SKILL, colors_and_type.css, preview/ 41 cards, ui_kits/mobile/{Components.jsx, Screens.jsx, Send-Money Flow.html, ios-frame.jsx}, assets/toss-logo.png}}`)을 1차 출처로 합성한 결과이며, 공개된 toss.tech 보고서 [src:1]와 toss.im 미니앱 가이드, TDS Mobile docs를 보조 출처로 사용했다.
 >
-> 값과 규칙에 「이 문서가 정한 값」(이름이면 「이 문서가 정한 이름」, 규칙이면 「이 문서가 정한 규칙」)이라고 적은 것은 토스가 배포한 디자인 시스템 TDS Mobile 2.5.1 의 코드와 문서 [src:5][src:17]에서 찾지 못한 것이다. 대부분 핸드오프 번들에서 왔고, 토스의 값이라는 근거로 쓰지 않는다. 이 표시가 없다고 해서 모두 TDS 와 맞댄 값인 것은 아니다.
+> 값과 규칙에 「이 문서가 정한 값」(이름이면 「이 문서가 정한 이름」, 규칙이면 「이 문서가 정한 규칙」)이라고 적은 것은 토스가 배포한 디자인 시스템의 코드, 곧 TDS Mobile 2.5.1 [src:17]과 `@toss/tds-colors` 0.1.0 [src:12]에서 찾지 못한 것이다. 대부분 핸드오프 번들에서 왔고, 토스의 값이라는 근거로 쓰지 않는다. 이 표시가 없다고 해서 모두 TDS 와 맞댄 값인 것은 아니다.
 
 ## Brand & Style
 
@@ -360,7 +360,7 @@ TPS는 variable·fixed-width 두 폭을 모두 제공하며, 실시간 금융 �
 
 ## Elevation & Depth
 
-> **그림자와 모션 정정(2026-12-27).** 핸드오프 번들의 규칙을 TDS Mobile 2.5.1 배포 코드 [src:17]와 `@toss/tds-colors` [src:12]에 맞대어 고쳤다. 그림자는 떠 있는 화면에만 쓰인다는 규칙과 그림자 색이 모두 navy 라는 서술을 고치고, 밀리초 다섯 개로 적었던 모션을 TDS 의 스프링과 베지어로 바꿨다. frontmatter 의 `shadow-*` 값은 아직 번들의 값이다.
+> **그림자와 모션 정정(2026-12-27).** 핸드오프 번들의 규칙을 TDS Mobile 2.5.1 배포 코드 [src:17]와 `@toss/tds-colors` [src:12]에 맞대어 고쳤다. 그림자는 떠 있는 화면에만 쓰인다는 규칙과 그림자 색이 모두 navy 라는 서술을 고치고, 밀리초 셋과 베지어 둘로 적었던 모션을 TDS 의 스프링과 베지어로 바꿨다. frontmatter 의 `shadow-*` 값은 아직 번들의 값이다.
 
 토스는 평면이 기본이고, 그림자는 작은 컨트롤에도 쓴다. TDS 에서 NumericSpinner 의 가운데 숫자 칸, SegmentedControl 의 선택된 칸, Slider 의 손잡이, ProgressStepper 의 진행 구간에 그림자가 있다 [src:17]. 반대로 Modal 과 BottomSheet 본체에는 그림자 선언이 없고 뒤에 어두운 막을 깐다 [src:17]. 그래서 dialog 의 `{elevation.shadow-3}` 은 이 문서가 정한 값이다.
 
@@ -448,7 +448,7 @@ yellow→orange 일러스트 그라디언트는 이 문서가 정한 값이다. 
 
 ## Components
 
-> **값 정정(2026-12-27).** `loading`과 switch 의 움직임을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter는 배포 코드의 `NumberKeypad`에 없고, `result`의 일러스트는 송금 완료 화면에 없다. `result`의 실패 화면과 나머지 컴포넌트는 이번에 맞대지 않았다.
+> **값 정정(2026-12-27).** `loading`, switch 와 slider 의 움직임, badge 의 초록 글자색을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. bottom-sheet, toast, segmented-control, tooltip 은 그림자를, icon 과 일러스트는 크기와 쓰임을 맞대어, TDS 와 다르거나 이 문서가 정한 것이면 그 자리에 적었다. `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter는 배포 코드의 `NumberKeypad`에 없고, `result`의 일러스트는 송금 완료 화면에 없다. `result`의 실패 화면, 나머지 컴포넌트, 위에서 항목을 짚은 컴포넌트의 다른 값은 이번에 맞대지 않았다.
 
 본 섹션은 핸드오프 번들 Figma 라이브러리의 **41개 컴포넌트 페이지**를 functional kind 별로 분해한다. 정확한 token 값(`{spacing.*}`, `{rounded.*}`, `{colors.*}`)이 모두 surface되어 있으므로 prose 본문에서 `{group.name}` 토큰 참조로 호출한다.
 
