@@ -1,12 +1,14 @@
 // The function that runs INSIDE the page.
 //
 // It is serialised into the browser by `page.evaluate`, so it can import
-// nothing: every helper it needs is defined in its own body. That constraint
-// shapes what it returns. It does NOT recover alpha or compute a ratio — it
-// paints each computed colour over white and over black and hands both
-// readings back, leaving `src/lib/contrast.ts` the only place that arithmetic
-// lives. A second copy in here could not be reached by `pnpm test`.
+// nothing: every helper it needs is defined in its own body, or handed to it
+// as `evaluateWithClipRules` hands over the clip rules. That constraint shapes
+// what it returns. It does NOT recover alpha or compute a ratio — it paints
+// each computed colour over white and over black and hands both readings back,
+// leaving `src/lib/contrast.ts` the only place that arithmetic lives. A second
+// copy in here could not be reached by `pnpm test`.
 
+import type { ClipRules } from "../src/lib/clip-rules"
 import type {
   Blocker,
   RawColor,
@@ -124,7 +126,7 @@ export function collectHoverSelectors(): Array<string> {
  * Written as one self-contained function because that is the only shape
  * `page.evaluate` accepts. Read it as the browser half of the audit.
  */
-export function collectContrast(): Collected {
+export function collectContrast(rules: ClipRules): Collected {
   // Two pixels, one backed by white and one by black. Reading a colour twice is
   // what makes its alpha recoverable: a single read of a translucent paint
   // comes back premultiplied and rounded, off by units the audit cannot afford
@@ -765,28 +767,18 @@ export function collectContrast(): Collected {
       : { past, stop: stopBoxOf(stopped, owners) }
   }
 
-  // The element a box whose parent is `parent` is placed in: `parent` for
-  // one in flow, `relative` or `sticky`; for an `absolute` or `fixed` one the
-  // nearest element from `parent` up that places it, or null for the
-  // initial containing block or the viewport. `containingBlockOf` walks the
-  // same way.
-  const placerOf = (parent: Element, position: string): Element | null => {
-    const fixed = position === "fixed"
-    if (!fixed && position !== "absolute") return parent
-    return placingAncestor(parent, fixed, true)
+  // The element a box is placed in, from its parent `start` up: `start` itself
+  // for one in flow, `relative` or `sticky`; for an `absolute` or `fixed` one
+  // the nearest element that places it, or null for the initial containing
+  // block or the viewport. One found an ancestor too near is as wrong as one
+  // too far: a clip is then read as cutting a box it does not, or the other
+  // way round, and `containingBlockOf` reads the box's origin off it.
+  const placerOf = (start: Element, position: string): Element | null => {
+    let at: Element | null = start
+    while (at !== null && !rules.placesBox(getComputedStyle(at), position))
+      at = at.parentElement
+    return at
   }
-
-  // Whether an element clips its descendants' paint to its padding box:
-  // `contain: paint`, `strict` or `content`, or a `content-visibility` other
-  // than `visible`.
-  const containsPaint = (c: CSSStyleDeclaration): boolean =>
-    c.contentVisibility !== "visible" ||
-    /\b(paint|strict|content)\b/.test(c.contain)
-
-  // Whether an element places its descendants' `absolute` and `fixed` boxes
-  // by containment: paint containment, or `contain: layout`.
-  const placesByContainment = (c: CSSStyleDeclaration): boolean =>
-    containsPaint(c) || /\blayout\b/.test(c.contain)
 
   // Whether a clip on `e` cuts a box placed in `box`. An overflow clip cuts
   // what is placed, box by box, in the element or inside it: the walk goes
@@ -853,8 +845,8 @@ export function collectContrast(): Collected {
   const clipsOf = (e: Element): Array<{ cut: ClipBox; scoped: boolean }> => {
     const c = getComputedStyle(e)
     const shaped = cutsByShape(c)
-    const contained = containsPaint(c)
-    const overflows = c.overflowX !== "visible" || c.overflowY !== "visible"
+    const contained = rules.containsPaint(c)
+    const overflows = rules.cutsOverflow(c)
     const cut = (isShaped: boolean): ClipBox => ({
       box: ownerBoxOf(e),
       borders: [
@@ -1070,25 +1062,9 @@ export function collectContrast(): Collected {
       ? {}
       : { again: true }
 
-  // Whether an element is the containing block of a FIXED descendant, by the
-  // rules this walk models: a transform of any kind or a filter. An ABSOLUTE
-  // descendant is captured by those and by any `position` but `static`. With
-  // none of them above it, a fixed box belongs to the viewport.
-  //
-  // A containing block found one ancestor too near is as wrong as one too far
-  // — either moves the origin, and a box that covers the line read can come
-  // out beside it. So the rarer ways to capture a box are not added here as more
-  // stops; `unsureOf` lists them, and they hold the reading instead.
-  const capturesFixed = (c: CSSStyleDeclaration): boolean =>
-    c.transform !== "none" ||
-    c.translate !== "none" ||
-    c.rotate !== "none" ||
-    c.scale !== "none" ||
-    c.filter !== "none"
-
   // The properties on an element that leave a positioned box below it a
-  // guess, as `name: value`: the ones that can capture or move it under a rule
-  // the walk above does not model, and `zoom`. A preview that sets one has
+  // guess, as `name: value`: the ones that move it, or capture it other than by
+  // `position`, a transform or `filter`, and `zoom`. A preview that sets one has
   // the readings under it held, not guessed at.
   const unsureOf = (c: CSSStyleDeclaration): Array<string> =>
     [
@@ -1178,29 +1154,6 @@ export function collectContrast(): Collected {
     return unsure
   }
 
-  // The nearest element from `start` up that places an `absolute` box, or a
-  // `fixed` one when `fixed`, or null when none does. With `containment`,
-  // paint and layout containment place them too; `containingBlockOf` leaves
-  // those to `unsureOf`, which holds what is placed under them.
-  function placingAncestor(
-    start: Element,
-    fixed: boolean,
-    containment = false
-  ): Element | null {
-    let cb: Element | null = start
-    while (cb !== null) {
-      const c = getComputedStyle(cb)
-      if (
-        capturesFixed(c) ||
-        (containment && placesByContainment(c)) ||
-        (!fixed && c.position !== "static")
-      )
-        break
-      cb = cb.parentElement
-    }
-    return cb
-  }
-
   // The box a positioned pseudo-element of `el` is placed in: the padding box
   // of the nearest ancestor that captures it — `el` itself first, since the
   // pseudo-element is its child — or, with none, the viewport for a fixed one
@@ -1210,7 +1163,7 @@ export function collectContrast(): Collected {
     el: Element,
     fixed: boolean
   ): RawPseudo["containingBlock"] {
-    const cb = placingAncestor(el, fixed)
+    const cb = placerOf(el, fixed ? "fixed" : "absolute")
     if (cb === null) {
       const origin = fixed
         ? { left: 0, top: 0 }
