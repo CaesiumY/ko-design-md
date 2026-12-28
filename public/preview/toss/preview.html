@@ -54,8 +54,8 @@ SOFTWARE.
 <link rel="stylesheet" href="/preview/_runtime/frame.css">
 <link rel="stylesheet" href="https://static.toss.im/tps/main.css">
 <link rel="stylesheet" href="https://static.toss.im/tps/others.css">
-<!-- 토스페이스: design.md 의 font-family-emoji-src 와 같은 주소(권리자 저장소, 커밋 고정). 이모지를 그림으로 쓰는 칸의 글꼴
-     목록에만 넣는다. 출처 표시 줄은 페이지 맨 아래에 있다 -->
+<!-- 토스페이스: design.md 의 font-family-emoji-src 와 같은 주소(권리자 저장소, 커밋 고정). 이모지를 그림으로 쓰는 칸에서는
+     첫 글꼴이고, 그 밖의 글에서는 --tds-font-sans 의 한 자리다. 출처 표시 줄은 페이지 맨 아래에 있다 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css">
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
@@ -187,9 +187,12 @@ SOFTWARE.
     --tds-bg-skeleton: var(--tds-grey-100);
 
     /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
-       불러오지 못할 때의 대체 글꼴이고, 공통 바탕의 본문 목록과 같다 */
-    --tds-font-sans: "Toss Product Sans", "Pretendard Variable", -apple-system,
-      BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+       불러오지 못할 때의 대체 글꼴이다. 순서는 services/toss.md 의 fontFamily 와 같다 */
+    --tds-font-sans: "Toss Product Sans", "Pretendard Variable", Pretendard, Tossface,
+      "SF Pro KR", "SF Pro Display", "SF Pro Icons", -apple-system, BlinkMacSystemFont,
+      "Basier Square", "Apple SD Gothic Neo", Roboto, "Noto Sans KR", "Noto Sans",
+      "Helvetica Neue", Helvetica, Arial, sans-serif, "Apple Color Emoji",
+      "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
     /* 공용 틀이 읽는 값 */
     --pv-font: var(--tds-font-sans);
@@ -298,14 +301,14 @@ SOFTWARE.
   .hero h1 {
     font-size: 56px;
     line-height: 1.30;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.005em;
     font-weight: 700;
     color: var(--tds-grey-900);
     margin: 24px 0 0;
   }
   .hero .subtitle {
     font-size: 24px;
-    line-height: 1.35;
+    line-height: 1.375;
     letter-spacing: -0.020em;
     font-weight: 700;
     color: var(--tds-grey-800);
@@ -334,14 +337,16 @@ SOFTWARE.
     border: 0;
     cursor: pointer;
     font-family: inherit;
+    font-weight: 600;
+    line-height: 1.252;
     letter-spacing: -0.005em;
     transition: filter var(--tds-hover);
   }
   .btn:hover { filter: brightness(0.96); }
-  .btn-xl { height: 56px; padding: 0 28px; border-radius: 16px; font-size: 17px; font-weight: 700; }
-  .btn-l  { height: 48px; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 700; }
-  .btn-m  { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; }
-  .btn-s  { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+  .btn-xl { height: 56px; padding: 0 28px; border-radius: 16px; font-size: 17px; }
+  .btn-l  { height: 48px; padding: 0 18px; border-radius: 14px; font-size: 17px; }
+  .btn-m  { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 15px; }
+  .btn-s  { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; }
   .btn-brand    { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); }
   /* md button 절: pressed 는 press-overlay 를 채움 위에 얹는다 */
   .btn-brand.pressed, .btn-brand:active, .btn-neutral:active, .btn-danger:active { box-shadow: inset 0 0 0 999px var(--tds-overlay-press); }
@@ -412,7 +417,7 @@ SOFTWARE.
   /* === INPUT === */
   .field-stack { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
   .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 12px; font-weight: 500; color: var(--tds-fg-secondary); letter-spacing: -0.005em; }
+  .field label { font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--tds-fg-secondary); letter-spacing: 0; }
   .input {
     width: 100%;
     height: 48px;
@@ -520,7 +525,7 @@ SOFTWARE.
   .av.av-grey { background: var(--tds-bg-fill-weak); }
   .av.av-warm { background: var(--tds-orange-300); }
   .catalog-attribution { margin: 0; font-size: 12px; color: var(--tds-fg-secondary); }
-  /* 토스페이스는 이모지를 그림 자산으로 쓰는 칸에만 건다. 글 속에 섞인 이모지(.rx)는 넣지 않는다 */
+  /* 토스페이스를 첫 글꼴로 두는 것은 이모지를 그림 자산으로 쓰는 칸뿐이다. 그 밖의 글에서는 --tds-font-sans 의 차례를 따른다 */
   .av, .ic-circle, .b-av, .gl-ic, .p-av, .done-illo {
     font-family: "Tossface", "Toss Product Sans", "Pretendard Variable", sans-serif;
   }
@@ -562,7 +567,7 @@ SOFTWARE.
   .dlg-title { font-size: 18px; font-weight: 700; color: var(--tds-grey-900); letter-spacing: -0.010em; }
   .dlg-body { font-size: 15px; color: var(--tds-fg-secondary); line-height: 1.5; margin-top: 8px; }
   .dlg-actions { display: flex; gap: 8px; margin-top: 20px; }
-  .dlg-btn { flex: 1; height: 48px; border-radius: 14px; border: 0; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .dlg-btn { flex: 1; height: 48px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 600; line-height: 1.252; cursor: pointer; font-family: inherit; }
   .dlg-btn.primary { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); }
   .dlg-btn.secondary { background: var(--tds-bg-fill-weak); color: var(--tds-grey-900); }
 
@@ -891,7 +896,7 @@ SOFTWARE.
   .bottom-info .bi-cta {
     height: 48px; border-radius: 14px; border: 0;
     background: var(--tds-blue-500); color: var(--tds-fg-on-fill);
-    font-family: inherit; font-size: 15px; font-weight: 700;
+    font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.252;
     letter-spacing: -0.005em; cursor: pointer;
   }
 
@@ -1176,6 +1181,7 @@ SOFTWARE.
   .balance {
     font-size: 28px;
     font-weight: 700;
+    line-height: 1.321;
     color: var(--tds-grey-900);
     letter-spacing: -0.020em;
     margin: 8px 0 2px;
@@ -1210,8 +1216,9 @@ SOFTWARE.
     border-radius: 12px;
     color: var(--tds-grey-900);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
+    line-height: 1.252;
     letter-spacing: -0.005em;
     cursor: pointer;
   }
@@ -1285,7 +1292,8 @@ SOFTWARE.
     border: 0;
     font-family: inherit;
     font-size: 17px;
-    font-weight: 700;
+    font-weight: 600;
+    line-height: 1.252;
     letter-spacing: -0.005em;
     cursor: pointer;
   }
@@ -1374,7 +1382,7 @@ SOFTWARE.
     font-size: 22px;
     font-weight: 700;
     color: var(--tds-grey-900);
-    line-height: 1.3;
+    line-height: 1.409;
     letter-spacing: -0.015em;
     margin: 4px 0 0;
   }
@@ -1422,6 +1430,7 @@ SOFTWARE.
   .done-title {
     font-size: 22px;
     font-weight: 700;
+    line-height: 1.409;
     color: var(--tds-grey-900);
     margin: 22px 0 0;
     letter-spacing: -0.015em;
@@ -1444,7 +1453,7 @@ SOFTWARE.
   .seg-line button.it, .tab-inline button.ti { border-top: 0; border-left: 0; border-right: 0; background: transparent; font-family: inherit; }
   label.ctrl-line { position: relative; cursor: pointer; }
   .ctrl-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-  .direct-l { margin: 18px 0 12px; font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--tds-fg-secondary); }
+  .direct-l { margin: 18px 0 12px; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--tds-fg-secondary); }
 
   /* === Responsive === */
   @media (max-width: 1023px) {

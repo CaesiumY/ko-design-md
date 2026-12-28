@@ -350,6 +350,15 @@ describe("typography — real entries", () => {
     })
   })
 
+  it("reads toss label-l at the weight and leading TDS gives a Button", () => {
+    const { typography } = extractTokensFromMarkdown(loadRaw("toss"))
+    expect(typography.find((t) => t.name === "label-l")).toMatchObject({
+      size: "17px",
+      weight: 600,
+      lineHeight: "1.252",
+    })
+  })
+
   it("keeps an absolute px line-height (socar display1)", () => {
     const { typography } = extractTokensFromMarkdown(loadRaw("socar"))
     expect(typography.find((t) => t.name === "display1")).toMatchObject({

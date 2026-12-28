@@ -107,101 +107,101 @@ colors:
   dark-grey-opacity-700: oklch(0.995 0.003 286 / 0.75)   # #FDFDFF, 불투명도 0.75 — TDS 발행값 greyOpacity700 (colors.dark.css)
   dark-grey-opacity-800: oklch(0.994 0.001 286 / 0.89)   # #FDFDFE, 불투명도 0.89 — TDS 발행값 greyOpacity800 (colors.dark.css)
 typography:
-  display-1:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  display-1:   # 이 문서가 정한 이름. TDS 의 크기는 기본 설정에서 30px(t1)까지라 크기, 굵기, 줄 높이, 자간 모두 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 56px
     fontWeight: 700
     lineHeight: 1.30
     letterSpacing: -0.005em
-  display-2:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  display-2:   # 이 문서가 정한 이름. TDS 에서는 글자를 크게 보는 설정에서만 40px 이 나온다. 40px 을 이 역할에 쓰는 것과 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 40px
     fontWeight: 700
-    lineHeight: 1.20
+    lineHeight: 1.25
     letterSpacing: -0.020em
-  h1:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  h1:   # 이 문서가 정한 이름. TDS st2(28px, 줄 높이 37px). 제목으로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 28px
     fontWeight: 700
-    lineHeight: 1.30
+    lineHeight: 1.321
     letterSpacing: -0.020em
-  h2:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  h2:   # 이 문서가 정한 이름. TDS st5(24px, 줄 높이 33px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 24px
     fontWeight: 700
-    lineHeight: 1.30
+    lineHeight: 1.375
     letterSpacing: -0.020em
-  h3:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  h3:   # 이 문서가 정한 이름. TDS t3(22px, 줄 높이 31px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 22px
     fontWeight: 700
-    lineHeight: 1.30
+    lineHeight: 1.409
     letterSpacing: -0.015em
-  h4:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  h4:   # 이 문서가 정한 이름. TDS t4(20px, 줄 높이 29px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 20px
     fontWeight: 700
-    lineHeight: 1.35
+    lineHeight: 1.45
     letterSpacing: -0.015em
-  title-1:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  title-1:   # 이 문서가 정한 이름. TDS st9(18px, 줄 높이 27px). 타이틀로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 18px
     fontWeight: 600
-    lineHeight: 1.45
+    lineHeight: 1.50
     letterSpacing: -0.010em
-  title-2:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  title-2:   # 이 문서가 정한 이름. TDS t5(17px, 줄 높이 25.5px). 타이틀로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 17px
     fontWeight: 600
-    lineHeight: 1.45
+    lineHeight: 1.50
     letterSpacing: -0.010em
-  body-1:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  body-1:   # 이 문서가 정한 이름. TDS t5(17px, 줄 높이 25.5px). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 17px
     fontWeight: 400
     lineHeight: 1.50
     letterSpacing: -0.005em
-  body-2:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  body-2:   # 이 문서가 정한 이름. TDS t6(15px, 줄 높이 22.5px). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.50
     letterSpacing: -0.005em
-  body-3:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  body-3:   # 이 문서가 정한 이름. TDS t7(13px, 줄 높이 19.5px). 본문으로 쓰는 것은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.50
     letterSpacing: 0em
-  label-l:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  label-l:   # 이 문서가 정한 이름. TDS Button xlarge, large 의 글자(t5). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 17px
-    fontWeight: 700
-    lineHeight: 1.25
+    fontWeight: 600
+    lineHeight: 1.252
     letterSpacing: -0.005em
-  label-m:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  label-m:   # 이 문서가 정한 이름. TDS Button medium 의 글자(t6). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 15px
     fontWeight: 600
-    lineHeight: 1.25
+    lineHeight: 1.252
     letterSpacing: -0.005em
-  label-s:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  label-s:   # 이 문서가 정한 이름. TDS Button small 의 글자(t7). Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 13px
     fontWeight: 600
-    lineHeight: 1.25
+    lineHeight: 1.252
     letterSpacing: 0em
-  caption:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  caption:   # 이 문서가 정한 이름. TDS st12(12px, 줄 높이 18px). 캡션으로 쓰는 것과 굵기는 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 12px
     fontWeight: 500
-    lineHeight: 1.40
+    lineHeight: 1.50
     letterSpacing: 0em
-  caption-s:
-    fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  caption-s:   # 이 문서가 정한 이름. TDS st13(11px, 줄 높이 16.5px). 캡션으로 쓰는 것과 굵기는 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다
+    fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
     fontSize: 11px
     fontWeight: 500
-    lineHeight: 1.40
+    lineHeight: 1.50
     letterSpacing: 0em
 spacing:
   space-1: 4px   # 이 문서가 정한 값
@@ -235,7 +235,7 @@ opacity:
   disabled-opacity: 0.30   # 컴포넌트 전체 노드에 적용. TDS 의 Button 은 fill 만 전체이고 weak 는 글자만이라 다르다
   tds-disabled-opacity: 0.30   # 이 문서가 정한 이름(TDS 에 이 이름의 토큰이 없다)
 fonts:
-  font-family-emoji: "Tossface"   # 타입 스케일 밖: 이모지 글리프. 빈 상태, 성공 화면 같은 자리의 일러스트 자산. 이모지 전용이라는 쓰임은 이 문서가 정한 규칙
+  font-family-emoji: "Tossface"   # 이모지 글리프. 빈 상태, 성공 화면 같은 자리의 일러스트 자산. 이모지 전용이라는 쓰임은 이 문서가 정한 규칙
 font-family-emoji-src: https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css
 ---
 
@@ -319,15 +319,37 @@ red와 green 단계는 TDS 발행값이고 [src:12], `navy-900`은 번들 `color
 
 ## Typography
 
-> **토스페이스 정정(2026-12-27).** 이모지 서체 토스페이스(Tossface)의 쓰임을 TDS Mobile 2.5.1 배포 코드 [src:17]에서 찾지 못해, 이모지 그림에만 쓴다는 것을 이 문서가 정한 규칙이라고 적었다. 타입 스케일은 이번에 맞대지 않았다. 불러오는 주소는 2026-12-12 에 `font-family-emoji-src` 로 더했다. 권리자 저장소의 안내가 jsDelivr 로 불러오는 법을 직접 제시하고 [src:7], 저작권 안내와 라이선스 전문이 누구나 무료로 쓰고 원본을 재배포하는 것을 허락한다 [src:16]. 안내의 주소는 버전이 없어, 이 문서는 같은 파일을 커밋(태그 v1.6.1 의 커밋)으로 고정한 주소를 적는다. 토스 Product Sans 는 전용 서체라 지금처럼 이름만 둔다.
+> **글자 정정(2026-12-28).** 줄 높이, 버튼 글자의 굵기, 서체 목록을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. `display-1` 을 뺀 제목, 타이틀, 캡션의 줄 높이는 같은 크기의 TDS 줄 높이로, 버튼 글자는 굵기 600 과 줄 높이 1.252 로 고쳤다. 역할 이름은 TDS 에 없어 이 문서가 정한 이름으로 두고 TDS 의 이름을 곁에 적었다. `display-1` 은 같은 크기가 TDS 에 없어 그대로 두었다. 토스페이스를 이모지 그림에만 쓴다는 것은 이 문서가 정한 규칙이고, 그 주소와 이용 조건은 이번에 다시 맞대지 않았다. 이모지 서체 토스페이스(Tossface)를 불러오는 주소는 2026-12-12 에 `font-family-emoji-src` 로 더했다. 권리자 저장소의 안내가 jsDelivr 로 불러오는 법을 직접 제시하고 [src:7], 저작권 안내와 라이선스 전문이 누구나 무료로 쓰고 원본을 재배포하는 것을 허락한다 [src:16]. 안내의 주소는 버전이 없어, 이 문서는 같은 파일을 커밋(태그 v1.6.1 의 커밋)으로 고정한 주소를 적는다. 토스 Product Sans 는 전용 서체라 지금처럼 이름만 둔다.
 
 본문/UI 서체는 **Toss Product Sans (TPS)**다 [src:8]. 토스가 산돌(2020)과 공동 제작한 자체 서체이며, iOS의 SF, Windows의 맑은 고딕, Android 기본 서체로 플랫폼별 파편화되어 있던 토스 화면을 단일 서체로 통합하기 위해 만들어졌다 [src:8]. 한글 자형은 산돌의 고딕 Neo1을 기반으로 미세 조정되었고, 라틴·문장부호·기타 글리프는 한글 디자인에 맞춰 새로 그려졌다 [src:8]. 디자인 3대 기준은 (1) **밸런스** — 라틴/숫자가 통상 본문 서체보다 크게 그려져 한글과 시각적으로 화합한다, (2) **금융 맥락** — 특수문자(%, comma, 화살표)는 텍스트가 아니라 UI 요소로 재설계되었다, (3) **중립 형태** — "글자 대신 글이, 형태 대신 내용이 보일 수 있도록" 콘텐츠를 가리지 않는 형태를 지향한다 [src:8].
 
-TPS를 다른 서비스에서 써도 된다는 공개 이용 조건은 찾지 못했다. TPS 개발기 [src:8]에도 이용 조건이나 재배포에 관한 서술은 없다. 토스 서버가 내려주는 TPS 글꼴 파일(서버 스타일시트가 선언하는 8개 굵기에서 조각 하나씩 확인, 2026-12-01)에는 "Copyright 2021 Viva Republica. All rights reserved."로 시작하는 저작권 표기가 있다. 카탈로그 프리뷰는 토스 서버의 TPS로 그리지만, 그 불러오기 주소는 이 문서에 싣지 않는다. 핸드오프 번들은 **Pretendard**를 가장 가까운 무료 한+영 neogrotesque 대체 서체로 들고, 메트릭, 한글 자형, tabular figure가 TPS와 거의 1:1로 일치한다고 설명한다. 다만 카탈로그가 2026-12-01에 Chrome에서 같은 문장을 두 글꼴로 그려 보니 글자 너비는 서로 달랐다. 번들의 폰트 스택은 frontmatter `typography:`의 `fontFamily`에 실려 있다.
+TPS를 다른 서비스에서 써도 된다는 공개 이용 조건은 찾지 못했다. TPS 개발기 [src:8]에도 이용 조건이나 재배포에 관한 서술은 없다. 토스 서버가 내려주는 TPS 글꼴 파일(서버 스타일시트가 선언하는 8개 굵기에서 조각 하나씩 확인, 2026-12-01)에는 "Copyright 2021 Viva Republica. All rights reserved."로 시작하는 저작권 표기가 있다. 카탈로그 프리뷰는 토스 서버의 TPS로 그리지만, 그 불러오기 주소는 이 문서에 싣지 않는다. 핸드오프 번들은 **Pretendard**를 가장 가까운 무료 한+영 neogrotesque 대체 서체로 들고, 메트릭, 한글 자형, tabular figure가 TPS와 거의 1:1로 일치한다고 설명한다. 다만 카탈로그가 2026-12-01에 Chrome에서 같은 문장을 두 글꼴로 그려 보니 글자 너비는 서로 달랐다. Pretendard 를 대체 서체로 쓰는 것은 이 문서가 정한 규칙이고, TDS 배포물에는 Pretendard 가 나오지 않는다 [src:17].
 
-### Type ramp (모든 값 `colors_and_type.css`에서 직접 추출)
+frontmatter `typography:`의 `fontFamily`는 TDS 가 화면 전체에 거는 서체 목록을 그 순서대로 적은 것이다 [src:17]. Toss Product Sans 바로 뒤의 `Pretendard Variable`과 `Pretendard`만 이 문서가 끼워 넣었다. TPS 의 이용 허락이 없는 곳에서는 목록의 첫 이름을 빼고 쓴다. 그러면 Pretendard 가 그 자리를 대신한다.
 
-display 웨이트는 Bold 700에 tight -1.5%~-2% 트래킹으로 무게감을 잡고, 본문은 15px Regular + 1.5 line-height — 한글 가독성을 위해 1.5가 표준이다. 버튼은 XL/L에서 Bold 700 17px, M/S에서 Semibold 15~13px을 쓴다 — "토스 버튼은 장식이 아니라 문장처럼 읽힌다". 카드 타이틀은 `title-1`(18/600), 카드 본문은 `body-2`(15/400)다.
+### Type ramp
+
+TDS 는 글자 크기마다 이름이 하나씩 있고(`t1`~`t7`, `st1`~`st13`) 줄 높이는 크기를 따라 정해지며, 굵기는 쓰는 쪽이 따로 고른다 [src:17]. 아래의 역할 이름은 TDS 에 없는 것으로, 모두 이 문서가 정한 이름이다. 크기와 줄 높이는 TDS 의 값이고, 표에 따로 적은 것만 다르다.
+
+| 역할 | TDS 의 이름 | 크기 / 줄 높이 |
+|---|---|---|
+| `display-1` | 없음 | 56px / 1.30(이 문서가 정한 값) |
+| `display-2` | 없음(글자를 크게 보는 설정에서만 나오는 크기) | 40px / 50px. 40px 을 이 역할에 쓰는 것은 이 문서가 정한 값 |
+| `h1` | `st2` | 28px / 37px |
+| `h2` | `st5` | 24px / 33px |
+| `h3` | `t3` | 22px / 31px |
+| `h4` | `t4` | 20px / 29px |
+| `title-1` | `st9` | 18px / 27px |
+| `title-2`, `body-1` | `t5` | 17px / 25.5px |
+| `body-2` | `t6` | 15px / 22.5px |
+| `body-3` | `t7` | 13px / 19.5px |
+| `label-l`, `label-m`, `label-s` | `t5`, `t6`, `t7` | 17px, 15px, 13px / 버튼의 줄 높이 1.252 |
+| `caption` | `st12` | 12px / 18px |
+| `caption-s` | `st13` | 11px / 16.5px |
+
+TDS 에는 자간 선언이 없어 [src:17] 0 이 아닌 자간은 모두 이 문서가 정한 값이다. 제목, 타이틀, 캡션의 굵기도 이 문서가 정한 값이다.
+
+display 웨이트는 Bold 700에 tight 트래킹(`display-1` -0.5%, `display-2` -2%)으로 무게감을 잡고(이 문서가 정한 값), 본문은 15px Regular + 1.5 line-height — 한글 가독성을 위해 1.5가 표준이다. 버튼은 크기와 상관없이 Semibold 600 이고 글자 크기는 XL/L 17px, M 15px, S 13px 이다 [src:17] — "토스 버튼은 장식이 아니라 문장처럼 읽힌다". 카드 타이틀은 `title-1`(18/600), 카드 본문은 `body-2`(15/400)다(TDS 에 Card 가 없어 이 문서가 정한 규칙).
 
 ### 숫자/기호 처리
 
@@ -337,7 +359,7 @@ TPS는 variable·fixed-width 두 폭을 모두 제공하며, 실시간 금융 �
 
 ### Tossface (이모지 서체)
 
-`{fonts.font-family-emoji}`는 Unicode v14.0 전체 셋을 커버하는 자체 이모지 폰트로, TTF/OTF/WOFF/WOFF2로 제공되며 "단순한 형태와 최소한의 묘사"를 지향한다 [src:7]. 작은 사이즈에서도 의미가 분명히 읽히도록 설계되었다. 이 문서는 토스페이스를 이모지 그림에만 쓴다. TDS 배포 코드에서 Tossface 는 전역 글꼴 목록의 한 자리일 뿐 쓰임을 정한 곳이 없으므로 [src:17], 이것은 이 문서가 정한 규칙이다.
+`{fonts.font-family-emoji}`는 Unicode v14.0 전체 셋을 커버하는 자체 이모지 폰트로, TTF/OTF/WOFF/WOFF2로 제공되며 "단순한 형태와 최소한의 묘사"를 지향한다 [src:7]. 이 범위와 형식은 토스페이스 저장소의 안내이고, TDS 배포물에는 글꼴 이름만 있다 [src:17]. 작은 사이즈에서도 의미가 분명히 읽히도록 설계되었다. 이 문서는 토스페이스를 이모지에만 쓰고, 이모지는 그림 자산으로 둔다. TDS 배포 코드에서 Tossface 는 화면 전체에 거는 글꼴 목록의 한 자리일 뿐 쓰임을 정한 곳이 없으므로 [src:17], 이것은 이 문서가 정한 규칙이다. 목록에 들어 있어서 글 속에 이모지가 섞이면 그 글자도 토스페이스로 그려진다.
 
 불러오는 법: 토스페이스는 `font-family-emoji-src` 의 https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css 에서 불러온다. 권리자 저장소가 안내하는 시트를 커밋으로 고정한 주소이고, 시트가 선언하는 글꼴 이름은 `Tossface` 다 [src:7]. 이용 조건은 토스팀의 저작권 안내가 정한다 [src:16]. 누구나 무료로 쓸 수 있지만, 토스페이스를 변형하거나 각색한 2차적 저작물을 만드는 것, 서체 자체를 유료로 파는 것, 토스페이스나 그 2차적 저작물로 상표권이나 디자인권 같은 지식재산권을 등록하는 것, 전시회나 공모전에 내는 것, 소스코드로 바꿔 복제하거나 게재하는 것, 미풍양속을 해치는 방식으로 쓰는 것과 이와 비슷한 행위는 금지한다. 쓸 때에는 토스페이스가 토스팀의 저작물이라는 출처 표시를 해 달라고 요청한다. 안내가 드는 표시 예는 "이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있습니다."이다 [src:16].
 
@@ -345,6 +367,8 @@ TPS는 variable·fixed-width 두 폭을 모두 제공하며, 실시간 금융 �
 
 - `font-feature-numeric-tabular`: "tabular-nums"
 - `font-feature-numeric-proportional`: "proportional-nums"
+
+TDS 배포물에는 숫자 폭을 정한 선언이 없다 [src:17]. 표와 금액에는 고정폭, 산문에는 비례폭이라는 가름과 위의 두 이름은 이 문서가 정한 것이다.
 
 ## Spacing
 
@@ -464,8 +488,8 @@ yellow→orange 일러스트 그라디언트는 이 문서가 정한 값이다. 
 
 | 사이즈 | height | radius | label |
 |---|---|---|---|
-| XL | 56 | `{rounded.radius-xl}` (16) | `{typography.label-l}` (17px Bold) |
-| L  | 48 | `{rounded.radius-l}` (14)  | `{typography.label-l}` (17px Bold) |
+| XL | 56 | `{rounded.radius-xl}` (16) | `{typography.label-l}` (17px Semibold) |
+| L  | 48 | `{rounded.radius-l}` (14)  | `{typography.label-l}` (17px Semibold) |
 | M  | 40 | `{rounded.radius-m}` (12). TDS 는 10 [src:17] | `{typography.label-m}` (15px Semibold) |
 | S  | 32 | 10. TDS 는 8 [src:17] | `{typography.label-s}` (13px Semibold) |
 
@@ -807,7 +831,7 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 14. https://tossmini-docs.toss.im/tds-mobile/components/button/ — TDS Mobile Button 문서. variant 별 쓰임(fill 과 weak)을 설명한다.
 15. https://play.google.com/store/apps/details?id=viva.republica.toss — 토스 앱의 구글 플레이 스토어 등록 페이지. 앱 설명에 서비스 정의가 있다.
 16. https://toss.im/tossface/copyright — 토스페이스 저작권 안내와 라이선스 전문. 누구나 무료로 쓸 수 있다는 조건, 금지 행위, 출처 표시 요청과 그 예, 원본의 재배포 조건을 싣는다.
-17. https://www.npmjs.com/package/@toss/tds-mobile/v/2.5.1 — TDS Mobile 컴포넌트 npm 패키지(2.5.1). 컴포넌트의 크기, 색, 눌림과 스프링, 베지어, 그림자, 로딩 표시가 배포 코드에 있다.
+17. https://www.npmjs.com/package/@toss/tds-mobile/v/2.5.1 — TDS Mobile 컴포넌트 npm 패키지(2.5.1). 컴포넌트의 크기, 색, 눌림, 글자의 크기와 줄 높이와 굵기, 글꼴 목록, 스프링, 베지어, 그림자, 로딩 표시가 배포 코드에 있다.
 18. https://tossmini-docs.toss.im/tds-mobile/components/Keypad/number-keypad/ — TDS Mobile Number Keypad 문서. 키 배치와 속성을 설명하고 실제 컴포넌트를 렌더해 보여 준다.
 19. https://tossmini-docs.toss.im/tds-react-native/components/keypad/ — TDS React Native NumberKeypad 문서. 금액 입력과 PIN 입력이라는 쓰임과 예제 코드를 싣는다.
 20. https://developers-apps-in-toss.toss.im/guide/transfer — 앱인토스 송금 가이드. 토스 송금의 확인 화면과 완료 화면 그림을 싣는다.

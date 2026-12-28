@@ -22,6 +22,33 @@ function scalars(value: unknown, out: Array<string>): void {
   }
 }
 
+// A quote at each end marks a value wrapped twice, unless the value is a CSS
+// font stack whose first and last families are both quoted names.
+const FONT_STACK = /^"[^"]+"(?:\s*,\s*(?:"[^"]+"|[^",]+))+$/
+
+function isDoublyWrapped(value: string): boolean {
+  return (
+    value.length > 1 &&
+    value.startsWith(QUOTE) &&
+    value.endsWith(QUOTE) &&
+    !FONT_STACK.test(value)
+  )
+}
+
+describe("isDoublyWrapped", () => {
+  it.each([
+    [`"Pretendard"`, true],
+    [`"Pretendard, sans-serif"`, true],
+    [`""Pretendard Variable", sans-serif"`, true],
+    [`""Pretendard Variable", "Noto Color Emoji""`, true],
+    [`"Pretendard Variable", sans-serif`, false],
+    [`"Pretendard Variable", Roboto, "Noto Color Emoji"`, false],
+    [`Pretendard`, false],
+  ])("reads %s as %s", (value, expected) => {
+    expect(isDoublyWrapped(value)).toBe(expected)
+  })
+})
+
 describe("committed frontmatter values", () => {
   const files = fs
     .readdirSync(SERVICES)
@@ -34,12 +61,6 @@ describe("committed frontmatter values", () => {
     expect(read.ok, `${file} does not read`).toBe(true)
     const values: Array<string> = []
     for (const key of read.ok ? read.keys : []) scalars(key.value, values)
-    // A value that both starts and ends with a quote character was wrapped
-    // twice. An inner quote is fine and common — `"Pretendard Variable", …` is
-    // exactly how a CSS font stack names a family.
-    const wrapped = values.filter(
-      (v) => v.length > 1 && v.startsWith(QUOTE) && v.endsWith(QUOTE)
-    )
-    expect(wrapped).toEqual([])
+    expect(values.filter(isDoublyWrapped)).toEqual([])
   })
 })
