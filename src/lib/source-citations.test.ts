@@ -64,10 +64,43 @@ describe("auditSourceCitations", () => {
     ).toBe(true)
   })
 
-  it("blocks a dangling citation whose index exceeds the reference count", () => {
-    const body = makeBody("[src:1][src:2]", ["1. https://a.example"])
-    const issues = auditSourceCitations("demo", body, "")
-    expect(hasRule(issues, "block", "citation-range")).toBe(true)
+  describe("a citation outside the References range", () => {
+    const outOfRange = (citations: string, frontmatter: string) =>
+      auditSourceCitations(
+        "demo",
+        makeBody(citations, ["1. https://a.example — A 설명"]),
+        frontmatter
+      )
+        .filter((i) => i.rule === "citation-range")
+        .map((i) => [i.severity, i.message])
+
+    const tokenRow = (citation: string) =>
+      `fonts:\n  font-sans: Pretendard   # OFL 1.1 ${citation}`
+
+    it("blocks one written only in a token row's comment, saying so", () => {
+      expect(outOfRange("[src:1]", tokenRow("[src:2]"))).toEqual([
+        ["block", expect.stringContaining("[src:2] in the frontmatter is")],
+      ])
+    })
+
+    it("blocks one written only in the body, saying so", () => {
+      expect(outOfRange("[src:1][src:2]", "")).toEqual([
+        ["block", expect.stringContaining("[src:2] in the body is")],
+      ])
+    })
+
+    it("names both places in one message when both have it", () => {
+      expect(outOfRange("[src:1][src:2]", tokenRow("[src:2]"))).toEqual([
+        [
+          "block",
+          expect.stringContaining("[src:2] in the body and the frontmatter is"),
+        ],
+      ])
+    })
+
+    it("passes a token row's comment that cites a listed source", () => {
+      expect(outOfRange("[src:1]", tokenRow("[src:1]"))).toEqual([])
+    })
   })
 
   it("blocks references that are not numbered contiguously from 1", () => {
