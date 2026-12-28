@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process"
 import {
   existsSync,
   mkdirSync,
@@ -18,11 +17,11 @@ import {
   termsRecord,
   termsRow,
 } from "./board-prep/usage-terms-fixture"
+import { CLI_TIMEOUT, loadScript, spawnScript } from "./script-fixture"
 
-// The picture step, run as the skill runs it on an entry cache holding one
-// logo candidate and one page captured at two widths.
+// The picture step on an entry cache holding one logo candidate and one page
+// captured at two widths.
 
-const CLI_TIMEOUT = 60_000
 const cache = join(process.cwd(), DESIGN_MD_PICTURES_TEST_CACHE)
 const table = join(cache, "board-prep/board-brief/assets.md")
 const CANVAS = "https://claude.ai/artifact/one"
@@ -30,22 +29,10 @@ const LOGO = "board-prep/logo/icon-aaaa.svg"
 const NARROW = "board-prep/collect/home-375.png"
 const WIDE = "board-prep/collect/home-1440.png"
 
-const run = (mode: string, ...args: Array<string>) => {
-  const r = spawnSync(
-    process.execPath,
-    [
-      "--import",
-      "tsx",
-      DESIGN_MD_PICTURES_SCRIPT,
-      mode,
-      "--cache",
-      cache,
-      ...args,
-    ],
-    { encoding: "utf8", timeout: CLI_TIMEOUT }
-  )
-  return { status: r.status, out: `${r.stdout}${r.stderr}` }
-}
+const run = (mode: string, ...args: Array<string>) =>
+  loadScript(() => import("./pictures"), mode, "--cache", cache, ...args)
+const spawnRun = (mode: string, ...args: Array<string>) =>
+  spawnScript(DESIGN_MD_PICTURES_SCRIPT, mode, "--cache", cache, ...args)
 const add = (file: string, address: string) =>
   run("add", "--file", file, "--address", address)
 const uploads = (out: string) =>
@@ -95,44 +82,44 @@ afterAll(() => rmSync(cache, { recursive: true, force: true }))
 describe("pictures.ts", () => {
   it(
     "leaves the page captures out when the user goes on without pictures",
-    () => {
+    async () => {
       writeTerms(["그림"])
-      expect(uploads(run("next").out)).toEqual([LOGO])
-      run("canvas", "--url", CANVAS)
-      expect(add(NARROW, "/_blob/n1").status).toBe(2)
-      expect(add(LOGO, "/_blob/l1").status).toBe(0)
-      expect(run("next").status).toBe(0)
+      expect(uploads((await run("next")).out)).toEqual([LOGO])
+      await run("canvas", "--url", CANVAS)
+      expect((await add(NARROW, "/_blob/n1")).status).toBe(2)
+      expect((await add(LOGO, "/_blob/l1")).status).toBe(0)
+      expect((await run("next")).status).toBe(0)
 
       writeTerms([])
-      expect(uploads(run("next").out)).toEqual([NARROW, WIDE])
+      expect(uploads((await run("next")).out)).toEqual([NARROW, WIDE])
 
       // Terms that have to be asked again leave nothing out by themselves.
       writeFileSync(join(cache, TERMS_FILE), termsRecord(termsRow(["그림"])))
-      expect(uploads(run("next").out)).toEqual([NARROW, WIDE])
+      expect(uploads((await run("next")).out)).toEqual([NARROW, WIDE])
     },
     CLI_TIMEOUT
   )
 
   it(
     "asks for the canvas, then for each picture the table does not hold",
-    () => {
-      const first = run("next")
+    async () => {
+      const first = await run("next")
       expect(first.status).toBe(4)
       expect(first.out).toContain("NO_CANVAS")
 
-      expect(run("canvas", "--url", CANVAS).status).toBe(0)
+      expect((await run("canvas", "--url", CANVAS)).status).toBe(0)
       expect(existsSync(table)).toBe(true)
-      const all = run("next")
+      const all = await run("next")
       expect(all.status).toBe(4)
       expect(all.out).toContain(`CANVAS ${CANVAS}`)
       expect(uploads(all.out)).toEqual([LOGO, NARROW, WIDE])
 
-      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
-      expect(add(NARROW, "/_blob/bb22").status).toBe(0)
-      expect(uploads(run("next").out)).toEqual([WIDE])
+      expect((await add(LOGO, "/_blob/aa11")).status).toBe(0)
+      expect((await add(NARROW, "/_blob/bb22")).status).toBe(0)
+      expect(uploads((await run("next")).out)).toEqual([WIDE])
 
-      expect(add(WIDE, "/_blob/cc33").status).toBe(0)
-      const done = run("next")
+      expect((await add(WIDE, "/_blob/cc33")).status).toBe(0)
+      const done = await run("next")
       expect(done.status).toBe(0)
       expect(uploads(done.out)).toEqual([])
       expect(done.out).toContain(`CANVAS ${CANVAS}`)
@@ -144,19 +131,23 @@ describe("pictures.ts", () => {
 
   it(
     "keeps one canvas and one address per picture",
-    () => {
-      expect(add(LOGO, "/_blob/aa11").status).toBe(2)
-      expect(run("canvas", "--url", CANVAS).status).toBe(0)
-      add(LOGO, "/_blob/aa11")
+    async () => {
+      expect((await add(LOGO, "/_blob/aa11")).status).toBe(2)
+      expect((await run("canvas", "--url", CANVAS)).status).toBe(0)
+      await add(LOGO, "/_blob/aa11")
       // A run called again records the same canvas and keeps the table.
-      expect(run("canvas", "--url", CANVAS).status).toBe(0)
+      expect((await run("canvas", "--url", CANVAS)).status).toBe(0)
       expect(rowsOf(LOGO)).toHaveLength(1)
-      const second = run("canvas", "--url", "https://claude.ai/artifact/two")
+      const second = await run(
+        "canvas",
+        "--url",
+        "https://claude.ai/artifact/two"
+      )
       expect(second.status).toBe(2)
-      expect(run("next").out).toContain(`CANVAS ${CANVAS}`)
+      expect((await run("next")).out).toContain(`CANVAS ${CANVAS}`)
 
       // An address that did not open is replaced by the new upload's.
-      expect(add(LOGO, "/_blob/dd44").status).toBe(0)
+      expect((await add(LOGO, "/_blob/dd44")).status).toBe(0)
       expect(rowsOf(LOGO)).toEqual([expect.stringContaining("/_blob/dd44")])
     },
     CLI_TIMEOUT
@@ -164,25 +155,25 @@ describe("pictures.ts", () => {
 
   it(
     "sets the old canvas's rows aside when it is replaced",
-    () => {
+    async () => {
       const old = join(cache, "board-prep/board-brief/assets-old.md")
       const second = "https://claude.ai/artifact/two"
-      run("canvas", "--url", CANVAS)
+      await run("canvas", "--url", CANVAS)
       // Nothing was uploaded, so there is no row to set aside.
-      expect(run("replace", "--url", second).status).toBe(0)
+      expect((await run("replace", "--url", second)).status).toBe(0)
       expect(existsSync(old)).toBe(false)
 
-      add(LOGO, "/_blob/aa11")
-      expect(run("replace", "--url", CANVAS).status).toBe(0)
-      const next = run("next").out
+      await add(LOGO, "/_blob/aa11")
+      expect((await run("replace", "--url", CANVAS)).status).toBe(0)
+      const next = (await run("next")).out
       expect(next).toContain(`CANVAS ${CANVAS}`)
       expect(uploads(next)).toEqual([LOGO, NARROW, WIDE])
       expect(readFileSync(old, "utf8")).toContain(`| ${LOGO} | /_blob/aa11 |`)
 
       // A replacement that is lost too adds its rows to the first's.
-      add(LOGO, "/_blob/bb22")
-      run("replace", "--url", second)
-      expect(uploads(run("next").out)).toEqual([LOGO, NARROW, WIDE])
+      await add(LOGO, "/_blob/bb22")
+      await run("replace", "--url", second)
+      expect(uploads((await run("next")).out)).toEqual([LOGO, NARROW, WIDE])
       for (const address of ["/_blob/aa11", "/_blob/bb22"])
         expect(readFileSync(old, "utf8")).toContain(address)
     },
@@ -191,12 +182,12 @@ describe("pictures.ts", () => {
 
   it(
     "keeps the table when only the canvas's record is gone",
-    () => {
+    async () => {
       const record = join(cache, "board-prep/board-brief/artifact.json")
-      run("canvas", "--url", CANVAS)
-      add(LOGO, "/_blob/aa11")
+      await run("canvas", "--url", CANVAS)
+      await add(LOGO, "/_blob/aa11")
       rmSync(record)
-      const again = run("canvas", "--url", CANVAS)
+      const again = await run("canvas", "--url", CANVAS)
       expect(again.status).toBe(0)
       expect(again.out).toContain("KEPT 1")
       expect(rowsOf(LOGO)).toHaveLength(1)
@@ -209,9 +200,9 @@ describe("pictures.ts", () => {
         `${readFileSync(table, "utf8")}| 로고 | 32px | /_blob/ee55 |\n`
       )
       rmSync(record)
-      run("canvas", "--url", "https://claude.ai/artifact/two")
+      await run("canvas", "--url", "https://claude.ai/artifact/two")
       expect(
-        run("replace", "--url", "https://claude.ai/artifact/two").status
+        (await run("replace", "--url", "https://claude.ai/artifact/two")).status
       ).toBe(0)
       expect(rowsOf("/_blob/")).toEqual([])
       const old = readFileSync(
@@ -226,46 +217,48 @@ describe("pictures.ts", () => {
 
   it(
     "refuses an address another picture holds, unless the two are one picture",
-    () => {
-      run("canvas", "--url", CANVAS)
+    async () => {
+      await run("canvas", "--url", CANVAS)
       writeFileSync(join(cache, LOGO), "logo")
-      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
-      expect(add(NARROW, "/_blob/aa11").status).toBe(2)
-      expect(uploads(run("next").out)).toEqual([NARROW, WIDE])
+      expect((await add(LOGO, "/_blob/aa11")).status).toBe(0)
+      expect((await add(NARROW, "/_blob/aa11")).status).toBe(2)
+      expect(uploads((await run("next")).out)).toEqual([NARROW, WIDE])
 
       // Two files of the same bytes may be given one address.
-      expect(add(NARROW, "/_blob/bb22").status).toBe(0)
-      expect(add(WIDE, "/_blob/bb22").status).toBe(0)
-      expect(run("next").status).toBe(0)
+      expect((await add(NARROW, "/_blob/bb22")).status).toBe(0)
+      expect((await add(WIDE, "/_blob/bb22")).status).toBe(0)
+      expect((await run("next")).status).toBe(0)
 
       // The wrong row may be the earlier one: correcting it frees the address.
-      expect(add(LOGO, "/_blob/cc33").status).toBe(0)
-      const held = add(WIDE, "/_blob/cc33")
+      expect((await add(LOGO, "/_blob/cc33")).status).toBe(0)
+      const held = await add(WIDE, "/_blob/cc33")
       expect(held.status).toBe(2)
       expect(held.out).toContain(`add "${LOGO}" with its own address first`)
-      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
-      expect(add(WIDE, "/_blob/cc33").status).toBe(0)
+      expect((await add(LOGO, "/_blob/aa11")).status).toBe(0)
+      expect((await add(WIDE, "/_blob/cc33")).status).toBe(0)
 
       // The bytes of a picture that is gone cannot be compared.
       rmSync(join(cache, NARROW))
-      expect(add(WIDE, "/_blob/bb22").status).toBe(2)
+      expect((await add(WIDE, "/_blob/bb22")).status).toBe(2)
     },
     CLI_TIMEOUT
   )
 
   it(
     "writes no row for a file or an address the board cannot use",
-    () => {
-      run("canvas", "--url", CANVAS)
+    async () => {
+      await run("canvas", "--url", CANVAS)
       const before = readFileSync(table, "utf8")
-      expect(add("board-prep/logo/other.svg", "/_blob/aa11").status).toBe(2)
+      expect(
+        (await add("board-prep/logo/other.svg", "/_blob/aa11")).status
+      ).toBe(2)
       for (const address of [
         "https://claude.ai/_blob/aa11",
         "/_blob/",
         "/_blob/aa | /_blob/bb",
         LOGO,
       ])
-        expect(add(LOGO, address).status, address).toBe(2)
+        expect((await add(LOGO, address)).status, address).toBe(2)
       expect(readFileSync(table, "utf8")).toBe(before)
     },
     CLI_TIMEOUT
@@ -273,7 +266,7 @@ describe("pictures.ts", () => {
 
   it(
     "refuses a call it cannot read and records nothing",
-    () => {
+    async () => {
       const url = ["--url", CANVAS]
       for (const args of [
         ["--url", "http://claude.ai/artifact/one"],
@@ -284,19 +277,19 @@ describe("pictures.ts", () => {
         [...url, ...url],
         [...url, "--file", LOGO],
       ])
-        expect(run("canvas", ...args).status, args.join(" ")).toBe(2)
-      expect(run("list").status).toBe(2)
-      expect(run("next").out).toContain("NO_CANVAS")
+        expect((await run("canvas", ...args)).status, args.join(" ")).toBe(2)
+      expect((await run("list")).status).toBe(2)
+      expect((await run("next")).out).toContain("NO_CANVAS")
     },
     CLI_TIMEOUT
   )
 
   it(
     "starts the table again when only the table is gone",
-    () => {
-      run("canvas", "--url", CANVAS)
+    async () => {
+      await run("canvas", "--url", CANVAS)
       rmSync(table)
-      expect(add(LOGO, "/_blob/aa11").status).toBe(0)
+      expect((await add(LOGO, "/_blob/aa11")).status).toBe(0)
       expect(rowsOf(LOGO)).toHaveLength(1)
     },
     CLI_TIMEOUT
@@ -305,9 +298,11 @@ describe("pictures.ts", () => {
   it(
     "leaves out a listed picture whose file is gone",
     () => {
-      run("canvas", "--url", CANVAS)
+      expect(spawnRun("canvas", "--url", CANVAS).status).toBe(0)
       rmSync(join(cache, WIDE))
-      expect(uploads(run("next").out)).toEqual([LOGO, NARROW])
+      const next = spawnRun("next")
+      expect(next.status).toBe(4)
+      expect(uploads(next.out)).toEqual([LOGO, NARROW])
     },
     CLI_TIMEOUT
   )

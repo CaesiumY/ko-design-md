@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process"
 import {
   existsSync,
   mkdirSync,
@@ -7,8 +6,7 @@ import {
   writeFileSync,
 } from "node:fs"
 import { join } from "node:path"
-import { format } from "node:util"
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import {
   DESIGN_MD_BOARD_PREP_KB_LEDGER,
   DESIGN_MD_REVIEW_PREP_SCRIPT,
@@ -17,12 +15,12 @@ import {
   readRepoFile,
 } from "../../../../src/lib/skill-asset-paths"
 import { listedParts } from "./board-prep/review"
+import { CLI_TIMEOUT, loadScript, spawnScript } from "./script-fixture"
 import type { PartName } from "./board-prep/review"
 
 // Revision rounds on an entry cache holding a built board of two artboards and
 // a review round with a misread finding.
 
-const CLI_TIMEOUT = 60_000
 const cache = join(process.cwd(), DESIGN_MD_REVISE_TEST_CACHE)
 const at = (rel: string) => join(cache, "board-prep", rel)
 const review = (rel: string) => at(`board-review/${rel}`)
@@ -32,55 +30,12 @@ const put = (file: string, value: unknown) => {
   writeFileSync(file, typeof value === "string" ? value : JSON.stringify(value))
 }
 
-// A process of its own, as the skill starts it. Each takes about a second, so
-// only the tests of the real exit code and output use it.
-const spawnScript = (script: string, ...args: Array<string>) => {
-  const r = spawnSync(
-    process.execPath,
-    ["--import", "tsx", script, ...args, "--cache", cache],
-    { encoding: "utf8", timeout: CLI_TIMEOUT }
-  )
-  return { status: r.status, out: `${r.stdout}${r.stderr}` }
-}
-
-// The same file, loaded afresh in this process. Its first `process.exit` ends
-// the call: the stub throws there, and what the script's own catch then says
-// or exits with is not the command's.
-const loadScript = async (
-  load: () => Promise<unknown>,
-  ...args: Array<string>
-) => {
-  const exited = new Error("process.exit")
-  const lines: Array<string> = []
-  let status: number | undefined
-  const say = (...said: Array<unknown>) => {
-    if (status === undefined) lines.push(format(...said))
-  }
-  const argv = process.argv
-  const spies = [
-    vi.spyOn(console, "log").mockImplementation(say),
-    vi.spyOn(console, "error").mockImplementation(say),
-    vi.spyOn(process, "exit").mockImplementation((code) => {
-      status ??= Number(code ?? 0)
-      throw exited
-    }),
-  ]
-  process.argv = [...argv.slice(0, 2), ...args, "--cache", cache]
-  vi.resetModules()
-  try {
-    await load()
-  } catch (error) {
-    if (error !== exited) throw error
-  } finally {
-    process.argv = argv
-    for (const spy of spies) spy.mockRestore()
-  }
-  if (status === undefined) throw new Error("the script never exited")
-  return { status, out: lines.join("\n") }
-}
 const run = (...args: Array<string>) =>
-  loadScript(() => import("./revise"), ...args)
-const prepReview = () => loadScript(() => import("./review-prep"))
+  loadScript(() => import("./revise"), ...args, "--cache", cache)
+const prepReview = () =>
+  loadScript(() => import("./review-prep"), "--cache", cache)
+const spawnRun = (script: string, ...args: Array<string>) =>
+  spawnScript(script, ...args, "--cache", cache)
 
 const finding = (id: string, board: string, where: string, more = {}) => ({
   id,
@@ -593,18 +548,13 @@ describe("revise.ts", { timeout: CLI_TIMEOUT * 4 }, () => {
   // The commands as processes: the exit codes and the output the skill reads.
   it("runs a round's first steps as processes of their own", () => {
     put(at("board-brief/brief.md"), "## (3) 보드 꾸밈\n\n#FFFFFF\n\n## (4)\n")
-    const prepared = spawnScript(DESIGN_MD_REVIEW_PREP_SCRIPT)
+    const prepared = spawnRun(DESIGN_MD_REVIEW_PREP_SCRIPT)
     expect(prepared.status).toBe(0)
     expect(prepared.out).toContain("review agents")
-    const checked = spawnScript(
-      DESIGN_MD_REVISE_SCRIPT,
-      "check",
-      "--round",
-      "1"
-    )
+    const checked = spawnRun(DESIGN_MD_REVISE_SCRIPT, "check", "--round", "1")
     expect(checked.status).toBe(0)
     expect(checked.out).toContain("DROPPED r1-2-main-02")
-    const next = spawnScript(DESIGN_MD_REVISE_SCRIPT, "next")
+    const next = spawnRun(DESIGN_MD_REVISE_SCRIPT, "next")
     expect(next.status).toBe(0)
     expect(next.out).toContain("NEXT fix-values 1")
   })
@@ -616,12 +566,7 @@ describe("revise.ts", { timeout: CLI_TIMEOUT * 4 }, () => {
       ["done", "1"],
       ["check", "0"],
     ] as const) {
-      const refused = spawnScript(
-        DESIGN_MD_REVISE_SCRIPT,
-        step,
-        "--round",
-        round
-      )
+      const refused = spawnRun(DESIGN_MD_REVISE_SCRIPT, step, "--round", round)
       expect(refused.status, `${step} ${round}`).toBe(2)
     }
   })
