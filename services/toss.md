@@ -47,12 +47,12 @@ colors:
   red-900: oklch(0.467 0.173 23)   # #A51926 — TDS 발행값 red900
   green-500: oklch(0.672 0.160 157)   # #03B26C — TDS 발행값 green500, success. 글자색에는 명암비가 낮아 green-700 을 쓴다(이 문서가 정한 규칙)
   green-700: oklch(0.584 0.138 157)   # #029359 — TDS 발행값 green700
-  navy-900: oklch(0.155 0.060 261)   # text-shadow base, source of overlay rgba
+  navy-900: oklch(0.155 0.060 261)   # text-shadow base, source of overlay rgba. 이 문서가 정한 값(`@toss/tds-colors` 에 navy 가 없다)
   ## Illustration warms
-  brown-900: oklch(0.359 0.083 39)
-  brown-700: oklch(0.444 0.062 30)
-  brown-500: oklch(0.535 0.073 39)
-  brown-400: oklch(0.659 0.097 41)
+  brown-900: oklch(0.359 0.083 39)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
+  brown-700: oklch(0.444 0.062 30)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
+  brown-500: oklch(0.535 0.073 39)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
+  brown-400: oklch(0.659 0.097 41)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
   ## Grey opacity (TDS)
   grey-opacity-50: oklch(0.205 0.064 253 / 0.02)   # #001733, 불투명도 0.02 — TDS 발행값 greyOpacity50
   grey-opacity-100: oklch(0.249 0.081 256 / 0.05)   # #022047, 불투명도 0.05 — TDS 발행값 greyOpacity100
@@ -354,7 +354,7 @@ TPS는 variable·fixed-width 두 폭을 모두 제공하며, 실시간 금융 �
 
 ## Rounded
 
-라운드 토큰은 4~32px 8단계 + `full`(999px) 한 단계다. TDS 에는 라운드 토큰이 없고 컴포넌트마다 값을 바로 적으므로 [src:17], 이 사다리는 이 문서가 정한 값이다.
+라운드 토큰은 4~32px 8단계 + `full`(999px) 한 단계다. TDS 에는 라운드 토큰이 없고 컴포넌트마다 값을 바로 적으므로 [src:17], 토큰의 이름과 단계를 나눈 것은 이 문서가 정한 것이다. TDS 에 견줄 컴포넌트가 없는 단계와 쓰임은 frontmatter 의 그 줄에 표시했다.
 
 버튼 라운드는 사이즈에 따라 스케일된다 — XL 16 / L 14 / M 12 / S 10, `buttons.html` preview로 확인된다. iOS류 squircle/blob 라운드는 `Templates/Squircle` 전용 페이지를 제외하면 사용되지 않는다.
 
