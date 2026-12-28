@@ -1,3 +1,4 @@
+import { CopyStatus } from "@/components/ui/copy-status"
 import { CheckIcon, CopyIcon } from "@/components/ui/icons"
 import { useCopyFeedback } from "@/hooks/use-copy-feedback"
 import { cn } from "@/lib/utils"
@@ -38,11 +39,11 @@ export function InlineCopyButton({
   // Visible label first so it is contained in the accessible name — voice
   // control users say what they see (WCAG 2.5.3); the filename trails as extra
   // context. Keep it stable across the copy so a focused button is not renamed
-  // mid-interaction; the live region below carries the confirmation instead.
+  // mid-interaction; CopyStatus carries the confirmation instead.
   const accessibleName = `${label} — ${filename}`
 
   return (
-    <>
+    <CopyStatus copied={copied} message={`${filename} 복사됨`}>
       <button
         type="button"
         onClick={copy}
@@ -61,11 +62,6 @@ export function InlineCopyButton({
         )}
         <span>{copied ? "복사됨" : label}</span>
       </button>
-      {/* Sibling, not child: a button makes its descendants presentational,
-          which would strip role="status" and silence this. */}
-      <span role="status" className="sr-only">
-        {copied ? `${filename} 복사됨` : ""}
-      </span>
-    </>
+    </CopyStatus>
   )
 }

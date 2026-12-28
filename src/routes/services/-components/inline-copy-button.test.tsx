@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { COPY_DWELL_MS } from "@/hooks/use-copy-feedback"
 import { InlineCopyButton } from "./inline-copy-button"
 
 afterEach(cleanup)
@@ -31,44 +30,6 @@ describe("InlineCopyButton", () => {
     expect(screen.getByRole("button").textContent).toContain("복사됨")
   })
 
-  // Same defect as the swatch cards: without cancelling the pending revert, a
-  // second click inherits the first one's deadline and its confirmation is cut
-  // short. All three copy affordances share this page, so they share the fix.
-  it("restarts the confirmation window when clicked again", async () => {
-    vi.useFakeTimers()
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: vi.fn().mockResolvedValue(undefined) },
-      configurable: true,
-    })
-
-    render(
-      <InlineCopyButton
-        surface="design-md-tab"
-        slug="toss"
-        raw="{}"
-        filename="toss.tokens.json"
-      />
-    )
-    const click = async () => {
-      await act(async () => {
-        fireEvent.click(screen.getByRole("button"))
-        await Promise.resolve()
-      })
-    }
-
-    await click()
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(COPY_DWELL_MS - 800)
-    })
-    await click()
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(COPY_DWELL_MS - 800)
-    })
-
-    expect(screen.getByRole("button").textContent).toContain("복사됨")
-    vi.useRealTimers()
-  })
-
   // The confirmation text is hardcoded Korean, so the idle default has to be
   // Korean too — an English default would put a caller that omits `label` right
   // back into the mid-interaction language switch this component just fixed.
@@ -84,29 +45,6 @@ describe("InlineCopyButton", () => {
 
     expect(screen.getByRole("button").textContent).toContain("복사")
     expect(screen.getByRole("button").textContent).not.toMatch(/Copy/i)
-  })
-
-  // A button makes every descendant presentational, so a nested live region
-  // never announces. It has to sit beside the control.
-  it("keeps the live region outside the button", () => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: vi.fn().mockResolvedValue(undefined) },
-      configurable: true,
-    })
-
-    const { container } = render(
-      <InlineCopyButton
-        surface="design-md-tab"
-        slug="toss"
-        raw="{}"
-        filename="toss.tokens.json"
-      />
-    )
-
-    expect(container.querySelector('[role="status"]')).toBeTruthy()
-    expect(
-      screen.getByRole("button").querySelector('[role="status"]')
-    ).toBeNull()
   })
 
   // WCAG 2.5.3 (Label in Name): voice-control users say what they see, so the

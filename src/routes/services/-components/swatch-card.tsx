@@ -1,4 +1,5 @@
 import { useId } from "react"
+import { CopyStatus } from "@/components/ui/copy-status"
 import { CheckIcon } from "@/components/ui/icons"
 import { useCopyFeedback } from "@/hooks/use-copy-feedback"
 import type { ColorToken } from "@/lib/content-types"
@@ -42,7 +43,9 @@ export function SwatchCard({
     undefined
 
   return (
-    <>
+    // The message names the token because many cards share this page and a bare
+    // "복사됨" would not say which one landed.
+    <CopyStatus copied={copied} message={`${token.name} 복사됨`}>
       <button
         type="button"
         onClick={copy}
@@ -87,16 +90,6 @@ export function SwatchCard({
           )}
         </span>
       </button>
-      {/* Outside the button on purpose: browsers mark every descendant of a
-          button presentational, which strips role="status" and silences the
-          announcement. It stays sr-only (position:absolute) so adding it as a
-          second grid item does not create a track or shift the cards. It names
-          the token because 88 cards share this page and a bare "복사됨" would
-          not say which one landed, and it empties on revert so nothing is
-          announced on the way back. */}
-      <span role="status" className="sr-only">
-        {copied ? `${token.name} 복사됨` : ""}
-      </span>
-    </>
+    </CopyStatus>
   )
 }
