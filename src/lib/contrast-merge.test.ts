@@ -238,12 +238,12 @@ describe("judgeMerge", () => {
       [
         "the font main changed",
         { ".github/workflows/ci.yml": workflow("ubuntu-24.04", "2") },
-        "fonts-noto-cjk 1 → 2",
+        "fonts-noto-cjk 1 → 2, the contrast job in .github/workflows/ci.yml",
       ],
       [
         "the runner's OS main changed",
         { ".github/workflows/ci.yml": workflow("ubuntu-26.04", "1") },
-        "runner OS ubuntu-24.04 → ubuntu-26.04",
+        "runner OS ubuntu-24.04 → ubuntu-26.04, the contrast job in .github/workflows/ci.yml",
       ],
       [
         "the Chromium main changed",

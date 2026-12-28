@@ -15,8 +15,11 @@ const WORKFLOW = [
   "    runs-on: ubuntu-24.04",
   "    env:",
   '      NOTO_CJK_VERSION: "1:2023"',
+  "    steps:",
+  "      - run: install",
   "",
 ].join("\n")
+const JOB = "the contrast job in .github/workflows/ci.yml"
 const LOCKFILE =
   "packages:\n\n  playwright-core@1.65.1:\n    resolution: {}\n\n  playwright@1.65.1:\n    resolution: {}\n"
 const BASELINE = (row: string, widths = "375, 1440"): string =>
@@ -64,14 +67,19 @@ describe("the state of the measuring code", () => {
     [
       "the font",
       { workflow: WORKFLOW.replace("1:2023", "1:2024") },
-      ["fonts-noto-cjk 1:2023 → 1:2024"],
+      ["fonts-noto-cjk 1:2023 → 1:2024", JOB],
     ],
     [
       "the runner's OS, of the contrast job alone",
       {
         workflow: WORKFLOW.replace("24.04", "26.04").replace("latest", "22.04"),
       },
-      ["runner OS ubuntu-24.04 → ubuntu-26.04"],
+      ["runner OS ubuntu-24.04 → ubuntu-26.04", JOB],
+    ],
+    [
+      "a step of the contrast job, which may set up the fonts another way",
+      { workflow: WORKFLOW.replace("run: install", "run: install --deps") },
+      [JOB],
     ],
     [
       "Playwright, which brings Chromium",

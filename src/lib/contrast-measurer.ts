@@ -81,6 +81,11 @@ export function measuringState(tree: MeasuringTree): MeasuringState {
   }
   return {
     ...Object.fromEntries(tree.blobs),
+    // Parsed, so a YAML comment does not count. A step or an env added around the
+    // two versions below can move the fonts without either of them moving.
+    "the contrast job in .github/workflows/ci.yml": digest(
+      JSON.stringify(job ?? null)
+    ),
     "src/lib/contrast-baseline.ts (outside the table)": digest(
       withoutBaselineTable(tree.baseline)
     ),

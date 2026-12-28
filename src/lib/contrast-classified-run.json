@@ -1,7 +1,7 @@
 {
   "11st": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 4,
       "pseudo-background": 2
@@ -10,7 +10,7 @@
   },
   "baemin": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 4
     },
@@ -18,7 +18,7 @@
   },
   "banksalad": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 4
     },
@@ -26,7 +26,7 @@
   },
   "bezier": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 12,
       "overlay": 2,
@@ -36,13 +36,13 @@
   },
   "chzzk": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {},
     "palette": "2470a76dc6672905"
   },
   "class101": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 12
     },
@@ -50,13 +50,13 @@
   },
   "codeit": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {},
     "palette": "15416dbb33d4409e"
   },
   "gmarket": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 7,
       "overlay": 4
@@ -65,19 +65,19 @@
   },
   "greeting": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {},
     "palette": "e4dbbfe6eef3f442"
   },
   "gs-retail": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {},
     "palette": "da3e31e54b8d6a5c"
   },
   "gs-shop": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 8,
       "pseudo-background": 8
@@ -86,7 +86,7 @@
   },
   "kbstar": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "overlay": 2
     },
@@ -94,7 +94,7 @@
   },
   "korail": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "overlay": 14,
       "pseudo-background": 2
@@ -103,7 +103,7 @@
   },
   "krds": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 2
     },
@@ -111,7 +111,7 @@
   },
   "kyobobook": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 1
     },
@@ -119,13 +119,13 @@
   },
   "laftel": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {},
     "palette": "5ad2e530040f433f"
   },
   "lg-electronics": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "overlay": 10
     },
@@ -133,13 +133,13 @@
   },
   "likelion": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {},
     "palette": "0feea067614b4d94"
   },
   "line-design-system": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 14,
       "pseudo-background": 11,
@@ -149,7 +149,7 @@
   },
   "nol": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "overlay": 8,
       "pseudo-background": 6,
@@ -159,7 +159,7 @@
   },
   "remember": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "filter": 4,
       "gradient": 2
@@ -168,7 +168,7 @@
   },
   "ridi": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 32
     },
@@ -176,7 +176,7 @@
   },
   "samsung-one-ui": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "overlay": 8
     },
@@ -184,7 +184,7 @@
   },
   "seed-design": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 2
     },
@@ -192,7 +192,7 @@
   },
   "socar": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 6
     },
@@ -200,7 +200,7 @@
   },
   "teamsparta": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 6,
       "pseudo-background": 2
@@ -209,7 +209,7 @@
   },
   "toss": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "filter": 22,
       "inset-shadow": 4,
@@ -219,7 +219,7 @@
   },
   "vapor-ui": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 8,
       "gradient": 2,
@@ -229,7 +229,7 @@
   },
   "wanted": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "gradient": 18,
       "pseudo-background": 4
@@ -238,13 +238,13 @@
   },
   "yeogi": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {},
     "palette": "bc7d8c335588210e"
   },
   "zigbang": {
     "run": "52262400494",
-    "measurer": "f84aca53cf1323a9",
+    "measurer": "5e0ad67db5a564d1",
     "held": {
       "pseudo-background": 8,
       "overlay": 4

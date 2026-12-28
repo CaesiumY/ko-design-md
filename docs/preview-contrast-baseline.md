@@ -458,21 +458,21 @@ pnpm audit:contrast:rebaseline <이 브랜치를 잰 run id> --merge origin/main
 `git checkout` 줄은 그 파일들에서 이 브랜치가 고친 것을 모두 버린다. 기록 말고 고친 것(이 문서의 산문 등)이 있으면 그 자리는 손으로
 합친다. 명령은 이 브랜치가 main 과 다르게 만든 항목의 줄만 그 run 에서 가져오고, 나머지 항목의 줄은 main 의 기록에서 가져온다. 전체 수와
 사유별 건수는 항목별 줄에서 다시 센다. 그 run 이 잰 뒤로 아래가 하나도 바뀌지 않았을 때만 쓰고, 바뀌었으면 아무것도 쓰지 않고 무엇이
-바뀌었는지 찍는다. 그때는 HEAD 를 push 해 새 run 을 받는다.
+바뀌었는지 찍는다. 이 브랜치가 측정 코드나 환경을 main 과 다르게 바꿨으면 그 뒤에 잰 run 이어도 쓰지 않는다. 그때는 HEAD 를 push 해 새 run 을 받는다.
 
 - **그 항목**: `services/{slug}.md`, `public/preview/{slug}/` 의 파일, 프리뷰가 `src` 나 `href` 에 `/` 로 시작하는 주소로 적어
   부르는 `public/` 의 파일.
 - **측정 코드**: `src/lib/contrast-measurer.ts` 의 `MEASURING_FILES`(공용 틀 `public/preview/_runtime/` 포함)와, `src/lib/contrast-baseline.ts`
   의 표 밖. 브랜드별 관찰색 목록(`src/lib/contrast-pairs.ts` 의 `OBSERVED_COLOURS`)도 여기에 들므로, 한 항목의 관찰색만 고쳐도 겹친 PR 은
   새 run 을 받는다.
-- **판**: `ci.yml` 의 `contrast` 잡이 적은 글꼴 버전과 러너 OS 이름, `pnpm-lock.yaml` 의 Playwright 버전(Chromium 의 판을 정한다).
+- **환경**: `ci.yml` 의 `contrast` 잡 정의(러너 OS 이름, 글꼴 버전, 설치와 측정 단계. YAML 주석은 보지 않는다), `pnpm-lock.yaml` 의 Playwright 버전(Chromium 의 판을 정한다).
 
-main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 항목마다 측정 코드와 판의 지문을 담고, 이 브랜치의 것과 다르면 합치지 않는다.
-측정 코드나 판을 바꾼 PR 이 수치가 그대로라 재기록 없이 머지되면 main 의 기록은 옛 지문에 머문다. 그 뒤로는 누군가 `--merge` 없이
+main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 항목마다 측정 코드와 환경의 지문을 담고, 이 브랜치의 것과 다르면 합치지 않는다.
+측정 코드나 환경을 바꾼 PR 이 수치가 그대로라 재기록 없이 머지되면 main 의 기록은 옛 지문에 머문다. 그 뒤로는 누군가 `--merge` 없이
 전체를 다시 기록할 때까지 합칠 수 없다.
 총계 네 줄만 붙여넣고 아직 분류되지 않은 새 항목은 지문이 없어 대조하지 않고 main 의 줄을 그대로 둔다.
-명령이 보지 못하는 것이 있다. 같은 OS 이름 아래에서 러너 이미지가 바뀐 것, `ci.yml` 의 글꼴 설정 단계가 바뀐 것, 프리뷰가 다른 꼴로(CSS,
-스크립트, `srcset`, 상대 주소) 부르는 `public/` 파일이 바뀐 것, 게이트를 부르는 인자나 Playwright 밖의 의존성 판이 바뀐 것은 알지 못한다. 합친 기록을 push 하면 CI 의 `contrast` 잡이 모든 프리뷰를 다시 재어 대조하므로,
+명령이 보지 못하는 것이 있다. 같은 OS 이름 아래에서 러너 이미지가 바뀐 것, 프리뷰가 다른 꼴로(CSS,
+스크립트, `srcset`, 상대 주소) 부르는 `public/` 파일이 바뀐 것, `package.json` 의 게이트 명령이 넘기는 인자나 Playwright 밖의 의존성 판이 바뀐 것은 알지 못한다. 합친 기록을 push 하면 CI 의 `contrast` 잡이 모든 프리뷰를 다시 재어 대조하므로,
 어긋난 수는 거기서 드러난다(참고 열은 warn). 반대로 측정 결과를 바꾸지 않는 수정(측정 파일의 주석 등)에도 명령은 멈춘다.
 
 새 항목은 자기 네 줄(라이트·다크 × 텍스트·비텍스트)을 여기와 `BASELINE_TABLE` 양쪽에
