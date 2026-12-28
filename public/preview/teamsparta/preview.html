@@ -220,6 +220,7 @@ SOFTWARE.
   .nav { display: grid; gap: 4px; }
   .nav-item { height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; color: var(--text-2); font-size: 13px; font-weight: 600; }
   .nav-item.active { background: var(--sp-sky-blue-90); color: var(--sp-neutral-0); font-weight: 800; }
+  .ic { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .progress-card { margin-top: 190px; padding: 12px; background: var(--sp-background-subtle); border-radius: 16px; }
   .progress-track { height: 6px; border-radius: 50px; overflow: hidden; background: var(--sp-fill-subtle); margin-top: 8px; }
   .progress-fill { height: 100%; width: 67%; border-radius: 50px; background: var(--sp-brand-default); }
@@ -232,7 +233,7 @@ SOFTWARE.
   .top-btn { width: 40px; height: 40px; flex: 0 0 auto; place-items: center; margin: 0 -9px; padding: 0; border: 0; border-radius: 50px; background: transparent; color: var(--text-2); }
   .top-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .top-cell { width: 100%; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 16px; }
-  .search { flex: 0 1 280px; min-width: 0; height: 36px; border-radius: 50px; background: var(--sp-background-subtle); display: flex; align-items: center; padding: 0 14px; color: var(--text-2); font-size: 13px; }
+  .search { flex: 0 1 280px; min-width: 0; height: 36px; border-radius: 50px; background: var(--sp-background-subtle); display: flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--text-2); font-size: 13px; }
   .content { padding: 32px; display: grid; gap: 16px; }
   .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .stat { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; padding: 14px; }
@@ -245,7 +246,8 @@ SOFTWARE.
   /* 진행률은 제목의 기준 폭 220px 옆에 120px 이 남을 때만 옆에 서고, 모자라면 제목 아래로 내려간다 */
   .course-body { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0; }
   .course-info { flex: 999 1 220px; min-width: 0; }
-  .thumb { flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--sp-brand-default); }
+  .thumb { flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--sp-brand-default); color: var(--sp-neutral-0); display: grid; place-items: center; }
+  .thumb .ic { width: 26px; height: 26px; }
   .thumb.teal { background: var(--sp-sky-blue-90); }
   .thumb.blue { background: var(--sp-interaction-blue); }
   .pills { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -263,7 +265,9 @@ SOFTWARE.
   .live .token { color: var(--sp-neutral-0); }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
   .course-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; overflow: hidden; min-height: 318px; box-shadow: var(--card-shadow); }
-  .media { aspect-ratio: 16 / 9; background: var(--card-media); display: grid; place-items: end start; padding: 14px; color: var(--sp-neutral-0); font-weight: 800; }
+  .media { position: relative; aspect-ratio: 16 / 9; background: var(--card-media); display: grid; place-items: end start; padding: 14px; color: var(--sp-neutral-0); font-weight: 800; }
+  .media svg, .video > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .media span { position: relative; }
   .card-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 16px; }
   .card-title { margin: 0; font-size: 15px; }
   .card-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line-soft); padding-top: 10px; color: var(--text-2); font-size: 12px; }
@@ -327,7 +331,7 @@ SOFTWARE.
   .skel-line.short { width: 60%; }
   .player-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
   .video { aspect-ratio: 16 / 9; border-radius: 16px; background: radial-gradient(circle at 50% 45%, oklch(0.621 0.251 24.0 / 0.22), transparent 54%), var(--sp-neutral-100); position: relative; display: grid; place-items: center; overflow: hidden; }
-  .play { width: 72px; height: 72px; border-radius: 50px; background: var(--sp-neutral-0); color: var(--sp-brand-default); display: grid; place-items: center; }
+  .play { position: relative; width: 72px; height: 72px; border-radius: 50px; background: var(--sp-neutral-0); color: var(--sp-brand-default); display: grid; place-items: center; }
   .play::before { content: ""; width: 0; height: 0; border-top: 13px solid transparent; border-bottom: 13px solid transparent; border-left: 19px solid currentColor; margin-left: 5px; }
   .video-bar { position: absolute; left: 14px; right: 14px; bottom: 16px; height: 4px; border-radius: 50px; background: oklch(1.000 0.000 0.0 / 0.24); overflow: hidden; }
   .video-bar span { display: block; width: 36%; height: 100%; background: var(--sp-brand-default); }
@@ -468,6 +472,21 @@ SOFTWARE.
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol>
+  <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-bot-message-square" viewBox="0 0 24 24"><path d="M12 6V2H8" /><path d="M15 11v2" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /><path d="M9 11v2" /></symbol>
+  <symbol id="i-chart-line" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="m19 9-5 5-4-4-3 3" /></symbol>
+  <symbol id="art-chat" viewBox="0 0 320 180"><g transform="translate(36 -2) scale(.88)"><rect x="108" y="22" width="190" height="118" rx="10" fill="var(--sp-neutral-0)"/><rect x="108" y="22" width="190" height="20" rx="10" fill="var(--sp-neutral-20)"/><rect x="108" y="32" width="190" height="10" rx="0" fill="var(--sp-neutral-20)"/><circle cx="120" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><circle cx="129" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><circle cx="138" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><rect x="196" y="52" width="88" height="18" rx="9" fill="var(--sp-brand-default)"/><rect x="206" y="59" width="60" height="4" rx="2" fill="var(--sp-neutral-0)"/><circle cx="126" cy="86" r="8" fill="var(--sp-sky-blue-90)"/><rect x="140" y="78" width="110" height="30" rx="9" fill="var(--sp-neutral-10)"/><rect x="150" y="86" width="84" height="4" rx="2" fill="var(--sp-neutral-40)"/><rect x="150" y="95" width="58" height="4" rx="2" fill="var(--sp-neutral-40)"/><rect x="118" y="118" width="170" height="14" rx="7" fill="var(--sp-neutral-0)" stroke="var(--sp-neutral-30)"/><rect x="128" y="123" width="54" height="4" rx="2" fill="var(--sp-neutral-30)"/><circle cx="279" cy="125" r="5" fill="var(--sp-brand-default)"/></g></symbol>
+  <symbol id="art-chart" viewBox="0 0 320 180"><g transform="translate(36 -2) scale(.88)"><rect x="108" y="22" width="190" height="118" rx="10" fill="var(--sp-neutral-0)"/><rect x="108" y="22" width="190" height="20" rx="10" fill="var(--sp-neutral-20)"/><rect x="108" y="32" width="190" height="10" rx="0" fill="var(--sp-neutral-20)"/><circle cx="120" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><circle cx="129" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><circle cx="138" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><rect x="118" y="50" width="52" height="22" rx="5" fill="var(--sp-neutral-10)"/><rect x="124" y="55" width="18" height="3" rx="1.5" fill="var(--sp-neutral-40)"/><rect x="124" y="62" width="30" height="5" rx="2" fill="var(--sp-neutral-80)"/><rect x="176" y="50" width="52" height="22" rx="5" fill="var(--sp-neutral-10)"/><rect x="182" y="55" width="18" height="3" rx="1.5" fill="var(--sp-neutral-40)"/><rect x="182" y="62" width="30" height="5" rx="2" fill="var(--sp-neutral-80)"/><rect x="234" y="50" width="52" height="22" rx="5" fill="var(--sp-neutral-10)"/><rect x="240" y="55" width="18" height="3" rx="1.5" fill="var(--sp-neutral-40)"/><rect x="240" y="62" width="30" height="5" rx="2" fill="var(--sp-neutral-80)"/><rect x="122" y="114" width="9" height="16" rx="2" fill="var(--sp-blue-20)"/><rect x="137" y="104" width="9" height="26" rx="2" fill="var(--sp-blue-20)"/><rect x="152" y="109" width="9" height="21" rx="2" fill="var(--sp-blue-20)"/><rect x="167" y="94" width="9" height="36" rx="2" fill="var(--sp-blue-20)"/><rect x="182" y="86" width="9" height="44" rx="2" fill="var(--sp-brand-default)"/><path d="M206 122l18-14 16 8 20-22 24-8" fill="none" stroke="var(--sp-sky-blue-90)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="284" cy="86" r="4" fill="var(--sp-sky-blue-90)"/><path d="M204 130h84" stroke="var(--sp-neutral-30)"/></g></symbol>
+  <symbol id="art-canvas" viewBox="0 0 320 180"><g transform="translate(36 -2) scale(.88)"><rect x="108" y="22" width="190" height="118" rx="10" fill="var(--sp-neutral-0)"/><rect x="108" y="22" width="190" height="20" rx="10" fill="var(--sp-neutral-20)"/><rect x="108" y="32" width="190" height="10" rx="0" fill="var(--sp-neutral-20)"/><circle cx="120" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><circle cx="129" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><circle cx="138" cy="32" r="2.5" fill="var(--sp-neutral-40)"/><rect x="108" y="42" width="26" height="88" rx="0" fill="var(--sp-neutral-5)"/><rect x="115" y="50" width="12" height="7" rx="2" fill="var(--sp-neutral-30)"/><rect x="115" y="64" width="12" height="7" rx="2" fill="var(--sp-neutral-30)"/><rect x="115" y="78" width="12" height="7" rx="2" fill="var(--sp-neutral-30)"/><rect x="115" y="92" width="12" height="7" rx="2" fill="var(--sp-neutral-30)"/><rect x="115" y="106" width="12" height="7" rx="2" fill="var(--sp-neutral-30)"/><rect x="148" y="52" width="50" height="78" rx="6" fill="var(--sp-neutral-0)" stroke="var(--sp-neutral-30)"/><rect x="154" y="58" width="38" height="26" rx="4" fill="var(--sp-blue-20)"/><rect x="154" y="90" width="30" height="4" rx="2" fill="var(--sp-neutral-80)"/><rect x="154" y="98" width="38" height="3" rx="1.5" fill="var(--sp-neutral-30)"/><rect x="154" y="114" width="38" height="9" rx="4.5" fill="var(--sp-interaction-blue)"/><rect x="212" y="52" width="74" height="46" rx="4" fill="var(--sp-deep-blue-10)" stroke="var(--sp-interaction-blue)" stroke-width="1.5"/><rect x="222" y="62" width="36" height="5" rx="2" fill="var(--sp-neutral-80)"/><rect x="222" y="72" width="54" height="3" rx="1.5" fill="var(--sp-neutral-40)"/><rect x="222" y="82" width="24" height="8" rx="4" fill="var(--sp-brand-default)"/><rect x="209.5" y="49.5" width="5" height="5" fill="var(--sp-neutral-0)" stroke="var(--sp-interaction-blue)" stroke-width="1.5"/><rect x="209.5" y="95.5" width="5" height="5" fill="var(--sp-neutral-0)" stroke="var(--sp-interaction-blue)" stroke-width="1.5"/><rect x="283.5" y="49.5" width="5" height="5" fill="var(--sp-neutral-0)" stroke="var(--sp-interaction-blue)" stroke-width="1.5"/><rect x="283.5" y="95.5" width="5" height="5" fill="var(--sp-neutral-0)" stroke="var(--sp-interaction-blue)" stroke-width="1.5"/><path d="M262 104l5 18 4-7 8-2z" fill="var(--sp-neutral-100)" stroke="var(--sp-neutral-0)" stroke-width="1.5" stroke-linejoin="round"/></g></symbol>
+  <symbol id="art-lesson" viewBox="0 0 640 360"><rect x="72" y="40" width="496" height="262" rx="14" fill="var(--sp-neutral-90)"/><rect x="104" y="68" width="150" height="12" rx="6" fill="var(--sp-neutral-60)"/><rect x="104" y="90" width="92" height="8" rx="4" fill="var(--sp-neutral-80)"/><rect x="104" y="124" width="136" height="8" rx="4" fill="var(--sp-neutral-80)"/><rect x="104" y="144" width="112" height="8" rx="4" fill="var(--sp-neutral-80)"/><rect x="104" y="164" width="126" height="8" rx="4" fill="var(--sp-neutral-80)"/><rect x="404" y="68" width="136" height="44" rx="12" fill="var(--sp-neutral-80)"/><rect x="420" y="82" width="88" height="6" rx="3" fill="var(--sp-neutral-60)"/><rect x="420" y="95" width="60" height="6" rx="3" fill="var(--sp-neutral-60)"/><rect x="404" y="128" width="136" height="58" rx="12" fill="var(--sp-brand-default)" opacity="0.7"/><rect x="420" y="143" width="100" height="6" rx="3" fill="var(--sp-neutral-0)" opacity="0.7"/><rect x="420" y="156" width="82" height="6" rx="3" fill="var(--sp-neutral-0)" opacity="0.7"/><rect x="420" y="169" width="52" height="6" rx="3" fill="var(--sp-neutral-0)" opacity="0.7"/><g><rect x="452" y="214" width="116" height="88" rx="12" fill="var(--sp-neutral-80)"/><circle cx="510" cy="246" r="14" fill="var(--sp-neutral-50)"/><path d="M482 302a28 32 0 0 1 56 0z" fill="var(--sp-neutral-50)"/></g></symbol>
+</defs></svg>
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
     <div class="strip">
@@ -492,19 +511,19 @@ SOFTWARE.
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">Dashboard Shell, Sidebar, topbar, course rows, progress</p>
-        <p class="catalog-dummy">아이콘은 대체 그림</p>
+        <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
         <p class="catalog-dummy">학습 진도율·학습 시간·완료 강의 수·출석·과제 제출률과 '상위 12%' 같은 백분위, '찐한관리 ON' 같은 상태 표기, 마감 표기('오늘까지'·'3일 남음'), 라이브 세션 일정·코치 소개는 모두 레이아웃 시연용 더미 데이터이며, 실제 학습 기록·기능 상태·세션 편성이 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="dash">
             <aside class="sidebar">
               <div class="logo"><img class="brand-mark" src="/logos/teamsparta-favicon.webp" alt="" width="30" height="30"><span>스파르타클럽</span></div>
               <nav class="nav">
-                <div class="nav-item">홈</div>
-                <div class="nav-item active">내 학습</div>
-                <div class="nav-item">강의 탐색</div>
-                <div class="nav-item">커리어</div>
-                <div class="nav-item">커뮤니티</div>
-                <div class="nav-item">학습 통계</div>
+                <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>홈</div>
+                <div class="nav-item active"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg>내 학습</div>
+                <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>강의 탐색</div>
+                <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"/></svg>커리어</div>
+                <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>커뮤니티</div>
+                <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-chart-column"/></svg>학습 통계</div>
               </nav>
               <div class="progress-card">
                 <div class="token">학습 진도</div>
@@ -518,7 +537,7 @@ SOFTWARE.
                 <button class="top-btn" type="button" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button>
                 <img class="brand-mark top-mark" src="/logos/teamsparta-favicon.webp" alt="스파르타클럽" width="30" height="30">
                 <div class="crumb">홈 / 내 학습</div>
-                <div class="search">강의, 튜터, 트랙 검색</div>
+                <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>강의, 튜터, 트랙 검색</span></div>
                 <button class="top-btn" type="button" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
               </div>
               <div class="content">
@@ -537,12 +556,12 @@ SOFTWARE.
                   <div class="panel">
                     <strong>수강 중인 강의</strong>
                     <div class="course-row">
-                      <div class="thumb"></div>
+                      <div class="thumb"><svg class="ic" aria-hidden="true"><use href="#i-bot-message-square"/></svg></div>
                       <div class="course-body"><div class="course-info"><div class="pills"><span class="pill red">HOT</span><span class="pill teal">AI 입문</span></div><div class="course-title">오늘 배워 내일 써먹는 ChatGPT 활용법</div><div class="course-sub">다음: 3주차 · 프롬프트 체이닝</div></div>
                       <div class="metric"><b>78%</b><div class="progress-track"><div class="progress-fill" style="width: 78%"></div></div>오늘까지</div></div>
                     </div>
                     <div class="course-row">
-                      <div class="thumb teal"></div>
+                      <div class="thumb teal"><svg class="ic" aria-hidden="true"><use href="#i-chart-line"/></svg></div>
                       <div class="course-body"><div class="course-info"><div class="pills"><span class="pill teal">국비지원</span></div><div class="course-title">데이터 분석가 취업 포트폴리오 만들기</div><div class="course-sub">다음: 2주차 · SQL 윈도우 함수</div></div>
                       <div class="metric"><b>34%</b><div class="progress-track"><div class="progress-fill" style="width: 34%"></div></div>3일 남음</div></div>
                     </div>
@@ -678,12 +697,12 @@ SOFTWARE.
           <div class="sidebar side-cell">
             <div class="logo"><img class="brand-mark" src="/logos/teamsparta-favicon.webp" alt="" width="30" height="30"><span>스파르타클럽</span></div>
             <nav class="nav">
-              <div class="nav-item">홈</div>
-              <div class="nav-item active">내 학습</div>
-              <div class="nav-item">강의 탐색</div>
-              <div class="nav-item">커리어</div>
-              <div class="nav-item">커뮤니티</div>
-              <div class="nav-item">학습 통계</div>
+              <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg>홈</div>
+              <div class="nav-item active"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg>내 학습</div>
+              <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>강의 탐색</div>
+              <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-briefcase"/></svg>커리어</div>
+              <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>커뮤니티</div>
+              <div class="nav-item"><svg class="ic" aria-hidden="true"><use href="#i-chart-column"/></svg>학습 통계</div>
             </nav>
           </div>
         </div>
@@ -693,7 +712,7 @@ SOFTWARE.
         <div class="pv-stage">
           <div class="topbar top-cell">
             <div class="crumb">홈 / 내 학습</div>
-            <div class="search">강의, 튜터, 트랙 검색</div>
+            <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>강의, 튜터, 트랙 검색</span></div>
           </div>
         </div>
       </div>
@@ -716,12 +735,12 @@ SOFTWARE.
         <p class="catalog-dummy">강의명·평점·수강생 수·가격·개강일과 'HOT'·'국비지원'·'모집중' 배지는 모두 레이아웃 시연용 더미 데이터이며, 실제 강의 정보나 국비지원 과정 인증이 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="cards">
-          <article class="course-card"><div class="media" style="--card-media: var(--sp-brand-default);">AI 활용 부트캠프</div><div class="card-body"><div class="pills"><span class="pill red">HOT</span><span class="pill teal">국비지원</span></div><h3 class="card-title">오늘 배워 내일 써먹는 ChatGPT 활용법</h3><p class="course-sub">취준생, 직장인에게 필요한 ChatGPT 활용법만 모았어요.</p><div class="card-foot"><span>평점 4.8 · 12,430명</span><span class="price">무료</span></div></div></article>
-          <article class="course-card"><div class="media" style="--card-media: var(--sp-sky-blue-90);">내일배움캠프</div><div class="card-body"><div class="pills"><span class="pill blue">NEW</span><span class="pill green">모집중</span></div><h3 class="card-title">AI 시대 취업 캠프 · 데이터분석 트랙</h3><p class="course-sub">직무별 AI 포트폴리오부터 인턴십까지 연결해요.</p><div class="card-foot"><span>6월 2일 개강</span><span class="price">국비지원</span></div></div></article>
+          <article class="course-card"><div class="media" style="--card-media: var(--sp-brand-default);"><svg viewBox="0 0 320 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#art-chat"/></svg><span>AI 활용 부트캠프</span></div><div class="card-body"><div class="pills"><span class="pill red">HOT</span><span class="pill teal">국비지원</span></div><h3 class="card-title">오늘 배워 내일 써먹는 ChatGPT 활용법</h3><p class="course-sub">취준생, 직장인에게 필요한 ChatGPT 활용법만 모았어요.</p><div class="card-foot"><span>평점 4.8 · 12,430명</span><span class="price">무료</span></div></div></article>
+          <article class="course-card"><div class="media" style="--card-media: var(--sp-sky-blue-90);"><svg viewBox="0 0 320 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#art-chart"/></svg><span>내일배움캠프</span></div><div class="card-body"><div class="pills"><span class="pill blue">NEW</span><span class="pill green">모집중</span></div><h3 class="card-title">AI 시대 취업 캠프 · 데이터분석 트랙</h3><p class="course-sub">직무별 AI 포트폴리오부터 인턴십까지 연결해요.</p><div class="card-foot"><span>6월 2일 개강</span><span class="price">국비지원</span></div></div></article>
           <!-- 결정 · md 토큰 교체 — 다크 카드 바탕은 라이트 값을 덮어쓴 다크용 파생색 --dark-blue 였다. 덮어쓰기를 걷어 라이트와 같은
                interaction-blue(--sp-interaction-blue)를 쓴다(흰 글자 대비 2.68 → 9.38). 기준선 문서 메인테이너 결정 갈래 (다), 결정은 #684 본문.
                interaction-blue 는 발행 패키지가 아니라 md 가 번들 관찰값으로 실은 토큰이다. 그 값이나 측정기 Chromium 의 색역 클리핑이 바뀌면 다시 잰다. -->
-          <article class="course-card"><div class="media" style="--card-media: var(--sp-interaction-blue);">스킬업</div><div class="card-body"><div class="pills"><span class="pill teal">실무</span></div><h3 class="card-title">UXUI 포트폴리오 리뉴얼 클래스</h3><p class="course-sub">프로젝트 구조와 화면 설득력을 함께 다듬어요.</p><div class="card-foot"><span>평점 4.6 · 2,451명</span><span class="price">₩168,000</span></div></div></article>
+          <article class="course-card"><div class="media" style="--card-media: var(--sp-interaction-blue);"><svg viewBox="0 0 320 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#art-canvas"/></svg><span>스킬업</span></div><div class="card-body"><div class="pills"><span class="pill teal">실무</span></div><h3 class="card-title">UXUI 포트폴리오 리뉴얼 클래스</h3><p class="course-sub">프로젝트 구조와 화면 설득력을 함께 다듬어요.</p><div class="card-foot"><span>평점 4.6 · 2,451명</span><span class="price">₩168,000</span></div></div></article>
           </div>
         </div>
       </div>
@@ -729,7 +748,7 @@ SOFTWARE.
         <p class="pv-label">lesson player, curriculum accordion</p>
         <div class="pv-stage pv-stage--stack">
           <div class="player-grid">
-          <div class="video"><div class="play" aria-label="재생"></div><div class="video-bar"><span></span></div></div>
+          <div class="video"><svg viewBox="0 0 640 360" aria-hidden="true"><use href="#art-lesson"/></svg><div class="play" aria-label="재생"></div><div class="video-bar"><span></span></div></div>
           <div class="curriculum">
             <details class="week"><summary class="week-head"><span class="dot done">1</span><div><strong>1주차 · 오리엔테이션</strong><div class="course-sub">6/6 완료</div></div><span class="week-arrow"></span></summary><div class="week-body course-sub"><span>1-1 강의 소개</span><span>1-2 학습 환경 준비</span></div></details>
             <details class="week" open=""><summary class="week-head"><span class="dot now">2</span><div><strong>2주차 · 프롬프트 엔지니어링</strong><div class="course-sub">5/8 완료</div></div><span class="week-arrow"></span></summary><div class="week-body course-sub"><span>2-1 프롬프트의 기본 구조</span><span>2-2 역할과 맥락 정하기</span></div></details>
