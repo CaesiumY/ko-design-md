@@ -82,6 +82,7 @@
     "issues:frontier": "tsx scripts/issues-frontier.ts",
     "replay:review": "tsx scripts/replay-review.ts",
     "check:peers": "pnpm install --resolution-only --strict-peer-dependencies --no-frozen-lockfile --config.save-lockfile=false",
+    "compare:preview": "tsx scripts/compare-preview.ts",
     "check:preview-fonts": "tsx scripts/check-preview-fonts.ts",
     "gates": "tsx scripts/gates.ts",
     "gates:premerge": "tsx scripts/gates-premerge.ts",

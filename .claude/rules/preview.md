@@ -11,6 +11,9 @@ paths:
   - "src/lib/validate-preview-cli.test.ts"
   - "src/lib/shipped-preview-*"
   - "scripts/test-previews.ts"
+  - "scripts/compare-preview*"
+  - "src/lib/compare-preview*"
+  - "src/lib/preview-compare*"
   - "scripts/validate-preview.ts"
   - "src/lib/dark-sheet-backlog.ts"
   - "src/lib/preview-dark-copy*"
@@ -37,6 +40,9 @@ paths:
 
 - 올라간 프리뷰를 고친 뒤에는 `pnpm test:previews` 로 올라간 프리뷰를 읽는 테스트를 모아 돌린다. 먼저 보는 짧은 검사이고
   전체 검사(`pnpm gates`)를 대신하지 않는다.
+- 고치기 전과 후의 화면은 `pnpm compare:preview --slug <슬러그>` 로 찍는다. 네 폭과 두 테마를 한 장으로 붙여 캐시에 남기고,
+  고친 뒤의 화면에 옆 넘침, 끊긴 `<use>` 참조, 겹친 id 가 있으면 실패한다. 작은 자리는 `--selector` 로 그 자리만 크게 찍는다.
+  견줄 커밋을 정하는 법과 나오는 파일은 `scripts/compare-preview.ts` 의 머리 주석에 있다. 이 명령이 찍는 화면을 위해 스크립트를 새로 만들지 않는다.
 - 검증 폭: **375 / 768 / 976(상세페이지 임베드 폭 — 역사적 사각지대) / 1440**.
   오버플로우는 중간 다열 폭에서 숨는다 — 375px만 보고 통과 판정 금지.
 - 가드 요지: content 트랙은 `minmax(0, 1fr)`(bare `1fr` 금지), 다열 grid는 @media
