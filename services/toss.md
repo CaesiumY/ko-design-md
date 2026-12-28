@@ -476,7 +476,7 @@ yellow→orange 일러스트 그라디언트는 이 문서가 정한 값이다. 
 
 **Iconography (TDS Icon system)** — 아웃라인(`*-mono`) + 필드(`*-fill`) 두 종 변형, kebab-case 명명(`icon-x-mono`, `icon-setting-mono`, `icon-user-circle-blue-fill`), 사이즈 16/20/24/32(이 문서가 정한 값). 24px가 워크호스이며, stroke는 24px 그리드 기준 1.5~1.67px, corner는 부드럽게 라운드된다. 필드 변형은 active tab-bar 아이콘에만 사용되고(이 문서가 정한 규칙), 모든 아이콘은 `currentColor`를 상속한다 — 외부 컬러 직접 주입은 금지다. 번들이 명시한 production runtime은 단일 SVG sprite로 서빙되며, Figma에서 가장 많이 인스턴스화된 아이콘은 `icon-x-mono`(96회), `icon-setting-mono`(48회), `icon-user-circle-blue-fill`(96회)이다. 색과 서빙 방식은 TDS 와 다르다. TDS 의 `Asset.Icon` 은 `color` 로 색을 받고 아이콘마다 SVG 를 따로 불러온다 [src:17]. 이 횟수와 아래의 Lucide 대체는 번들의 기록이고 TDS 배포물에는 없다. Lucide 로 대신하는 것은 이 문서가 정한 규칙이다. Apps-in-Toss 미니앱이 외부에서 prototype을 작성할 때는 TDS 아이콘 SVG를 직접 들고 올 수 없으므로 새 번들 ui_kits는 **Lucide**(24px 그리드, 1.5px stroke, rounded line caps)를 동일 격자의 임시 대체로 사용한다 — production 마이그레이션 시 실제 TDS sprite로 교체한다는 substitution 약속이 README에 명시되어 있다.
 
-**Tossface illustration asset set** — `{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 yellow-faced 평면 이모지 글리프 [src:7]. 빈 상태·성공 화면·bottom sheet 헤더에 시각 자산 컴포넌트로 사용되며, 텍스트 inline punctuation으로는 사용되지 않는다(이 문서가 정한 규칙).
+**Tossface illustration asset set** — `{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 yellow-faced 평면 이모지 글리프 [src:7]. 빈 상태·성공 화면·bottom sheet 헤더에 시각 자산 컴포넌트로 사용되며, 만드는 사람이 문장부호처럼 글 속에 골라 넣지는 않는다(이 문서가 정한 규칙). 글에 이미 섞인 이모지가 서체 목록 때문에 토스페이스로 그려지는 것은 이 규칙의 대상이 아니다(`### Tossface (이모지 서체)`).
 
 ## Components
 
@@ -621,7 +621,7 @@ TDS Icon system — outline (`*-mono`) + filled (`*-fill`) 두 종 변형, 16/20
 
 ### asset (Tossface illustration)
 
-`{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 평면 일러스트 자산 [src:7]. 빈 상태·성공 화면·bottom-sheet 헤더에 시각 자산 컴포넌트로 사용되며, 텍스트 inline에 emoji 대용으로 절대 사용되지 않는다(이 문서가 정한 규칙).
+`{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 평면 일러스트 자산 [src:7]. 빈 상태·성공 화면·bottom-sheet 헤더에 시각 자산 컴포넌트로 사용되며, 만드는 사람이 글 속 이모지 대신 골라 넣지는 않는다(이 문서가 정한 규칙). 글에 이미 섞인 이모지는 서체 목록을 따라 토스페이스로 그려진다(`### Tossface (이모지 서체)`).
 
 ### error-message-library
 
@@ -771,7 +771,7 @@ result는 성공/실패 종료 화면 — 중앙 정렬된 원형 아이콘(성�
 - 화면을 기다리는 자리에 점 셋을 쓰지 않는다. 점 셋은 버튼 안의 로딩에만 쓰고, 화면은 도는 원호(Loader), 들어올 내용의 자리는 스켈레톤으로 보인다 [src:17].
 - parallax를 쓰지 않는다(이 문서가 정한 규칙). 지속 시간과 이징을 새로 짓지 말고 `### Motion`의 스프링과 베지어, 그 대체 값에서 고른다.
 - inner shadow를 사용하지 않는다 — pressed state는 `{colors.press-overlay}` overlay이지 shadow가 아니다.
-- 이모지를 product 카피에 inline으로 사용하지 않는다 — "emoji" 컨텐츠는 큐레이트된 `{component.asset}` 일러스트 세트로 다뤄지고, 텍스트 punctuation으로 쓰이지 않는다(이 문서가 정한 규칙).
+- 이모지를 product 카피에 inline으로 사용하지 않는다 — "emoji" 컨텐츠는 큐레이트된 `{component.asset}` 일러스트 세트로 다뤄지고, 텍스트 punctuation으로 쓰이지 않는다(이 문서가 정한 규칙). 사용자가 쓴 글에 섞인 이모지와 게시글 반응 줄의 표식(`♥`, `💬`)은 카피가 아니라 이 규칙의 대상이 아니다.
 - 영문 UI 라벨에 ALL CAPS, 헤딩에 `!`, 한국어 문장 중간에 em-dash를 사용하지 않는다; "여기를 눌러주세요" 같은 디렉티브 라벨은 금지된다 — 버튼은 일어날 일을 직접 말한다(`송금하기`, `다음`, `시작하기`).
 - 토스의 금융 제품 도메인(송금·결제·계좌·증권 흐름, 미니앱을 토스 앱 안에서 띄우는 구조, `Send-Money Flow` 같은 화면 시퀀스)을 성격이 다른 제품에 그대로 이식하지 않는다 — TDS에서 차용할 것은 시각 언어(블루 강조색 운용·공격적 라운드 ladder·해요체 카피 운용·tabular 숫자 분리)이지 토스의 금융 서비스 개념이 아니다; 미니앱조차 토스 하단 네비게이션 복제와 브랜드 혼동이 금지된다 [src:6].
 
