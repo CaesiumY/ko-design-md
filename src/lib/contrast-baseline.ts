@@ -374,7 +374,7 @@ export function renderBaselineFailure(
     // every slug the run measured, the thin one too, which the corpus test then
     // refuses. A partial paste by hand is no way round it either: a moved
     // count of a classified slug is tied to the pair and hold-reason tables,
-    // which only a whole-run rebaseline rewrites. So the order is the answer.
+    // which only a rebaseline rewrites. So the order is the answer.
     if (thinSlugs.size > 0) {
       const names = [...thinSlugs].join(", ")
       out.push(

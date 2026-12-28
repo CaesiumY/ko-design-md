@@ -2,17 +2,20 @@
 //
 // The inner half of `pnpm audit:contrast:rebaseline`: pure, so `pnpm test`
 // covers it. It takes the record's current text, the run's findings and the
-// run id, and returns the record's new text. The outer half
-// (`scripts/rebaseline-contrast.ts`) downloads the artifact and reads and
-// writes the files.
+// run id, and returns the record's new text. With `merge` it takes only the
+// entries a branch changed from the run and every other entry from the record
+// of the ref the branch merged. The outer half (`scripts/rebaseline-contrast.ts`)
+// downloads the artifact and reads and writes the files.
 
 import {
   CLASSIFIED_VERDICTS,
+  PALETTE_FINGERPRINT,
   PUBLISHED_PAIR_TOLERANCE,
   WIDER_TOLERANCE,
   noEntryReason,
   paletteFingerprint,
   paletteLookup,
+  parsePairTable,
   readArtifactPalettes,
   renderPairTable,
   renderReadings,
@@ -20,8 +23,8 @@ import {
   tallyPairs,
   toleranceBand,
 } from "./contrast-pairs"
+import { BLOCKERS } from "./contrast"
 import {
-  RUN_ID,
   dedupeFindings,
   heldReasons,
   isRunId,
@@ -29,11 +32,13 @@ import {
   parseTotalsTable,
   renderHeldReasons,
   renderTotalsTable,
+  sortHeld,
   totalsBySlug,
 } from "./contrast-report"
 import { defined } from "./defined"
-import type { ClassifiedVerdict, Palette } from "./contrast-pairs"
-import type { Finding, SlugTotals } from "./contrast-report"
+import type { Blocker } from "./contrast"
+import type { ClassifiedVerdict, PairTally, Palette } from "./contrast-pairs"
+import type { Finding, HeldReasons, SlugTotals } from "./contrast-report"
 
 /** The files the record lives in, as text. */
 export interface RecordFiles {
@@ -58,11 +63,22 @@ export interface RebaselineInput {
   /**
    * The day the run was created (`createdAt`, so a re-run keeps its first
    * day), `YYYY-MM-DD` in KST, read from the run itself (the artifact carries
-   * no date). Without it every dated place is left for a person.
+   * no date). Printed, not recorded.
    */
   measuredOn?: string
   /** The base's `src/lib/contrast-baseline.ts`, to print the rows a PR moves. */
   baseBaseline?: string
+  /** `measuringFingerprint` of the code the run measured with. */
+  measurer: string
+  /** Take only `slugs` from the run, and the rest from `kept`. */
+  merge?: {
+    /** The entries this branch changed, which the run has to have measured. */
+    slugs: ReadonlyArray<string>
+    /** The ref the branch merged, as messages name it. */
+    ref: string
+    /** That ref's record. */
+    kept: RecordFiles
+  }
 }
 
 export type RebaselineResult =
@@ -110,23 +126,86 @@ const HELD_TABLE_START = "| 사유 | 건수 |"
 const HELD_ROWS_LINE_START = "보류 행 수: "
 
 /**
- * `src/lib/contrast-classified-run.json`: the run the pair tables were
- * classified from, every slug its artifact measured, and the fingerprint of
- * each palette the classification read (`paletteFingerprint`, by slug), read
- * by `contrast-baseline-corpus.test.ts`. Written as `JSON.stringify` writes
- * it, with the palettes in slug order, so the same record is the same bytes.
+ * What the record keeps of one entry beside its table rows, in
+ * `src/lib/contrast-classified-run.json`. Each entry names its own run, so two
+ * PRs that measured different entries can both be right in one record.
  */
-export function renderClassifiedRun(r: {
+export interface ClassifiedEntry {
+  /** The CI run its rows were measured and classified from. */
   run: string
-  slugs: Array<string>
-  palettes: ReadonlyMap<string, Palette>
-}): string {
-  const palettes = Object.fromEntries(
-    [...r.palettes]
+  /** `measuringFingerprint` of the code that run measured with. */
+  measurer: string
+  /**
+   * How many of its rows each reason held, most first: the document's table
+   * adds these up, and nothing else in the record can give them back.
+   */
+  held: Partial<Record<Blocker, number>>
+  /** `paletteFingerprint` of its palette; absent without a classified row. */
+  palette?: string
+}
+
+/**
+ * The classified-run record's text: as `JSON.stringify` writes it, in slug
+ * order, so the same record is the same bytes and two entries changed on two
+ * branches are two hunks.
+ */
+export function renderClassifiedRun(
+  entries: ReadonlyMap<string, ClassifiedEntry>
+): string {
+  const sorted = Object.fromEntries(
+    [...entries]
       .sort(([a], [b]) => (a < b ? -1 : 1))
-      .map(([slug, palette]) => [slug, paletteFingerprint(palette)])
+      .map(([slug, { run, measurer, held, palette }]) => [
+        slug,
+        { run, measurer, held, ...(palette === undefined ? {} : { palette }) },
+      ])
   )
-  return `${JSON.stringify({ run: r.run, slugs: r.slugs, palettes }, null, 2)}\n`
+  return `${JSON.stringify(sorted, null, 2)}\n`
+}
+
+const MEASURER_FINGERPRINT = /^[0-9a-f]{16}$/
+
+/**
+ * A text `renderClassifiedRun` wrote, read back; throws on anything else, a
+ * hand edit or the older shape with one run for the whole record among them.
+ */
+export function parseClassifiedRun(text: string): Map<string, ClassifiedEntry> {
+  // eslint-disable-next-line no-restricted-syntax -- JSON is untyped until checked below.
+  const record = (v: unknown): v is Record<string, unknown> =>
+    typeof v === "object" && v !== null && !Array.isArray(v)
+  // eslint-disable-next-line no-restricted-syntax -- One field of the JSON, still unchecked.
+  const isHeld = (v: unknown): v is ClassifiedEntry["held"] =>
+    record(v) &&
+    Object.entries(v).every(
+      ([reason, count]) =>
+        BLOCKERS.some((b) => b === reason) &&
+        Number.isInteger(count) &&
+        Number(count) > 0
+    )
+  const refuse = (why: string): never => {
+    throw new Error(
+      `the classified-run record ${why}; \`pnpm audit:contrast:rebaseline <run id>\` writes it, so run that rather than editing it`
+    )
+  }
+  const parsed: ReturnType<typeof JSON.parse> = JSON.parse(text)
+  if (!record(parsed)) return refuse("is not an object of entries")
+  const out = new Map<string, ClassifiedEntry>()
+  for (const [slug, entry] of Object.entries(parsed)) {
+    if (!record(entry)) return refuse(`has no entry under "${slug}"`)
+    const { run, measurer, held, palette } = entry
+    if (typeof run !== "string" || !isRunId(run))
+      return refuse(`names no CI run for ${slug}`)
+    if (typeof measurer !== "string" || !MEASURER_FINGERPRINT.test(measurer))
+      return refuse(`has no measuring-code fingerprint for ${slug}`)
+    if (!isHeld(held)) return refuse(`has no hold reasons for ${slug}`)
+    if (palette === undefined) out.set(slug, { run, measurer, held })
+    else if (typeof palette === "string" && PALETTE_FINGERPRINT.test(palette))
+      out.set(slug, { run, measurer, held, palette })
+    else return refuse(`has a palette fingerprint it cannot read for ${slug}`)
+  }
+  if (renderClassifiedRun(out) !== text)
+    return refuse("is not in the order or the form the command writes")
+  return out
 }
 
 /**
@@ -170,7 +249,23 @@ class DocEditor {
    * `range`, with `block`.
    */
   table(range: [number, number] | null, start: string, block: string): void {
-    if (range === null) return
+    const at = this.tableAt(range, start)
+    if (at === null) return
+    const [first, end] = at
+    this.lines.splice(first, end - first + 1, ...block.split("\n"))
+  }
+
+  /** The `|` block `table` would replace, or null with the reason recorded. */
+  readTable(range: [number, number] | null, start: string): string | null {
+    const at = this.tableAt(range, start)
+    return at === null ? null : this.lines.slice(at[0], at[1] + 1).join("\n")
+  }
+
+  private tableAt(
+    range: [number, number] | null,
+    start: string
+  ): [number, number] | null {
+    if (range === null) return null
     const at: Array<number> = []
     for (let i = range[0]; i < range[1]; i++) {
       if (this.line(i).startsWith(start)) at.push(i)
@@ -180,13 +275,13 @@ class DocEditor {
       this.reasons.push(
         `found ${at.length} tables starting "${start}" under "${this.line(range[0])}", expected one`
       )
-      return
+      return null
     }
     let end = first
     while (end + 1 < this.lines.length && this.line(end + 1).startsWith("|")) {
       end += 1
     }
-    this.lines.splice(first, end - first + 1, ...block.split("\n"))
+    return [first, end]
   }
 
   /**
@@ -227,14 +322,13 @@ class DocEditor {
   }
 
   /**
-   * Replace the one match of `pattern` inside `range` with `replacement`, or
-   * with what it returns for the match and its first group.
+   * Replace the one match of `pattern` inside `range` with `replacement`.
    * `pattern` must be global, so that a second match is seen and refused.
    */
   phrase(
     range: [number, number] | null,
     pattern: RegExp,
-    replacement: string | ((match: string, group: string) => string)
+    replacement: string
   ): void {
     if (range === null) return
     const text = this.lines.slice(range[0], range[1]).join("\n")
@@ -248,10 +342,7 @@ class DocEditor {
     this.lines.splice(
       range[0],
       range[1] - range[0],
-      ...(typeof replacement === "string"
-        ? text.replace(pattern, replacement)
-        : text.replace(pattern, (m: string, g: string) => replacement(m, g))
-      ).split("\n")
+      ...text.replace(pattern, replacement).split("\n")
     )
   }
 
@@ -271,6 +362,18 @@ function replaceBaselineTable(source: string, table: string): string | null {
   return at === null
     ? null
     : source.slice(0, at.body) + table + source.slice(at.closing)
+}
+
+/**
+ * `src/lib/contrast-baseline.ts` without its table: the part that is code, some
+ * of which the sweep reads. Throws when the table is not where it is written.
+ */
+export function withoutBaselineTable(source: string): string {
+  const without = replaceBaselineTable(source, "")
+  if (without === null) {
+    throw new Error("cannot find the table in src/lib/contrast-baseline.ts")
+  }
+  return without
 }
 
 function baselineBody(
@@ -337,47 +440,32 @@ function movedRows(before: Array<SlugTotals>, after: Array<SlugTotals>) {
 type Band = { inBand: number; compositeInBand: number }
 
 /**
- * Whether the run's tolerance bands keep the shape the dated recount list
- * states: the borderline readings leave both bands empty, the fail readings
- * fill both. Only then is the run added to that list.
+ * Whether the run's tolerance bands keep the shape the document's tolerance
+ * prose states: the borderline readings leave both bands empty, the fail
+ * readings fill both. `fail` is null when the run speaks for a few entries
+ * only: theirs may well leave the bands empty, while one borderline reading
+ * inside them is news from any entry.
  */
-export const bandsHoldListedShape = (borderline: Band, fail: Band): boolean =>
+export const bandsHoldStatedShape = (
+  borderline: Band,
+  fail: Band | null
+): boolean =>
   borderline.inBand === 0 &&
   borderline.compositeInBand === 0 &&
-  fail.inBand > 0 &&
-  fail.compositeInBand > 0
+  (fail === null || (fail.inBand > 0 && fail.compositeInBand > 0))
 
-/**
- * What the rewrite does not write: the prose a person writes against the new
- * numbers. Each names where it is.
- */
-export const remainingWork = (w: {
+/** What the rewrite leaves for a person: each item names where it is. */
+const remainingWork = (w: {
   run: string
-  previousRun: string | null
-  dated: boolean
-  listWritten: boolean
+  bandsHeld: boolean
   baseRead: boolean
 }): Array<string> => [
-  ...(w.dated
+  ...(w.bandsHeld
     ? []
     : [
-        `「슬러그별 총계」: "마지막으로 전수 갱신한 것은 … 이다(run …)" — write run \`${w.run}\` and the day it was created, together`,
-        "「발행색끼리의 경계선」 and 「미달의 발행색 분류」 headings, and the 「어느 슬러그부터」 heading: the recount date",
+        "「발행색끼리의 경계선」 and 「미달의 발행색 분류」, the tolerance paragraphs: the bands in the `readings …` lines above do not hold the shape those paragraphs state, so look at the tolerance again and rewrite them",
       ]),
-  `「발행색끼리의 경계선」: what follows "입력은 run \`${w.run}\`" — the head commit the run measured and what it changed`,
-  // The earlier run is asked about whether or not this one joined the list: an
-  // earlier rebaseline on the same branch may have added its run while this
-  // one did not.
-  `「발행색끼리의 경계선」, the dated recount list ("재집계(run …(date), …)"): ${
-    w.listWritten
-      ? "this run was added, because the tolerance bands held their recorded shape"
-      : "this run was not added, because the tolerance bands did not hold the shape the list describes (or the day is unknown) — read the `readings …` lines above, and rewrite the prose there and wherever the document points at the list before adding it"
-  }; if an earlier rebaseline on this branch added its run, main holds no such recount, so delete that run`,
-  "「유보 사유」: the paragraph above the table that compares earlier hold reasons",
-  w.dated
-    ? "「어느 슬러그부터」: the order, read against the new fail table — its heading already names this recount's day, so the order under it must match this run before the PR merges"
-    : "「어느 슬러그부터」: the order, read against the new fail table",
-  `the PR body: every place it names the recorded run${w.previousRun === null ? "" : ` (\`${w.previousRun}\`)`} now names \`${w.run}\`, and ${w.baseRead ? 'its list of moved rows is the "against the base" lines above' : "its list of moved rows has to be read against the base by hand, since the base's record could not be read"}`,
+  `the PR body: the run it names is \`${w.run}\`, and ${w.baseRead ? 'its list of moved rows is the "against the base" lines above' : "its list of moved rows has to be read against the base by hand, since the base's record could not be read"}`,
 ]
 
 /**
@@ -432,42 +520,33 @@ function validateArtifactAndReadPalettes(input: RebaselineInput): {
   return { reasons, palettes: read.palettes, notes: read.notes }
 }
 
-/** One published-pair table and the two totals its prose states. */
-export interface PairTableValues {
-  table: string
-  /** The rows the table classifies. */
-  total: number
-  /** Of those, the rows whose two colours are both published tokens. */
-  both: number
+/** One entry set's rows, as the tables of the record hold them. */
+interface RecordRows {
+  totals: Array<SlugTotals>
+  pairs: Record<ClassifiedVerdict, Array<PairTally>>
+  entries: Map<string, ClassifiedEntry>
 }
 
-/** What one run writes into the record's anchored places. */
-export interface RecordValues {
-  run: string
-  /** The totals table, as `renderTotalsTable` writes it. */
-  totals: string
-  borderline: PairTableValues
-  fail: PairTableValues
-  /** The hold-reason block, as `renderHeldReasons` writes it. */
-  held: string
-  /** As `RebaselineInput.measuredOn`. */
-  measuredOn?: string
-  /** What `bandsHoldListedShape` said of the run; only read with `measuredOn`. */
-  bandsHeld?: boolean
-}
+const PAIR_SECTIONS = {
+  borderline: BORDERLINE_SECTION,
+  fail: FAIL_SECTION,
+} as const
 
 /**
- * The document and the constant's file with `values` written into every
- * anchored place, and the anchors that were missing or doubled; any reason
- * means neither text is to be written. Exported so a test can hold the
- * anchors to the real record, not only to the stand-in the tests write.
+ * The document and the constant's file with `rows` written into every anchored
+ * place, and the anchors that were missing or doubled; any reason means neither
+ * text is to be written. Every number stated for the whole record is added up
+ * here from the rows, so it holds whichever runs they came from. Exported so a
+ * test can hold the anchors to the real record, not only to the stand-in the
+ * tests write.
  */
 export function rewriteRecord(
   files: Pick<RecordFiles, "doc" | "baseline">,
-  values: RecordValues
+  rows: RecordRows
 ): { doc: string; baseline: string; reasons: Array<string> } {
   const reasons: Array<string> = []
-  const baseline = replaceBaselineTable(files.baseline, values.totals)
+  const totals = renderTotalsTable(rows.totals)
+  const baseline = replaceBaselineTable(files.baseline, totals)
   if (baseline === null) {
     reasons.push(
       `src/lib/contrast-baseline.ts has no \`${BASELINE_OPENING.trimEnd()}\` followed by a totals table`
@@ -475,22 +554,21 @@ export function rewriteRecord(
   }
 
   const doc = new DocEditor(files.doc)
-  doc.table(doc.section(TOTALS_SECTION), TOTALS_HEADER, values.totals)
+  doc.table(doc.section(TOTALS_SECTION), TOTALS_HEADER, totals)
   doc.phrase(
     doc.section(BORDERLINE_SECTION),
     /분류한 `borderline` \d+행을/g,
-    `분류한 \`borderline\` ${values.borderline.total}행을`
+    `분류한 \`borderline\` ${sumPairTally(rows.pairs.borderline).total}행을`
   )
-  for (const [verdict, heading] of [
-    ["borderline", BORDERLINE_SECTION],
-    ["fail", FAIL_SECTION],
-  ] as const) {
-    const counts = values[verdict]
-    doc.table(doc.section(heading), PAIR_TABLE_START, counts.table)
+  for (const verdict of CLASSIFIED_VERDICTS) {
+    const heading = PAIR_SECTIONS[verdict]
+    const tally = rows.pairs[verdict]
+    const sum = sumPairTally(tally)
+    doc.table(doc.section(heading), PAIR_TABLE_START, renderPairTable(tally))
     doc.phrase(
       doc.section(heading),
       new RegExp(`\`${verdict}\` \\d+행 중 \\d+행이 두 색 모두 발행 토큰`, "g"),
-      `\`${verdict}\` ${counts.total}행 중 ${counts.both}행이 두 색 모두 발행 토큰`
+      `\`${verdict}\` ${sum.total}행 중 ${sum.bothPublished}행이 두 색 모두 발행 토큰`
     )
   }
 
@@ -500,178 +578,238 @@ export function rewriteRecord(
     doc.section(HELD_SECTION),
     HELD_TABLE_START,
     HELD_ROWS_LINE_START,
-    values.held
+    renderHeldReasons(heldInRecord(rows))
   )
-  // Only the run a test ties to the classified run. The totals sentence names
-  // its run beside the day that run was created, so it is written with the day
-  // (`writeDates`) or not at all, never half of it.
-  doc.phrase(
-    doc.section(BORDERLINE_SECTION),
-    new RegExp(`입력은 run \`${RUN_ID}\``, "g"),
-    `입력은 run \`${values.run}\``
-  )
-
-  if (values.measuredOn !== undefined) {
-    writeDates(doc, values.run, values.measuredOn, values.bandsHeld === true)
-  }
 
   reasons.push(...doc.reasons)
   return { doc: doc.text(), baseline: baseline ?? files.baseline, reasons }
 }
 
-const DATE = String.raw`\d{4}-\d{2}-\d{2}`
+/**
+ * The hold reasons of every classified entry added up, and their held rows. An
+ * entry added since the last rebaseline has totals rows and no hold reasons
+ * recorded, so neither number counts it.
+ */
+export function heldInRecord(
+  rows: Pick<RecordRows, "totals" | "entries">
+): HeldReasons {
+  const counts = new Map<Blocker, number>()
+  for (const { held } of rows.entries.values()) {
+    for (const blocker of BLOCKERS) {
+      const count = held[blocker]
+      if (count !== undefined)
+        counts.set(blocker, (counts.get(blocker) ?? 0) + count)
+    }
+  }
+  return {
+    tally: sortHeld(
+      [...counts].map(([blocker, count]) => ({ blocker, count }))
+    ),
+    held: rows.totals
+      .filter((t) => rows.entries.has(t.slug))
+      .reduce((n, t) => n + t.indeterminate, 0),
+  }
+}
 
-// The last entry of the dated recount list and the list's closing bracket. Older
-// entries are written `run … · date`, newer ones `run …(date)`; a new entry is
-// written the newer way.
-const LIST_END = new RegExp(
-  String.raw`run \`(\d+)\`(?: · ${DATE}|\(${DATE}\))\)`,
-  "g"
-)
+/** The rows a record's files hold; throws when one cannot be read. */
+function readRecordRows(files: RecordFiles): RecordRows {
+  const doc = new DocEditor(files.doc)
+  const pairs = (verdict: ClassifiedVerdict): Array<PairTally> => {
+    const table = doc.readTable(
+      doc.section(PAIR_SECTIONS[verdict]),
+      PAIR_TABLE_START
+    )
+    if (table === null) throw new Error(doc.reasons.join("; "))
+    return parsePairTable(table)
+  }
+  const at = baselineBody(files.baseline)
+  if (at === null) throw new Error("its constant holds no totals table")
+  return {
+    totals: parseTotalsTable(files.baseline.slice(at.body, at.closing)),
+    pairs: { borderline: pairs("borderline"), fail: pairs("fail") },
+    entries: parseClassifiedRun(files.classifiedRun),
+  }
+}
 
 /**
- * The places that pair a run with the day it was created. The totals sentence
- * and the three headings always take the new day; the dated recount list takes
- * the run only when `listed`, since the prose around it states what the bands
- * looked like in every run it names.
+ * The kept record's rows for every entry the branch left alone, or why they
+ * cannot stand beside the run's.
  */
-function writeDates(
-  doc: DocEditor,
-  run: string,
-  day: string,
-  listed: boolean
-): void {
-  doc.phrase(
-    doc.section(TOTALS_SECTION),
-    new RegExp(
-      String.raw`(마지막으로 전수 갱신한 것은\s+)${DATE} 이다\(run \`\d+\`\)`,
-      "g"
-    ),
-    `$1${day} 이다(run \`${run}\`)`
-  )
-  for (const heading of [BORDERLINE_SECTION, FAIL_SECTION]) {
-    doc.phrase(
-      doc.section(heading),
-      new RegExp(String.raw`^(${heading} \([^)\n]*재집계 )${DATE}\)`, "gm"),
-      `$1${day})`
+function keptRows(
+  merge: NonNullable<RebaselineInput["merge"]>,
+  previewSlugs: Array<string>,
+  measurer: string
+): { rows: RecordRows } | { reasons: Array<string> } {
+  let read: RecordRows
+  try {
+    read = readRecordRows(merge.kept)
+  } catch (e) {
+    return {
+      reasons: [
+        `the record of ${merge.ref} cannot be read: ${(e as Error).message}`,
+      ],
+    }
+  }
+  const keep = new Set(previewSlugs.filter((s) => !merge.slugs.includes(s)))
+  const kept = <T extends { slug: string }>(rows: Array<T>): Array<T> =>
+    rows.filter((r) => keep.has(r.slug))
+  const rows: RecordRows = {
+    totals: kept(read.totals),
+    pairs: {
+      borderline: kept(read.pairs.borderline),
+      fail: kept(read.pairs.fail),
+    },
+    entries: new Map([...read.entries].filter(([slug]) => keep.has(slug))),
+  }
+  const reasons: Array<string> = []
+  const recorded = new Set(rows.totals.map((t) => t.slug))
+  const absent = [...keep].filter((slug) => !recorded.has(slug))
+  if (absent.length > 0) {
+    reasons.push(
+      `the record of ${merge.ref} has no rows for ${absent.join(", ")}`
     )
   }
-  doc.phrase(
-    doc.section(FAIL_SECTION),
-    new RegExp(
-      String.raw`\*\*어느 슬러그부터 \(${DATE} 재집계 기준\)\.\*\*`,
-      "g"
-    ),
-    `**어느 슬러그부터 (${day} 재집계 기준).**`
-  )
-  if (!listed) return
-  // The document holds one list; the composite band's paragraph and the fail
-  // section point at it.
-  doc.phrase(doc.section(BORDERLINE_SECTION), LIST_END, (end, last) =>
-    last === run ? end : `${end.slice(0, -1)}, run \`${run}\`(${day}))`
-  )
+  const other = new Map<string, Array<string>>()
+  for (const [slug, entry] of rows.entries) {
+    if (entry.measurer === measurer) continue
+    other.set(entry.run, [...(other.get(entry.run) ?? []), slug])
+  }
+  for (const [run, slugs] of other) {
+    reasons.push(
+      `${merge.ref} measured ${slugs.join(", ")} in run ${run} with other measuring code than this run's, so their rows cannot stand side by side`
+    )
+  }
+  return reasons.length > 0 ? { reasons } : { rows }
 }
 
-/**
- * The run the classified-run record names, read in the form
- * `renderClassifiedRun` writes; null when the record is not in that form.
- */
-function previousRun(classifiedRun: string): string | null {
-  return /^ {2}"run": "(\d+)",$/m.exec(classifiedRun)?.[1] ?? null
-}
-
-export function rebaseline(input: RebaselineInput): RebaselineResult {
+export function rebaseline(given: RebaselineInput): RebaselineResult {
+  const { merge } = given
+  // With `merge` the run speaks only for the entries the branch changed: what
+  // it measured of the others may be older than what the ref records.
+  const input: RebaselineInput =
+    merge === undefined
+      ? given
+      : {
+          ...given,
+          findings: given.findings.filter((f) => merge.slugs.includes(f.slug)),
+          previewSlugs: given.previewSlugs.filter((s) =>
+            merge.slugs.includes(s)
+          ),
+        }
   const { reasons, palettes, notes } = validateArtifactAndReadPalettes(input)
+  const kept =
+    merge === undefined
+      ? null
+      : keptRows(merge, given.previewSlugs, input.measurer)
+  if (kept !== null && "reasons" in kept) reasons.push(...kept.reasons)
   if (reasons.length > 0) return { ok: false, reasons }
 
   // The same fold and the same seeding as the sweep, so the table written here
   // is the table the gate prints and compares (`audit-contrast-sweep.ts`).
   const rows = dedupeFindings(input.findings)
-  const totals = renderTotalsTable(
-    totalsBySlug(rows, {
-      slugs: input.previewSlugs,
-      themes: ["light", "dark"],
+  const paletteFor = paletteLookup(palettes)
+  const entries = new Map(
+    measuredSlugs(input.findings).map((slug): [string, ClassifiedEntry] => {
+      const { tally } = heldReasons(rows.filter((r) => r.slug === slug))
+      const palette = palettes.get(slug)
+      return [
+        slug,
+        {
+          run: input.run,
+          measurer: input.measurer,
+          held: Object.fromEntries(tally.map((t) => [t.blocker, t.count])),
+          ...(palette === undefined
+            ? {}
+            : { palette: paletteFingerprint(palette) }),
+        },
+      ]
     })
   )
+  const own: RecordRows = {
+    totals: totalsBySlug(rows, {
+      slugs: input.previewSlugs,
+      themes: ["light", "dark"],
+    }),
+    pairs: {
+      borderline: tallyPairs(rows, paletteFor, "borderline"),
+      fail: tallyPairs(rows, paletteFor, "fail"),
+    },
+    entries,
+  }
+  const record =
+    kept === null || "reasons" in kept ? own : joinRows(own, kept.rows)
+  const written = rewriteRecord(input.files, record)
+  if (written.reasons.length > 0) {
+    return { ok: false, reasons: written.reasons }
+  }
 
-  const paletteFor = paletteLookup(palettes)
-  const pairs = (verdict: ClassifiedVerdict): PairTableValues => {
-    const tally = tallyPairs(rows, paletteFor, verdict)
-    const sum = sumPairTally(tally)
-    return {
-      table: renderPairTable(tally),
-      total: sum.total,
-      both: sum.bothPublished,
-    }
+  const recordedTotals = (source: string): Array<SlugTotals> => {
+    const at = baselineBody(source)
+    return at === null
+      ? []
+      : parseTotalsTable(source.slice(at.body, at.closing))
+  }
+  const files: RecordFiles = {
+    baseline: written.baseline,
+    doc: written.doc,
+    classifiedRun: renderClassifiedRun(record.entries),
   }
   const band = (verdict: ClassifiedVerdict) =>
     toleranceBand(rows, paletteFor, verdict, [
       PUBLISHED_PAIR_TOLERANCE,
       WIDER_TOLERANCE,
     ])
-  const borderlineBand = band("borderline")
-  const failBand = band("fail")
-  const bandsHeld = bandsHoldListedShape(borderlineBand, failBand)
-  const written = rewriteRecord(input.files, {
-    run: input.run,
-    totals,
-    borderline: pairs("borderline"),
-    fail: pairs("fail"),
-    held: renderHeldReasons({ ...heldReasons(rows), run: input.run }),
-    ...(input.measuredOn === undefined
-      ? {}
-      : { measuredOn: input.measuredOn, bandsHeld }),
-  })
-  if (written.reasons.length > 0) {
-    return { ok: false, reasons: written.reasons }
-  }
-
-  const recordedTable = (source: string): string => {
-    const at = baselineBody(source)
-    return at === null ? "" : source.slice(at.body, at.closing)
-  }
-  const recorded = recordedTable(input.files.baseline)
-  const files: RecordFiles = {
-    baseline: written.baseline,
-    doc: written.doc,
-    classifiedRun: renderClassifiedRun({
-      run: input.run,
-      slugs: measuredSlugs(input.findings),
-      palettes,
-    }),
-  }
-  // The prose left for a person describes the tables and the run, all of
-  // which are in the document or the constant; a record that changed only in
-  // its fingerprints (the same run, read against palettes that moved without
-  // moving a table) leaves none of it stale.
-  const tablesUnchanged =
-    files.doc === input.files.doc && files.baseline === input.files.baseline
+  // A record already holding what this wrote leaves nothing to say in a PR.
+  const unchanged =
+    files.doc === input.files.doc &&
+    files.baseline === input.files.baseline &&
+    files.classifiedRun === input.files.classifiedRun
   return {
     ok: true,
     files,
-    moved: movedRows(parseTotalsTable(recorded), parseTotalsTable(totals)),
+    moved: movedRows(recordedTotals(input.files.baseline), record.totals),
     movedFromBase:
       input.baseBaseline === undefined
         ? []
-        : movedRows(
-            parseTotalsTable(recordedTable(input.baseBaseline)),
-            parseTotalsTable(totals)
-          ),
-    remaining: tablesUnchanged
+        : movedRows(recordedTotals(input.baseBaseline), record.totals),
+    remaining: unchanged
       ? []
       : remainingWork({
           run: input.run,
-          previousRun: previousRun(input.files.classifiedRun),
-          dated: input.measuredOn !== undefined,
-          listWritten: input.measuredOn !== undefined && bandsHeld,
+          bandsHeld: bandsHoldStatedShape(
+            band("borderline"),
+            merge === undefined ? band("fail") : null
+          ),
           baseRead: input.baseBaseline !== undefined,
         }),
     evidence: [
       `run ${input.run} was created on ${input.measuredOn === undefined ? "an unknown day (gh could not say)" : `${input.measuredOn} (KST)`}`,
+      ...(merge === undefined
+        ? []
+        : [
+            `taken from it: ${merge.slugs.join(", ")}; every other entry is as ${merge.ref} records it`,
+          ]),
       ...CLASSIFIED_VERDICTS.map(
         (verdict) => `${verdict}: ${renderReadings(rows, paletteFor, verdict)}`
       ),
     ],
     notes,
+  }
+}
+
+/** Both sets of rows in the order the tables are written in. */
+function joinRows(a: RecordRows, b: RecordRows): RecordRows {
+  // Each side is already in order within a slug, and the sort is stable.
+  const join = <T extends { slug: string }>(
+    x: Array<T>,
+    y: Array<T>
+  ): Array<T> => [...x, ...y].sort((p, q) => p.slug.localeCompare(q.slug))
+  return {
+    totals: join(a.totals, b.totals),
+    pairs: {
+      borderline: join(a.pairs.borderline, b.pairs.borderline),
+      fail: join(a.pairs.fail, b.pairs.fail),
+    },
+    entries: new Map([...a.entries, ...b.entries]),
   }
 }

@@ -407,7 +407,8 @@ jobs:
 
       # Which commit the numbers below are of: on a PR, the merge of the branch
       # with its base. `pnpm audit:contrast:rebaseline` writes only when that
-      # merge's tree is HEAD's.
+      # merge's tree is HEAD's, or, with `--merge`, when HEAD holds what the
+      # branch's entries were measured from in that tree.
       - name: Record the measured commit
         run: pnpm exec tsx scripts/record-contrast-commit.ts .claude/cache
 
@@ -426,8 +427,9 @@ jobs:
       # of its own in the log.
       #
       # On a PR whose head lacks commits of its base, the run's report should
-      # not be rebaselined from. `pnpm audit:contrast:rebaseline` refuses it
-      # when merging them changes the tree (docs/preview-contrast-baseline.md,
+      # not be rebaselined from as it is. `pnpm audit:contrast:rebaseline`
+      # refuses it when merging them changes the tree, unless `--merge` may take
+      # the branch's own entries from it (docs/preview-contrast-baseline.md,
       # 슬러그별 총계); this line tells before anyone downloads the report.
       # A failed gate says so as an error line in the failed log, where whoever
       # reads the failure looks first; a passed gate says it as a warning, since

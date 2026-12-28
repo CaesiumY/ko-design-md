@@ -280,21 +280,19 @@ describe("the hold-reason table", () => {
   ])
 
   it("is printed as the document publishes it, with the held-row line under it", () => {
-    expect(
-      renderHeldReasons({ ...heldReasons(held), run: "41245850047" })
-    ).toBe(
+    expect(renderHeldReasons(heldReasons(held))).toBe(
       [
         "| 사유 | 건수 |",
         "| --- | --- |",
         "| gradient | 2 |",
         "| pseudo-background | 1 |",
         "",
-        "보류 행 수: 2 (run `41245850047`)",
+        "보류 행 수: 2",
       ].join("\n")
     )
   })
 
-  const block = renderHeldReasons({ ...heldReasons(held), run: "41245850047" })
+  const block = renderHeldReasons(heldReasons(held))
 
   it("reads back what it printed", () => {
     expect(parseHeldReasons(block)).toEqual({
@@ -303,19 +301,12 @@ describe("the hold-reason table", () => {
         { blocker: "pseudo-background", count: 1 },
       ],
       held: 2,
-      run: "41245850047",
     })
   })
 
   it("refuses a block without the held-row line rather than read zero held rows", () => {
     expect(() =>
       parseHeldReasons(block.split("\n").slice(0, -2).join("\n"))
-    ).toThrow(/보류 행 수/)
-  })
-
-  it("refuses a held-row line still carrying the command's run placeholder", () => {
-    expect(() =>
-      parseHeldReasons(block.replace("41245850047", "<run id>"))
     ).toThrow(/보류 행 수/)
   })
 

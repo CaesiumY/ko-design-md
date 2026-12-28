@@ -152,10 +152,20 @@ describe("parseRebaselineArgs", () => {
     })
   })
 
+  it("takes the ref whose record the run is merged into", () => {
+    expect(
+      parseRebaselineArgs([RUN, "--merge", "origin/main", "--from", "dir"])
+    ).toEqual({ run: RUN, from: "dir", merge: "origin/main" })
+  })
+
   it.each([
     [[RUN, "--from"], /--from/],
     [[RUN, "--from", ""], /--from/],
     [[RUN, "--from", "a", "--from", "b"], /--from given twice/],
+    [[RUN, "--merge"], /--merge requires a ref/],
+    [[RUN, "--merge", ""], /--merge requires a ref/],
+    [[RUN, "--merge", "-x"], /--merge requires a ref/],
+    [[RUN, "--merge", "a", "--merge", "b"], /--merge given twice/],
     [[RUN, "--base", "origin/main"], /Unknown argument: --base/],
     [[RUN, "123"], /one run id/],
     [["abc"], /usage/],

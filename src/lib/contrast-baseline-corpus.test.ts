@@ -11,12 +11,12 @@ import {
 } from "./contrast-baseline"
 import {
   OBSERVED_COLOURS,
-  PALETTE_FINGERPRINT,
   paletteFingerprint,
   paletteOf,
   parsePairTable,
 } from "./contrast-pairs"
-import { isRunId, parseHeldReasons, renderTotalsTable } from "./contrast-report"
+import { heldInRecord, parseClassifiedRun } from "./contrast-rebaseline"
+import { parseHeldReasons, renderTotalsTable } from "./contrast-report"
 import type { PairTally } from "./contrast-pairs"
 
 // The recorded contrast baseline against the repository it describes.
@@ -62,44 +62,6 @@ const tableInDoc = (): string => {
   )
     end += 1
   return lines.slice(start, end + 1).join("\n")
-}
-
-// The assertions below take the shape checked here for granted. A run id left as the
-// `<run id>` placeholder is refused, and the slugs keep the order in which the
-// command that measured them lists them.
-const readClassifiedRun = (): {
-  run: string
-  slugs: Array<string>
-  palettes: Record<string, string>
-} => {
-  const { run, slugs, palettes } = (JSON.parse(read(CLASSIFIED_RUN_FILE)) ??
-    // eslint-disable-next-line no-restricted-syntax -- JSON is untyped until checked below.
-    {}) as Record<string, unknown>
-  const strings = (v: typeof slugs): v is Array<string> =>
-    Array.isArray(v) && v.every((s) => typeof s === "string")
-  const sortedSet = (v: Array<string>): boolean =>
-    v.join("\n") === [...new Set(v)].sort().join("\n")
-  const fingerprints = (v: typeof palettes): v is Record<string, string> =>
-    typeof v === "object" &&
-    v !== null &&
-    !Array.isArray(v) &&
-    Object.values(v).every(
-      (f) => typeof f === "string" && PALETTE_FINGERPRINT.test(f)
-    )
-  if (
-    typeof run !== "string" ||
-    !isRunId(run) ||
-    !strings(slugs) ||
-    !sortedSet(slugs) ||
-    !fingerprints(palettes) ||
-    !sortedSet(Object.keys(palettes)) ||
-    Object.keys(palettes).some((slug) => !slugs.includes(slug))
-  ) {
-    throw new Error(
-      `${CLASSIFIED_RUN_FILE} is not { run: "<digits>", slugs: [sorted, unique slugs], palettes: { <one of those slugs, in order>: "<paletteFingerprint output>" } } — run \`pnpm audit:contrast:rebaseline <run id>\` rather than editing it`
-    )
-  }
-  return { run, slugs, palettes }
 }
 
 describe("the recorded table", () => {
@@ -233,7 +195,7 @@ describe("the published-pair tables against the recorded totals", () => {
   }
 
   const HOW =
-    "run `pnpm audit:contrast:rebaseline <run id>` with the CI run the totals came from (a push made after merging the newest main; docs/preview-contrast-baseline.md, 슬러그별 총계) — it rewrites the totals, both pair tables, the hold-reason table, src/lib/contrast-classified-run.json and the borderline section's '입력은 run' id from that run's contrast-report artifact, and, when gh can say the day the run was created, the totals sentence's date and run, the recount dates in the headings and (if the tolerance bands held) the dated recount list; it lists the judgement prose it leaves for you, those dated places among it when the day is unknown"
+    "run `pnpm audit:contrast:rebaseline <run id>` with the CI run the totals came from (a push made after merging the newest main; or, when only other entries changed on main since the run, the same run with `--merge origin/main`; docs/preview-contrast-baseline.md, 슬러그별 총계): it writes the totals, both pair tables and the counts their prose states, the hold-reason table and src/lib/contrast-classified-run.json"
 
   const cases = [
     {
@@ -243,18 +205,17 @@ describe("the published-pair tables against the recorded totals", () => {
     { verdict: "fail", heading: "## 미달의 발행색 분류" },
   ] as const
 
-  // The run the tables were last classified from, and every slug its artifact
-  // measured. Those slugs are held exactly whether or not they still have rows
-  // — so deleting an entry's rows from both tables, or a rerun in which its
-  // counts reach zero, cannot exempt it — together with any slug on a table.
+  // Every entry a rebaseline has classified, with the run it came from. They
+  // are held exactly whether or not they still have rows — so deleting an
+  // entry's rows from both tables, or a rerun in which its counts reach zero,
+  // cannot exempt it — together with any slug on a table.
   //
-  // A slug in neither set is an entry added after that run, and is left out
-  // rather than failed: making a new entry also rerun this classification would
-  // add a per-slug registry the onboarding skill does not know about. The
-  // record (`contrast-classified-run.json`) is one artifact's, replaced whole
-  // by a rerun, not a list to edit. A rerun that keeps old slugs is caught only
-  // when a newly measured entry has rows.
-  const CLASSIFIED_RUN = readClassifiedRun()
+  // A slug in neither set is an entry added after the last rebaseline, and is
+  // left out rather than failed: making a new entry also rerun this
+  // classification would add a per-slug registry the onboarding skill does not
+  // know about. A rebaseline that drops an old slug is caught only when a
+  // newly measured entry has rows.
+  const CLASSIFIED = parseClassifiedRun(read(CLASSIFIED_RUN_FILE))
   const slugsOnTables = (): Array<string> =>
     [
       ...new Set(
@@ -264,30 +225,30 @@ describe("the published-pair tables against the recorded totals", () => {
       ),
     ].sort()
   const classified = (): Set<string> =>
-    new Set([...CLASSIFIED_RUN.slugs, ...slugsOnTables()])
+    new Set([...CLASSIFIED.keys(), ...slugsOnTables()])
 
-  it("names the run its pinned slug list came from", () => {
+  it("records every slug either table classifies", () => {
     expect(
-      section(cases[0].heading),
-      `the pinned slug list records run ${CLASSIFIED_RUN.run} but the document names another — ${HOW}`
-    ).toContain(`입력은 run \`${CLASSIFIED_RUN.run}\``)
-  })
-
-  it("pins every slug either table classifies", () => {
-    // Both come from one artifact, so a slug on a table and missing here is a
-    // list left over from an earlier run.
-    const pinned = new Set(CLASSIFIED_RUN.slugs)
-    expect(
-      slugsOnTables().filter((slug) => !pinned.has(slug)),
+      slugsOnTables().filter((slug) => !CLASSIFIED.has(slug)),
       `slugs on a pair table but not in contrast-classified-run.json — ${HOW}`
     ).toEqual([])
+  })
+
+  it("was measured by one measuring code throughout", () => {
+    // Rows of two runs share the tables, so they must come from the same code.
+    // The command refuses anything else; a merge conflict settled by hand
+    // would not.
+    const measurers = new Set([...CLASSIFIED.values()].map((e) => e.measurer))
+    expect([...measurers], HOW).toHaveLength(1)
   })
 
   it("fingerprints the palette of exactly the slugs the tables classify", () => {
     // The classification reads a palette for every slug with a borderline or
     // fail row, and those are the slugs on the two tables.
     expect(
-      Object.keys(CLASSIFIED_RUN.palettes),
+      [...CLASSIFIED].flatMap(([slug, e]) =>
+        e.palette === undefined ? [] : [slug]
+      ),
       `the palette fingerprints in contrast-classified-run.json are not of the slugs on the pair tables — ${HOW}`
     ).toEqual(slugsOnTables())
   })
@@ -299,7 +260,8 @@ describe("the published-pair tables against the recorded totals", () => {
     // — a colour, the observed list, a theme twin, or how the entry is read —
     // means a table may count a pair under a class it does not have now.
     const moved: Array<string> = []
-    for (const [slug, recorded] of Object.entries(CLASSIFIED_RUN.palettes)) {
+    for (const [slug, { palette }] of CLASSIFIED) {
+      if (palette === undefined) continue
       try {
         const now = paletteFingerprint(
           paletteOf(
@@ -307,7 +269,7 @@ describe("the published-pair tables against the recorded totals", () => {
             OBSERVED_COLOURS[slug] ?? {}
           )
         )
-        if (now !== recorded) moved.push(slug)
+        if (now !== palette) moved.push(slug)
       } catch (e) {
         // An entry gone, or an observed listing missing from it: no palette
         // to compare is a palette that moved, said with why.
@@ -316,7 +278,7 @@ describe("the published-pair tables against the recorded totals", () => {
     }
     expect(
       moved,
-      `these entries' palettes are not the ones run ${CLASSIFIED_RUN.run} classified — their colors map or OBSERVED_COLOURS listing changed, or the code that reads them (paletteOf, the OKLCH conversion) did, which can move many fingerprints at once. Run \`pnpm audit:contrast:rebaseline <run id>\` with this branch's CI run (the run of its contrast job, from a push made after merging the newest main), which classifies the pairs again against the palettes as they are and records their fingerprints with the tables`
+      `these entries' palettes are not the ones they were classified against — their colors map or OBSERVED_COLOURS listing changed, or the code that reads them (paletteOf, the OKLCH conversion) did, which can move many fingerprints at once. Run \`pnpm audit:contrast:rebaseline <run id>\` with this branch's CI run (the run of its contrast job, from a push made after merging the newest main), which classifies the pairs again against the palettes as they are and records their fingerprints with the tables`
     ).toEqual([])
   })
 
@@ -358,32 +320,37 @@ describe("the published-pair tables against the recorded totals", () => {
   })
 
   describe("the hold-reason table", () => {
-    // The per-reason counts cannot be recomputed without the artifact, so what
-    // is tied here is what can be: the held-row line under the table against
-    // the recorded totals, and the run it names against the run the pair
-    // tables came from. A totals table that moved without the reason table
-    // being printed again from the same artifact fails one of the two.
+    // The reasons cannot be recomputed without the artifact, so the record
+    // keeps each entry's own; the table must be their sum, and the held-row
+    // line the recorded totals' `indeterminate` column.
     const reasons = () => parseHeldReasons(section("## 유보 사유"))
+    const indeterminate = (slug: string): number =>
+      CONTRAST_BASELINE.filter((r) => r.slug === slug).reduce(
+        (n, r) => n + r.indeterminate,
+        0
+      )
 
-    it("names the run the pair tables were classified from", () => {
+    it("adds up what each entry's record holds, over the classified entries", () => {
+      // The held-row count is not the sum of the table: a row held for two
+      // reasons is under both.
       expect(
-        reasons().run,
-        `the hold-reason table records another run than the pair tables — ${HOW}`
-      ).toBe(CLASSIFIED_RUN.run)
+        reasons(),
+        `the hold-reason table no longer adds up contrast-classified-run.json and the recorded totals — ${HOW}`
+      ).toEqual(
+        heldInRecord({ totals: CONTRAST_BASELINE, entries: CLASSIFIED })
+      )
     })
 
-    it("counts as many held rows as the recorded totals' indeterminate column", () => {
-      // Not the sum of the table: a row held for two reasons is under both.
-      // Over the classified slugs only, for the reason the pair tables are —
-      // an entry added after the run is left out until the next rerun.
-      const slugs = classified()
-      const recorded = CONTRAST_BASELINE.filter((r) =>
-        slugs.has(r.slug)
-      ).reduce((n, r) => n + r.indeterminate, 0)
-      expect(
-        reasons().held,
-        `the held-row count under the hold-reason table no longer matches the recorded totals' indeterminate column — ${HOW}`
-      ).toBe(recorded)
+    it("holds for each entry reasons its indeterminate rows can have", () => {
+      // Every held row has a reason and has each at most once.
+      const off = [...CLASSIFIED].flatMap(([slug, { held }]) => {
+        const counts = Object.values(held)
+        const rows = indeterminate(slug)
+        const most = Math.max(0, ...counts)
+        const all = counts.reduce((n, c) => n + c, 0)
+        return most <= rows && rows <= all ? [] : [slug]
+      })
+      expect(off, HOW).toEqual([])
     })
   })
 })
