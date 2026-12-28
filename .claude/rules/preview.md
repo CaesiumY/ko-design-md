@@ -9,6 +9,8 @@ paths:
   - "src/lib/preview-frame.test.ts"
   - "src/lib/preview-runtime.test.ts"
   - "src/lib/validate-preview-cli.test.ts"
+  - "src/lib/shipped-preview-*"
+  - "scripts/test-previews.ts"
   - "scripts/validate-preview.ts"
   - "src/lib/dark-sheet-backlog.ts"
   - "src/lib/preview-dark-copy*"
@@ -33,6 +35,8 @@ paths:
 
 ## 프리뷰 HTML
 
+- 올라간 프리뷰를 고친 뒤에는 `pnpm test:previews` 로 올라간 프리뷰를 읽는 테스트를 모아 돌린다. 먼저 보는 짧은 검사이고
+  전체 검사(`pnpm gates`)를 대신하지 않는다.
 - 검증 폭: **375 / 768 / 976(상세페이지 임베드 폭 — 역사적 사각지대) / 1440**.
   오버플로우는 중간 다열 폭에서 숨는다 — 375px만 보고 통과 판정 금지.
 - 가드 요지: content 트랙은 `minmax(0, 1fr)`(bare `1fr` 금지), 다열 grid는 @media

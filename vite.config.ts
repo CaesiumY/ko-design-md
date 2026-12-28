@@ -225,6 +225,8 @@ const config = defineConfig({
       "**/.claude/cache/**",
       "e2e/**",
     ],
+    // What it checks, and what it cannot see: its head comment.
+    setupFiles: ["./src/lib/shipped-preview-guard.ts"],
     // Tests assume no site origin. Without this pin, a VITE_SITE_URL left in
     // the shell or in .env.local fails the SEO and site-config tests. Cases
     // that need a value use `vi.stubEnv`. The view-count store's address and

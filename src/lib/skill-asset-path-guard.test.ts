@@ -509,7 +509,7 @@ describe("the scan of the test files", () => {
   // A list of the settings that widen the scope would miss the next one vitest
   // adds, so a setting nobody has looked at fails.
   it("knows every test setting in vite.config.ts", () => {
-    const known = ["exclude", "env"]
+    const known = ["exclude", "env", "setupFiles"]
     expect(
       scope.keys.filter((key) => !known.includes(key)),
       "a test setting this scan does not know. If it changes which files " +
