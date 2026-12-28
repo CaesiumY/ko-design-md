@@ -235,6 +235,13 @@ design.md defines a component that belongs in it.
   where its main job on the screen puts it: tabs pick one but move to other content, so navigation;
   an accordion turns on and off but holds content, so content. The open look of a select or a menu
   sits beside its closed look in that component's own zone, not in feedback.
+- Three that span two zones are settled:
+  - A menu that picks a value to fill in is inputs; one that moves to another screen or other content is
+    navigation.
+  - An input control inside a sheet goes with the sheet, in feedback, when the cell shows the sheet; a
+    cell that shows the control itself goes in the control's own zone.
+  - A tab-shaped filter that narrows the list in place by a condition is selection; one that moves to
+    other content is navigation.
 - Leave out a zone the design.md defines no component for — whole. No empty zone, and no
   component made up from another zone's tokens to fill one: that shows the brand a component it
   never defined. A component the design.md defines counts whether it records published values or
