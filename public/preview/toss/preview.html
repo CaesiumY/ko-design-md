@@ -84,6 +84,7 @@ SOFTWARE.
     --tds-orange-500: oklch(0.769 0.173 64);
     --tds-orange-300: oklch(0.840 0.143 77);
     --tds-red-500:    oklch(0.641 0.208 21);
+    --tds-grey-opacity-100: oklch(0.249 0.081 256 / 0.05);
     --tds-green-500:  oklch(0.672 0.160 157);
     --tds-green-700:  oklch(0.584 0.138 157);
     --tds-navy-900:   oklch(0.155 0.060 261);
@@ -115,6 +116,15 @@ SOFTWARE.
 
     --tds-overlay-scrim:     oklch(0 0 0 / 0.56);
     --tds-overlay-press:     oklch(0 0 0 / 0.26);
+
+    /* md button 절의 색 표. fill 은 다크에서도 라이트 팔레트를 쓰므로 다크 시트가 다시 정의하지 않는다 */
+    --tds-btn-primary: oklch(0.620 0.191 258);
+    --tds-btn-danger:  oklch(0.641 0.208 21);
+    --tds-btn-dark:    oklch(0.460 0.028 256);
+    --tds-btn-weak-primary:    oklch(0.725 0.145 255 / 0.15);
+    --tds-btn-weak-primary-fg: oklch(0.575 0.198 259);
+    --tds-btn-weak-danger:     oklch(0.755 0.140 17 / 0.15);
+    --tds-btn-weak-danger-fg:  oklch(0.595 0.219 23);
 
     --tds-shadow-1: 0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04);
     --tds-shadow-2: 0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04);
@@ -179,6 +189,7 @@ SOFTWARE.
 
     /* TDS 스프링의 CSS 대체 값과 hover(md 의 Motion 절) */
     --tds-spring-quick: 350ms cubic-bezier(0.2, 1, 0.35, 1);
+    --tds-spring-rapid: 200ms cubic-bezier(0.4, 1, 0.5, 1);
     --tds-spring-medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2);
     --tds-hover: 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
 
@@ -340,20 +351,35 @@ SOFTWARE.
     font-weight: 600;
     line-height: 1.252;
     letter-spacing: -0.005em;
-    transition: filter var(--tds-hover);
+    position: relative;
+    overflow: hidden;
+    transition: filter var(--tds-hover), transform var(--tds-spring-rapid);
   }
   .btn:hover { filter: brightness(0.96); }
-  .btn-xl { height: 56px; padding: 0 28px; border-radius: 16px; font-size: 17px; }
-  .btn-l  { height: 48px; padding: 0 18px; border-radius: 14px; font-size: 17px; }
-  .btn-m  { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 15px; }
-  .btn-s  { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; letter-spacing: 0; }
-  .btn-brand    { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); }
-  /* md button 절: pressed 는 press-overlay 를 채움 위에 얹는다 */
-  .btn-brand.pressed, .btn-brand:active, .btn-neutral:active, .btn-danger:active { box-shadow: inset 0 0 0 999px var(--tds-overlay-press); }
-  .btn-neutral  { background: var(--tds-grey-100); color: var(--tds-grey-900); }
-  .btn-danger   { background: var(--tds-red-500); color: var(--tds-fg-on-fill); }
+  .btn-xl { min-width: 96px; min-height: 56px; padding: 2px 28px; border-radius: 16px; font-size: 17px; }
+  .btn-l  { min-width: 80px; min-height: 48px; padding: 2px 16px; border-radius: 14px; font-size: 17px; }
+  .btn-m  { min-width: 64px; min-height: 38px; padding: 2px 16px; border-radius: 10px; font-size: 15px; }
+  .btn-s  { min-width: 52px; min-height: 32px; padding: 2px 10px; border-radius: 8px; font-size: 13px; letter-spacing: 0; }
+  .btn-brand    { background: var(--tds-btn-primary); color: var(--tds-fg-on-fill); }
+  .btn-danger   { background: var(--tds-btn-danger); color: var(--tds-fg-on-fill); }
+  .btn-dark     { background: var(--tds-btn-dark); color: var(--tds-fg-on-fill); }
+  .btn-weak-brand  { --btn-dim: oklch(0.620 0.191 258 / 0.26); background: var(--tds-btn-weak-primary); color: var(--tds-btn-weak-primary-fg); }
+  .btn-weak-danger { --btn-dim: oklch(0.641 0.208 21 / 0.26); background: var(--tds-btn-weak-danger); color: var(--tds-btn-weak-danger-fg); }
+  .btn-weak-dark   { --btn-dim: oklch(0.460 0.028 256 / 0.26); background: var(--tds-grey-opacity-100); color: var(--tds-grey-700); }
+  /* md button 절의 눌림. fill 은 검정, weak 는 그 색의 fill 바탕색을 글자까지 덮는다 */
+  .btn:not(.btn-ghost)::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: var(--btn-dim, var(--tds-overlay-press));
+    opacity: 0;
+    transition: opacity var(--tds-spring-quick);
+  }
+  .btn.pressed, .btn:not(.btn-ghost):active { transform: scale(0.96); }
+  .btn.pressed::after, .btn:not(.btn-ghost):active::after { opacity: 1; }
   .btn-ghost    { background: transparent; color: var(--tds-blue-500); }
   .btn-disabled { opacity: 0.30; pointer-events: none; }
+  .btn-disabled-weak { pointer-events: none; }
+  .btn-disabled-weak > span { opacity: 0.30; }
   .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
   /* === Text-Button (inline link-style) === */
@@ -367,14 +393,14 @@ SOFTWARE.
     font-size: 14px;
     font-weight: 600;
     letter-spacing: -0.005em;
-    color: var(--tds-blue-500);
+    color: var(--tds-grey-600);
     cursor: pointer;
     padding: 0;
   }
-  .text-btn.neutral { color: var(--tds-fg-secondary); }
+  .text-btn.brand { color: var(--tds-blue-500); }
   .text-btn.danger { color: var(--tds-red-500); }
   .text-btn .chev { font-size: 13px; }
-  .text-btn.is-disabled { color: var(--tds-fg-quaternary); pointer-events: none; }
+  .text-btn.is-disabled { opacity: 0.38; pointer-events: none; }
 
   /* === CHIPS / BADGES === */
   .chip-row, .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -568,8 +594,8 @@ SOFTWARE.
   .dlg-body { font-size: 15px; color: var(--tds-fg-secondary); line-height: 1.5; margin-top: 8px; }
   .dlg-actions { display: flex; gap: 8px; margin-top: 20px; }
   .dlg-btn { flex: 1; height: 48px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 600; line-height: 1.252; cursor: pointer; font-family: inherit; }
-  .dlg-btn.primary { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); }
-  .dlg-btn.secondary { background: var(--tds-bg-fill-weak); color: var(--tds-grey-900); }
+  .dlg-btn.primary { background: var(--tds-btn-primary); color: var(--tds-fg-on-fill); }
+  .dlg-btn.secondary { background: var(--tds-grey-opacity-100); color: var(--tds-grey-700); }
 
   /* === NEW COMPONENTS (06) === */
   .comp-caption {
@@ -895,7 +921,7 @@ SOFTWARE.
   }
   .bottom-info .bi-cta {
     height: 48px; border-radius: 14px; border: 0;
-    background: var(--tds-blue-500); color: var(--tds-fg-on-fill);
+    background: var(--tds-btn-primary); color: var(--tds-fg-on-fill);
     font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.252;
     letter-spacing: -0.005em; cursor: pointer;
   }
@@ -968,7 +994,7 @@ SOFTWARE.
   }
 
   /* 버튼 로딩: 점 셋과 제자리에서 밝기만 바뀌는 번짐 */
-  .btn.is-loading { position: relative; overflow: hidden; pointer-events: none; min-width: 120px; }
+  .btn.is-loading { pointer-events: none; min-width: 120px; }
   .btn.is-loading::before {
     content: "";
     position: absolute; top: 50%; left: 50%;
@@ -979,7 +1005,7 @@ SOFTWARE.
     animation: tds-glow 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate;
   }
   .btn-brand.is-loading { --tds-loading-glow: var(--tds-blue-600); --tds-loading-peak: 0.7; }
-  .btn-neutral.is-loading { --tds-loading-glow: var(--tds-grey-400); --tds-loading-peak: 0.24; }
+  .btn-weak-dark.is-loading { --tds-loading-glow: var(--tds-btn-dark); --tds-loading-peak: 0.24; }
   .btn-dots { position: relative; display: inline-flex; gap: 5px; }
   .btn-dots i { width: 8px; height: 8px; border-radius: 999px; background: currentColor; animation: tds-dot 0.3s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate; }
   .btn-dots i:nth-child(2) { animation-delay: 0.1s; }
@@ -1157,12 +1183,11 @@ SOFTWARE.
     height: 56px;
     display: flex;
     align-items: center;
-    padding: 0 16px;
-    gap: 12px;
+    padding: 0 4px;
     background: var(--tds-bg-canvas);
   }
   .top-app-bar .ic-btn {
-    width: 40px; height: 40px;
+    width: 48px; height: 48px;
     border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
     color: var(--tds-grey-900);
@@ -1208,20 +1233,7 @@ SOFTWARE.
     gap: 8px;
     margin-top: 16px;
   }
-  .home-quick-btns .qb {
-    flex: 1;
-    height: 40px;
-    background: var(--tds-bg-raised);
-    border: 1px solid var(--tds-grey-200);
-    border-radius: 12px;
-    color: var(--tds-grey-900);
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.252;
-    letter-spacing: -0.005em;
-    cursor: pointer;
-  }
+  .home-quick-btns .btn { flex: 1; }
 
   .phone .section-h {
     font-size: 16px;
@@ -1273,20 +1285,20 @@ SOFTWARE.
   .phone .bottom-cta-wrap {
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    padding: 12px 16px 16px;
+    padding: 0 20px 20px;
     background: var(--tds-bg-canvas);
   }
   .phone .bottom-cta-wrap .protection {
     position: absolute;
     left: 0; right: 0; bottom: 100%;
-    height: 28px;
-    background: linear-gradient(to top, var(--tds-bg-canvas), var(--tds-bg-canvas-clear));
+    height: 36px;
+    background: linear-gradient(to top, var(--tds-bg-canvas) 25%, var(--tds-bg-canvas-clear));
     pointer-events: none;
   }
   .phone .bottom-cta {
     height: 56px;
     border-radius: 16px;
-    background: var(--tds-blue-500);
+    background: var(--tds-btn-primary);
     color: var(--tds-fg-on-fill);
     width: 100%;
     border: 0;
@@ -1296,11 +1308,6 @@ SOFTWARE.
     line-height: 1.252;
     letter-spacing: -0.005em;
     cursor: pointer;
-  }
-  .phone .bottom-cta:disabled {
-    background: var(--tds-grey-200);
-    color: var(--tds-fg-quaternary);
-    cursor: not-allowed;
   }
 
   /* Amount screen specific */
@@ -1521,7 +1528,12 @@ SOFTWARE.
     --tds-border-subtle:     oklch(1 0 0 / 0.08);
 
     --tds-overlay-scrim:     oklch(0 0 0 / 0.64);
-    --tds-overlay-press:     oklch(1 0 0 / 0.16);
+
+    --tds-grey-opacity-100: oklch(0.897 0.052 285 / 0.11);
+    --tds-btn-weak-primary:    oklch(0.575 0.198 259 / 0.22);
+    --tds-btn-weak-primary-fg: oklch(0.666 0.174 257);
+    --tds-btn-weak-danger:     oklch(0.595 0.219 23 / 0.22);
+    --tds-btn-weak-danger-fg:  oklch(0.692 0.178 19);
 
     --tds-shadow-1: 0 1px 2px oklch(0.155 0.060 261 / 0.30), 0 1px 1px oklch(0.155 0.060 261 / 0.24);
     --tds-shadow-2: 0 4px 12px oklch(0.155 0.060 261 / 0.36), 0 1px 2px oklch(0.155 0.060 261 / 0.24);
@@ -1608,7 +1620,7 @@ SOFTWARE.
       <p class="subtitle">송금·결제·은행·증권을 한 화면에서.</p>
       <div class="cta-row">
         <button class="btn btn-xl btn-brand" type="button">시작하기</button>
-        <button class="btn btn-xl btn-neutral" type="button">컴포넌트 둘러보기</button>
+        <button class="btn btn-xl btn-weak-dark" type="button">컴포넌트 둘러보기</button>
         <button class="btn btn-xl btn-ghost" type="button">개발자 문서<svg class="lu" style="--lu-w: 2" aria-hidden="true"><use href="#lu-arrow-right"></use></svg></button>
       </div>
 
@@ -1624,14 +1636,14 @@ SOFTWARE.
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="title" style="font-size: 22px; font-weight: 800; color: var(--tds-grey-900); padding-left: 4px; letter-spacing: -0.020em;">toss</div>
+              <div class="title" style="font-size: 22px; font-weight: 800; color: var(--tds-grey-900); padding-left: 16px; letter-spacing: -0.020em;">toss</div>
               <div class="ic-btn" role="img" aria-label="검색"><svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg></div>
               <div class="ic-btn" role="img" aria-label="알림" style="position: relative;">
                 <svg class="lu" aria-hidden="true"><use href="#lu-bell"></use></svg>
-                <span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid #fff;"></span>
+                <span style="position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid #fff;"></span>
               </div><template data-theme-variant="dark" data-theme-op="swap"><div class="ic-btn" role="img" aria-label="알림" style="position: relative;">
                 <svg class="lu" aria-hidden="true"><use href="#lu-bell"></use></svg>
-                <span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid var(--tds-near-black);"></span>
+                <span style="position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid var(--tds-near-black);"></span>
               </div></template>
             </div>
             <div class="content">
@@ -1642,8 +1654,8 @@ SOFTWARE.
                 </div>
                 <p class="balance num-tab">1,284,520<span class="unit">원</span></p>
                 <div class="home-quick-btns">
-                  <button class="qb">채우기</button>
-                  <button class="qb">보내기</button>
+                  <button class="btn btn-m btn-weak-dark" type="button">채우기</button>
+                  <button class="btn btn-m btn-weak-brand" type="button">보내기</button>
                 </div>
               </div>
 
@@ -1828,7 +1840,7 @@ SOFTWARE.
     <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
     <div class="pv-cells">
       <div class="pv-cell">
-        <p class="pv-label">SIZE · XL 56 / L 48 / M 40 / S 32</p>
+        <p class="pv-label">SIZE · xlarge 56 / large 48 / medium 38 / small 32</p>
         <div class="pv-stage pv-stage--stack">
         <div class="btn-group">
           <button class="btn btn-xl btn-brand" type="button">송금하기</button>
@@ -1839,32 +1851,44 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">VARIANT · primary / neutral / danger / ghost</p>
+        <p class="pv-label">FILL · primary / dark / danger, WEAK · primary / dark / danger, ghost (가정)</p>
         <div class="pv-stage pv-stage--stack">
         <div class="btn-group">
           <button class="btn btn-l btn-brand" type="button">송금하기</button>
-          <button class="btn btn-l btn-neutral" type="button">취소</button>
+          <button class="btn btn-l btn-dark" type="button">닫기</button>
           <button class="btn btn-l btn-danger" type="button">삭제</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-l btn-weak-brand" type="button">더 보내기</button>
+          <button class="btn btn-l btn-weak-dark" type="button">취소</button>
+          <button class="btn btn-l btn-weak-danger" type="button">해지</button>
+        </div>
+        <div class="btn-group">
           <button class="btn btn-l btn-ghost" type="button">자세히</button>
         </div>
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label"><span data-theme-text="">STATE · default / pressed (검정 26% overlay) / disabled (opacity 30%)</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">STATE · default / pressed (가정) / disabled (opacity 30%)</span></template></p>
+        <p class="pv-label">STATE · default / pressed / disabled</p>
         <div class="pv-stage pv-stage--stack">
         <div class="btn-group">
           <button class="btn btn-l btn-brand" type="button">송금하기</button>
           <button class="btn btn-l btn-brand pressed" type="button">송금하기</button>
           <button class="btn btn-l btn-brand btn-disabled" type="button" aria-disabled="true">송금하기</button>
         </div>
+        <div class="btn-group">
+          <button class="btn btn-l btn-weak-brand" type="button">송금하기</button>
+          <button class="btn btn-l btn-weak-brand pressed" type="button">송금하기</button>
+          <button class="btn btn-l btn-weak-brand btn-disabled-weak" type="button" aria-disabled="true"><span>송금하기</span></button>
+        </div>
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">TEXT-BUTTON · 인라인 링크 위계 · default / neutral / disabled</p>
+        <p class="pv-label">TEXT-BUTTON · default / brand / danger / disabled</p>
         <div class="pv-stage pv-stage--stack">
         <div class="btn-group">
-          <button class="text-btn" type="button">전체보기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
-          <button class="text-btn neutral" type="button">접기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
+          <button class="text-btn" type="button">접기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
+          <button class="text-btn brand" type="button">전체보기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
           <button class="text-btn danger" type="button">연결 해제</button>
           <button class="text-btn is-disabled" type="button" aria-disabled="true">더 불러올 수 없어요</button>
         </div>
@@ -2458,7 +2482,7 @@ SOFTWARE.
         <div class="pv-stage">
           <div class="btn-group">
             <button class="btn btn-l btn-brand is-loading" type="button" aria-label="로딩 중"><span class="btn-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
-            <button class="btn btn-l btn-neutral is-loading" type="button" aria-label="로딩 중"><span class="btn-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
+            <button class="btn btn-l btn-weak-dark is-loading" type="button" aria-label="로딩 중"><span class="btn-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
           </div>
         </div>
       </div>

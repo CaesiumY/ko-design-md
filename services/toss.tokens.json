@@ -187,6 +187,18 @@
       "group": "Semantic palette"
     },
     {
+      "name": "red-400",
+      "value": "oklch(0.692 0.178 19)",
+      "note": "#F66570 — TDS 발행값 red400",
+      "group": "Semantic palette"
+    },
+    {
+      "name": "red-300",
+      "value": "oklch(0.755 0.140 17)",
+      "note": "#FB8890 — TDS 발행값 red300",
+      "group": "Semantic palette"
+    },
+    {
       "name": "red-700",
       "value": "oklch(0.556 0.209 24)",
       "note": "#D22030 — TDS 발행값 red700",
@@ -309,7 +321,7 @@
     {
       "name": "press-overlay",
       "value": "oklch(0.000 0.000 0 / 0.26)",
-      "note": "보편 pressed-state tint — 번들 고유 이름(토스 배포물에 없음)",
+      "note": "채운 버튼의 눌림 덮개. 값은 TDS 의 Button 과 같다 — 번들 고유 이름(토스 배포물에 없음)",
       "group": "Semantic alpha tokens"
     },
     {
@@ -484,6 +496,18 @@
       "name": "dark-red-500",
       "value": "oklch(0.639 0.209 21)",
       "note": "#F04251 — TDS 발행값 red500 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-red-400",
+      "value": "oklch(0.554 0.190 22)",
+      "note": "#CA2F3D — TDS 발행값 red400 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-red-300",
+      "value": "oklch(0.467 0.154 20)",
+      "note": "#9E2733 — TDS 발행값 red300 (colors.dark.css)",
       "group": "Dark palette (TDS adaptive)"
     },
     {
@@ -756,25 +780,25 @@
       "name": "radius-s",
       "value": "8px",
       "px": 8,
-      "note": "inline tags, 이 문서가 정한 값(TDS 에 Tag 가 없다)"
+      "note": "small button (32px), inline tags. 태그에 쓰는 것은 이 문서가 정한 값(TDS 에 Tag 가 없다)"
     },
     {
       "name": "radius-m",
       "value": "12px",
       "px": 12,
-      "note": "text inputs, M button (40px). TDS 의 TextField, Button 과 다르다"
+      "note": "icon-button (48px), text inputs. 입력창에 쓰는 것은 TDS 의 TextField 와 다르다"
     },
     {
       "name": "radius-l",
       "value": "14px",
       "px": 14,
-      "note": "L button (48px)"
+      "note": "large button (48px)"
     },
     {
       "name": "radius-xl",
       "value": "16px",
       "px": 16,
-      "note": "XL button (56px), cards. 카드에 쓰는 것은 이 문서가 정한 값(TDS 에 Card 가 없다)"
+      "note": "xlarge button (56px), bottom-cta, cards. 카드에 쓰는 것은 이 문서가 정한 값(TDS 에 Card 가 없다)"
     },
     {
       "name": "radius-2xl",
