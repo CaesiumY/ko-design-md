@@ -2,7 +2,7 @@
 name: 토스
 slug: toss
 category: finance
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 created_at: "2026-05-11"
 lang: ko
 logo: https://getdesign.kr/logos/toss.webp
@@ -12,8 +12,11 @@ colors:
   ## Brand
   primary: "{colors.blue-500}"
   blue-500: oklch(0.620 0.191 258)   # #3182F6 — TDS 발행값 blue500, 카노니컬 Toss Blue, TDS Button 의 기본 채움색(fill 버튼은 주요 액션 강조용)
-  blue-600: oklch(0.522 0.176 257)   # pressed-blue 단계 — 번들 고유값, TDS blue600과 다른 색: 명도가 blue700과 blue800 사이이고 가장 가까운 blue700과도 ΔE 0.023
-  blue-700: oklch(0.476 0.174 259)   # pressed gradient stop — 번들 고유값, TDS blue700과 다른 색: 가장 가까운 발행 step은 blue800(ΔE 0.012)
+  blue-900: oklch(0.435 0.158 262)   # #194AA6 — TDS 발행값 blue900
+  blue-600: oklch(0.575 0.198 259)   # #2272EB — TDS 발행값 blue600
+  blue-700: oklch(0.532 0.194 260)   # #1B64DA — TDS 발행값 blue700
+  blue-400: oklch(0.666 0.174 257)   # #4593FC — TDS 발행값 blue400
+  blue-300: oklch(0.725 0.145 255)   # #64A8FF — TDS 발행값 blue300
   blue-50: oklch(0.959 0.020 250)   # #E8F3FF — TDS 발행값 blue50, brand-weak background
   ## Greyscale
   grey-900: oklch(0.237 0.020 258)   # #191F28 — TDS 발행값 grey900, primary text, never pure black
@@ -24,29 +27,40 @@ colors:
   grey-400: oklch(0.779 0.016 251)   # #B0B8C1 — TDS 발행값 grey400, disabled text, strong line
   grey-300: oklch(0.874 0.009 248)   # #D1D6DB — TDS 발행값 grey300
   grey-200: oklch(0.930 0.005 248)   # #E5E8EB — TDS 발행값 grey200, default divider/border
-  grey-150: oklch(0.918 0.007 247)   # 번들 고유 step — TDS에는 150이 없다. grey-200을 발행값으로 옮긴 뒤로 grey-200보다 어둡다(명도 역전)
+  grey-150: oklch(0.918 0.007 247)   # 이 문서가 정한 값 — TDS에는 150이 없다. 번들에서 온 값이고 grey-200보다 어둡다(명도 역전)
   grey-100: oklch(0.966 0.003 248)   # #F2F4F6 — TDS 발행값 grey100, secondary surface
   grey-50: oklch(0.985 0.002 248)   # #F9FAFB — TDS 발행값 grey50
   white: oklch(1.000 0.000 0)
   ## Toss yellow & orange
   yellow-500: oklch(0.850 0.154 82)   # #FFC342 — TDS 발행값 yellow500, illustration / emoji body
-  yellow-400: oklch(0.893 0.123 85)   # 번들 고유값, TDS yellow400과 다른 색: 번들 yellow-300과 거의 같고 가장 가까운 발행 step은 yellow300(ΔE 0.019)
+  yellow-400: oklch(0.879 0.146 88)   # #FFD158 — TDS 발행값 yellow400
   yellow-300: oklch(0.906 0.126 91)   # #FFDD78 — TDS 발행값 yellow300
-  yellow-600: oklch(0.840 0.171 87)   # 번들 고유값, TDS yellow600과 다른 색: 가장 가까운 발행 step은 yellow500(ΔE 0.024)
-  yellow-700: oklch(0.872 0.169 87)   # 번들 고유값, TDS yellow700과 다른 색: yellow-600보다 밝아 발행 순서와 반대이고 가장 가까운 발행 step은 yellow400(ΔE 0.025)
-  orange-500: oklch(0.748 0.183 56)   # semantic warning — 번들 고유값, TDS orange500과 다른 색: 가장 가까운 발행 step은 orange600(ΔE 0.011)
-  orange-400: oklch(0.828 0.108 52)   # 번들 고유값, TDS orange400과 다른 색: 같은 명도대 발행 step보다 채도가 낮고 가장 가까운 orange300과도 ΔE 0.065
-  orange-300: oklch(0.870 0.078 51)   # 번들 고유값, TDS orange300과 다른 색: 가장 가까운 발행 step은 orange200(ΔE 0.054)
+  yellow-600: oklch(0.819 0.159 75)   # #FFB331 — TDS 발행값 yellow600
+  yellow-700: oklch(0.781 0.158 67)   # #FAA131 — TDS 발행값 yellow700
+  orange-500: oklch(0.769 0.173 64)   # #FE9800 — TDS 발행값 orange500, semantic warning
+  orange-400: oklch(0.801 0.163 71)   # #FFA927 — TDS 발행값 orange400
+  orange-300: oklch(0.840 0.143 77)   # #FFBD51 — TDS 발행값 orange300
   ## Semantic palette
   red-500: oklch(0.641 0.208 21)   # #F04452 — TDS 발행값 red500, error / danger
-  red-600: oklch(0.626 0.216 22)   # 번들 고유값, TDS red600과 다른 색: 번들 red-500과 거의 같은 색이라 가장 가까운 발행 step은 red500(ΔE 0.017)
-  green-500: oklch(0.493 0.143 154)   # success — 번들 고유값, TDS green500과 다른 색: 명도 0.49로 발행 green500(0.67)보다 훨씬 어둡고 가장 가까운 발행 step은 green900(ΔE 0.028)
-  navy-900: oklch(0.155 0.060 261)   # text-shadow base, source of overlay rgba
+  red-600: oklch(0.595 0.219 23)   # #E42939 — TDS 발행값 red600
+  red-700: oklch(0.556 0.209 24)   # #D22030 — TDS 발행값 red700
+  red-900: oklch(0.467 0.173 23)   # #A51926 — TDS 발행값 red900
+  green-500: oklch(0.672 0.160 157)   # #03B26C — TDS 발행값 green500, success. 글자색에는 명암비가 낮아 green-700 을 쓴다(이 문서가 정한 규칙)
+  green-700: oklch(0.584 0.138 157)   # #029359 — TDS 발행값 green700
+  navy-900: oklch(0.155 0.060 261)   # text-shadow base, source of overlay rgba. 이 문서가 정한 값(`@toss/tds-colors` 에 navy 가 없다)
   ## Illustration warms
-  brown-900: oklch(0.359 0.083 39)
-  brown-700: oklch(0.444 0.062 30)
-  brown-500: oklch(0.535 0.073 39)
-  brown-400: oklch(0.659 0.097 41)
+  brown-900: oklch(0.359 0.083 39)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
+  brown-700: oklch(0.444 0.062 30)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
+  brown-500: oklch(0.535 0.073 39)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
+  brown-400: oklch(0.659 0.097 41)   # 이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)
+  ## Grey opacity (TDS)
+  grey-opacity-50: oklch(0.205 0.064 253 / 0.02)   # #001733, 불투명도 0.02 — TDS 발행값 greyOpacity50
+  grey-opacity-100: oklch(0.249 0.081 256 / 0.05)   # #022047, 불투명도 0.05 — TDS 발행값 greyOpacity100
+  grey-opacity-200: oklch(0.220 0.064 251 / 0.10)   # #001B37, 불투명도 0.10 — TDS 발행값 greyOpacity200
+  grey-opacity-300: oklch(0.228 0.066 251 / 0.18)   # #001D3A, 불투명도 0.18 — TDS 발행값 greyOpacity300
+  grey-opacity-500: oklch(0.209 0.059 254 / 0.46)   # #031832, 불투명도 0.46 — TDS 발행값 greyOpacity500
+  grey-opacity-700: oklch(0.183 0.051 256 / 0.70)   # #031228, 불투명도 0.70 — TDS 발행값 greyOpacity700
+  grey-opacity-800: oklch(0.153 0.045 251 / 0.80)   # #000C1E, 불투명도 0.80 — TDS 발행값 greyOpacity800
   ## Semantic alpha tokens
   fg-tertiary: oklch(0.155 0.060 261 / 0.58)   # 흐린 본문 텍스트 — 번들 고유 이름(토스 배포물에 없음)
   fg-quaternary: oklch(0.155 0.060 261 / 0.28)   # placeholder — 번들 고유 이름(토스 배포물에 없음)
@@ -54,7 +68,12 @@ colors:
   bg-overlay: oklch(0.000 0.000 0 / 0.56)   # bottom-sheet scrim — 번들 고유 이름(토스 배포물에 없음)
   press-overlay: oklch(0.000 0.000 0 / 0.26)   # 보편 pressed-state tint — 번들 고유 이름(토스 배포물에 없음)
   ## Dark palette (TDS adaptive)
+  dark-blue-900: oklch(0.913 0.046 241)   # #C8E7FF — TDS 발행값 blue900 (colors.dark.css)
+  dark-blue-700: oklch(0.740 0.139 250)   # #61B0FF — TDS 발행값 blue700 (colors.dark.css)
+  dark-blue-600: oklch(0.685 0.170 254)   # #449BFF — TDS 발행값 blue600 (colors.dark.css)
   dark-blue-500: oklch(0.630 0.192 258)   # #3485FA — TDS 발행값 blue500 (colors.dark.css)
+  dark-blue-400: oklch(0.560 0.176 259)   # #2970D9 — TDS 발행값 blue400 (colors.dark.css)
+  dark-blue-300: oklch(0.484 0.152 260)   # #265AB3 — TDS 발행값 blue300 (colors.dark.css)
   dark-blue-50: oklch(0.300 0.062 267)   # #202C4D — TDS 발행값 blue50 (colors.dark.css)
   dark-grey-900: oklch(1.000 0.000 0)   # #FFFFFF — TDS 발행값 grey900 (colors.dark.css), 다크 primary text
   dark-grey-800: oklch(0.919 0.001 286)   # #E4E4E5 — TDS 발행값 grey800 (colors.dark.css)
@@ -66,9 +85,27 @@ colors:
   dark-grey-200: oklch(0.361 0.019 285)   # #3C3C47 — TDS 발행값 grey200 (colors.dark.css)
   dark-grey-100: oklch(0.297 0.016 285)   # #2C2C35 — TDS 발행값 grey100 (colors.dark.css)
   dark-grey-50: oklch(0.247 0.013 285)   # #202027 — TDS 발행값 grey50 (colors.dark.css)
+  dark-yellow-700: oklch(0.895 0.105 82)   # #FFD68A — TDS 발행값 yellow700 (colors.dark.css)
+  dark-yellow-600: oklch(0.850 0.139 78)   # #FFC259 — TDS 발행값 yellow600 (colors.dark.css)
   dark-yellow-500: oklch(0.816 0.158 74)   # #FFB134 — TDS 발행값 yellow500 (colors.dark.css)
+  dark-yellow-400: oklch(0.787 0.165 66)   # #FFA126 — TDS 발행값 yellow400 (colors.dark.css)
   dark-yellow-300: oklch(0.724 0.159 62)   # #EB8B1E — TDS 발행값 yellow300 (colors.dark.css)
+  dark-orange-500: oklch(0.722 0.171 59)   # #F18600 — TDS 발행값 orange500 (colors.dark.css)
+  dark-orange-400: oklch(0.644 0.152 59)   # #CF7200 — TDS 발행값 orange400 (colors.dark.css)
+  dark-orange-300: oklch(0.558 0.129 62)   # #A85F00 — TDS 발행값 orange300 (colors.dark.css)
+  dark-red-900: oklch(0.901 0.052 15)   # #FFD1D3 — TDS 발행값 red900 (colors.dark.css)
+  dark-red-700: oklch(0.747 0.152 16)   # #FE818B — TDS 발행값 red700 (colors.dark.css)
+  dark-red-600: oklch(0.692 0.187 19)   # #FA616D — TDS 발행값 red600 (colors.dark.css)
   dark-red-500: oklch(0.639 0.209 21)   # #F04251 — TDS 발행값 red500 (colors.dark.css)
+  dark-green-700: oklch(0.824 0.155 162)   # #4EE4A6 — TDS 발행값 green700 (colors.dark.css). TDS 의 다크 배지 글자는 이보다 어둡다
+  dark-green-500: oklch(0.699 0.160 158)   # #16BB76 — TDS 발행값 green500 (colors.dark.css)
+  dark-grey-opacity-50: oklch(0.875 0.061 285 / 0.05)   # #D1D1FD, 불투명도 0.05 — TDS 발행값 greyOpacity50 (colors.dark.css)
+  dark-grey-opacity-100: oklch(0.897 0.052 285 / 0.11)   # #D9D9FF, 불투명도 0.11 — TDS 발행값 greyOpacity100 (colors.dark.css)
+  dark-grey-opacity-200: oklch(0.911 0.045 285 / 0.19)   # #DEDEFF, 불투명도 0.19 — TDS 발행값 greyOpacity200 (colors.dark.css)
+  dark-grey-opacity-300: oklch(0.916 0.042 286 / 0.27)   # #E0E0FF, 불투명도 0.27 — TDS 발행값 greyOpacity300 (colors.dark.css)
+  dark-grey-opacity-500: oklch(0.965 0.017 286 / 0.47)   # #F2F2FF, 불투명도 0.47 — TDS 발행값 greyOpacity500 (colors.dark.css)
+  dark-grey-opacity-700: oklch(0.995 0.003 286 / 0.75)   # #FDFDFF, 불투명도 0.75 — TDS 발행값 greyOpacity700 (colors.dark.css)
+  dark-grey-opacity-800: oklch(0.994 0.001 286 / 0.89)   # #FDFDFE, 불투명도 0.89 — TDS 발행값 greyOpacity800 (colors.dark.css)
 typography:
   display-1:
     fontFamily: "\"Pretendard Variable\", Pretendard, -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
@@ -167,38 +204,38 @@ typography:
     lineHeight: 1.40
     letterSpacing: 0em
 spacing:
-  space-1: 4px
-  space-2: 8px
-  space-3: 12px
-  space-4: 16px
-  space-5: 20px
-  space-6: 24px
-  space-7: 28px
-  space-8: 32px
-  space-10: 40px
-  space-12: 48px
-  space-16: 64px
-  space-20: 80px
+  space-1: 4px   # 이 문서가 정한 값
+  space-2: 8px   # 이 문서가 정한 값. TDS 의 TextField 는 label 아래를 6px 로 띄운다
+  space-3: 12px   # 이 문서가 정한 값
+  space-4: 16px   # 이 문서가 정한 값
+  space-5: 20px   # 이 문서가 정한 값
+  space-6: 24px   # 이 문서가 정한 값
+  space-7: 28px   # 이 문서가 정한 값
+  space-8: 32px   # 이 문서가 정한 값
+  space-10: 40px   # 이 문서가 정한 값
+  space-12: 48px   # 이 문서가 정한 값
+  space-16: 64px   # 이 문서가 정한 값
+  space-20: 80px   # 이 문서가 정한 값
 rounded:
-  radius-xs: 4px   # small badges
-  radius-s: 8px   # inline tags
-  radius-m: 12px   # text inputs
+  radius-xs: 4px   # small badges, TDS 의 Badge 와 다르다
+  radius-s: 8px   # inline tags, 이 문서가 정한 값(TDS 에 Tag 가 없다)
+  radius-m: 12px   # text inputs, M button (40px). TDS 의 TextField, Button 과 다르다
   radius-l: 14px   # L button (48px)
-  radius-xl: 16px   # XL button (56px), cards
-  radius-2xl: 20px   # sheets, dialogs
-  radius-3xl: 24px   # big cards / sections
-  radius-4xl: 32px   # hero blocks
+  radius-xl: 16px   # XL button (56px), cards. 카드에 쓰는 것은 이 문서가 정한 값(TDS 에 Card 가 없다)
+  radius-2xl: 20px   # sheets, dialogs, TDS 의 BottomSheet, Modal 과 다르다
+  radius-3xl: 24px   # big cards / sections, 이 문서가 정한 값(TDS 에 Card, Section 이 없다)
+  radius-4xl: 32px   # hero blocks, 이 문서가 정한 값(TDS 에 hero 블록이 없다)
   radius-full: 999px   # chips, pills, capsules
 elevation:
-  shadow-1: 0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04)   # menu
-  shadow-2: 0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04)   # tooltip
-  shadow-3: 0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06)   # dialog
-  shadow-toast: 0 8px 24px oklch(0.155 0.060 261 / 0.16)   # toast
+  shadow-1: 0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04)   # menu, 번들의 값이고 TDS 와 다르다
+  shadow-2: 0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04)   # tooltip, 번들의 값이고 TDS 와 다르다
+  shadow-3: 0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06)   # dialog, 이 문서가 정한 값(TDS 의 Modal 에는 그림자 선언이 없다)
+  shadow-toast: 0 8px 24px oklch(0.155 0.060 261 / 0.16)   # toast, 번들의 값이고 TDS 와 다르다
 opacity:
-  disabled-opacity: 0.30   # 컴포넌트 전체 노드에 적용
-  tds-disabled-opacity: 0.30
+  disabled-opacity: 0.30   # 컴포넌트 전체 노드에 적용. TDS 의 Button 은 fill 만 전체이고 weak 는 글자만이라 다르다
+  tds-disabled-opacity: 0.30   # 이 문서가 정한 이름(TDS 에 이 이름의 토큰이 없다)
 fonts:
-  font-family-emoji: "Tossface"   # 타입 스케일 밖: 이모지 글리프. 빈 상태, 성공 화면 같은 자리의 일러스트 자산
+  font-family-emoji: "Tossface"   # 타입 스케일 밖: 이모지 글리프. 빈 상태, 성공 화면 같은 자리의 일러스트 자산. 이모지 전용이라는 쓰임은 이 문서가 정한 규칙
 font-family-emoji-src: https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css
 ---
 
@@ -207,6 +244,8 @@ font-family-emoji-src: https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a
 토스는 송금과 자산 확인, 금융 상품을 한 앱에 담은 금융 앱이고 [src:15], 거의 무채색인 흰 캔버스 위에서 토스 블루로 채운 버튼은 주요 액션에 쓴다 [src:12][src:14].
 
 > 비바리퍼블리카가 운영하는 금융 앱 [src:15]. 본 문서는 Toss Design System 핸드오프 번들(`TDS_Mobile_for_Apps_in_Toss_(2602-3-2).fig` export → `toss-design-system/{README, chats/chat1, project/{README, SKILL, colors_and_type.css, preview/ 41 cards, ui_kits/mobile/{Components.jsx, Screens.jsx, Send-Money Flow.html, ios-frame.jsx}, assets/toss-logo.png}}`)을 1차 출처로 합성한 결과이며, 공개된 toss.tech 보고서 [src:1]와 toss.im 미니앱 가이드, TDS Mobile docs를 보조 출처로 사용했다.
+>
+> 값과 규칙에 「이 문서가 정한 값」(이름이면 「이 문서가 정한 이름」, 규칙이면 「이 문서가 정한 규칙」)이라고 적은 것은 토스가 배포한 디자인 시스템의 코드, 곧 TDS Mobile 2.5.1 [src:17]과 `@toss/tds-colors` 0.1.0 [src:12]에서 찾지 못한 것이다. 대부분 핸드오프 번들에서 왔고, 토스의 값이라는 근거로 쓰지 않는다. 이 표시가 없다고 해서 모두 TDS 와 맞댄 값인 것은 아니다.
 
 ## Brand & Style
 
@@ -214,13 +253,13 @@ font-family-emoji-src: https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a
 
 대상 사용자는 일반 소비자 전 연령대이지만, 디자인 시스템(TDS) 자체는 약 **2,000명 규모의 메이커**가 단일 시스템 위에서 일한다는 전제로 설계되었다 [src:2]. 일관성과 확장성은 디자인 가이드라인 차원이 아니라 인프라 차원에서 다뤄지며, 컴포넌트는 "**레고 블록**"으로 비유된다 [src:2]. 새 컴포넌트 결정은 디자이너 직관이 아니라 A/B 테스트 결과로 검증된다 — 예를 들어 Menu 컴포넌트는 10일간의 A/B 테스트에서 Android item-click rate가 10% 더 높게 나온 뒤에야 정식 채택되었다 [src:4]. Apps-in-Toss 미니앱 플랫폼은 제3자 미니앱을 토스 셸 안에서 돌리되 토스와의 경계를 흐리지 못하게 한다 — 탭바가 필요하면 토스가 제공하는 플로팅 탭바를 써야 하고, 토스 메인 화면의 기본 하단 탭과 형태가 겹치는 탭바는 사용자가 현재 위치를 헷갈린다는 이유로 허용하지 않으며, 브랜드 로고·이름·컬러를 노출해 "사용자가 토스와 앱인토스를 혼동하지 않도록" 하라고 요구한다 [src:6].
 
-전체 무드는 **차갑고 절제된, 거의 무채색에 가까운 화이트 캔버스 + 선명한 토스 블루 강조색**으로 요약된다. 깊은 한기 어린 cool-blue 중성색(`grey-900`부터 `grey-100`까지)이 표면 전체를 차지하고, 채도가 높은 브랜드 블루(`blue-500`)가 TDS Button 의 기본 채움색이고, 그 색으로 채운 fill 버튼은 주요 액션을 강조하는 데 쓴다 [src:14]. Button 의 color 에는 primary 밖에 dark, danger, light 도 있다 [src:14]. 모서리는 **공격적으로 둥글지만 결코 귀엽지 않다** — 버튼·카드·hero 블록에 16~32px 라운드, chips·primary CTA에 999px full pill을 쓰며, iOS류 squircle/blob 라운드는 `Templates/Squircle` 전용 페이지를 제외하면 명시적으로 회피된다. 배경은 평면이 기본이며, 그라디언트는 (1) bottom CTA 위쪽 `white → transparent` 보호 그라디언트, (2) 로딩 버튼 내부의 미세한 pressed-blue radial glow, (3) yellow→orange 일러스트 그라디언트 — 세 가지 문서화된 예외만 허용된다. 텍스처·노이즈·전면 사진은 chrome에 사용되지 않는다.
+전체 무드는 **차갑고 절제된, 거의 무채색에 가까운 화이트 캔버스 + 선명한 토스 블루 강조색**으로 요약된다. 깊은 한기 어린 cool-blue 중성색(`grey-900`부터 `grey-100`까지)이 표면 전체를 차지하고, 채도가 높은 브랜드 블루(`blue-500`)가 TDS Button 의 기본 채움색이고, 그 색으로 채운 fill 버튼은 주요 액션을 강조하는 데 쓴다 [src:14]. Button 의 color 에는 primary 밖에 dark, danger, light 도 있다 [src:14]. 모서리는 **공격적으로 둥글지만 결코 귀엽지 않다** — 버튼·카드·hero 블록에 16~32px 라운드(카드와 hero 블록의 라운드는 이 문서가 정한 값), chips·primary CTA에 999px full pill을 쓰며(버튼과 CTA 의 라운드는 TDS 와 다르다. `## Shapes`), iOS류 squircle/blob 라운드는 `Templates/Squircle` 전용 페이지를 제외하면 명시적으로 회피된다(번들의 규칙이고 TDS 와 다르다. `## Rounded`). 배경은 평면이 기본이고, 그라디언트는 하단 버튼 위쪽의 보호 띠, 로딩 중인 버튼의 번짐, 스켈레톤처럼 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다 [src:17](`## Shapes`). 텍스처·노이즈·전면 사진은 chrome에 사용되지 않는다.
 
 Voice는 **해요체(대화형 존댓말) + 위임형 + 일상어**로 요약된다 [src:10]. 종결어미 `-요`로 통일되며 격식체(~니다/~합니다)도, 방송 헤드라인의 단정형 `-다`도 사용하지 않는다 — 한 문장은 목적을 말하고, 다음 한 문장은 *언제 쓰는지*를 말하는 패턴이 표준이다. 토스가 잘못해 발생한 에러 화면에서조차 격식체가 아닌 해요체를 유지하며, 반복되는 시스템 상황은 Figma preset과 개발자 에러 메시지 라이브러리로 템플릿화되어 좋은 카피가 기본 선택지가 되도록 운영된다 [src:10]. 본 카탈로그 메타 문서는 토스 자체 카피와 달리 `~다` 평서체로 기술하며, 토스의 해요체 정책은 product surface 카피에 한해 적용되는 규칙임을 분리해 둔다.
 
 ## Colors
 
-> **역할 계층 정정(2026-11-01).** 이 항목은 frontmatter에 `fill-brand` → `blue-500` 같은 역할 참조 행 41개(`fill-*`·`text-*`·`border-*`·`overlay-*`·`tds-fg-*`·`tds-bg-*`·`tds-line-*`·`tds-press-overlay`)를 싣고 있었는데, 상류와 다시 대조해 보니 토스가 발행한 역할 이름이 아니어서 모두 뺐다. 이 이름과 대응은 토스 배포물이 아닌 핸드오프 번들의 `colors_and_type.css`에서 왔다. 토스의 컬러 시스템 글은 `fill-brand`를 토큰 이름 짓는 법의 예로만 들 뿐 그 토큰이 어느 팔레트 단계를 가리키는지는 적지 않고 [src:3], 색 토큰 패키지 `@toss/tds-colors` 0.1.0과 TDS Mobile Colors 문서에는 41개 이름이 하나도 없다 [src:12][src:13]. 토스가 실제로 발행한 역할 이름은 그 패키지의 adaptive 배경·선 이름(`background`·`greyBackground`·`hairlineBorder` 등)이다 [src:12]. 그중 팔레트 단계를 이름으로 가리키는 것은 TDS Mobile Colors 문서가 `lightThemeGrey100`으로 적은 라이트 `greyBackground` 하나라서 [src:13] 그것만 참조 행으로 싣고, 나머지는 아래 「TDS 발행 역할」 표에만 둔다. 본문의 컴포넌트 설명은 빠진 역할 이름 대신 팔레트 토큰을 직접 가리킨다 — 가리키는 색은 그대로이고, checkbox 테두리 하나만 `border-strong`(`grey-400`)에서 `grey-300`으로 바뀌었다. 그 문장의 괄호가 원래 `grey-300`이라 적었고 프리뷰의 checkbox도 `grey-300`을 쓴다. 팔레트 값은 2026-09-24 정정 그대로다 — 발행본과 이름이 대응하는 15개는 토큰 줄에 「TDS 발행값」으로, 번들이 같은 이름을 다른 색에 붙인 10개는 「번들 고유값」으로 적혀 있다 [src:12].
+> **팔레트 정정(2026-12-27).** 이름이 TDS 와 같은데 핸드오프 번들의 다른 색이던 열 가지(`blue-600`, `blue-700`, `yellow-400`, `yellow-600`, `yellow-700`, `orange-300`, `orange-400`, `orange-500`, `red-600`, `green-500`)를 `@toss/tds-colors` 0.1.0 의 값으로 바꾸고, 다크 짝과 TDS 컴포넌트가 쓰는 단계(`blue-300`, `blue-400`, `blue-900`, `red-700`, `red-900`, `green-700`)와 반투명 회색 `grey-opacity-*` 를 더했다 [src:12]. 토큰 줄에 「TDS 발행값」이라고 적은 색이 그 패키지의 값이다. `grey-150`, `navy-900`, brown, 알파 토큰은 패키지에 같은 이름이 없는 번들의 색이다. 번들이 내던 역할 이름(`fill-brand` 등)은 토스가 발행한 이름이 아니어서 싣지 않는다. 발행된 역할은 아래 「TDS 발행 역할」 표에 있고, 참조 행으로 싣는 것은 문서가 팔레트 단계를 이름으로 가리키는 라이트 `greyBackground` 하나다 [src:13].
 
 TDS 컬러 시스템은 **4계층 구조**로 운영된다 [src:3]:
 
@@ -229,23 +268,25 @@ TDS 컬러 시스템은 **4계층 구조**로 운영된다 [src:3]:
 3. **Variant** — 강도 변형. `weak`, `alt`.
 4. **Level** — 토큰의 추상화 단계. `base`(원시 팔레트) → `semantic`(역할 alias) → `component`(컴포넌트 전용 alias).
 
-토스는 2025년 production 토큰을 HSL에서 OKLCH로 마이그레이션한다고 공식 발표했으며, 같은 numeric scale(50, 100, …, 900)이 모든 hue에서 동등한 perceived brightness를 갖도록 OKLCH 균질화를 도입한다 [src:3]. 핸드오프 번들 자체는 light 모드 카노니컬 hex 값으로 ship되며, 원본 hex는 `colors_and_type.css`에 정의되어 있다. 본 문서는 그중 TDS 발행 step과 이름이 대응하는 값을 발행값으로 바꾸고(위 감사 메모), 모든 값을 catalog 규약에 따라 OKLCH로 변환해 표기한다.
+토스는 2025년 production 토큰을 HSL에서 OKLCH로 마이그레이션한다고 공식 발표했으며, 같은 numeric scale(50, 100, …, 900)이 모든 hue에서 동등한 perceived brightness를 갖도록 OKLCH 균질화를 도입한다 [src:3]. 핸드오프 번들 자체는 light 모드 카노니컬 hex 값으로 ship되며, 원본 hex는 `colors_and_type.css`에 정의되어 있다. 본 문서는 그중 TDS 발행 step과 이름이 같은 값을 발행값으로 바꾸고(위 감사 메모), 모든 값을 catalog 규약에 따라 OKLCH로 변환해 표기한다.
 
 ### Brand
 
-카노니컬 앵커 `blue-500`과 brand-weak 배경 `blue-50`은 TDS가 발행하는 `blue500`·`blue50` 값을 따른다 [src:12][src:13]. pressed 단계 `blue-600`·`blue-700`은 번들 `colors_and_type.css`의 값이고, TDS의 같은 이름 step보다 한 단계쯤 어두워 같은 색이 아니다. 미니앱 UI/UX 가이드가 `brand.primaryColor` 입력 예시로 드는 hex도 같은 값이다 [src:6].
+blue 단계는 모두 TDS 발행값이다 [src:12]. 카노니컬 앵커는 `blue-500`이고 brand-weak 배경은 `blue-50`이다. 미니앱 UI/UX 가이드가 `brand.primaryColor` 입력 예시로 드는 hex도 `blue-500`과 같은 값이다 [src:6].
 
 ### Greyscale (cool-blue tinted neutrals)
 
-`grey-50`~`grey-900` 10단계는 TDS 발행값이다 [src:12][src:13]. `grey-150`은 TDS에 없는 번들 고유 step이라 번들값을 두었고, 그 결과 발행값으로 옮긴 `grey-200`보다 약간 어둡다. 두 이웃 사이로 보간하면 번들에도 발행본에도 없는 값을 지어내게 되어 역전을 그대로 기록한다 — 프리뷰의 다크 `grey-150`만 보간한 것은 그 값이 애초에 md 토큰이 아닌 프리뷰 파생값이기 때문이다. `grey-900`은 순수 검정이 아니라 미세하게 차가운 navy 톤이며, `grey-100`은 거의 인지되지 않는 cool 그레이로 화면 보조 표면으로 사용된다.
+`grey-50`~`grey-900` 10단계는 TDS 발행값이다 [src:12][src:13]. `grey-150`은 TDS에 없는 단계이고 이 문서가 정한 값이다. 번들의 값을 그대로 두어 발행값인 `grey-200`보다 약간 어둡다. 두 이웃 사이로 보간하면 번들에도 발행본에도 없는 값을 지어내게 되어 역전을 그대로 기록한다 — 프리뷰의 다크 `grey-150`만 보간한 것은 그 값이 애초에 md 토큰이 아닌 프리뷰 파생값이기 때문이다. `grey-900`은 순수 검정이 아니라 미세하게 차가운 navy 톤이며, `grey-100`은 거의 인지되지 않는 cool 그레이로 화면 보조 표면으로 사용된다.
+
+`grey-opacity-*`는 TDS 가 `greyOpacity50`~`greyOpacity900`으로 발행하는 반투명 회색이다 [src:12]. 바탕이 비치는 옅은 채움, 테두리, 그림자에 쓴다 [src:17]. 발행된 단계 가운데 50, 100, 200, 300, 500, 700, 800 만 싣는다.
 
 ### Toss yellow & orange (illustration warms)
 
-`yellow-300`·`yellow-500`은 TDS 발행값이고 [src:12][src:13], 나머지 yellow·orange step은 번들 `colors_and_type.css`의 값이다 — TDS의 같은 이름 step과 다른 색이라 토큰 줄마다 가장 가까운 발행 step을 적어 두었다. Toss yellow는 표면 색이 아니라 일러스트/이모지 자산의 face 색이며, orange는 시맨틱 warning에 한정된다.
+실린 yellow와 orange 단계는 모두 TDS 발행값이다 [src:12]. Toss yellow는 표면 색이 아니라 일러스트/이모지 자산의 face 색이며, orange는 시맨틱 warning에 한정된다.
 
 ### Semantic palette
 
-`red-500`은 TDS 발행값이다 [src:12][src:13]. `red-600`·`green-500`·`navy-900`은 번들 `colors_and_type.css`의 값이다. `red-600`은 번들에서 `red-500`과 거의 같은 색이고, 시맨틱 success인 `green-500`은 발행 `green500`보다 훨씬 어두워 같은 색이 아니다. 결과 화면의 성공 표시는 이 색이 아니라 `blue-500`을 쓴다(`### result`).
+red와 green 단계는 TDS 발행값이고 [src:12], `navy-900`은 번들 `colors_and_type.css`의 값이다. 시맨틱 error는 `red-500`, success는 `green-500`이다. `green-500`은 흰색과의 명암비가 2.77:1 이라 글자색으로 쓰기에는 낮다. 초록 글자에는 `green-700`을 쓴다(이 문서가 정한 규칙). 라이트에서는 TDS 의 green 배지 글자색과 같은 색이지만(다크에서 TDS 는 `dark-green-700` 보다 어두운 초록을 쓴다) [src:17], 이것도 흰색과 3.95:1 로 접근성 기준 4.5:1 에는 못 미친다. 결과 화면의 성공 표시는 `green-500`이 아니라 `blue-500`을 쓴다(`### result`).
 
 ### Illustration warms (brown facial features)
 
@@ -257,7 +298,7 @@ TDS 컬러 시스템은 **4계층 구조**로 운영된다 [src:3]:
 
 ### Dark palette (TDS adaptive)
 
-`@toss/tds-colors`는 다크 팔레트를 **같은 이름**으로 발행한다 — `colors.dark.css`의 `grey900`은 흰색이고 `grey50`은 가장 어두운 회색이라, 이름이 역할(텍스트·표면)을 따르고 명도는 테마에 맞춰 뒤집힌다 [src:12]. 본 문서는 라이트에서 이름이 대응한다고 판정한 15개만 `dark-` 접두로 옮겼다. 다크 grey는 라이트 grey(색상각 248~258)와 달리 색상각 285~286에 채도 0.02 이하인, 무채색에 가까운 중성색이다.
+`@toss/tds-colors`는 다크 팔레트를 **같은 이름**으로 발행한다 — `colors.dark.css`의 `grey900`은 흰색이고 `grey50`은 가장 어두운 회색이라, 이름이 역할(텍스트·표면)을 따르고 명도는 테마에 맞춰 뒤집힌다 [src:12]. 본 문서는 라이트 쪽에 실은 발행 단계를 모두 `dark-` 접두로 옮겼다. 반투명 회색은 다크에서 밝은 색의 불투명도로 바뀐다. 다크 grey는 라이트 grey(색상각 248~258)와 달리 색상각 285~286에 채도 0.02 이하인, 무채색에 가까운 중성색이다.
 
 ### TDS 발행 역할 (adaptive 배경·선)
 
@@ -278,7 +319,7 @@ TDS 컬러 시스템은 **4계층 구조**로 운영된다 [src:3]:
 
 ## Typography
 
-> **글꼴 주소 추가(2026-12-12).** 이모지 서체 토스페이스(Tossface)에 불러오는 주소를 `font-family-emoji-src` 로 적었다. 권리자 저장소의 안내가 jsDelivr 로 불러오는 법을 직접 제시하고 [src:7], 저작권 안내와 라이선스 전문이 누구나 무료로 쓰고 원본을 재배포하는 것을 허락한다 [src:16]. 안내의 주소는 버전이 없어, 이 문서는 같은 파일을 커밋(태그 v1.6.1 의 커밋)으로 고정한 주소를 적는다. 토스 Product Sans 는 전용 서체라 지금처럼 이름만 둔다.
+> **토스페이스 정정(2026-12-27).** 이모지 서체 토스페이스(Tossface)의 쓰임을 TDS Mobile 2.5.1 배포 코드 [src:17]에서 찾지 못해, 이모지 그림에만 쓴다는 것을 이 문서가 정한 규칙이라고 적었다. 타입 스케일은 이번에 맞대지 않았다. 불러오는 주소는 2026-12-12 에 `font-family-emoji-src` 로 더했다. 권리자 저장소의 안내가 jsDelivr 로 불러오는 법을 직접 제시하고 [src:7], 저작권 안내와 라이선스 전문이 누구나 무료로 쓰고 원본을 재배포하는 것을 허락한다 [src:16]. 안내의 주소는 버전이 없어, 이 문서는 같은 파일을 커밋(태그 v1.6.1 의 커밋)으로 고정한 주소를 적는다. 토스 Product Sans 는 전용 서체라 지금처럼 이름만 둔다.
 
 본문/UI 서체는 **Toss Product Sans (TPS)**다 [src:8]. 토스가 산돌(2020)과 공동 제작한 자체 서체이며, iOS의 SF, Windows의 맑은 고딕, Android 기본 서체로 플랫폼별 파편화되어 있던 토스 화면을 단일 서체로 통합하기 위해 만들어졌다 [src:8]. 한글 자형은 산돌의 고딕 Neo1을 기반으로 미세 조정되었고, 라틴·문장부호·기타 글리프는 한글 디자인에 맞춰 새로 그려졌다 [src:8]. 디자인 3대 기준은 (1) **밸런스** — 라틴/숫자가 통상 본문 서체보다 크게 그려져 한글과 시각적으로 화합한다, (2) **금융 맥락** — 특수문자(%, comma, 화살표)는 텍스트가 아니라 UI 요소로 재설계되었다, (3) **중립 형태** — "글자 대신 글이, 형태 대신 내용이 보일 수 있도록" 콘텐츠를 가리지 않는 형태를 지향한다 [src:8].
 
@@ -296,7 +337,7 @@ TPS는 variable·fixed-width 두 폭을 모두 제공하며, 실시간 금융 �
 
 ### Tossface (이모지 서체)
 
-`{fonts.font-family-emoji}`는 Unicode v14.0 전체 셋을 커버하는 자체 이모지 폰트로, TTF/OTF/WOFF/WOFF2로 제공되며 "단순한 형태와 최소한의 묘사"를 지향한다 [src:7]. 작은 사이즈에서도 의미가 분명히 읽히도록 설계되었다.
+`{fonts.font-family-emoji}`는 Unicode v14.0 전체 셋을 커버하는 자체 이모지 폰트로, TTF/OTF/WOFF/WOFF2로 제공되며 "단순한 형태와 최소한의 묘사"를 지향한다 [src:7]. 작은 사이즈에서도 의미가 분명히 읽히도록 설계되었다. 이 문서는 토스페이스를 이모지 그림에만 쓴다. TDS 배포 코드에서 Tossface 는 전역 글꼴 목록의 한 자리일 뿐 쓰임을 정한 곳이 없으므로 [src:17], 이것은 이 문서가 정한 규칙이다.
 
 불러오는 법: 토스페이스는 `font-family-emoji-src` 의 https://cdn.jsdelivr.net/gh/toss/tossface@37720aa5cf2ec9a853a9787f29e39002c58cc2e7/dist/tossface.css 에서 불러온다. 권리자 저장소가 안내하는 시트를 커밋으로 고정한 주소이고, 시트가 선언하는 글꼴 이름은 `Tossface` 다 [src:7]. 이용 조건은 토스팀의 저작권 안내가 정한다 [src:16]. 누구나 무료로 쓸 수 있지만, 토스페이스를 변형하거나 각색한 2차적 저작물을 만드는 것, 서체 자체를 유료로 파는 것, 토스페이스나 그 2차적 저작물로 상표권이나 디자인권 같은 지식재산권을 등록하는 것, 전시회나 공모전에 내는 것, 소스코드로 바꿔 복제하거나 게재하는 것, 미풍양속을 해치는 방식으로 쓰는 것과 이와 비슷한 행위는 금지한다. 쓸 때에는 토스페이스가 토스팀의 저작물이라는 출처 표시를 해 달라고 요청한다. 안내가 드는 표시 예는 "이 페이지에는 토스팀에서 제공한 토스페이스가 적용되어 있습니다."이다 [src:16].
 
@@ -307,47 +348,113 @@ TPS는 variable·fixed-width 두 폭을 모두 제공하며, 실시간 금융 �
 
 ## Spacing
 
-베이스 단위는 4px이며, 토큰 사다리는 4~80px 12단계로 정의된다:
+> **대조 결과(2026-12-27).** TDS Mobile 2.5.1 배포 코드 [src:17]에 맞대어 보니 간격 토큰이 없어, 사다리와 화면 여백, 목록 행 사이 간격을 이 문서가 정한 값이라고 표시했다. 값은 고치지 않았고, 라벨과 입력창 사이의 간격은 TDS 와 다르다.
 
-작은 영역(4~32)에서는 모든 4의 배수 단계를 갖고 있으며, 큰 영역(40 이상)은 섹션 구분을 위한 generous한 간격으로 운영된다. 시스템 룰 오브 섬: **24px** 화면 outer padding, **16px** list-row 간 간격, **8px** 밀접 결합 요소(label + input) 사이.
+베이스 단위는 4px이며, 토큰 사다리는 4~80px 12단계다. TDS 에는 간격 토큰이 없어 [src:17] 사다리 전체가 이 문서가 정한 값이다.
+
+작은 영역(4~32)에서는 모든 4의 배수 단계를 갖고 있으며, 큰 영역(40 이상)은 섹션 구분을 위한 generous한 간격으로 운영된다. 시스템 룰 오브 섬: **24px** 화면 outer padding(이 문서가 정한 값), **16px** list-row 간 간격(이 문서가 정한 값. TDS 의 ListRow 는 행 사이를 띄우지 않고 행 안의 위아래 여백으로 높이를 만든다 [src:17]), **8px** 밀접 결합 요소(label + input) 사이(TDS 의 TextField 는 6px 로 다르다 [src:17]).
 
 ## Rounded
 
-라운드 토큰은 4~32px 8단계 + `full`(999px) 한 단계로 정의된다:
+> **대조 결과(2026-12-27).** TDS Mobile 2.5.1 배포 코드 [src:17]에 맞대어 보니 라운드 토큰이 없어, TDS 에 견줄 컴포넌트가 없는 단계와 쓰임에 이 문서가 정한 값이라고 표시했다. 값은 고치지 않았다. TDS 의 배지, 입력창, 시트, 대화상자, M 과 S 버튼은 이 문서가 그 쓰임에 배정한 단계와 다른 값을 써, 그 자리에 다르다고 적었다.
 
-버튼 라운드는 사이즈에 따라 스케일된다 — XL 16 / L 14 / M 12 / S 10, `buttons.html` preview로 확인된다. iOS류 squircle/blob 라운드는 `Templates/Squircle` 전용 페이지를 제외하면 사용되지 않는다.
+라운드 토큰은 4~32px 8단계 + `full`(999px) 한 단계다. TDS 에는 라운드 토큰이 없고 컴포넌트마다 값을 바로 적으므로 [src:17], 토큰의 이름과 단계를 나눈 것은 이 문서가 정한 것이다. TDS 에 견줄 컴포넌트가 없는 단계와 쓰임은 frontmatter 의 그 줄에 표시했다.
+
+버튼 라운드는 사이즈에 따라 스케일된다 — XL 16 / L 14 / M 12 / S 10, `buttons.html` preview로 확인된다. TDS 의 Button 은 M 10, S 8 로 다르다 [src:17]. iOS류 squircle/blob 라운드는 `Templates/Squircle` 전용 페이지를 제외하면 사용되지 않는다. 이것은 번들의 규칙이고, TDS 는 Asset 의 틀에 squircle 을 쓴다 [src:17].
 
 ## Elevation & Depth
 
-토스는 평면이 기본이며 그림자는 floating/modal 표면에서만 등장한다. shadow offset과 blur 값은 `colors_and_type.css`에서 직접 인용되며, 색은 모두 navy-900 베이스의 낮은 알파(0.04~0.16)로 통일된다.
+> **그림자와 모션 정정(2026-12-27).** 핸드오프 번들의 규칙을 TDS Mobile 2.5.1 배포 코드 [src:17]와 `@toss/tds-colors` [src:12]에 맞대어 고쳤다. 그림자는 떠 있는 화면에만 쓰인다는 규칙과 그림자 색이 모두 navy 라는 서술을 고치고, 밀리초 셋과 베지어 둘로 적었던 모션을 TDS 의 스프링과 베지어로 바꿨다. frontmatter 의 `shadow-*` 값은 아직 번들의 값이다.
 
-bottom-sheet shadow는 README에 명시된 컨벤션이지만 토큰은 아니다 — `0 -2px 12px oklch(0.155 0.060 261 / 0.06)`. inner-shadow 시스템은 없으며, pressed state는 `{colors.press-overlay}`(검정 26% overlay)를 resting fill 위에 얹는 방식으로 구현된다 — 그림자가 아니라 overlay다.
+토스는 평면이 기본이고, 그림자는 작은 컨트롤에도 쓴다. TDS 에서 NumericSpinner 의 가운데 숫자 칸, SegmentedControl 의 선택된 칸, Slider 의 손잡이, ProgressStepper 의 진행 구간에 그림자가 있다 [src:17]. 반대로 Modal 과 BottomSheet 본체에는 그림자 선언이 없고 뒤에 어두운 막을 깐다 [src:17]. 그래서 dialog 의 `{elevation.shadow-3}` 은 이 문서가 정한 값이다.
+
+TDS 의 그림자 색은 한 가지가 아니다 [src:12][src:17]:
+
+| 색 | 라이트 값 | 쓰는 곳의 예 |
+|---|---|---|
+| `{colors.grey-opacity-200}` | oklch(0.220 0.064 251 / 0.10) | Toast(위쪽), Slider 손잡이 |
+| `{colors.grey-opacity-300}` | oklch(0.228 0.066 251 / 0.18) | Tooltip, Slider 손잡이 |
+| 검정 9% | oklch(0.000 0.000 0 / 0.09) | NumericSpinner, SegmentedControl |
+| 파랑 50% | oklch(0.620 0.191 258 / 0.50) | ProgressStepper 진행 구간의 번짐 |
+
+frontmatter 의 `shadow-1`~`shadow-toast` 는 `colors_and_type.css` 에서 온 navy-900 베이스의 낮은 알파(0.04~0.16)이고, 위 TDS 값과 다르다.
+
+bottom-sheet shadow는 번들 README에 명시된 컨벤션이지만 토큰은 아니다 — `0 -2px 12px oklch(0.155 0.060 261 / 0.06)`. TDS 의 BottomSheet 본체에는 그림자 선언이 없으므로 [src:17] 이것은 이 문서가 정한 값이다. inner-shadow 시스템은 없으며, pressed state는 `{colors.press-overlay}`(검정 26% overlay)를 resting fill 위에 얹는 방식으로 구현된다 — 그림자가 아니라 overlay다.
 
 ### Motion
 
+TDS 의 움직임은 대부분 정해진 밀리초가 아니라 스프링이고, 나머지는 베지어다 [src:17].
+
+스프링 여덟 가지다. 질량은 모두 1이다 [src:17]. 지속 시간은 토스가 적어 둔 값이 아니라, 배포 코드의 스프링 계산을 이 문서가 돌려 얻은 값이다.
+
+| 이름 | stiffness | damping | 계산한 지속 시간 |
+|---|---|---|---|
+| `basic` | 200 | 30 | 767ms |
+| `small` | 480 | 50 | 600ms |
+| `quick` | 800 | 55 | 350ms |
+| `medium` | 270 | 25 | 567ms |
+| `large` | 100 | 15 | 883ms |
+| `slow` | 70 | 20 | 1433ms |
+| `rapid` | 1000 | 55 | 200ms |
+| `bounce` | 300 | 15 | 800ms |
+
+베지어 다섯 가지다. 따로 적지 않으면 `out` 을 0.5초로 쓴다 [src:17].
+
 ```text
-ease:     cubic-bezier(0.22, 0.61, 0.36, 1)   # 기본 ease-out-expo
-ease-out: cubic-bezier(0.16, 1,    0.3,  1)   # 더 snappy, sheet 진입
-dur-fast: 120                                  # button press
-dur-base: 200                                  # toggle, hover
-dur-slow: 320                                  # sheet, dialog
+linear: cubic-bezier(0, 0, 1, 1)
+ease:   cubic-bezier(0.6, 0, 0, 0.6)
+out:    cubic-bezier(0.25, 0.1, 0.25, 1)      # 기본
+expo:   cubic-bezier(0.16, 1, 0.3, 1)
+back:   cubic-bezier(0.34, 1.56, 0.64, 1)     # 넘쳤다가 돌아온다
 ```
 
-"바운스 오버슈트 없음, 320ms 초과 fade 없음, parallax 없음, skeleton shimmer 없음 — 토스는 3-dot loader를 대신 쓴다". 모든 모션은 위 5개 토큰 안에서 운용된다.
+어디에 무엇을 쓰는지는 이렇다 [src:17]:
+
+| 자리 | 움직임 |
+|---|---|
+| Button 눌림 | 크기는 `rapid`, 덮개는 `quick`. 색, 테두리, 그림자, 불투명도의 CSS 전환은 0.1초 ease-in-out |
+| Switch | 트랙의 색과 크기는 `quick`, 손잡이 이동은 `medium` |
+| BottomSheet | 들어올 때 `quick`, 나갈 때 `rapid`. 뒤 막이 사라질 때 `quick` |
+| Modal | 열릴 때 `quick`, 닫힐 때 `rapid` |
+| Skeleton | 나타날 때 `out` 1초, 사라질 때 `expo` 0.4초 |
+
+CSS 만 쓸 수 있어 스프링을 못 쓰는 곳에서는 아래로 대신한다. 스프링 곡선에 가깝게 맞춘 것으로, 이 문서가 정한 값이다.
+
+```text
+quick:  350ms cubic-bezier(0.2, 1, 0.35, 1)
+rapid:  200ms cubic-bezier(0.4, 1, 0.5, 1)
+medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2)   # 끝에서 조금 넘쳤다가 돌아온다
+```
+
+hover 에는 TDS 가 정한 지속 시간이 없다. 이 문서는 200ms 에 `out` 을 쓴다(이 문서가 정한 값).
+
+넘쳤다가 돌아오는 움직임은 TDS 도 `bounce` 와 `back` 으로 쓴다 [src:17]. parallax 를 쓰지 않는다는 것은 이 문서가 정한 규칙이다. 배포 코드에서 스크롤 위치를 읽는 자리에서는 그런 효과를 찾지 못했지만, 줄여진 코드라 TDS 에 없다고 확인하지는 못했다.
 
 ## Shapes
 
-기하학은 **공격적 라운드 + 평면 표면 + 헤어라인 보더**로 요약된다. 차분한 화이트 캔버스 위에 16~32px 라운드 카드/버튼을 얹고, chips와 primary CTA에는 999px full pill을 적용한다. 강조는 색(토스 블루)과 위계로 표현하며 장식은 절제된다.
+> **그라디언트와 보더 정정(2026-12-27).** TDS Mobile 2.5.1 배포 코드 [src:17]에 맞대어 고쳤다. 그라디언트를 정한 예외에만 쓴다는 규칙을 TDS 가 컴포넌트 안에서 쓰는 자리의 목록으로 바꾸고, 2px 장식용 보더와 왼쪽 색 띠를 쓰지 않는 것은 이 문서가 정한 규칙이라고 적었다. TDS 에 왼쪽 색 띠가 없는지, 토스가 이 둘을 금하는지는 확인하지 못했다. 버튼과 primary CTA 의 라운드, focused input 의 보더, 아이콘의 색과 서빙 방식은 TDS 와 달라 그 자리에 다르다고 적었고, 값은 고치지 않았다. 아이콘의 크기와 채운 변형의 쓰임, 일러스트를 글 안에 쓰지 않는 규칙도 배포 코드에서 찾지 못해 그 자리에 표시했다.
 
-기본 보더는 **1px `{colors.grey-200}` 헤어라인**이며, focused input은 1.5px `{colors.blue-500}` 보더로 한 단계 강해진다. 2px 장식용 보더는 사용되지 않고, 컬러 left-rail accent 카드도 사용되지 않는다. 배경은 평면이 기본이며 그라디언트는 세 가지 문서화된 예외(bottom CTA 위쪽 보호 그라디언트, 로딩 버튼 내부 radial glow, yellow→orange 일러스트 그라디언트)에만 허용된다.
+기하학은 **공격적 라운드 + 평면 표면 + 헤어라인 보더**로 요약된다. 차분한 화이트 캔버스 위에 16~32px 라운드 카드/버튼을 얹고(카드의 라운드는 이 문서가 정한 값), chips와 primary CTA에는 999px full pill을 적용한다. TDS 의 Button 은 primary 도 크기별 8~16px 라 이와 다르다 [src:17]. 강조는 색(토스 블루)과 위계로 표현하며 장식은 절제된다.
 
-**Iconography (TDS Icon system)** — 아웃라인(`*-mono`) + 필드(`*-fill`) 두 종 변형, kebab-case 명명(`icon-x-mono`, `icon-setting-mono`, `icon-user-circle-blue-fill`), 사이즈 16/20/24/32. 24px가 워크호스이며, stroke는 24px 그리드 기준 1.5~1.67px, corner는 부드럽게 라운드된다. 필드 변형은 active tab-bar 아이콘에만 사용되고, 모든 아이콘은 `currentColor`를 상속한다 — 외부 컬러 직접 주입은 금지다. 번들이 명시한 production runtime은 단일 SVG sprite로 서빙되며, Figma에서 가장 많이 인스턴스화된 아이콘은 `icon-x-mono`(96회), `icon-setting-mono`(48회), `icon-user-circle-blue-fill`(96회)이다. Apps-in-Toss 미니앱이 외부에서 prototype을 작성할 때는 TDS 아이콘 SVG를 직접 들고 올 수 없으므로 새 번들 ui_kits는 **Lucide**(24px 그리드, 1.5px stroke, rounded line caps)를 동일 격자의 임시 대체로 사용한다 — production 마이그레이션 시 실제 TDS sprite로 교체한다는 substitution 약속이 README에 명시되어 있다.
+기본 보더는 **1px `{colors.grey-200}` 헤어라인**이며, focused input은 1.5px `{colors.blue-500}` 보더로 한 단계 강해진다. TDS 의 TextField 는 포커스 때 테두리를 두껍게 하지 않고 옅은 막을 덮거나 밑줄의 색을 바꾸어 이와 다르다 [src:17]. 2px 장식용 보더와 컬러 left-rail accent 카드를 쓰지 않는 것은 이 문서가 정한 규칙이다. TDS 배포 코드에서 색이 있는 2px 테두리는 TextField 의 밑줄뿐이고, 왼쪽에만 색 띠를 두른 카드는 찾지 못했다 [src:17]. 다만 줄여진 코드라 왼쪽 색 띠가 TDS 에 없다고 확인하지는 못했고, 토스가 이 둘을 금하는지도 확인하지 못했다.
 
-**Tossface illustration asset set** — `{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 yellow-faced 평면 이모지 글리프 [src:7]. 빈 상태·성공 화면·bottom sheet 헤더에 시각 자산 컴포넌트로 사용되며, 텍스트 inline punctuation으로는 사용되지 않는다.
+배경은 평면이 기본이다. 그라디언트는 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다 [src:17]:
+
+- 하단 버튼 위쪽의 보호 띠(`{component.bottom-cta}`)
+- 로딩 중인 버튼 가운데의 번짐과 Chip, Rating 의 번짐
+- ListRow.Loader 의 지나가는 띠와, 오른쪽 아래(110deg)로 갈수록 흐려지는 Skeleton
+- SegmentedControl 의 좌우 가장자리와 Wheel 의 위아래 흐림
+- ProgressStepper 진행 구간의 채움과 Bubble 의 색 바탕
+
+yellow→orange 일러스트 그라디언트는 이 문서가 정한 값이다. TDS 의 Bubble 에는 노랑에서 노랑, 주황에서 주황으로 가는 바탕이 따로 있다 [src:17]. 화면 전체의 바탕이나 장식 무늬로는 그라디언트를 쓰지 않는다(이 문서가 정한 규칙).
+
+**Iconography (TDS Icon system)** — 아웃라인(`*-mono`) + 필드(`*-fill`) 두 종 변형, kebab-case 명명(`icon-x-mono`, `icon-setting-mono`, `icon-user-circle-blue-fill`), 사이즈 16/20/24/32(이 문서가 정한 값). 24px가 워크호스이며, stroke는 24px 그리드 기준 1.5~1.67px, corner는 부드럽게 라운드된다. 필드 변형은 active tab-bar 아이콘에만 사용되고(이 문서가 정한 규칙), 모든 아이콘은 `currentColor`를 상속한다 — 외부 컬러 직접 주입은 금지다. 번들이 명시한 production runtime은 단일 SVG sprite로 서빙되며, Figma에서 가장 많이 인스턴스화된 아이콘은 `icon-x-mono`(96회), `icon-setting-mono`(48회), `icon-user-circle-blue-fill`(96회)이다. 색과 서빙 방식은 TDS 와 다르다. TDS 의 `Asset.Icon` 은 `color` 로 색을 받고 아이콘마다 SVG 를 따로 불러온다 [src:17]. 이 횟수와 아래의 Lucide 대체는 번들의 기록이고 TDS 배포물에는 없다. Lucide 로 대신하는 것은 이 문서가 정한 규칙이다. Apps-in-Toss 미니앱이 외부에서 prototype을 작성할 때는 TDS 아이콘 SVG를 직접 들고 올 수 없으므로 새 번들 ui_kits는 **Lucide**(24px 그리드, 1.5px stroke, rounded line caps)를 동일 격자의 임시 대체로 사용한다 — production 마이그레이션 시 실제 TDS sprite로 교체한다는 substitution 약속이 README에 명시되어 있다.
+
+**Tossface illustration asset set** — `{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 yellow-faced 평면 이모지 글리프 [src:7]. 빈 상태·성공 화면·bottom sheet 헤더에 시각 자산 컴포넌트로 사용되며, 텍스트 inline punctuation으로는 사용되지 않는다(이 문서가 정한 규칙).
 
 ## Components
 
-> **값 정정(2026-12-27).** `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter는 배포 코드의 `NumberKeypad`에 없고, `result`의 일러스트는 송금 완료 화면에 없다. `result`의 실패 화면과 나머지 컴포넌트는 이번에 맞대지 않았다.
+> **값 정정(2026-12-27).** `loading`, switch 와 slider 의 움직임, badge 의 라이트 초록 글자색을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. badge 의 다크 초록은 아직 TDS 와 다르다. bottom-sheet, toast, segmented-control, tooltip 은 그림자를, button 은 라운드와 비활성의 불투명도를, icon 은 크기, 색, 채운 변형의 쓰임을, 일러스트는 글 안에 쓰지 않는 규칙을 맞대어, TDS 와 다르거나 이 문서가 정한 것이면 그 자리에 적었다. `keypad`와 `bottom-cta`를 TDS Mobile 2.5.1 배포 코드 [src:17]와 토스 송금 금액 입력 화면 [src:21]에, `result`의 성공 화면을 토스 송금 완료 화면 [src:20]에 맞대었다. `keypad`는 배포 코드의 값으로 채우고, `result`의 성공 색은 송금 완료 화면을 따라 `{colors.blue-500}`으로 고쳤다. `bottom-cta`에는 배포 코드와 다른 값이 남아 있고 그 자리에 다르다고 적었다. `keypad`의 backdrop-filter는 배포 코드의 `NumberKeypad`에 없고, `result`의 일러스트는 송금 완료 화면에 없다. `result`의 실패 화면, 나머지 컴포넌트, 위에서 항목을 짚은 컴포넌트의 다른 값은 이번에 맞대지 않았다. 라운드를 맞댄 결과는 `## Rounded`에 있다.
 
 본 섹션은 핸드오프 번들 Figma 라이브러리의 **41개 컴포넌트 페이지**를 functional kind 별로 분해한다. 정확한 token 값(`{spacing.*}`, `{rounded.*}`, `{colors.*}`)이 모두 surface되어 있으므로 prose 본문에서 `{group.name}` 토큰 참조로 호출한다.
 
@@ -359,10 +466,10 @@ dur-slow: 320                                  # sheet, dialog
 |---|---|---|---|
 | XL | 56 | `{rounded.radius-xl}` (16) | `{typography.label-l}` (17px Bold) |
 | L  | 48 | `{rounded.radius-l}` (14)  | `{typography.label-l}` (17px Bold) |
-| M  | 40 | `{rounded.radius-m}` (12)  | `{typography.label-m}` (15px Semibold) |
-| S  | 32 | 10                         | `{typography.label-s}` (13px Semibold) |
+| M  | 40 | `{rounded.radius-m}` (12). TDS 는 10 [src:17] | `{typography.label-m}` (15px Semibold) |
+| S  | 32 | 10. TDS 는 8 [src:17] | `{typography.label-s}` (13px Semibold) |
 
-pressed state는 `{colors.press-overlay}` (검정 26%)를 fill 위에 얹는 방식이고, disabled state는 컴포넌트 전체 노드에 `{opacity.disabled-opacity}` (0.30)를 적용한다 — 부분 회색 처리하지 않는다.
+pressed state는 `{colors.press-overlay}` (검정 26%)를 fill 위에 얹는 방식이고, disabled state는 컴포넌트 전체 노드에 `{opacity.disabled-opacity}` (0.30)를 적용한다 — 부분 회색 처리하지 않는다. TDS 의 Button 은 fill 이면 전체를, weak 이면 글자만 0.3 으로 흐려 이와 다르다 [src:17].
 
 ```tsx
 <Button variant="primary" size="xl">송금하기</Button>
@@ -403,7 +510,7 @@ pressed state는 `{colors.press-overlay}` (검정 26%)를 fill 위에 얹는 방
 
 ### badge
 
-22px 높이, 6px radius — chip보다 작고 더 정보 밀도 높은 표면에 사용된다. 시맨틱 색에 매핑된 washed 배경과 페어링된다 (예: red badge는 옅은 분홍 배경 + `{colors.red-500}` 텍스트; green badge는 옅은 민트 배경 + `{colors.green-500}` 텍스트). 핸드오프 번들의 `colors_and_type.css`는 시맨틱 base step(`red-500/600`, `green-500`)만 정의하고 badge 전용 washed 배경 step은 노출하지 않으므로, washed 톤은 base hue에서 lightness를 끌어올린 추정값으로 운용한다 — red badge ≈ `oklch(0.940 0.040 18)` (정식 토큰 없음, 추정).
+22px 높이, 6px radius — chip보다 작고 더 정보 밀도 높은 표면에 사용된다. 시맨틱 색에 매핑된 washed 배경과 페어링된다 (예: red badge는 옅은 분홍 배경 + `{colors.red-500}` 텍스트; green badge는 옅은 민트 배경 + `{colors.green-700}` 텍스트). 핸드오프 번들의 `colors_and_type.css`는 시맨틱 base step(`red-500/600`, `green-500`)만 정의하고 badge 전용 washed 배경 step은 노출하지 않으므로, washed 톤은 base hue에서 lightness를 끌어올린 추정값으로 운용한다 — red badge ≈ `oklch(0.940 0.040 18)` (정식 토큰 없음, 추정).
 
 ### list-row
 
@@ -432,7 +539,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### toast
 
-`{colors.grey-900}` 표면 + 흰 라벨, `{rounded.radius-l}` (14) radius, `{elevation.shadow-toast}`. 성공 아이콘은 20px `{colors.green-500}` 원 + 흰 체크다.
+`{colors.grey-900}` 표면 + 흰 라벨, `{rounded.radius-l}` (14) radius, `{elevation.shadow-toast}`(번들의 값. TDS 의 그림자는 `## Elevation & Depth`). 성공 아이콘은 20px `{colors.green-500}` 원 + 흰 체크다.
 
 ```tsx
 <Toast>송금이 완료되었어요</Toast>
@@ -453,7 +560,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### bottom-sheet
 
-토스 모바일에서 dialog의 1차 대체 — `shadow-bottom-sheet` (`0 -2px 12px oklch(0.155 0.060 261 / 0.06)`) shadow, `{colors.bg-overlay}` scrim, 20~24px top corner radius. yellow-faced 일러스트 글리프가 sheet 상단에 anchored되는 패턴이 빈번하다.
+토스 모바일에서 dialog의 1차 대체 — `shadow-bottom-sheet` (`0 -2px 12px oklch(0.155 0.060 261 / 0.06)`) shadow(이 문서가 정한 값), `{colors.bg-overlay}` scrim, 20~24px top corner radius. yellow-faced 일러스트 글리프가 sheet 상단에 anchored되는 패턴이 빈번하다.
 
 ### keypad
 
@@ -465,7 +572,11 @@ backdrop-filter blur는 iOS 네이티브 시트가 카메라/키패드 위에 �
 
 ### loading
 
-라벨이 0으로 페이드되고 같은 색의 3개 dot이 펄스하면서, 미세한 radial highlight가 버튼을 가로지른다. skeleton shimmer는 의도적으로 사용되지 않는다.
+로딩 표시는 자리에 따라 셋으로 나뉜다 [src:17].
+
+- **Loader** — 화면이나 영역을 기다릴 때 쓰는 도는 원호다. 크기는 24, 36, 48px 이고 기본은 36px 이다. 1.8초에 한 바퀴를 돌면서 원호가 길어졌다 짧아진다. 기본 색은 `{colors.blue-500}` 과 거의 같은 파랑(`oklch(0.639 0.195 258)`)이고, 어두운 색과 흰색 변형이 있다. 0.7초를 기다린 뒤 0.3초에 걸쳐 나타나, 금방 끝나는 일에는 보이지 않는다.
+- **버튼 로딩** — 라벨이 사라지고 그 자리에 점 셋이 뜬다. 점은 0.3초마다 투명도 0.2와 1, 크기 0.8과 1 사이를 오가고, 0.1초씩 늦게 시작한다. 버튼 가운데의 번짐은 자리를 옮기지 않고 투명도만 0.6초마다 0과 0.7(fill) 또는 0.24(weak) 사이를 오간다.
+- **스켈레톤** — 내용이 들어올 자리를 회색 덩어리로 먼저 보인다. `Skeleton` 의 덩어리는 `{colors.grey-100}`(다크 `{colors.dark-grey-50}`)이고, 0.6초마다 투명도 0.2와 1, 크기 0.96과 1 사이를 오가며, 뒤의 덩어리는 0.1초씩 늦게 시작한다. 목록 한 줄의 자리 표시인 `ListRow.Loader` 는 `{colors.grey-100}` 위로 `{colors.grey-300}` 띠가 2초마다 지나간다.
 
 ### menu
 
@@ -480,11 +591,11 @@ trigger 위치에 즉시 펼쳐지는 셀렉터 컴포넌트 [src:4]. "버튼은
 
 ### icon
 
-TDS Icon system — outline (`*-mono`) + filled (`*-fill`) 두 종 변형, 16/20/24/32 사이즈, `currentColor` 상속. filled 변형은 active tab-bar 아이콘에만 사용된다.
+TDS Icon system — outline (`*-mono`) + filled (`*-fill`) 두 종 변형, 16/20/24/32 사이즈(이 문서가 정한 값), `currentColor` 상속(TDS 와 다르다. `## Shapes`). filled 변형은 active tab-bar 아이콘에만 사용된다(이 문서가 정한 규칙).
 
 ### asset (Tossface illustration)
 
-`{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 평면 일러스트 자산 [src:7]. 빈 상태·성공 화면·bottom-sheet 헤더에 시각 자산 컴포넌트로 사용되며, 텍스트 inline에 emoji 대용으로 절대 사용되지 않는다.
+`{colors.yellow-500}` body + `{colors.brown-900}`·`{colors.brown-700}` facial features의 평면 일러스트 자산 [src:7]. 빈 상태·성공 화면·bottom-sheet 헤더에 시각 자산 컴포넌트로 사용되며, 텍스트 inline에 emoji 대용으로 절대 사용되지 않는다(이 문서가 정한 규칙).
 
 ### error-message-library
 
@@ -492,11 +603,11 @@ TDS Icon system — outline (`*-mono`) + filled (`*-fill`) 두 종 변형, 16/20
 
 ### checkbox · switch
 
-checkbox는 22px 정사각 + 6px radius, resting은 1.5px `{colors.grey-300}` 보더 + 흰 배경, checked는 `{colors.blue-500}` 배경 + 흰 체크 글리프로 flip된다. switch는 44×26px 트랙 + 20px 흰 knob, off는 `{colors.grey-300}` 트랙, on은 `{colors.blue-500}` 트랙으로 전환되며 knob은 `dur-base` (200ms) `ease`로 18px translate된다.
+checkbox는 22px 정사각 + 6px radius, resting은 1.5px `{colors.grey-300}` 보더 + 흰 배경, checked는 `{colors.blue-500}` 배경 + 흰 체크 글리프로 flip된다. switch는 44×26px 트랙 + 20px 흰 knob, off는 `{colors.grey-300}` 트랙, on은 `{colors.blue-500}` 트랙으로 전환되며 knob은 스프링 `medium`으로 18px translate된다. 트랙의 색은 스프링 `quick`으로 바뀐다 [src:17].
 
 ### segmented-control
 
-여러 옵션 중 하나를 고르는 분절형 컨트롤 [src:9]. 트랙은 `{colors.grey-100}` 배경 + `{rounded.radius-m}`~`radius-l` 라운드, 선택된 분절은 흰 배경 + `{elevation.shadow-1}`로 떠오르고, 미선택 라벨은 `{colors.grey-700}`다. chip이 다중 필터라면 segmented-control은 상호 배타적 단일 선택이다.
+여러 옵션 중 하나를 고르는 분절형 컨트롤 [src:9]. 트랙은 `{colors.grey-100}` 배경 + `{rounded.radius-m}`~`radius-l` 라운드, 선택된 분절은 흰 배경 + `{elevation.shadow-1}`(번들의 값. TDS 의 그림자는 `## Elevation & Depth`)로 떠오르고, 미선택 라벨은 `{colors.grey-700}`다. chip이 다중 필터라면 segmented-control은 상호 배타적 단일 선택이다.
 
 ### search-field
 
@@ -504,7 +615,7 @@ checkbox는 22px 정사각 + 6px radius, resting은 1.5px `{colors.grey-300}` �
 
 ### slider
 
-트랙 + thumb 단일 값 선택 컨트롤. 트랙은 `{colors.grey-200}` baseline 위에 `{colors.blue-500}` active fill, thumb는 흰 원 + 미세한 그림자다. 값 변화는 `dur-base` 안에서만 운용되고 바운스 오버슈트는 없다.
+트랙 + thumb 단일 값 선택 컨트롤. 트랙은 `{colors.grey-200}` baseline 위에 `{colors.blue-500}` active fill, thumb는 흰 원 + 미세한 그림자다. 값 변화에는 전환을 두지 않는다. TDS 의 Slider 도 전환 선언 없이 값을 바로 옮긴다 [src:17].
 
 ### rating
 
@@ -520,7 +631,7 @@ numeric-spinner는 `−  값  +` 가로 캡슐(`{rounded.radius-full}` 보더 + 
 
 ### tooltip · bubble
 
-tooltip은 `{colors.grey-900}` 표면 + 흰 라벨 + caret을 가진 짧은 보조 설명으로 `{elevation.shadow-2}`를 쓴다. bubble은 채팅 말풍선으로, 상대 발화는 `{colors.grey-200}` 배경 + 좌하단 4px 꼬리(`radius 14/14/14/4`), 본인 발화는 `{colors.blue-500}` 배경 + 흰 텍스트 + 우하단 4px 꼬리(`radius 14/14/4/14`)다.
+tooltip은 `{colors.grey-900}` 표면 + 흰 라벨 + caret을 가진 짧은 보조 설명으로 `{elevation.shadow-2}`(번들의 값. TDS 의 그림자는 `## Elevation & Depth`)를 쓴다. bubble은 채팅 말풍선으로, 상대 발화는 `{colors.grey-200}` 배경 + 좌하단 4px 꼬리(`radius 14/14/14/4`), 본인 발화는 `{colors.blue-500}` 배경 + 흰 텍스트 + 우하단 4px 꼬리(`radius 14/14/4/14`)다.
 
 ### post · board-row · table-row · grid-list
 
@@ -612,7 +723,7 @@ result는 성공/실패 종료 화면 — 중앙 정렬된 원형 아이콘(성�
 - (카탈로그 권고) 토스의 시맨틱 토큰 목록과 팔레트 대응은 공개되지 않았으므로, 이 문서를 적용할 때는 컴포넌트 설명이 가리키는 팔레트 단계(`{colors.blue-500}`, `{colors.grey-900}` 등)를 자기 프로젝트의 역할 토큰에 한 번 묶어 두고 그 이름으로 호출한다.
 - 버튼의 기본 채움색은 파랑 `{colors.blue-500}` 이고, 그 색으로 채운 fill 버튼은 주요 액션을 강조하는 데 쓰며 [src:14], 보조 액션은 `{colors.grey-100}` 채움 또는 ghost 변형으로 분리한다.
 - 화면 최하단 강제 액션은 `{component.bottom-cta}`로, 화면 내부 액션은 `{component.button-primary}`로 분리한다 — 두 컴포넌트의 역할이 다르다.
-- 버튼 라운드는 사이즈와 페어로 운영한다 — XL→`{rounded.radius-xl}` (16), L→`{rounded.radius-l}` (14), M→`{rounded.radius-m}` (12), S→10.
+- 버튼 라운드는 사이즈와 페어로 운영한다 — XL→`{rounded.radius-xl}` (16), L→`{rounded.radius-l}` (14), M→`{rounded.radius-m}` (12), S→10. M 과 S 는 TDS 와 다르다(`## Rounded`).
 - 실시간 금융 데이터(잔액·환율·차트)는 `tabular-nums`로, 강조 숫자는 `proportional-nums`로 분리한다 [src:8].
 - 본문은 `{typography.body-2}` (15px / 1.5 line-height)로 기본화한다 — 한글 가독성을 위한 표준값이다.
 - product 카피는 **해요체**로 작성한다 — 토스가 잘못해 발생한 에러에도 격식체가 아닌 해요체를 유지한다 [src:10].
@@ -620,21 +731,21 @@ result는 성공/실패 종료 화면 — 중앙 정렬된 원형 아이콘(성�
 - 금액은 한국식 표기를 따른다 — `1,000원` 처럼 세 자리 구분 + `원` 직접 붙임(공백 없음); 퍼센트도 `12%`로 붙여쓴다.
 - 미니앱 브랜드명은 한국어 표기를 우선한다 — `Toss`보다 `토스`를 권장한다 [src:6].
 - 미니앱이 자체 brand 컬러를 등록할 때는 색 대비 자동 보정을 전제한다 — 기준에 못 미치는 색은 원래 색을 최대한 유지하는 선에서 바뀌므로, 등록한 hex가 그대로 렌더된다고 가정하지 않는다 [src:6].
-- 아이콘은 `currentColor`를 상속하게 둔다 — 외부 컬러 직접 주입은 금지다.
-- pressed state는 `{colors.press-overlay}` (검정 26%) overlay로, disabled state는 컴포넌트 전체 노드에 `{opacity.disabled-opacity}` (0.30)를 적용한다 — 부분 회색 처리하지 않는다.
+- 아이콘은 `currentColor`를 상속하게 둔다 — 외부 컬러 직접 주입은 금지다(TDS 와 다르다. `## Shapes`).
+- pressed state는 `{colors.press-overlay}` (검정 26%) overlay로, disabled state는 컴포넌트 전체 노드에 `{opacity.disabled-opacity}` (0.30)를 적용한다 — 부분 회색 처리하지 않는다. TDS 와 다르다(`### button`).
 
 **Don't**
 
 - 챗봇 톤("~해보세요!", "~할까요?")이나 마케팅 과장("혁신적", "최고의", "차세대")을 product 카피에 사용하지 않는다 [src:10].
 - 격식체(~십시오/~합니다)를 product 카피에 사용하지 않는다 — 토스가 잘못한 에러 화면에서도 해요체를 유지한다 [src:10].
 - 단정형 `-다`나 방송 헤드라인 톤을 사용하지 않는다 — 해요체가 표준이다.
-- 그라디언트를 chrome에 사용하지 않는다 — 세 가지 문서화된 예외(bottom CTA 보호 그라디언트, 로딩 버튼 radial glow, yellow→orange 일러스트)만 허용된다.
-- iOS류 squircle/blob 라운드를 사용하지 않는다 — `Templates/Squircle` 전용 페이지를 제외하고는 표준 9단 `{rounded.*}` ladder만 사용한다.
-- 2px 장식용 보더, 컬러 left-rail accent 카드를 사용하지 않는다 — 기본 보더는 1px `{colors.grey-200}` 헤어라인이다.
-- skeleton shimmer를 사용하지 않는다 — 로딩 상태는 3-dot loader와 미세 radial highlight로 처리한다.
-- 320ms 초과 fade·바운스 오버슈트·parallax를 사용하지 않는다 — 모션은 `dur-fast`/`dur-base`/`dur-slow` (120/200/320ms) 안에서만 운용한다.
+- 그라디언트를 화면 바탕이나 장식 무늬로 쓰지 않는다(이 문서가 정한 규칙). TDS 가 컴포넌트 안에서 쓰는 자리는 `## Shapes`에 있다.
+- iOS류 squircle/blob 라운드를 사용하지 않는다 — `Templates/Squircle` 전용 페이지를 제외하고는 표준 9단 `{rounded.*}` ladder만 사용한다. 번들의 규칙이고 TDS 와 다르다(`## Rounded`).
+- 2px 장식용 보더, 컬러 left-rail accent 카드를 사용하지 않는다(이 문서가 정한 규칙) — 기본 보더는 1px `{colors.grey-200}` 헤어라인이다.
+- 화면을 기다리는 자리에 점 셋을 쓰지 않는다. 점 셋은 버튼 안의 로딩에만 쓰고, 화면은 도는 원호(Loader), 들어올 내용의 자리는 스켈레톤으로 보인다 [src:17].
+- parallax를 쓰지 않는다(이 문서가 정한 규칙). 지속 시간과 이징을 새로 짓지 말고 `### Motion`의 스프링과 베지어, 그 대체 값에서 고른다.
 - inner shadow를 사용하지 않는다 — pressed state는 `{colors.press-overlay}` overlay이지 shadow가 아니다.
-- 이모지를 product 카피에 inline으로 사용하지 않는다 — "emoji" 컨텐츠는 큐레이트된 `{component.asset}` 일러스트 세트로 다뤄지고, 텍스트 punctuation으로 쓰이지 않는다.
+- 이모지를 product 카피에 inline으로 사용하지 않는다 — "emoji" 컨텐츠는 큐레이트된 `{component.asset}` 일러스트 세트로 다뤄지고, 텍스트 punctuation으로 쓰이지 않는다(이 문서가 정한 규칙).
 - 영문 UI 라벨에 ALL CAPS, 헤딩에 `!`, 한국어 문장 중간에 em-dash를 사용하지 않는다; "여기를 눌러주세요" 같은 디렉티브 라벨은 금지된다 — 버튼은 일어날 일을 직접 말한다(`송금하기`, `다음`, `시작하기`).
 - 토스의 금융 제품 도메인(송금·결제·계좌·증권 흐름, 미니앱을 토스 앱 안에서 띄우는 구조, `Send-Money Flow` 같은 화면 시퀀스)을 성격이 다른 제품에 그대로 이식하지 않는다 — TDS에서 차용할 것은 시각 언어(블루 강조색 운용·공격적 라운드 ladder·해요체 카피 운용·tabular 숫자 분리)이지 토스의 금융 서비스 개념이 아니다; 미니앱조차 토스 하단 네비게이션 복제와 브랜드 혼동이 금지된다 [src:6].
 
@@ -670,9 +781,9 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 ## Known Gaps
 
 - **시맨틱 토큰의 이름과 대응** — 토스의 컬러 시스템 글은 시맨틱 토큰을 Target·Role·Variant 규약으로 짓는다고만 밝히고(`fill-brand`는 이름 예시다) 토큰 목록이나 팔레트 대응은 싣지 않았다 [src:3]. 같은 글의 빌드 오류 로그 스크린샷에 `text-on-fill`·`text-on-fill-brand`가 정의되지 않은 `color.base.static-white`를 참조하는 모습이 비치지만 [src:3], 역할 계층을 정의한 발행물이 아니고 가리키는 대상도 발행 팔레트에 없다. `@toss/tds-colors`가 팔레트 밖에서 이름으로 싣는 색은 adaptive 배경·선 역할과 `tds` 컴포넌트 토큰(`tToastBackground` 등, 테마별 hex·rgba·그라디언트 값)이다 [src:12]. 텍스트·채움·보더 역할은 이름 일부가 글 스크린샷에 비치지만 목록과 팔레트 대응은 공개되지 않았다. 컴포넌트 토큰은 역할 계층이 아니라 싣지 않는다. 그래서 본 문서는 그런 역할을 참조 행으로 싣지 않고, 컴포넌트 설명에서 팔레트 토큰을 직접 가리킨다. 핸드오프 번들의 `colors_and_type.css`가 내던 `--tds-fg-*`·`--tds-bg-*`·`--tds-line-*`·`--tds-press-overlay` 변수 이름(번들을 들여올 때 본문에 기록된 목록이다)은 토스 배포물에 없는 번들 고유 이름이라 싣지 않는다. 프리뷰는 이와 별개로 `--tds-fill-*`·`--tds-fg-*`·`--tds-border-*`·`--tds-overlay-*` 역할 변수를 내부 CSS 변수로 쓰는데, 이 이름들도 토스 배포물에 없어 싣지 않는다.
-- **다크 모드 역할 대응** — 다크 팔레트는 `@toss/tds-colors`의 `colors.dark.css`가 발행하며 [src:12], 본 문서는 이름이 대응하는 15개를 `dark-` 토큰으로 옮겼다. 번들 고유 step 11개(`blue-600`·`blue-700`, `grey-150`, `yellow-400`·`yellow-600`·`yellow-700`, `orange-300`·`orange-400`·`orange-500`, `red-600`, `green-500`)와 알파 토큰(`fg-tertiary` 등)은 발행된 다크 짝이 없어, 프리뷰가 그중 쓰는 값은 여전히 라이트 값에서 파생한 것이다. 발행 역할 가운데 다크 `greyBackground`의 값 oklch(0.174 0.006 286)은 다크 grey 단계가 아니어서 `dark-` 참조 행을 두지 않는다 [src:12].
+- **다크 모드 역할 대응** — 다크 팔레트는 `@toss/tds-colors`의 `colors.dark.css`가 발행하며 [src:12], 본 문서는 라이트 쪽에 실은 발행 단계를 모두 `dark-` 토큰으로 옮겼다. `grey-150`(이 문서가 정한 값)과 번들 고유 이름의 알파 토큰(`fg-tertiary` 등)은 발행된 다크 짝이 없어, 프리뷰가 그중 쓰는 값은 여전히 라이트 값에서 파생한 것이다. 발행 역할 가운데 다크 `greyBackground`의 값 oklch(0.174 0.006 286)은 다크 grey 단계가 아니어서 `dark-` 참조 행을 두지 않는다 [src:12].
 - **다크 모드 텍스트 대비** — `colors.dark.css`의 `blue500`·`red500`을 다크 표면 위 본문 크기 텍스트로 쓰면 WCAG 4.5:1에 못 미친다. 프리뷰에서 잰 값으로 `dark-blue-500` 텍스트는 `dark-blue-50` 위 3.84:1, `dark-grey-100` 위 3.87:1이고, `dark-red-500` 텍스트는 `dark-grey-100` 위 3.69:1이다. 토스가 다크 텍스트에 어느 step을 쓰는지는 시맨틱 다크 alias가 공개되지 않아 확인하지 못했으므로, 본 문서와 프리뷰는 발행값을 그대로 둔다.
-- **전체 컬러 step ladder** — `colors_and_type.css`에 노출된 step은 brand(blue 50/500/600/700), grey(50~900 + 150), yellow(300~700), orange(300~500), red(500/600), green(500), navy-900, brown(400~900)이다. 그 외 hue별 step(예: blue-100~400, green-50~400, red-50~400 등)과 teal·purple 팔레트는 `@toss/tds-colors`가 발행하지만 [src:12] 본 문서는 번들이 쓰는 step만 싣고 옮기지 않았다.
+- **전체 컬러 step ladder** — `@toss/tds-colors`는 blue, grey, green, red, orange, yellow, purple, teal 을 각각 50~900 단계로 발행한다 [src:12]. 본 문서는 번들이 쓰던 단계와 TDS 컴포넌트에 필요한 단계만 싣고, 나머지(예: `blue100`, `green50`, purple과 teal 전부)는 옮기지 않았다.
 - **철회된 부재 주장 2건 (2026-09-24)** — 「토큰 패키지도 값 표도 공개되지 않았다」(`## Colors` 이전 감사 메모)와 「나머지 hue별 step은 surface되지 않았다」(위 step ladder 항목의 이전 문구)는 번들 기준으로만 참이었다. 토스는 `@toss/tds-colors`로 라이트·다크 팔레트 값과 각 hue의 50~900 step을 발행한다 [src:12]. 위 시맨틱 토큰 항목의 공백은 철회 대상이 아니다 — 그 패키지는 팔레트(hex), adaptive 배경·선·불투명도 값(hex·rgba), `tds` 컴포넌트 토큰(hex·rgba·그라디언트)을 모두 테마별 값으로 싣고, 시맨틱 토큰이 테마별로 어느 base step을 참조하는지는 싣지 않는다.
 - **Toss Product Sans 이용 조건** — TPS를 다른 서비스에서 써도 된다는 공개 이용 조건은 찾지 못했고(2026-12-01 조회), 글꼴 파일에는 Viva Republica의 "All rights reserved" 저작권 표기가 있다(`## Typography`). 본 카탈로그를 적용하는 host 앱은 이용 허락을 따로 확인하지 않았다면 Pretendard로 substitute한다. 이때 글리프 디테일(특수문자 디자인, fixed-width 숫자)과 글자 너비에서 차이가 발생할 수 있다.
 - **Token Studio 빌드 산출물 포맷** — 토큰은 Token Studio → GitHub PR → 플랫폼별 코드 자동 생성을 거치며 출력은 RGB/RGBA 포맷이다 [src:3]. 본 카탈로그는 OKLCH로 변환해 표기하나, 자동 생성 산출물의 정확한 포맷·툴체인 디테일은 공개되지 않았다.
@@ -696,7 +807,7 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 14. https://tossmini-docs.toss.im/tds-mobile/components/button/ — TDS Mobile Button 문서. variant 별 쓰임(fill 과 weak)을 설명한다.
 15. https://play.google.com/store/apps/details?id=viva.republica.toss — 토스 앱의 구글 플레이 스토어 등록 페이지. 앱 설명에 서비스 정의가 있다.
 16. https://toss.im/tossface/copyright — 토스페이스 저작권 안내와 라이선스 전문. 누구나 무료로 쓸 수 있다는 조건, 금지 행위, 출처 표시 요청과 그 예, 원본의 재배포 조건을 싣는다.
-17. https://www.npmjs.com/package/@toss/tds-mobile/v/2.5.1 — TDS Mobile 컴포넌트 npm 패키지(2.5.1). `NumberKeypad`와 `BottomCTA`의 크기, 색, 눌림이 배포 코드에 있다.
+17. https://www.npmjs.com/package/@toss/tds-mobile/v/2.5.1 — TDS Mobile 컴포넌트 npm 패키지(2.5.1). 컴포넌트의 크기, 색, 눌림과 스프링, 베지어, 그림자, 로딩 표시가 배포 코드에 있다.
 18. https://tossmini-docs.toss.im/tds-mobile/components/Keypad/number-keypad/ — TDS Mobile Number Keypad 문서. 키 배치와 속성을 설명하고 실제 컴포넌트를 렌더해 보여 준다.
 19. https://tossmini-docs.toss.im/tds-react-native/components/keypad/ — TDS React Native NumberKeypad 문서. 금액 입력과 PIN 입력이라는 쓰임과 예제 코드를 싣는다.
 20. https://developers-apps-in-toss.toss.im/guide/transfer — 앱인토스 송금 가이드. 토스 송금의 확인 화면과 완료 화면 그림을 싣는다.

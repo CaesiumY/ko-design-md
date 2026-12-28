@@ -20,15 +20,33 @@
       "group": "Brand"
     },
     {
+      "name": "blue-900",
+      "value": "oklch(0.435 0.158 262)",
+      "note": "#194AA6 — TDS 발행값 blue900",
+      "group": "Brand"
+    },
+    {
       "name": "blue-600",
-      "value": "oklch(0.522 0.176 257)",
-      "note": "pressed-blue 단계 — 번들 고유값, TDS blue600과 다른 색: 명도가 blue700과 blue800 사이이고 가장 가까운 blue700과도 ΔE 0.023",
+      "value": "oklch(0.575 0.198 259)",
+      "note": "#2272EB — TDS 발행값 blue600",
       "group": "Brand"
     },
     {
       "name": "blue-700",
-      "value": "oklch(0.476 0.174 259)",
-      "note": "pressed gradient stop — 번들 고유값, TDS blue700과 다른 색: 가장 가까운 발행 step은 blue800(ΔE 0.012)",
+      "value": "oklch(0.532 0.194 260)",
+      "note": "#1B64DA — TDS 발행값 blue700",
+      "group": "Brand"
+    },
+    {
+      "name": "blue-400",
+      "value": "oklch(0.666 0.174 257)",
+      "note": "#4593FC — TDS 발행값 blue400",
+      "group": "Brand"
+    },
+    {
+      "name": "blue-300",
+      "value": "oklch(0.725 0.145 255)",
+      "note": "#64A8FF — TDS 발행값 blue300",
       "group": "Brand"
     },
     {
@@ -88,7 +106,7 @@
     {
       "name": "grey-150",
       "value": "oklch(0.918 0.007 247)",
-      "note": "번들 고유 step — TDS에는 150이 없다. grey-200을 발행값으로 옮긴 뒤로 grey-200보다 어둡다(명도 역전)",
+      "note": "이 문서가 정한 값 — TDS에는 150이 없다. 번들에서 온 값이고 grey-200보다 어둡다(명도 역전)",
       "group": "Greyscale"
     },
     {
@@ -116,8 +134,8 @@
     },
     {
       "name": "yellow-400",
-      "value": "oklch(0.893 0.123 85)",
-      "note": "번들 고유값, TDS yellow400과 다른 색: 번들 yellow-300과 거의 같고 가장 가까운 발행 step은 yellow300(ΔE 0.019)",
+      "value": "oklch(0.879 0.146 88)",
+      "note": "#FFD158 — TDS 발행값 yellow400",
       "group": "Toss yellow & orange"
     },
     {
@@ -128,32 +146,32 @@
     },
     {
       "name": "yellow-600",
-      "value": "oklch(0.840 0.171 87)",
-      "note": "번들 고유값, TDS yellow600과 다른 색: 가장 가까운 발행 step은 yellow500(ΔE 0.024)",
+      "value": "oklch(0.819 0.159 75)",
+      "note": "#FFB331 — TDS 발행값 yellow600",
       "group": "Toss yellow & orange"
     },
     {
       "name": "yellow-700",
-      "value": "oklch(0.872 0.169 87)",
-      "note": "번들 고유값, TDS yellow700과 다른 색: yellow-600보다 밝아 발행 순서와 반대이고 가장 가까운 발행 step은 yellow400(ΔE 0.025)",
+      "value": "oklch(0.781 0.158 67)",
+      "note": "#FAA131 — TDS 발행값 yellow700",
       "group": "Toss yellow & orange"
     },
     {
       "name": "orange-500",
-      "value": "oklch(0.748 0.183 56)",
-      "note": "semantic warning — 번들 고유값, TDS orange500과 다른 색: 가장 가까운 발행 step은 orange600(ΔE 0.011)",
+      "value": "oklch(0.769 0.173 64)",
+      "note": "#FE9800 — TDS 발행값 orange500, semantic warning",
       "group": "Toss yellow & orange"
     },
     {
       "name": "orange-400",
-      "value": "oklch(0.828 0.108 52)",
-      "note": "번들 고유값, TDS orange400과 다른 색: 같은 명도대 발행 step보다 채도가 낮고 가장 가까운 orange300과도 ΔE 0.065",
+      "value": "oklch(0.801 0.163 71)",
+      "note": "#FFA927 — TDS 발행값 orange400",
       "group": "Toss yellow & orange"
     },
     {
       "name": "orange-300",
-      "value": "oklch(0.870 0.078 51)",
-      "note": "번들 고유값, TDS orange300과 다른 색: 가장 가까운 발행 step은 orange200(ΔE 0.054)",
+      "value": "oklch(0.840 0.143 77)",
+      "note": "#FFBD51 — TDS 발행값 orange300",
       "group": "Toss yellow & orange"
     },
     {
@@ -164,41 +182,105 @@
     },
     {
       "name": "red-600",
-      "value": "oklch(0.626 0.216 22)",
-      "note": "번들 고유값, TDS red600과 다른 색: 번들 red-500과 거의 같은 색이라 가장 가까운 발행 step은 red500(ΔE 0.017)",
+      "value": "oklch(0.595 0.219 23)",
+      "note": "#E42939 — TDS 발행값 red600",
+      "group": "Semantic palette"
+    },
+    {
+      "name": "red-700",
+      "value": "oklch(0.556 0.209 24)",
+      "note": "#D22030 — TDS 발행값 red700",
+      "group": "Semantic palette"
+    },
+    {
+      "name": "red-900",
+      "value": "oklch(0.467 0.173 23)",
+      "note": "#A51926 — TDS 발행값 red900",
       "group": "Semantic palette"
     },
     {
       "name": "green-500",
-      "value": "oklch(0.493 0.143 154)",
-      "note": "success — 번들 고유값, TDS green500과 다른 색: 명도 0.49로 발행 green500(0.67)보다 훨씬 어둡고 가장 가까운 발행 step은 green900(ΔE 0.028)",
+      "value": "oklch(0.672 0.160 157)",
+      "note": "#03B26C — TDS 발행값 green500, success. 글자색에는 명암비가 낮아 green-700 을 쓴다(이 문서가 정한 규칙)",
+      "group": "Semantic palette"
+    },
+    {
+      "name": "green-700",
+      "value": "oklch(0.584 0.138 157)",
+      "note": "#029359 — TDS 발행값 green700",
       "group": "Semantic palette"
     },
     {
       "name": "navy-900",
       "value": "oklch(0.155 0.060 261)",
-      "note": "text-shadow base, source of overlay rgba",
+      "note": "text-shadow base, source of overlay rgba. 이 문서가 정한 값(`@toss/tds-colors` 에 navy 가 없다)",
       "group": "Semantic palette"
     },
     {
       "name": "brown-900",
       "value": "oklch(0.359 0.083 39)",
+      "note": "이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)",
       "group": "Illustration warms"
     },
     {
       "name": "brown-700",
       "value": "oklch(0.444 0.062 30)",
+      "note": "이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)",
       "group": "Illustration warms"
     },
     {
       "name": "brown-500",
       "value": "oklch(0.535 0.073 39)",
+      "note": "이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)",
       "group": "Illustration warms"
     },
     {
       "name": "brown-400",
       "value": "oklch(0.659 0.097 41)",
+      "note": "이 문서가 정한 값(`@toss/tds-colors` 에 brown 이 없다)",
       "group": "Illustration warms"
+    },
+    {
+      "name": "grey-opacity-50",
+      "value": "oklch(0.205 0.064 253 / 0.02)",
+      "note": "#001733, 불투명도 0.02 — TDS 발행값 greyOpacity50",
+      "group": "Grey opacity (TDS)"
+    },
+    {
+      "name": "grey-opacity-100",
+      "value": "oklch(0.249 0.081 256 / 0.05)",
+      "note": "#022047, 불투명도 0.05 — TDS 발행값 greyOpacity100",
+      "group": "Grey opacity (TDS)"
+    },
+    {
+      "name": "grey-opacity-200",
+      "value": "oklch(0.220 0.064 251 / 0.10)",
+      "note": "#001B37, 불투명도 0.10 — TDS 발행값 greyOpacity200",
+      "group": "Grey opacity (TDS)"
+    },
+    {
+      "name": "grey-opacity-300",
+      "value": "oklch(0.228 0.066 251 / 0.18)",
+      "note": "#001D3A, 불투명도 0.18 — TDS 발행값 greyOpacity300",
+      "group": "Grey opacity (TDS)"
+    },
+    {
+      "name": "grey-opacity-500",
+      "value": "oklch(0.209 0.059 254 / 0.46)",
+      "note": "#031832, 불투명도 0.46 — TDS 발행값 greyOpacity500",
+      "group": "Grey opacity (TDS)"
+    },
+    {
+      "name": "grey-opacity-700",
+      "value": "oklch(0.183 0.051 256 / 0.70)",
+      "note": "#031228, 불투명도 0.70 — TDS 발행값 greyOpacity700",
+      "group": "Grey opacity (TDS)"
+    },
+    {
+      "name": "grey-opacity-800",
+      "value": "oklch(0.153 0.045 251 / 0.80)",
+      "note": "#000C1E, 불투명도 0.80 — TDS 발행값 greyOpacity800",
+      "group": "Grey opacity (TDS)"
     },
     {
       "name": "fg-tertiary",
@@ -231,9 +313,39 @@
       "group": "Semantic alpha tokens"
     },
     {
+      "name": "dark-blue-900",
+      "value": "oklch(0.913 0.046 241)",
+      "note": "#C8E7FF — TDS 발행값 blue900 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-blue-700",
+      "value": "oklch(0.740 0.139 250)",
+      "note": "#61B0FF — TDS 발행값 blue700 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-blue-600",
+      "value": "oklch(0.685 0.170 254)",
+      "note": "#449BFF — TDS 발행값 blue600 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
       "name": "dark-blue-500",
       "value": "oklch(0.630 0.192 258)",
       "note": "#3485FA — TDS 발행값 blue500 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-blue-400",
+      "value": "oklch(0.560 0.176 259)",
+      "note": "#2970D9 — TDS 발행값 blue400 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-blue-300",
+      "value": "oklch(0.484 0.152 260)",
+      "note": "#265AB3 — TDS 발행값 blue300 (colors.dark.css)",
       "group": "Dark palette (TDS adaptive)"
     },
     {
@@ -303,9 +415,27 @@
       "group": "Dark palette (TDS adaptive)"
     },
     {
+      "name": "dark-yellow-700",
+      "value": "oklch(0.895 0.105 82)",
+      "note": "#FFD68A — TDS 발행값 yellow700 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-yellow-600",
+      "value": "oklch(0.850 0.139 78)",
+      "note": "#FFC259 — TDS 발행값 yellow600 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
       "name": "dark-yellow-500",
       "value": "oklch(0.816 0.158 74)",
       "note": "#FFB134 — TDS 발행값 yellow500 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-yellow-400",
+      "value": "oklch(0.787 0.165 66)",
+      "note": "#FFA126 — TDS 발행값 yellow400 (colors.dark.css)",
       "group": "Dark palette (TDS adaptive)"
     },
     {
@@ -315,9 +445,99 @@
       "group": "Dark palette (TDS adaptive)"
     },
     {
+      "name": "dark-orange-500",
+      "value": "oklch(0.722 0.171 59)",
+      "note": "#F18600 — TDS 발행값 orange500 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-orange-400",
+      "value": "oklch(0.644 0.152 59)",
+      "note": "#CF7200 — TDS 발행값 orange400 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-orange-300",
+      "value": "oklch(0.558 0.129 62)",
+      "note": "#A85F00 — TDS 발행값 orange300 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-red-900",
+      "value": "oklch(0.901 0.052 15)",
+      "note": "#FFD1D3 — TDS 발행값 red900 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-red-700",
+      "value": "oklch(0.747 0.152 16)",
+      "note": "#FE818B — TDS 발행값 red700 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-red-600",
+      "value": "oklch(0.692 0.187 19)",
+      "note": "#FA616D — TDS 발행값 red600 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
       "name": "dark-red-500",
       "value": "oklch(0.639 0.209 21)",
       "note": "#F04251 — TDS 발행값 red500 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-green-700",
+      "value": "oklch(0.824 0.155 162)",
+      "note": "#4EE4A6 — TDS 발행값 green700 (colors.dark.css). TDS 의 다크 배지 글자는 이보다 어둡다",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-green-500",
+      "value": "oklch(0.699 0.160 158)",
+      "note": "#16BB76 — TDS 발행값 green500 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-grey-opacity-50",
+      "value": "oklch(0.875 0.061 285 / 0.05)",
+      "note": "#D1D1FD, 불투명도 0.05 — TDS 발행값 greyOpacity50 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-grey-opacity-100",
+      "value": "oklch(0.897 0.052 285 / 0.11)",
+      "note": "#D9D9FF, 불투명도 0.11 — TDS 발행값 greyOpacity100 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-grey-opacity-200",
+      "value": "oklch(0.911 0.045 285 / 0.19)",
+      "note": "#DEDEFF, 불투명도 0.19 — TDS 발행값 greyOpacity200 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-grey-opacity-300",
+      "value": "oklch(0.916 0.042 286 / 0.27)",
+      "note": "#E0E0FF, 불투명도 0.27 — TDS 발행값 greyOpacity300 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-grey-opacity-500",
+      "value": "oklch(0.965 0.017 286 / 0.47)",
+      "note": "#F2F2FF, 불투명도 0.47 — TDS 발행값 greyOpacity500 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-grey-opacity-700",
+      "value": "oklch(0.995 0.003 286 / 0.75)",
+      "note": "#FDFDFF, 불투명도 0.75 — TDS 발행값 greyOpacity700 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-grey-opacity-800",
+      "value": "oklch(0.994 0.001 286 / 0.89)",
+      "note": "#FDFDFE, 불투명도 0.89 — TDS 발행값 greyOpacity800 (colors.dark.css)",
       "group": "Dark palette (TDS adaptive)"
     }
   ],
@@ -439,62 +659,74 @@
     {
       "name": "space-1",
       "value": "4px",
-      "px": 4
+      "px": 4,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-2",
       "value": "8px",
-      "px": 8
+      "px": 8,
+      "note": "이 문서가 정한 값. TDS 의 TextField 는 label 아래를 6px 로 띄운다"
     },
     {
       "name": "space-3",
       "value": "12px",
-      "px": 12
+      "px": 12,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-4",
       "value": "16px",
-      "px": 16
+      "px": 16,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-5",
       "value": "20px",
-      "px": 20
+      "px": 20,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-6",
       "value": "24px",
-      "px": 24
+      "px": 24,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-7",
       "value": "28px",
-      "px": 28
+      "px": 28,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-8",
       "value": "32px",
-      "px": 32
+      "px": 32,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-10",
       "value": "40px",
-      "px": 40
+      "px": 40,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-12",
       "value": "48px",
-      "px": 48
+      "px": 48,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-16",
       "value": "64px",
-      "px": 64
+      "px": 64,
+      "note": "이 문서가 정한 값"
     },
     {
       "name": "space-20",
       "value": "80px",
-      "px": 80
+      "px": 80,
+      "note": "이 문서가 정한 값"
     }
   ],
   "radius": [
@@ -502,19 +734,19 @@
       "name": "radius-xs",
       "value": "4px",
       "px": 4,
-      "note": "small badges"
+      "note": "small badges, TDS 의 Badge 와 다르다"
     },
     {
       "name": "radius-s",
       "value": "8px",
       "px": 8,
-      "note": "inline tags"
+      "note": "inline tags, 이 문서가 정한 값(TDS 에 Tag 가 없다)"
     },
     {
       "name": "radius-m",
       "value": "12px",
       "px": 12,
-      "note": "text inputs"
+      "note": "text inputs, M button (40px). TDS 의 TextField, Button 과 다르다"
     },
     {
       "name": "radius-l",
@@ -526,25 +758,25 @@
       "name": "radius-xl",
       "value": "16px",
       "px": 16,
-      "note": "XL button (56px), cards"
+      "note": "XL button (56px), cards. 카드에 쓰는 것은 이 문서가 정한 값(TDS 에 Card 가 없다)"
     },
     {
       "name": "radius-2xl",
       "value": "20px",
       "px": 20,
-      "note": "sheets, dialogs"
+      "note": "sheets, dialogs, TDS 의 BottomSheet, Modal 과 다르다"
     },
     {
       "name": "radius-3xl",
       "value": "24px",
       "px": 24,
-      "note": "big cards / sections"
+      "note": "big cards / sections, 이 문서가 정한 값(TDS 에 Card, Section 이 없다)"
     },
     {
       "name": "radius-4xl",
       "value": "32px",
       "px": 32,
-      "note": "hero blocks"
+      "note": "hero blocks, 이 문서가 정한 값(TDS 에 hero 블록이 없다)"
     },
     {
       "name": "radius-full",
@@ -557,22 +789,22 @@
     {
       "name": "shadow-1",
       "value": "0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04)",
-      "note": "menu"
+      "note": "menu, 번들의 값이고 TDS 와 다르다"
     },
     {
       "name": "shadow-2",
       "value": "0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04)",
-      "note": "tooltip"
+      "note": "tooltip, 번들의 값이고 TDS 와 다르다"
     },
     {
       "name": "shadow-3",
       "value": "0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06)",
-      "note": "dialog"
+      "note": "dialog, 이 문서가 정한 값(TDS 의 Modal 에는 그림자 선언이 없다)"
     },
     {
       "name": "shadow-toast",
       "value": "0 8px 24px oklch(0.155 0.060 261 / 0.16)",
-      "note": "toast"
+      "note": "toast, 번들의 값이고 TDS 와 다르다"
     }
   ]
 }
