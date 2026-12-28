@@ -1,0 +1,50 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-28T05:21:17Z"
+  },
+  "title": "렌더 검사 보드",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 800,
+      "title": "1. 지적이 없는 장"
+    },
+    "Overlap.dc.html": {
+      "x": 0,
+      "y": 960,
+      "w": 600,
+      "h": 400,
+      "title": "2. 겹침 하나"
+    },
+    "Clipped.dc.html": {
+      "x": 680,
+      "y": 960,
+      "w": 600,
+      "h": 400,
+      "title": "3. 잘림 하나"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Overlap.dc.html",
+    "Clipped.dc.html"
+  ],
+  "notes": {
+    "intro": {
+      "x": 680,
+      "y": 0,
+      "w": 440,
+      "fill": "gray",
+      "text": "겹침과 잘림을 확인하는 고정 자료다."
+    }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>잘림 하나</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<!--
+  넘침을 숨기는 상자에 가로가 잘린 상자 하나만 지적되어야 한다.
+-->
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 600px; height: 400px; background: #FFFFFF; color: #222222; font: 16px/24px sans-serif">
+  <div style="position: absolute; left: 40px; top: 40px; width: 200px; height: 80px; overflow: hidden">
+    <div style="width: 260px; height: 40px; background: #E3E5E8"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":600,"height":400}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

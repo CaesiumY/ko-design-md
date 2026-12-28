@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>겹침 하나</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<!--
+  두 글이 겹친 것 하나만 지적되어야 한다.
+-->
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 600px; height: 400px; background: #FFFFFF; color: #222222; font: 16px/24px sans-serif">
+  <p style="position: absolute; left: 40px; top: 40px; margin: 0">겹친 아래 글</p>
+  <p style="position: absolute; left: 50px; top: 44px; margin: 0">겹친 위 글</p>
+  <p style="position: absolute; left: 40px; top: 120px; margin: 0">떨어진 글</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":600,"height":400}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

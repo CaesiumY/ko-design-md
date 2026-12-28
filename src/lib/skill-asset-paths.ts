@@ -70,6 +70,8 @@ export const DESIGN_MD_BOARD_PREP_FIXTURES =
   ".claude/skills/design-md/board-prep/fixtures"
 export const DESIGN_MD_BOARD_PREP_SAMPLE_BOARD =
   ".claude/skills/design-md/board-prep/fixtures/sample-board/Sample.dc.html"
+export const DESIGN_MD_BOARD_PREP_RENDER_CHECK =
+  ".claude/skills/design-md/board-prep/fixtures/render-check"
 export const DESIGN_MD_BOARD_PREP_KB_CLAIMS =
   ".claude/skills/design-md/board-prep/fixtures/kbstar/claims"
 export const DESIGN_MD_BOARD_PREP_KB_VERIFY =
@@ -400,6 +402,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   DESIGN_MD_BOARD_PREP_LEDGER_TEMPLATE,
   DESIGN_MD_BOARD_PREP_FIXTURES,
   DESIGN_MD_BOARD_PREP_SAMPLE_BOARD,
+  DESIGN_MD_BOARD_PREP_RENDER_CHECK,
   DESIGN_MD_BOARD_PREP_KB_CLAIMS,
   DESIGN_MD_BOARD_PREP_KB_VERIFY,
   DESIGN_MD_BOARD_PREP_KB_ADOPTED,

@@ -3,6 +3,7 @@
 // (`standin.ts`), measures its boxes and writes a screenshot; `judgeRender`
 // in `render-report.ts` (tested) turns the measurement into the report.
 // Not unit tested: it needs a real browser, which `pnpm test` does not launch.
+// CI draws a small fixture board through it instead (`pnpm check:board-render`).
 //
 // The page is served from a made-up origin so nothing on disk but the one
 // artboard and the files `uploads` names is reachable. Its `./support.js` is

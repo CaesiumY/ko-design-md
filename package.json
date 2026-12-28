@@ -76,6 +76,7 @@
     "validate:spec": "tsx scripts/validate-spec.ts",
     "check:last-updated": "tsx scripts/check-last-updated.ts",
     "check:rule-copies": "tsx scripts/check-rule-copies.ts",
+    "check:board-render": "tsx scripts/check-board-render.ts",
     "check:pull-reads": "tsx scripts/check-pull-reads-live.ts",
     "check:rule-order": "tsx scripts/check-rule-order.ts",
     "issues:frontier": "tsx scripts/issues-frontier.ts",
