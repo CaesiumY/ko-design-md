@@ -7,7 +7,7 @@ on:
     # 않아 게이트를 우회한다.
     types: [opened, synchronize, reopened, ready_for_review]
 
-# 같은 PR에 새 커밋이 푸시되면 진행 중이던 이전 검사는 취소.
+# 초안이 아닌 PR에 새 커밋이 푸시되면 진행 중이던 이전 검사는 취소.
 # 초안 여부로 묶음을 나누는 까닭도 claude-code-review.yml 과 같다.
 concurrency:
   group: dco-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}

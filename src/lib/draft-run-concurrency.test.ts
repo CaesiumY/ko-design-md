@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { defined } from "./defined"
 
 interface Workflow {
-  concurrency: { group: string; "cancel-in-progress": boolean }
+  concurrency: { group: string; "cancel-in-progress": boolean | string }
   jobs: Record<string, { if: string }>
 }
 
@@ -16,42 +16,56 @@ interface Pull {
 
 const REPOSITORY = "owner/repo"
 
-const contextOf = ({ number, draft, fork }: Pull) => ({
+// Every run gets its own id and head commit, so a group named after either is seen to cancel
+// nothing.
+const contextOf = ({ number, draft, fork }: Pull, run: number) => ({
   repository: REPOSITORY,
+  run_id: 100 + run,
   event: {
     pull_request: {
       number,
       draft,
-      head: { repo: { full_name: fork ? "someone/repo" : REPOSITORY } },
+      head: {
+        sha: `commit-${run}`,
+        repo: { full_name: fork ? "someone/repo" : REPOSITORY },
+      },
       user: { login: "someone" },
     },
   },
 })
 
-// The expressions these workflows use (`==`, `!=`, `&&`, `||`, a path into `github`) read the
-// same in JavaScript.
-const evaluate = (expression: string, pull: Pull): boolean | number =>
-  new Function("github", `return (${expression})`)(contextOf(pull)) as
-    boolean | number
+type Context = ReturnType<typeof contextOf>
 
-// The runs that do their work, given the events in the order GitHub starts them. A run joins its
-// group before its job's `if:` is read, so one that will be skipped still cancels an earlier run.
+// The expressions these workflows use (`==`, `!=`, `&&`, `||`, a path into `github`) read the
+// same in JavaScript. A path `contextOf` leaves out would name every run's group alike.
+const evaluate = (expression: string, github: Context) =>
+  defined(
+    new Function("github", `return (${expression})`)(github) as
+      string | number | boolean | undefined,
+    `a value for ${expression.trim()}`
+  )
+
+// Takes the runs in the order GitHub starts them. A run joins its group before its job's `if:`
+// is read, so one that will be skipped still cancels an earlier run.
 function runsThatFinish(file: string, pulls: Array<Pull>): Array<number> {
   const { concurrency, jobs } = parse(
     readFileSync(`.github/workflows/${file}`, "utf8")
   ) as Workflow
+  expect(concurrency["cancel-in-progress"]).toBe(true)
   const condition = defined(Object.values(jobs)[0], `the job in ${file}`).if
-  const groups = pulls.map((pull) =>
-    concurrency.group.replace(/\$\{\{(.+?)\}\}/g, (_, expression: string) =>
-      String(evaluate(expression, pull))
+  const runs = pulls.map((pull, i) => {
+    const github = contextOf(pull, i)
+    const group = concurrency.group.replace(
+      /\$\{\{(.+?)\}\}/g,
+      (_, expression: string) => String(evaluate(expression, github))
     )
-  )
-  return pulls.flatMap((pull, i) => {
-    const cancelled =
-      concurrency["cancel-in-progress"] &&
-      groups.lastIndexOf(defined(groups[i], "a run's group")) !== i
-    return !cancelled && evaluate(condition, pull) ? [i] : []
+    return { group, works: evaluate(condition, github) === true }
   })
+  return runs.flatMap(({ group, works }, i) =>
+    works && !runs.slice(i + 1).some((later) => later.group === group)
+      ? [i]
+      : []
+  )
 }
 
 describe.each([
