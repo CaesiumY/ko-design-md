@@ -526,7 +526,7 @@ pressed state는 `{colors.press-overlay}` (검정 26%)를 fill 위에 얹는 방
 
 ### text-field
 
-48px height, `{rounded.radius-m}` (12) radius, `{colors.grey-100}` resting 배경, 1px `{colors.grey-200}` 보더. focus 상태에서 흰 배경 + 1.5px `{colors.blue-500}` 보더로 전환된다. error 상태는 1.5px `{colors.red-500}` 보더와 그 아래 `{colors.red-500}` 컬러의 헬퍼 텍스트로 표현된다.
+48px height, `{rounded.radius-m}` (12) radius(TDS 와 다르다. `## Rounded`), `{colors.grey-100}` resting 배경, 1px `{colors.grey-200}` 보더. focus 상태에서 흰 배경 + 1.5px `{colors.blue-500}` 보더로 전환된다(TDS 와 다르다. `## Shapes`). error 상태는 1.5px `{colors.red-500}` 보더와 그 아래 `{colors.red-500}` 컬러의 헬퍼 텍스트로 표현된다.
 
 ### chip
 
@@ -571,7 +571,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### dialog
 
-흰 표면, `{rounded.radius-2xl}` (20) radius, 24px inner padding, `{elevation.shadow-3}`. 타이틀은 18/700, 본문은 15/400 `{colors.grey-700}`, primary blue + secondary grey-100 CTA 두 개가 각 48px 높이로 stack된다.
+흰 표면, `{rounded.radius-2xl}` (20) radius(TDS 와 다르다. `## Rounded`), 24px inner padding, `{elevation.shadow-3}`. 타이틀은 18/700, 본문은 15/400 `{colors.grey-700}`, primary blue + secondary grey-100 CTA 두 개가 각 48px 높이로 stack된다.
 
 ```tsx
 <Dialog
@@ -584,7 +584,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### bottom-sheet
 
-토스 모바일에서 dialog의 1차 대체 — `shadow-bottom-sheet` (`0 -2px 12px oklch(0.155 0.060 261 / 0.06)`) shadow(이 문서가 정한 값), `{colors.bg-overlay}` scrim, 20~24px top corner radius. yellow-faced 일러스트 글리프가 sheet 상단에 anchored되는 패턴이 빈번하다.
+토스 모바일에서 dialog의 1차 대체 — `shadow-bottom-sheet` (`0 -2px 12px oklch(0.155 0.060 261 / 0.06)`) shadow(이 문서가 정한 값), `{colors.bg-overlay}` scrim, 20~24px top corner radius(TDS 와 다르다. `## Rounded`). yellow-faced 일러스트 글리프가 sheet 상단에 anchored되는 패턴이 빈번하다.
 
 ### keypad
 
@@ -635,7 +635,7 @@ checkbox는 22px 정사각 + 6px radius, resting은 1.5px `{colors.grey-300}` �
 
 ### search-field
 
-`{component.text-field}`의 변형 — 좌측에 search 아이콘을 둔 48px 높이 입력, `{rounded.radius-m}` (12) radius, `{colors.grey-100}` resting 배경. focus 시 흰 배경 + 1.5px `{colors.blue-500}`로 전환되는 규칙은 text-field와 동일하다.
+`{component.text-field}`의 변형 — 좌측에 search 아이콘을 둔 48px 높이 입력, `{rounded.radius-m}` (12) radius(TDS 와 다르다. `## Rounded`), `{colors.grey-100}` resting 배경. focus 시 흰 배경 + 1.5px `{colors.blue-500}`로 전환되는 규칙은 text-field와 동일하다(이 규칙도 TDS 와 다르다. `## Shapes`).
 
 ### slider
 
