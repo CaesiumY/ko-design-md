@@ -1,15 +1,15 @@
 import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { BASELINE_TABLE } from "./contrast-baseline"
+import { CONTRAST_BASELINE } from "./contrast-baseline"
 import { paletteFingerprint, paletteOf } from "./contrast-pairs"
 import {
-  bandsHoldListedShape,
+  bandsHoldStatedShape,
+  parseClassifiedRun,
   rebaseline,
-  remainingWork,
+  renderClassifiedRun,
   rewriteRecord,
 } from "./contrast-rebaseline"
-import { renderHeldReasons } from "./contrast-report"
 import type { RebaselineInput, RecordFiles } from "./contrast-rebaseline"
 import type { Finding } from "./contrast-report"
 
@@ -23,12 +23,12 @@ const PAIR_HEADER =
   "| slug | kind | both-published | observed-pair | one-token | no-token | total |"
 const PAIR_RULE = "| --- | --- | --- | --- | --- | --- | --- |"
 
-// Judgement prose: dated, or written against one run's numbers by a person.
-// The command must hand every one of these lines back untouched.
+// Prose a person wrote. The command must hand every one of these lines back
+// untouched.
 const JUDGEMENT = [
   "같은 날 main 의 CI(run `999`)는 `gradient 5` 였다.",
-  "세 재집계(run `100` · 2026-10-26, run `111` · 2026-11-01)의 읽기에서도 그 구간은 비어 있었다.",
-  "**어느 슬러그부터 (2026-11-01 재집계 기준).** toss 부터 본다.",
+  "재집계마다 그 구간은 비어 있었다.",
+  "**어느 슬러그부터.** 고칠 수 있는 칸이 큰 쪽부터 본다.",
 ] as const
 
 const DOC = [
@@ -36,8 +36,7 @@ const DOC = [
   "",
   "## 슬러그별 총계",
   "",
-  "마지막으로 전수 갱신한 것은",
-  "2026-11-01 이다(run `111`). 게이트는 warn 행에도 줄을 출력한다.",
+  "게이트는 warn 행에도 줄을 출력한다.",
   "",
   TOTALS_HEADER,
   TOTALS_RULE,
@@ -60,13 +59,13 @@ const DOC = [
   "| --- | --- |",
   "| filter | 1 |",
   "",
-  "보류 행 수: 1 (run `111`)",
+  "보류 행 수: 1",
   "",
   "- `gradient` — 그라디언트 위의 글자.",
   "",
-  "## 발행색끼리의 경계선 (2026-09-27 · 재집계 2026-11-01)",
+  "## 발행색끼리의 경계선 (2026-09-27)",
   "",
-  "분류한 `borderline` 0행을 frontmatter 와 대조했다. 입력은 run `111`(#1 의 head `abc1234` — 그 PR 이 바꾼 것)다.",
+  "분류한 `borderline` 0행을 frontmatter 와 대조했다.",
   JUDGEMENT[1],
   "",
   "```bash",
@@ -78,7 +77,7 @@ const DOC = [
   PAIR_HEADER,
   PAIR_RULE,
   "",
-  "## 미달의 발행색 분류 (2026-10-16 · 재집계 2026-11-01)",
+  "## 미달의 발행색 분류 (2026-10-16)",
   "",
   "**결과: `fail` 1행 중 0행이 두 색 모두 발행 토큰인 쌍이다.**",
   "",
@@ -112,10 +111,16 @@ const baselineSource = (table: Array<string>): string =>
 
 const FILES: RecordFiles = {
   doc: DOC,
-  baseline: baselineSource(DOC.split("\n").slice(7, 17)),
-  classifiedRun:
-    '{\n  "run": "111",\n  "slugs": [\n    "baemin",\n    "toss"\n  ]\n}\n',
+  baseline: baselineSource(DOC.split("\n").slice(6, 16)),
+  classifiedRun: renderClassifiedRun(
+    new Map([
+      ["baemin", { run: "111", measurer: "a".repeat(16), held: {} }],
+      ["toss", { run: "111", measurer: "a".repeat(16), held: { filter: 1 } }],
+    ])
+  ),
 }
+
+const MEASURER = "b".repeat(16)
 
 // `ink` and `paper` are published; `#777777` is no token.
 const ENTRY = [
@@ -170,6 +175,7 @@ const INPUT: RebaselineInput = {
   previewSlugs: ["baemin", "toss"],
   entries: { baemin: ENTRY, toss: ENTRY },
   files: FILES,
+  measurer: MEASURER,
 }
 
 const NEW_TOTALS = [
@@ -231,7 +237,7 @@ describe("rebaseline", () => {
     expect(doc).toContain("분류한 `borderline` 1행을 frontmatter 와")
   })
 
-  it("writes the hold-reason table with the run's held-row line", () => {
+  it("writes the hold-reason table with the held-row line", () => {
     expect(ok(INPUT).files.doc).toContain(
       [
         JUDGEMENT[0],
@@ -241,33 +247,42 @@ describe("rebaseline", () => {
         "| gradient | 1 |",
         "| overlay | 1 |",
         "",
-        "보류 행 수: 1 (run `222`)",
+        "보류 행 수: 1",
         "",
         "- `gradient` — 그라디언트 위의 글자.",
       ].join("\n")
     )
   })
 
-  it("names the run where the record points at its current run, and records the run's slugs", () => {
-    const got = ok(INPUT).files
-    // The totals sentence pairs its run with a date the command cannot know,
-    // so both stay for a person.
-    expect(got.doc).toContain("2026-11-01 이다(run `111`). 게이트는")
-    expect(got.doc).toContain(
-      "입력은 run `222`(#1 의 head `abc1234` — 그 PR 이 바꾼 것)다."
-    )
-    expect(got.classifiedRun).toBe(
-      `{\n  "run": "222",\n  "slugs": [\n    "baemin",\n    "toss"\n  ],\n  "palettes": {\n    "toss": "${TOSS_FINGERPRINT}"\n  }\n}\n`
+  it("records for each entry its run, the measuring code, its hold reasons and its palette", () => {
+    expect(ok(INPUT).files.classifiedRun).toBe(
+      `{
+  "baemin": {
+    "run": "222",
+    "measurer": "${MEASURER}",
+    "held": {}
+  },
+  "toss": {
+    "run": "222",
+    "measurer": "${MEASURER}",
+    "held": {
+      "gradient": 1,
+      "overlay": 1
+    },
+    "palette": "${TOSS_FINGERPRINT}"
+  }
+}
+`
     )
   })
 
   it("fingerprints the palette of every slug the pair tables classify, and no other", () => {
     // toss has a fail and a borderline row; baemin was measured but has
     // neither, so no table row of it depends on its palette.
-    const record = JSON.parse(ok(INPUT).files.classifiedRun) as {
-      palettes: Record<string, string>
-    }
-    expect(Object.keys(record.palettes)).toEqual(["toss"])
+    const entries = parseClassifiedRun(ok(INPUT).files.classifiedRun)
+    expect(
+      [...entries].filter(([, e]) => e.palette !== undefined).map(([s]) => s)
+    ).toEqual(["toss"])
   })
 
   it("rewrites the record when only a classified slug's palette moved", () => {
@@ -286,12 +301,9 @@ describe("rebaseline", () => {
     })
     expect(got.files.doc).toBe(once.doc)
     expect(got.files.classifiedRun).not.toBe(once.classifiedRun)
-    // The same run's tables, written again as they were: no dated prose
-    // describes a fingerprint, so there is none to leave for a person.
-    expect(got.remaining).toEqual([])
   })
 
-  it("leaves every other line of the document as it was, the dated prose among them", () => {
+  it("leaves every other line of the document as it was, the prose among them", () => {
     const after = new Set(ok(INPUT).files.doc.split("\n"))
     const gone = DOC.split("\n").filter((l) => !after.has(l))
     expect(gone).toEqual([
@@ -301,8 +313,7 @@ describe("rebaseline", () => {
       "| toss | dark | text | 4 | 4 | 0 | 0 | 0 |",
       "| toss | light | text | 4 | 4 | 1 | 0 | 1 |",
       "| filter | 1 |",
-      "보류 행 수: 1 (run `111`)",
-      "분류한 `borderline` 0행을 frontmatter 와 대조했다. 입력은 run `111`(#1 의 head `abc1234` — 그 PR 이 바꾼 것)다.",
+      "분류한 `borderline` 0행을 frontmatter 와 대조했다.",
       "**결과: `borderline` 0행 중 0행이 두 색 모두 발행 토큰인 쌍이다.**",
       "| toss | text | 0 | 0 | 0 | 1 | 1 |",
     ])
@@ -401,7 +412,7 @@ describe("rebaseline", () => {
         ...INPUT,
         files: {
           ...FILES,
-          doc: DOC.replace("입력은 run `111`", "입력은 그 run").replace(
+          doc: DOC.replace("분류한 `borderline`", "분류한 경계선").replace(
             "## 유보 사유",
             "## 유보 사유\n\n## 유보 사유"
           ),
@@ -410,8 +421,8 @@ describe("rebaseline", () => {
       })
       expect(reasons).toEqual([
         "src/lib/contrast-baseline.ts has no `export const BASELINE_TABLE = `\\` followed by a totals table",
+        'found 0 matches of /분류한 `borderline` \\d+행을/g under "## 발행색끼리의 경계선 (2026-09-27)", expected one',
         'the document has 2 sections headed "## 유보 사유", expected one',
-        'found 0 matches of /입력은 run `\\d+`/g under "## 발행색끼리의 경계선 (2026-09-27 · 재집계 2026-11-01)", expected one',
       ])
     })
   })
@@ -457,57 +468,13 @@ describe("rebaseline", () => {
     expect(ok(INPUT).notes).toEqual([])
   })
 
-  it("lists the judgement prose it left for a person, naming the run", () => {
+  it("leaves only the PR body to a person while the tolerance bands hold their shape", () => {
+    // `#7a7a7a` is 0.0036 from this grey, in the direct band; the light veil
+    // is there so a composite can be in its band as well.
     const remaining = ok(INPUT).remaining
-    expect(remaining.length).toBeGreaterThan(0)
-    expect(remaining.join("\n")).toContain("「어느 슬러그부터」")
-    expect(remaining.join("\n")).toContain("입력은 run `222`")
-    expect(remaining.join("\n")).toMatch(/「슬러그별 총계」.*run `222`/)
-  })
-
-  it("writes the day the run was created beside the run, in the totals sentence and the three dated headings", () => {
-    const got = ok({ ...INPUT, measuredOn: "2026-12-19" })
-    expect(got.files.doc).toContain(
-      "마지막으로 전수 갱신한 것은\n2026-12-19 이다(run `222`)."
-    )
-    expect(got.files.doc).toContain(
-      "## 발행색끼리의 경계선 (2026-09-27 · 재집계 2026-12-19)"
-    )
-    expect(got.files.doc).toContain(
-      "## 미달의 발행색 분류 (2026-10-16 · 재집계 2026-12-19)"
-    )
-    expect(got.files.doc).toContain(
-      "**어느 슬러그부터 (2026-12-19 재집계 기준).** toss 부터 본다."
-    )
-    expect(got.remaining.join("\n")).not.toContain("「슬러그별 총계」")
-    expect(got.remaining.join("\n")).toMatch(
-      /「어느 슬러그부터」.*already names/
-    )
-  })
-
-  it("leaves the recount list alone when the run's bands do not hold the shape it states", () => {
-    // Run 222's fail reading sits well away from every token, so the fail band
-    // the list calls non-empty is empty here.
-    const got = ok({ ...INPUT, measuredOn: "2026-12-19" })
-    expect(got.files.doc).toContain(JUDGEMENT[1])
-    expect(got.remaining.join("\n")).toContain("did not hold the shape")
-  })
-
-  it("leaves the recount list to a person as one item, an earlier run of this branch included", () => {
-    const items = (listWritten: boolean) =>
-      remainingWork({
-        run: "222",
-        previousRun: "111",
-        dated: true,
-        listWritten,
-        baseRead: true,
-      }).filter((r) => r.includes("recount list"))
-    // An earlier rebaseline on the same branch may have added its run whether
-    // or not this one joined the list.
-    for (const got of [items(true), items(false)]) {
-      expect(got).toHaveLength(1)
-      expect(got[0]).toContain("earlier rebaseline")
-    }
+    expect(remaining).toHaveLength(2)
+    expect(remaining[0]).toMatch(/tolerance paragraphs/)
+    expect(remaining[1]).toMatch(/^the PR body: the run it names is `222`/)
   })
 
   it("prints the day the run was created and the readings each table's bands were read from", () => {
@@ -536,14 +503,8 @@ describe("rebaseline", () => {
     ).toContain('"against the base" lines above')
   })
 
-  it("names the recorded run and the new one for the PR body", () => {
-    const item = ok(INPUT).remaining.find((r) => r.startsWith("the PR body"))
-    expect(item).toContain("`111`")
-    expect(item).toContain("`222`")
-  })
-
   it("lists the rows that differ from the base's record, apart from those that moved here", () => {
-    const base = baselineSource(DOC.split("\n").slice(7, 17))
+    const base = baselineSource(DOC.split("\n").slice(6, 16))
     expect(ok({ ...INPUT, baseBaseline: base }).movedFromBase).toEqual(
       ok(INPUT).moved
     )
@@ -561,54 +522,224 @@ describe("rebaseline", () => {
   })
 })
 
-describe("the dated recount list", () => {
-  const emptyPairs = {
-    table: [PAIR_HEADER, PAIR_RULE].join("\n"),
-    total: 0,
-    both: 0,
+describe("rebaseline with merge", () => {
+  // The branch changed toss and measured it in run 222; the ref it then merged
+  // has baemin measured anew in run 333, and a row of toss from before.
+  const kept: RecordFiles = {
+    doc: DOC.replace(
+      "| baemin | light | text | 3 | 3 | 0 | 0 | 0 |",
+      "| baemin | light | text | 9 | 9 | 2 | 0 | 4 |"
+    ).replace(
+      "| toss | text | 0 | 0 | 0 | 1 | 1 |",
+      "| baemin | text | 2 | 0 | 0 | 0 | 2 |\n| toss | text | 0 | 0 | 0 | 1 | 1 |"
+    ),
+    baseline: FILES.baseline.replace(
+      "| baemin | light | text | 3 | 3 | 0 | 0 | 0 |",
+      "| baemin | light | text | 9 | 9 | 2 | 0 | 4 |"
+    ),
+    classifiedRun: renderClassifiedRun(
+      new Map([
+        [
+          "baemin",
+          {
+            run: "333",
+            measurer: MEASURER,
+            held: { gradient: 3, filter: 1 },
+            palette: "c".repeat(16),
+          },
+        ],
+        ["toss", { run: "111", measurer: MEASURER, held: { filter: 1 } }],
+      ])
+    ),
   }
-  const write = (from: string, bandsHeld: boolean) =>
-    rewriteRecord(
-      { doc: from, baseline: FILES.baseline },
-      {
-        run: "222",
-        totals: NEW_TOTALS.join("\n"),
-        borderline: emptyPairs,
-        fail: emptyPairs,
-        held: renderHeldReasons({ tally: [], held: 0, run: "222" }),
-        measuredOn: "2026-12-19",
-        bandsHeld,
-      }
-    )
+  const merged = (over: Partial<RebaselineInput> = {}): RebaselineInput => ({
+    ...INPUT,
+    files: kept,
+    merge: { slugs: ["toss"], ref: "origin/main", kept },
+    ...over,
+  })
 
-  it("takes the run with its day when the bands held", () => {
-    const got = write(DOC, true)
-    expect(got.reasons).toEqual([])
-    expect(got.doc).toContain(
-      "세 재집계(run `100` · 2026-10-26, run `111` · 2026-11-01, run `222`(2026-12-19))의"
+  it("takes the branch's entries from the run and the others from the ref's record", () => {
+    const { files } = ok(merged())
+    // baemin was in run 222 too, as it was before the ref measured it anew.
+    expect(files.baseline).toBe(
+      baselineSource([
+        TOTALS_HEADER,
+        TOTALS_RULE,
+        "| baemin | dark | text | 3 | 3 | 0 | 0 | 0 |",
+        "| baemin | dark | non-text | 0 | 0 | 0 | 0 | 0 |",
+        "| baemin | light | text | 9 | 9 | 2 | 0 | 4 |",
+        "| baemin | light | non-text | 0 | 0 | 0 | 0 | 0 |",
+        ...NEW_TOTALS.slice(6),
+      ])
+    )
+    const entries = parseClassifiedRun(files.classifiedRun)
+    expect(entries.get("baemin")).toEqual(
+      parseClassifiedRun(kept.classifiedRun).get("baemin")
+    )
+    expect(entries.get("toss")?.run).toBe("222")
+  })
+
+  it("adds up every number stated for the whole record from both sides", () => {
+    const { doc } = ok(merged()).files
+    expect(doc).toContain(
+      "**결과: `fail` 3행 중 2행이 두 색 모두 발행 토큰인 쌍이다.**"
+    )
+    expect(doc).toContain(
+      [PAIR_RULE, "| baemin | text | 2 | 0 | 0 | 0 | 2 |"].join("\n")
+    )
+    // gradient 3 of baemin and 1 of toss; toss's `filter` of run 111 is gone.
+    expect(doc).toContain(
+      [
+        "| gradient | 4 |",
+        "| filter | 1 |",
+        "| overlay | 1 |",
+        "",
+        "보류 행 수: 5",
+      ].join("\n")
     )
   })
 
-  it("takes the run once, however often it is written", () => {
-    const once = write(DOC, true).doc
-    expect(write(once, true).doc).toBe(once)
-  })
-
-  it("stays as it was when the bands did not hold", () => {
-    const got = write(DOC, false)
-    expect(got.reasons).toEqual([])
-    expect(got.doc).toContain(JUDGEMENT[1])
-    expect(got.doc).not.toContain("run `222`(2026-12-19)")
-  })
-
-  it("is refused when it is missing or a second copy came back", () => {
-    const reasons = (doc: string) => write(doc, true).reasons.join("\n")
-    expect(reasons(DOC.replace(JUDGEMENT[1], "목록 없음"))).toMatch(
-      /^found 0 matches/
-    )
+  it("gives the record a whole run would, when that run measures what the two did", () => {
+    // Main's side made by the command itself, from a run of baemin's own.
+    const baeminRun = [
+      finding({ slug: "baemin", path: "x", verdict: "fail", ratio: 4 }),
+      finding({
+        slug: "baemin",
+        path: "y",
+        verdict: "indeterminate",
+        blockers: ["image"],
+      }),
+    ]
+    const both = [...FINDINGS.filter((f) => f.slug === "toss"), ...baeminRun]
+    const mainRecord = ok({
+      ...INPUT,
+      findings: [...baeminRun, finding({ path: "old" })],
+    }).files
+    const whole = ok({ ...INPUT, findings: both }).files
     expect(
-      reasons(DOC.replace(JUDGEMENT[1], `${JUDGEMENT[1]}\n${JUDGEMENT[1]}`))
-    ).toMatch(/^found 2 matches/)
+      ok({
+        ...INPUT,
+        files: mainRecord,
+        merge: { slugs: ["toss"], ref: "origin/main", kept: mainRecord },
+      }).files
+    ).toEqual(whole)
+  })
+
+  it("takes an entry the ref does not have, and drops one this checkout no longer has", () => {
+    const { files } = ok(
+      merged({
+        previewSlugs: ["new-one", "toss"],
+        entries: { "new-one": ENTRY, toss: ENTRY },
+        findings: [...FINDINGS, finding({ slug: "new-one", path: "n" })],
+        merge: { slugs: ["new-one", "toss"], ref: "origin/main", kept },
+      })
+    )
+    expect([...parseClassifiedRun(files.classifiedRun).keys()]).toEqual([
+      "new-one",
+      "toss",
+    ])
+    expect(files.baseline).not.toContain("| baemin |")
+  })
+
+  it("leaves an entry the ref has not classified yet as the ref has it", () => {
+    const unclassified = {
+      ...kept,
+      doc: kept.doc.replace("| baemin | text | 2 | 0 | 0 | 0 | 2 |\n", ""),
+      classifiedRun: renderClassifiedRun(
+        new Map([["toss", { run: "111", measurer: MEASURER, held: {} }]])
+      ),
+    }
+    const { files } = ok(
+      merged({
+        merge: { slugs: ["toss"], ref: "origin/main", kept: unclassified },
+      })
+    )
+    expect(files.baseline).toContain(
+      "| baemin | light | text | 9 | 9 | 2 | 0 | 4 |"
+    )
+    // Its held rows are not counted: no reason is recorded for them.
+    expect(files.doc).toContain("보류 행 수: 1\n")
+  })
+
+  it("says which entries came from the run", () => {
+    expect(ok(merged()).evidence[1]).toBe(
+      "taken from it: toss; every other entry is as origin/main records it"
+    )
+  })
+
+  it("does not ask for the tolerance prose because a few entries' fail bands are empty", () => {
+    expect(ok(merged()).remaining).toEqual([
+      expect.stringMatching(/^the PR body/),
+    ])
+  })
+
+  describe("refuses, writing nothing and saying why,", () => {
+    const refused = (input: RebaselineInput): Array<string> => {
+      const got = rebaseline(input)
+      expect(got).not.toHaveProperty("files")
+      return got.ok ? [] : got.reasons
+    }
+    const keeping = (over: Partial<RecordFiles>) =>
+      merged({
+        merge: {
+          slugs: ["toss"],
+          ref: "origin/main",
+          kept: { ...kept, ...over },
+        },
+      })
+
+    it("rows the ref measured with other measuring code", () => {
+      expect(refused(merged({ measurer: "d".repeat(16) }))).toEqual([
+        "origin/main measured baemin in run 333 with other measuring code than this run's, so their rows cannot stand side by side",
+      ])
+    })
+
+    it("a changed entry the run did not measure", () => {
+      expect(
+        refused(
+          merged({
+            findings: FINDINGS.filter((f) => f.slug === "baemin"),
+          })
+        )
+      ).toEqual(["the artifact has no findings"])
+    })
+
+    it("a ref whose record is in the older shape", () => {
+      expect(
+        refused(keeping({ classifiedRun: '{ "run": "111", "slugs": [] }\n' }))
+      ).toEqual([
+        expect.stringMatching(/^the record of origin\/main cannot be read: /),
+      ])
+    })
+
+    it("a ref whose record has no rows for an entry", () => {
+      expect(
+        refused(merged({ previewSlugs: ["baemin", "gone", "toss"] }))
+      ).toEqual(["the record of origin/main has no rows for gone"])
+    })
+  })
+})
+
+describe("the classified-run record", () => {
+  const entry = { run: "1", measurer: MEASURER, held: { gradient: 2 } }
+  const text = renderClassifiedRun(new Map([["toss", entry]]))
+
+  it("reads back what it wrote", () => {
+    expect(parseClassifiedRun(text)).toEqual(new Map([["toss", entry]]))
+  })
+
+  it.each([
+    ["the shape with one run for the whole", '{"run":"1","slugs":["toss"]}'],
+    ["the command's run placeholder", text.replace('"1"', '"<run id>"')],
+    ["no measuring-code fingerprint", text.replace(MEASURER, "")],
+    ["a reason the measurer never gives", text.replace("gradient", "gradiant")],
+    ["a count that is not whole", text.replace("2", "2.5")],
+    ["a hand edit that reads the same", text.replace("{\n", "{ \n")],
+  ])("refuses %s", (_, broken) => {
+    expect(() => parseClassifiedRun(broken)).toThrow(
+      /audit:contrast:rebaseline/
+    )
   })
 })
 
@@ -623,63 +754,36 @@ describe("the places it writes, in the real record", () => {
       .replace(/\r\n/g, "\n")
 
   it("finds every anchor once in the document and the constant's file", () => {
-    const emptyPairs = {
-      table: [PAIR_HEADER, PAIR_RULE].join("\n"),
-      total: 0,
-      both: 0,
-    }
     const got = rewriteRecord(
       {
         doc: read("docs/preview-contrast-baseline.md"),
         baseline: read("src/lib/contrast-baseline.ts"),
       },
       {
-        run: "1",
-        totals: BASELINE_TABLE,
-        borderline: emptyPairs,
-        fail: emptyPairs,
-        held: renderHeldReasons({ tally: [], held: 0, run: "1" }),
+        totals: CONTRAST_BASELINE,
+        pairs: { borderline: [], fail: [] },
+        entries: new Map(),
       }
     )
     expect(got.reasons).toEqual([])
-  })
-
-  it("finds every dated place once, and the one recount list, in the document", () => {
-    const emptyPairs = {
-      table: [PAIR_HEADER, PAIR_RULE].join("\n"),
-      total: 0,
-      both: 0,
-    }
-    const got = rewriteRecord(
-      {
-        doc: read("docs/preview-contrast-baseline.md"),
-        baseline: read("src/lib/contrast-baseline.ts"),
-      },
-      {
-        run: "1",
-        totals: BASELINE_TABLE,
-        borderline: emptyPairs,
-        fail: emptyPairs,
-        held: renderHeldReasons({ tally: [], held: 0, run: "1" }),
-        measuredOn: "2099-01-01",
-        bandsHeld: true,
-      }
-    )
-    expect(got.reasons).toEqual([])
-    expect(got.doc.match(/run `1`\(2099-01-01\)\)/g)).toHaveLength(1)
-    // Anywhere in the document, not only where the command looks for it.
-    expect(got.doc.match(/재집계\(run `/g)).toHaveLength(1)
   })
 })
 
-describe("bandsHoldListedShape", () => {
+describe("bandsHoldStatedShape", () => {
   const held = {
     borderline: { inBand: 0, compositeInBand: 0 },
     fail: { inBand: 2, compositeInBand: 1 },
   }
 
   it("holds when the borderline bands are empty and the fail bands are not", () => {
-    expect(bandsHoldListedShape(held.borderline, held.fail)).toBe(true)
+    expect(bandsHoldStatedShape(held.borderline, held.fail)).toBe(true)
+    expect(bandsHoldStatedShape(held.borderline, null)).toBe(true)
+  })
+
+  it("still asks about a borderline reading in a band when the run speaks for a few entries", () => {
+    expect(bandsHoldStatedShape({ inBand: 1, compositeInBand: 0 }, null)).toBe(
+      false
+    )
   })
 
   it.each([
@@ -689,7 +793,7 @@ describe("bandsHoldListedShape", () => {
     ["no fail reading in the composite band", {}, { compositeInBand: 0 }],
   ])("does not hold with %s alone", (_, borderline, fail) => {
     expect(
-      bandsHoldListedShape(
+      bandsHoldStatedShape(
         { ...held.borderline, ...borderline },
         { ...held.fail, ...fail }
       )

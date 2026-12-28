@@ -9,11 +9,11 @@ import {
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, posix } from "node:path"
-import ts from "typescript"
+import { dirname, join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { parse } from "yaml"
 import { captured, defined } from "./defined"
+import { importClosure } from "./import-closure"
 
 interface Step {
   id?: string
@@ -49,29 +49,6 @@ function loadedFromPublic(page: string): Array<string> {
     .filter((path) => existsSync(path))
 }
 
-function withImports(entries: Array<string>): Array<string> {
-  const seen = new Set<string>()
-  const visit = (file: string): void => {
-    if (seen.has(file)) return
-    seen.add(file)
-    const { importedFiles } = ts.preProcessFile(readFileSync(file, "utf8"))
-    for (const { fileName } of importedFiles) {
-      const path = fileName.startsWith("@/")
-        ? posix.join("src", fileName.slice(2))
-        : posix.join(posix.dirname(file), fileName)
-      if (!fileName.startsWith(".") && !fileName.startsWith("@/")) continue
-      visit(
-        defined(
-          [`${path}.ts`, `${path}.tsx`, path].find((p) => existsSync(p)),
-          `the file ${file} imports as ${fileName}`
-        )
-      )
-    }
-  }
-  entries.forEach(visit)
-  return [...seen]
-}
-
 describe("the contrast job's mutation step", () => {
   it("runs right after the self-check, and fails the job when it fails", () => {
     expect(selfCheckAt).toBeGreaterThan(-1)
@@ -97,7 +74,7 @@ describe("the contrast job's mutation step", () => {
       [
         ...new Set([...shipped, ...fixtures].flatMap(loadedFromPublic)),
         ...shipped,
-        ...withImports([
+        ...importClosure([
           "scripts/audit-contrast.ts",
           "scripts/check-contrast-mutations.ts",
         ]),

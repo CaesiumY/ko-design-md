@@ -329,25 +329,27 @@ CI 의 **별도 `contrast` 잡**에서 돈다. 프리뷰 대비를 라이트·�
 사용자에게 위 설치 명령을 부탁한다. 그래도 재지 못하면 재지 않았다고 PR 본문에 적고 push 한 뒤 CI 의 `contrast` 잡에서 수를 본다.
 
 **총계 표를 갱신하는 PR 은 발행색 분류표와 보류 사유 표도 함께 다시 낸다** — 그 CI run 번호로
-`pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. 그 run 이 잰 트리가 HEAD 의 트리와 다르면 쓰지 않고 멈추고, 같으면 run 뒤에 main 이 움직였어도 쓴다. 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
+`pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. `--merge` 없이는 그 run 이 잰 트리가 HEAD 의 트리와 다르면 쓰지 않고 멈추고, 같으면 run 뒤에 main 이 움직였어도 쓴다. 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
 기록을 그 run 으로 다시 쓴다(어긋나면 `pnpm test` 가 막고, 실패 메시지가 이 명령을 가리킨다).
-명령이 남은 일로 찍은 것은 사람이 쓴다.
-**예외로, base(대개 main)가 움직여 그것을 합친 브랜치에서는 합치기 전에 받은 run 을 쓰도록 명령이 허용해도 된다.** 허용해도 되는 것은, 바뀐 항목의 줄은
-그 run 에서, 나머지 줄은 합쳐 둔 base 커밋의 기록에서 가져오고(지운 항목의 줄은 뺀다) 아래가 모두 맞을 때뿐이다. 맞지 않으면 base 를 합쳐 push 한 뒤의 run 을 새로 받는다.
+run 번호, 잰 날, 허용폭 읽기는 문서에 쌓지 않는다. 명령이 찍은 줄을 PR 본문에 옮긴다. 허용폭 읽기가 문서가 말하는
+모양과 다를 때만 그 문단을 다시 보라고 남은 일로 찍는다.
+**예외로, base(대개 main)가 움직여 그것을 합친 브랜치에서는 합치기 전에 받은 run 을 쓴다.** 명령에 `--merge origin/main` 을 더하면(쌓은 브랜치는
+`--merge origin/<그 base>`) 바뀐 항목의 줄은 그 run 에서, 나머지 줄은 합쳐 둔 base 커밋의 기록에서 가져온다(지운 항목의 줄은 뺀다). 아래 가운데 하나라도
+맞지 않으면 쓰지 않고 까닭을 말한다. 그때는 base 를 합쳐 push 한 뒤의 run 을 새로 받는다.
 바뀐 항목은 `services/{slug}.md`, 프리뷰 폴더, `preview.html` 이 `src="/…"` 나 `href="/…"` 꼴로 적은 `public/` 파일 가운데 하나라도 그 base 커밋과
 다른 항목이다.
 
 - 바뀐 항목의 그 파일들이 그 run 이 잰 것과 지금 HEAD 에서 같다.
 - 아래 측정 환경이 그 run 이 잰 것, 그 base 커밋, 지금 HEAD 에서 같다: `_runtime/` 의 공용 파일, 행에 적는 수치를 정하는 측정과 분류 코드, `ci.yml` 의 `contrast` 잡 정의, 잠금 파일의 Playwright 판.
-- base 의 기록에서 가져오는 줄도 그 측정 환경으로 잰 것이다. 무엇으로 쟀는지 기록이 없는, 아직 분류하지 않은 새 항목만 예외다.
-- 그렇게 쓴 기록과 문서가 줄마다 어느 run 이 쟀는지를 틀리게 말하지 않는다.
+- base 의 분류 run 기록이 나머지 항목마다 적어 둔 측정 환경도 지금 것과 같다. 그 기록에 아직 없는, 분류하지 않은 새 항목만 예외다.
 
+분류 run 기록에는 항목마다 그 줄을 잰 run 이 남는다(아직 분류하지 않은 새 항목은 빼고).
 이 조건은 다른 길(CSS, 스크립트, `srcset`, 상대 주소 등)로 부르는 `public/` 파일, 이름이 같은 러너 이미지의 갱신, `package.json` 의 게이트 인자, Node 와
 Playwright 밖 의존성의 판, 손으로 붙여넣은 총계 줄의 출처를 보지 않는다. 합친 기록을 push 하면 CI 의 `contrast` 잡이 모든 프리뷰를 다시 재지만 총계 표하고만
 맞대므로, 그 변경이 총계를 움직이지 않으면 드러나지 않을 수 있다.
 
-분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)나 항목을 읽는 코드(`paletteOf`, OKLCH 변환)를 바꾸는 PR 도 그 PR 의 CI run 으로
-`pnpm audit:contrast:rebaseline <run id>` 를 돌린다 — 분류 run 기록이 분류에 쓴 팔레트의 지문을 담고, 어긋나면 `pnpm test` 가 그 슬러그 이름으로 막는다(#669).
+분류표에 행이 있는 항목의 팔레트(`colors:` 나 관찰색 목록)나 항목을 읽는 코드(`paletteOf`, OKLCH 변환)를 바꾸는 PR 도 그 PR 의 CI run 으로 같은 명령을
+돌린다 — 분류 run 기록이 분류에 쓴 팔레트의 지문을 담고, 어긋나면 `pnpm test` 가 그 슬러그 이름으로 막는다(#669).
 새 항목은 다음 재집계까지 면제되므로 온보딩의 등록처는 늘지 않는다. 비텍스트 `fail`·`borderline` 은 `gate:contrast` 가 warn 만 내므로 비텍스트 쪽은 두 표가
 함께 낡을 수 있다.
 

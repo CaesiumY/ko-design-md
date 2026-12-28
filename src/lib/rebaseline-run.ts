@@ -1,9 +1,11 @@
-// Whether `pnpm audit:contrast:rebaseline` may write from a CI run: the tree the
-// run measured has to be HEAD's. A `pull_request` run measures the branch merged
-// with its base as it was then, so a run from before the newest base was merged,
-// or of another branch, would record other commits' numbers as this branch's.
-// CI writes the record this reads (scripts/record-contrast-commit.ts); the CLI
-// wrapper is scripts/rebaseline-contrast.ts.
+// Whether `pnpm audit:contrast:rebaseline` may write a whole record from a CI
+// run: the tree the run measured has to be HEAD's. With `--merge` it need not
+// be; scripts/contrast-merge.ts judges that run instead. A `pull_request` run
+// measures the branch merged with its base as it was then, so a run from before
+// the newest base was merged, or of another branch, would record other commits'
+// numbers as this branch's. CI writes the record this reads
+// (scripts/record-contrast-commit.ts); the CLI wrapper is
+// scripts/rebaseline-contrast.ts.
 //
 // What this cannot see is written once, in docs/preview-contrast-baseline.md
 // (슬러그별 총계): the run id a --from folder came from, and uncommitted changes.
@@ -15,12 +17,18 @@ export interface RebaselineArgs {
   run: string
   /** A folder `gh run download` already filled; absent to download. */
   from?: string
+  /**
+   * The ref whose record to keep for every entry this branch did not change;
+   * absent to write the whole record from the run.
+   */
+  merge?: string
 }
 
 const USAGE =
-  "Error: usage: pnpm audit:contrast:rebaseline <run id> [--from <folder>]" +
+  "Error: usage: pnpm audit:contrast:rebaseline <run id> [--from <folder>] [--merge <ref>]" +
   " — the CI run whose contrast job uploaded the contrast-report artifact" +
-  " (a --from folder must hold that same run's artifact; the id is not checked)."
+  " (a --from folder must hold that same run's artifact; the id is not checked)." +
+  " --merge keeps the record of a ref this branch has merged for every entry the branch did not change."
 
 /** `pnpm audit:contrast:rebaseline <argv>`, or the error line to print. */
 export function parseRebaselineArgs(
@@ -28,6 +36,7 @@ export function parseRebaselineArgs(
 ): RebaselineArgs | { error: string } {
   let run: string | undefined
   let from: string | undefined
+  let merge: string | undefined
   for (let i = 0; i < argv.length; i++) {
     const a = defined(argv[i], `argument ${i}`)
     if (a === "--from") {
@@ -39,12 +48,24 @@ export function parseRebaselineArgs(
       // whatever the command was pointed at.
       if (from !== undefined) return { error: "Error: --from given twice" }
       from = val
+    } else if (a === "--merge") {
+      const val = argv.at(++i)
+      // A leading dash would reach git as an option.
+      if (val === undefined || val === "" || val.startsWith("-")) {
+        return { error: "Error: --merge requires a ref, such as origin/main" }
+      }
+      if (merge !== undefined) return { error: "Error: --merge given twice" }
+      merge = val
     } else if (a.startsWith("--")) return { error: `Unknown argument: ${a}` }
     else if (run === undefined) run = a
     else return { error: `Error: one run id, got ${run} and ${a}` }
   }
   if (run === undefined || !isRunId(run)) return { error: USAGE }
-  return from === undefined ? { run } : { run, from }
+  return {
+    run,
+    ...(from === undefined ? {} : { from }),
+    ...(merge === undefined ? {} : { merge }),
+  }
 }
 
 /** The artifact's record of the commit its numbers were measured on. */
@@ -78,7 +99,8 @@ function asRecord(value: ReturnType<typeof JSON.parse>): MeasuredCommit | null {
   return { event, commit, tree, parents }
 }
 
-function readRecord(text: string): MeasuredCommit | null {
+/** `COMMIT_FILE`'s text as a record, or null when it is not one. */
+export function readRecord(text: string): MeasuredCommit | null {
   try {
     return asRecord(JSON.parse(text))
   } catch {
@@ -147,7 +169,7 @@ export function judgeRun(
         "  brings changes this branch lacks; they would be recorded as this branch's.",
         "  Fix: merge the base (git fetch origin main && git merge FETCH_HEAD; a stacked branch",
         "  names the branch its PR merges into), push, and rebaseline with the run CI makes for",
-        "  that push.",
+        "  that push. With the base merged, --merge <the base> may take this run instead.",
       ],
     }
   }
@@ -156,7 +178,8 @@ export function judgeRun(
     lines: [
       `Nothing written — run ${run} measured ${branch}, and HEAD is ${head.commit}.`,
       "  Fix: merge the newest base if HEAD lacks it, push HEAD, and rebaseline with the run",
-      "  CI makes for that push.",
+      "  CI makes for that push. If HEAD only merged the base since, --merge <the base> may",
+      "  take this run instead.",
     ],
   }
 }

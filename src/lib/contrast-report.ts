@@ -498,24 +498,26 @@ export function blockerTally(
     if (f.verdict !== "indeterminate") continue
     for (const b of f.blockers) counts.set(b, (counts.get(b) ?? 0) + 1)
   }
-  return [...counts.entries()]
-    .map(([blocker, count]) => ({ blocker, count }))
-    .sort((a, b) => b.count - a.count || a.blocker.localeCompare(b.blocker))
+  return sortHeld(
+    [...counts.entries()].map(([blocker, count]) => ({ blocker, count }))
+  )
 }
 
+/** Hold reasons in the order the table lists them: most rows first. */
+export const sortHeld = (tally: HeldReasons["tally"]): HeldReasons["tally"] =>
+  [...tally].sort(
+    (a, b) => b.count - a.count || a.blocker.localeCompare(b.blocker)
+  )
+
 /**
- * The hold-reason table `docs/preview-contrast-baseline.md` publishes, and the
- * run it was read from.
+ * The hold-reason table `docs/preview-contrast-baseline.md` publishes.
  *
  * `held` is the number of held rows, not the sum of `tally`: a row held for two
- * reasons is counted once here and once under each reason there. It is the
- * number the corpus test ties to the recorded totals' `indeterminate` column,
- * which the per-reason counts cannot be tied to without the artifact.
+ * reasons is counted once here and once under each reason there.
  */
 export interface HeldReasons {
   tally: Array<{ blocker: Blocker; count: number }>
   held: number
-  run: string
 }
 
 /**
@@ -524,9 +526,7 @@ export interface HeldReasons {
  * made from, so the log and the document cannot count differently. A reason
  * that held nothing has no row, as it has no entry on that line.
  */
-export function heldReasons(
-  findings: Array<DedupedFinding>
-): Omit<HeldReasons, "run"> {
+export function heldReasons(findings: Array<DedupedFinding>): HeldReasons {
   return {
     tally: blockerTally(findings),
     held: findings.filter((f) => f.verdict === "indeterminate").length,
@@ -535,8 +535,7 @@ export function heldReasons(
 
 const HELD_REASON_COLUMNS = ["사유", "건수"]
 
-const heldRowsLine = (held: number, run: string): string =>
-  `보류 행 수: ${held} (run \`${run}\`)`
+const heldRowsLine = (held: number): string => `보류 행 수: ${held}`
 
 /**
  * The table and the held-row line under it, as one block to paste over the
@@ -548,32 +547,21 @@ export function renderHeldReasons(r: HeldReasons): string {
     `| ${HELD_REASON_COLUMNS.map(() => "---").join(" | ")} |`,
     ...r.tally.map((t) => `| ${t.blocker} | ${t.count} |`),
     "",
-    heldRowsLine(r.held, r.run),
+    heldRowsLine(r.held),
   ].join("\n")
 }
 
-/**
- * What a CI run id looks like, as a regular-expression source to build the
- * patterns that find one in text: the number GitHub gives a workflow run. The
- * commands' `<run id>` placeholder is not one.
- */
-export const RUN_ID = String.raw`\d+`
-
 /** Whether `run` is a CI run number, not a placeholder or a typo. */
-export const isRunId = (run: string): boolean =>
-  new RegExp(`^${RUN_ID}$`).test(run)
+export const isRunId = (run: string): boolean => /^\d+$/.test(run)
 
-const HELD_ROWS_LINE = new RegExp(
-  String.raw`^보류 행 수: (\d+) \(run \`(${RUN_ID})\`\)$`
-)
+const HELD_ROWS_LINE = /^보류 행 수: (\d+)$/
 
 /**
  * A block `renderHeldReasons` wrote, read back from text that holds it — the
  * document section, or the block alone. The header is checked, every row must
  * have a reason and a whole count, no reason may appear twice, and the
- * held-row line must be there exactly once with a run id, not the command's
- * placeholder. A hand edit is an error here rather than a number the corpus
- * test compares in good faith.
+ * held-row line must be there exactly once. A hand edit is an error here
+ * rather than a number the corpus test compares in good faith.
  */
 export function parseHeldReasons(text: string): HeldReasons {
   const lines = text.split("\n").map((l) => l.trim())
@@ -628,12 +616,11 @@ export function parseHeldReasons(text: string): HeldReasons {
   const [heldRow] = held
   if (held.length !== 1 || heldRow === undefined) {
     throw new Error(
-      `expected one line "${heldRowsLine(0, "<run id>").replace("0", "<n>")}" with a run id, found ${held.length}`
+      `expected one line "${heldRowsLine(0).replace("0", "<n>")}", found ${held.length}`
     )
   }
   return {
     tally,
     held: Number(defined(heldRow[1], "the held-row count")),
-    run: defined(heldRow[2], "the run id"),
   }
 }

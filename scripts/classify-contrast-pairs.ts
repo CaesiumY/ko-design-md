@@ -37,7 +37,6 @@ import {
   measuredSlugs,
   renderHeldReasons,
 } from "../src/lib/contrast-report"
-import { renderClassifiedRun } from "../src/lib/contrast-rebaseline"
 import { fail, readEntries, readFindings } from "./contrast-artifact-io"
 
 function parseArgs(argv: Array<string>): { findings: string } {
@@ -86,14 +85,6 @@ function main(): void {
   const paletteFor = paletteLookup(read.palettes)
 
   const rows = dedupeFindings(raw)
-  // The record `src/lib/contrast-classified-run.json` holds, as the rebaseline
-  // command writes it: every slug the artifact measured (held from then on
-  // even when their rows later leave both tables) and the fingerprint of each
-  // palette read above. The run id is not in the findings, so it is
-  // left for whoever pastes this to fill in.
-  console.log(
-    `classified run (src/lib/contrast-classified-run.json):\n${renderClassifiedRun({ run: "<run id>", slugs, palettes: read.palettes })}`
-  )
   for (const verdict of CLASSIFIED_VERDICTS) {
     const tally = tallyPairs(rows, paletteFor, verdict)
     const t = sumPairTally(tally)
@@ -105,10 +96,9 @@ function main(): void {
     console.log(`${renderReadings(rows, paletteFor, verdict)}\n`)
   }
   // The same fold and tally as the sweep's `held for:` line, so this table and
-  // that line cannot disagree. The run id is left for whoever pastes it, as on
-  // the `classified run` line above.
+  // that line cannot disagree.
   console.log(`### indeterminate\n`)
-  console.log(renderHeldReasons({ ...heldReasons(rows), run: "<run id>" }))
+  console.log(renderHeldReasons(heldReasons(rows)))
 }
 
 main()
