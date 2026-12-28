@@ -116,14 +116,22 @@ describe("the state of the measuring code", () => {
 })
 
 describe("the files that measure", () => {
-  it("are every file the sweep and the classification of its rows import", () => {
-    // `contrast-baseline.ts` is read apart from its table (above).
+  it("are every file the gate and the classification of its rows import", () => {
+    const apart = [
+      // Read apart from its table (above).
+      "src/lib/contrast-baseline.ts",
+      // Which previews are measured, not what any of them measures.
+      "scripts/audit-contrast-slugs.ts",
+      "src/lib/preview-layout.ts",
+      // The self-check's fixtures.
+      "scripts/audit-contrast-oracle.ts",
+    ]
     const read = importClosure([
-      "scripts/audit-contrast-sweep.ts",
+      "scripts/audit-contrast.ts",
       "src/lib/contrast-pairs.ts",
-    ]).filter((f) => f !== "src/lib/contrast-baseline.ts")
+    ]).filter((f) => !apart.includes(f))
     expect([...MEASURING_FILES].sort()).toEqual(
-      ["public/preview/_runtime", "scripts/audit-contrast.ts", ...read].sort()
+      ["public/preview/_runtime", ...read].sort()
     )
   })
 })

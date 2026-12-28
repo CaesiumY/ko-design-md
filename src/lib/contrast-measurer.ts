@@ -12,7 +12,7 @@ import { parse } from "yaml"
 import { withoutBaselineTable } from "./contrast-rebaseline"
 
 /**
- * The files whose code decides a row: what the sweep imports, what classifies
+ * The files whose code decides a row: what the gate imports, what classifies
  * its rows, and the frame every preview loads. `contrast-measurer.test.ts`
  * holds the list to the imports. `src/lib/contrast-baseline.ts` is not on it
  * because every rebaseline rewrites its table; `measuringState` reads the rest

@@ -90,7 +90,13 @@ describe("judgeMerge", () => {
   const mergeMain = (): void => {
     run("merge", "-q", "--no-edit", "main")
   }
-  const judge = (over: { ref?: string; recordText?: string | null } = {}) =>
+  const judge = (
+    over: {
+      ref?: string
+      recordText?: string | null
+      previewSlugs?: Array<string>
+    } = {}
+  ) =>
     judgeMerge(gitIn(dir), {
       run: RUN,
       recordText,
@@ -299,6 +305,16 @@ describe("judgeMerge", () => {
       commit({ "services/toss.md": "toss\n" })
       expect(reasons()).toEqual([
         "this branch changes no entry against main, so main's record is already the one to keep",
+      ])
+    })
+
+    it("a branch that only removes an entry, whose rows main still records", () => {
+      commit({ "services/toss.md": "toss\n" })
+      run("rm", "-q", "-r", "services/ridi.md", "public/preview/ridi")
+      run("commit", "-q", "-m", "remove ridi")
+      const previewSlugs = PREVIEWS.filter((slug) => slug !== "ridi")
+      expect(reasons({ previewSlugs })).toEqual([
+        "this branch only removes ridi against main, whose record still holds its rows",
       ])
     })
 

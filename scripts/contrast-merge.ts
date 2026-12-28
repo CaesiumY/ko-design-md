@@ -84,6 +84,18 @@ function readFrom(git: Git, tree: string, slug: string): Blobs {
   return blobsIn(git, tree, [`services/${slug}.md`, folder, ...new Set(named)])
 }
 
+/** The entries `ref` has a preview of and HEAD does not. */
+const removedSince = (git: Git, ref: string): Array<string> => {
+  const pages = (tree: string): Array<string> =>
+    [...blobsIn(git, tree, ["public/preview"]).keys()].filter((path) =>
+      path.endsWith("/preview.html")
+    )
+  const now = new Set(pages("HEAD"))
+  return pages(ref)
+    .filter((path) => !now.has(path))
+    .map((path) => path.split("/")[2] ?? path)
+}
+
 function differing(a: Blobs, b: Blobs): Array<string> {
   return [...new Set([...a.keys(), ...b.keys()])]
     .filter((path) => a.get(path) !== b.get(path))
@@ -181,10 +193,13 @@ export function judgeMerge(
     }
   }
   if (slugs.length === 0 && code.length === 0) {
+    const removed = removedSince(git, ref)
     reasons.push(
       own.length > 0
         ? `this branch changes the measuring code against ${ref} (${own.join(", ")}), so every entry has to be measured again`
-        : `this branch changes no entry against ${ref}, so ${ref}'s record is already the one to keep`
+        : removed.length > 0
+          ? `this branch only removes ${removed.join(", ")} against ${ref}, whose record still holds its rows`
+          : `this branch changes no entry against ${ref}, so ${ref}'s record is already the one to keep`
     )
   }
   return reasons.length > 0
