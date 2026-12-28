@@ -610,19 +610,10 @@ SOFTWARE.
       height: 150px;
       border-radius: 2px 5px 5px 2px;  /* spine shape */
       box-shadow: var(--cover-shadow);
-      display: grid;
-      place-items: center;
+      display: block;
       overflow: hidden;
     }
-    .bookthumb .cover span {
-      padding: 0 10px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--cover-fg);
-      letter-spacing: -0.01em;
-    }
+    .bookthumb .cover svg, .pd-cover svg { display: block; width: 100%; height: 100%; }
     .bookthumb .bt {
       margin-top: 8px;
       font-size: 13px;
@@ -718,10 +709,8 @@ SOFTWARE.
       height: 216px;
       border-radius: 3px 7px 7px 3px;
       box-shadow: var(--kds-shadow-gray-200);
-      display: grid;
-      place-items: center;
+      overflow: hidden;
     }
-    .pd-cover span { padding: 0 14px; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--cover-fg); }
     .pd-title { margin: 16px 0 5px; font-size: 20px; font-weight: 700; text-align: center; line-height: 1.3; letter-spacing: -0.02em; word-break: keep-all; }
     .pd-author { font-size: 13px; color: var(--kds-gray-600); }
     .pd-author b { color: var(--kds-blue-700); }
@@ -1133,6 +1122,11 @@ SOFTWARE.
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cover-night" viewBox="0 0 104 150"><circle cx="70" cy="42" r="15" fill="var(--cover-fg)" opacity="0.92"></circle><g fill="var(--cover-fg)" opacity="0.7"><circle cx="24" cy="56" r="1.6"></circle><circle cx="42" cy="30" r="1.4"></circle><circle cx="90" cy="74" r="1.4"></circle><circle cx="38" cy="72" r="1.2"></circle></g><path d="M0 116 32 84l22 22 20-16 30 26v34H0Z" fill="var(--cover-fg)" opacity="0.28"></path><path d="M0 134 26 112l24 18 30-22 24 18v24H0Z" fill="var(--cover-fg)" opacity="0.45"></path><path d="M6 0v150" stroke="var(--cover-fg)" stroke-opacity="0.22" stroke-width="1.5"></path></symbol>
+<symbol id="cover-leaf" viewBox="0 0 104 150"><path d="M55 128V46" fill="none" stroke="var(--cover-fg)" stroke-width="3" stroke-linecap="round"></path><g fill="var(--cover-fg)"><path d="M55 50c-9-8-9-18 0-27 9 9 9 19 0 27Z"></path><path d="M54 78c-14 1-23-6-26-20 14-1 23 6 26 20ZM56 78c14 1 23-6 26-20-14-1-23 6-26 20Z" opacity="0.8"></path><path d="M54 106c-14 1-23-6-26-20 14-1 23 6 26 20ZM56 106c14 1 23-6 26-20-14-1-23 6-26 20Z" opacity="0.6"></path></g><path d="M6 0v150" stroke="var(--cover-fg)" stroke-opacity="0.22" stroke-width="1.5"></path></symbol>
+<symbol id="cover-sea" viewBox="0 0 104 150"><path d="M28 84a27 27 0 0 1 54 0Z" fill="var(--cover-fg)" opacity="0.9"></path><path d="M0 84h104v66H0Z" fill="var(--cover-fg)" opacity="0.2"></path><path d="M34 96h42M24 108h30M62 108h20M42 120h34M30 132h22" fill="none" stroke="var(--cover-fg)" stroke-width="3" stroke-linecap="round" opacity="0.75"></path><path d="M6 0v150" stroke="var(--cover-fg)" stroke-opacity="0.22" stroke-width="1.5"></path></symbol>
+</defs></svg>
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
     <div class="site-header">
@@ -1264,23 +1258,23 @@ SOFTWARE.
                     <div class="thumbrow">
                       <div class="bookthumb">
                         <span class="rankbadge">1</span>
-                        <span class="cover cv-a"><span>물고기는 존재하지 않는다</span></span>
-                        <div class="bt">물고기는 존재하지 않는다</div>
-                        <div class="ba">룰루 밀러</div>
+                        <span class="cover cv-a"><svg viewBox="0 0 104 150" aria-hidden="true"><use href="#cover-night"></use></svg></span>
+                        <div class="bt">[도서명]</div>
+                        <div class="ba">[저자]</div>
                         <div class="bp"><span class="disc">10%</span> 15,120원</div>
                       </div>
                       <div class="bookthumb">
                         <span class="rankbadge">2</span>
-                        <span class="cover cv-b"><span>마음의 기술</span></span>
-                        <div class="bt">불안을 다루는 마음의 기술</div>
-                        <div class="ba">김혜남</div>
+                        <span class="cover cv-b"><svg viewBox="0 0 104 150" aria-hidden="true"><use href="#cover-leaf"></use></svg></span>
+                        <div class="bt">[도서명]</div>
+                        <div class="ba">[저자]</div>
                         <div class="bp"><span class="disc">10%</span> 16,200원</div>
                       </div>
                       <div class="bookthumb">
                         <span class="rankbadge">3</span>
-                        <span class="cover cv-e"><span>도시와 그 불확실한 벽</span></span>
-                        <div class="bt">도시와 그 불확실한 벽</div>
-                        <div class="ba">무라카미 하루키</div>
+                        <span class="cover cv-e"><svg viewBox="0 0 104 150" aria-hidden="true"><use href="#cover-sea"></use></svg></span>
+                        <div class="bt">[도서명]</div>
+                        <div class="ba">[저자]</div>
                         <div class="bp"><span class="disc">10%</span> 18,720원</div>
                       </div>
                     </div>
@@ -1328,9 +1322,9 @@ SOFTWARE.
                   </div>
                   <div class="scroll">
                     <div class="pd-hero">
-                      <span class="pd-cover cv-a"><span>물고기는 존재하지 않는다</span></span>
-                      <h3 class="pd-title">물고기는 존재하지 않는다</h3>
-                      <div class="pd-author">룰루 밀러 · <b>곰출판</b></div>
+                      <span class="pd-cover cv-a"><svg viewBox="0 0 104 150" aria-hidden="true"><use href="#cover-night"></use></svg></span>
+                      <h3 class="pd-title">[도서명]</h3>
+                      <div class="pd-author">[저자] · <b>[출판사]</b></div>
                       <div class="pd-rating">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"></path></svg>
                         9.6 · 리뷰 2,481
