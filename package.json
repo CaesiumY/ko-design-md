@@ -88,6 +88,7 @@
     "build": "pnpm run build:og && pnpm run logos:build && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:previews": "tsx scripts/test-previews.ts",
     "test:http": "tsx scripts/test-http.ts",
     "measure:bundle": "tsx scripts/measure-bundle.ts",
     "test:e2e": "playwright test",
