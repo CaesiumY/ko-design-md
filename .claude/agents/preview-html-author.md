@@ -425,7 +425,9 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
 - **Form and licence.** Inline SVG or CSS only, `aria-hidden="true"` when it adds nothing to the text
   beside it. Strip scripts, metadata and unused ids from a file before you inline it. Remove any `<style>` inside
   the SVG, which would apply to the whole preview, and write its fills as `fill` and `stroke` attributes on the elements. Rename
-  the ids you keep so no two files share one, and change every reference to them (`url(#…)`, `href`) with them. For each set you
+  the ids you keep so no two files share one, and change every reference to them (`url(#…)`, `href`) with them. The validator blocks an id left as Figma or Illustrator wrote it
+  (`paint0_linear_1_88`, `clip0_12_34`, `SVGID_1_`), an id written twice on one theme's screen, and a `url(#…)` or a `<use>` that names an id
+  that screen does not have. Put the drawing's name in front: `rocket-clip0_12_34`. For each set you
   used that is not CC0, put one HTML comment in `<head>`: the set's name and address, the word `modified` when you
   changed its shapes or colours, then the whole of `{art_dir}/licenses/{set}.txt`, copied word for word. Visitors get
   this file alone, so the notice has to be inside it. Shapes from

@@ -422,7 +422,7 @@ function everyElement(roots: ReadonlyArray<El>, visit: (el: El) => void): void {
 const describe = (el: El): string =>
   `<${el.tag}${el.classes.length > 0 ? ` class="${el.classes.join(" ")}"` : ""}>`
 
-function firstFew(all: ReadonlyArray<string>): string {
+export function firstFew(all: ReadonlyArray<string>): string {
   const more = all.length - NAMES_IN_A_FINDING
   return `${all.slice(0, NAMES_IN_A_FINDING).join(", ")}${more > 0 ? ` and ${more} more` : ""}`
 }

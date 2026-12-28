@@ -120,7 +120,7 @@ export function invalidFontDeclarations(declarations: string): Array<string> {
 // An attribute value reaches CSS only after the HTML parser has decoded its
 // entities. A double-quoted `style` spells its CSS quotes as `&quot;`, and left
 // encoded that entity's own ";" would end the declaration mid-value.
-function decodeQuoteEntities(value: string): string {
+export function decodeQuoteEntities(value: string): string {
   return value
     .replace(/&quot;|&#0*34;|&#x0*22;/gi, '"')
     .replace(/&apos;|&#0*39;|&#x0*27;/gi, "'")
