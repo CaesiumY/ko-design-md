@@ -16,7 +16,8 @@ import { withoutBaselineTable } from "./contrast-rebaseline"
  * its rows, and the frame every preview loads. `contrast-measurer.test.ts`
  * holds the list to the imports. `src/lib/contrast-baseline.ts` is not on it
  * because every rebaseline rewrites its table; `measuringState` reads the rest
- * of that file.
+ * of that file. Nor is the code that picks which previews are measured
+ * (`scripts/audit-contrast-slugs.ts`): it decides no number in a row.
  */
 export const MEASURING_FILES: ReadonlyArray<string> = [
   "public/preview/_runtime",
