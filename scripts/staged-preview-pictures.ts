@@ -3,7 +3,7 @@
 //
 // Unlike the measurement beside it, this loads the web fonts. Whether a word
 // breaks or a row fits depends on the real font's widths, and a reader judges
-// that by eye here.
+// that by eye here. `scripts/compare-preview.ts` opens its pages the same way.
 
 import { mkdirSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
@@ -39,21 +39,10 @@ export async function takePictures(
   url: string,
   dir: string
 ): Promise<PicturesResult> {
-  const notLoaded = new Set<string>()
   const taken = new Map<Theme, Array<string>>(THEMES.map((t) => [t, []]))
-  // Web fonts first. When they do not arrive in time, the page without them
-  // still shows everything but the exact line breaks, at every width left.
-  let online = true
+  const opener = pictureOpener(browser)
   for (const [width, size] of PICTURE_SIZES) {
-    let opened = await open(browser, url, { width, online }, notLoaded)
-    if (opened === null && online) {
-      online = false
-      opened = await open(browser, url, { width, online }, notLoaded)
-    }
-    if (opened === null) {
-      throw new Error("the preview did not finish loading without web fonts")
-    }
-    const { context, page } = opened
+    const { context, page } = await opener.open(url, { width })
     for (const theme of THEMES) {
       await applyTheme(page, theme)
       const pageHeight = await page.evaluate(
@@ -74,20 +63,54 @@ export async function takePictures(
   }
   return {
     files: [...taken.values()].flat(),
-    notLoaded: [...notLoaded].sort(),
+    notLoaded: opener.notLoaded(),
   }
 }
 
-interface OpenPage {
+export interface OpenPage {
   context: BrowserContext
   page: Page
+}
+
+export interface PictureOpener {
+  /** The page with its fonts in, ready to photograph in either theme. */
+  open: (
+    url: string,
+    opts: { width: number; scale?: number }
+  ) => Promise<OpenPage>
+  /** False from the first page that had to be opened without web fonts. */
+  online: () => boolean
+  /** Hosts a font or other file did not come from. */
+  notLoaded: () => Array<string>
+}
+
+export function pictureOpener(browser: Browser): PictureOpener {
+  const notLoaded = new Set<string>()
+  // Web fonts first. When they do not arrive in time, the page without them
+  // still shows everything but the exact line breaks, at every width left.
+  let online = true
+  return {
+    open: async (url, opts) => {
+      let opened = await open(browser, url, { ...opts, online }, notLoaded)
+      if (opened === null && online) {
+        online = false
+        opened = await open(browser, url, { ...opts, online }, notLoaded)
+      }
+      if (opened === null) {
+        throw new Error("the preview did not finish loading without web fonts")
+      }
+      return opened
+    },
+    online: () => online,
+    notLoaded: () => [...notLoaded].sort(),
+  }
 }
 
 /** The page ready to photograph in either theme, or null when it ran out of time. */
 async function open(
   browser: Browser,
   url: string,
-  opts: { width: number; online: boolean },
+  opts: { width: number; online: boolean; scale?: number },
   notLoaded: Set<string>
 ): Promise<OpenPage | null> {
   const context = await newMeasuringContext(browser, opts)
