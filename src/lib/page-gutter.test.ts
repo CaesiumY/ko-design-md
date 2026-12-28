@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { repoFiles } from "./repo-files"
 
 // A centred page container is a class list with `mx-auto` and a `max-w-*`
 // width. Its base side padding comes only from `--page-gutter`
@@ -88,11 +88,7 @@ describe("findGutterViolations", () => {
 describe("page containers in src/", () => {
   // `:(glob)` makes `**` match zero or more directories; a plain pathspec
   // would skip files directly under src/.
-  const files = execFileSync("git", ["ls-files", ":(glob)src/**/*.tsx"], {
-    encoding: "utf8",
-  })
-    .split("\n")
-    .filter(Boolean)
+  const files = repoFiles([":(glob)src/**/*.tsx"])
 
   it("reads files directly under src/ as well as nested ones", () => {
     expect(files).toContain("src/router.tsx")
