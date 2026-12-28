@@ -34,7 +34,12 @@ const URL_ATTRS = [
 const URL_REFERENCE =
   /url\(\s*(?:"#((?:\\.|[^"\\])+)"|'#((?:\\.|[^'\\])+)'|#((?:\\.|[^"')\\])+))\s*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gi
 
-/** The ids of the elements one theme's screen holds, in order, repeats included. */
+/**
+ * The ids of the elements one theme's screen holds, in order, repeats included.
+ * A `<template>` inside an `<svg>` is a live element to a browser and is left
+ * out here like any other: its ids are not judged, and a reference to one is
+ * blocked. Move what it holds out of it.
+ */
 function idsOf(html: string): Array<string> {
   return startTagsOf(html)
     .filter((t) => !t.inTemplate)
