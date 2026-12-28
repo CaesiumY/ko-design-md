@@ -255,7 +255,7 @@ matches, emit nothing for them rather than guess:
 - *(needs the index)* a set that is not CC0 without its HTML comment in `<head>` giving the set's name and address and
   its whole licence text (compare with `licenses/{set}.txt` in `art_dir`);
 - a `<style>` left inside a copied SVG instead of `fill` and `stroke` attributes on its elements, one id on two elements of one theme's screen,
-  or a `url(#…)` or `href` that names an id that screen does not have;
+  or a `url(#…)`, or an `href` inside the SVG, that names an id that screen does not have;
 - in a preview that holds stand-in art, the label missing, repeated, somewhere other than between the label and the stage of the first cell,
   not one of the wordings below, or naming a kind the preview has no spot for. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
   `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it;

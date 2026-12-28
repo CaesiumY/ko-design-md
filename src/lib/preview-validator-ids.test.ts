@@ -156,6 +156,7 @@ describe("a reference to an id the screen does not hold", () => {
     '<svg><use xlink:href="#gone"/></svg>',
     "<svg><g clip-path=\"url('#gone')\"/></svg>",
     "<svg><g filter='url( \"#gone\" )'/></svg>",
+    "<svg><path fill=\"url('#gone(1)')\"/></svg>",
     '<svg><g style="mask: url(#gone)"/></svg>',
     '<svg><path marker-end="URL(#gone)"/></svg>',
   ])("blocks %s", (body) => {
@@ -187,7 +188,7 @@ describe("a reference to an id the screen does not hold", () => {
     ])
   })
 
-  it("reads the page sheet against light and the dark sheet against dark", () => {
+  it("reads the page sheet against either screen and the dark sheet against dark", () => {
     const drawing = '<svg><g id="a"/></svg>'
     const gone = ".x { fill: url(#gone); }"
     expect(rulesIn(drawing, { page: gone })).toEqual(["id-reference-broken"])
@@ -200,6 +201,14 @@ describe("a reference to an id the screen does not hold", () => {
     expect(
       rulesIn(drawing, { page: '.x::after { content: "url(#gone)"; }' })
     ).toEqual([])
+  })
+
+  it("blocks a dark sheet that calls an id only the light screen holds", () => {
+    const body =
+      '<svg class="s"><g id="sun"/></svg><template data-theme-variant="dark"><svg class="s"></svg></template>'
+    expect(
+      rulesIn(body, { dark: '[data-theme="dark"] .x { fill: url(#sun); }' })
+    ).toEqual(["id-reference-broken"])
   })
 
   it("lets the page sheet paint a drawing only the dark screen holds", () => {

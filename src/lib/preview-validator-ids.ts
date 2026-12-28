@@ -15,9 +15,9 @@ import type { ValidationIssue } from "./draft-validator"
 const DESIGN_TOOL_ID =
   /^(?:(?:paint\d+_(?:linear|radial|angular|diamond)|filter\d+_[a-z]+)(?:(?:_\d+){2,})?|(?:clip|mask|pattern|image)\d+(?:_[a-z]+)?(?:_\d+){2,}|path-\d+-(?:inside|outside)-\d+(?:_\d+){2,}|(?:SVG|XML)ID_\d+_)$/
 
-// The attributes that take a `url(#…)` as paint. One quoted in `alt` or `title`
-// is text.
-const PAINT_ATTRS = [
+// The attributes where a `url(#…)` is a reference. In `alt` or `title` it is
+// text.
+const URL_ATTRS = [
   "style",
   "fill",
   "stroke",
@@ -29,10 +29,10 @@ const PAINT_ATTRS = [
   "marker-mid",
   "marker-end",
 ]
-// Second and third arms: a string outside `url(…)` is text (`content`), and is
+// The last two arms: a string outside `url(…)` is text (`content`), and is
 // passed over whole.
 const URL_REFERENCE =
-  /url\(\s*(["']?)#((?:\\.|[^"')\\])+)\1\s*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gi
+  /url\(\s*(?:"#((?:\\.|[^"\\])+)"|'#((?:\\.|[^'\\])+)'|#((?:\\.|[^"')\\])+))\s*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gi
 
 /** The ids of the elements one theme's screen holds, in order, repeats included. */
 function idsOf(html: string): Array<string> {
@@ -53,7 +53,9 @@ function percentDecoded(id: string): string {
 
 function urlIds(css: string): Array<string> {
   return [...stripCssComments(css).matchAll(URL_REFERENCE)]
-    .map((m) => (m[2] ?? "").trim().replace(/\\([^0-9a-f])/gi, "$1"))
+    .map((m) =>
+      (m[1] ?? m[2] ?? m[3] ?? "").trim().replace(/\\([^0-9a-f])/gi, "$1")
+    )
     .filter((id) => id !== "")
 }
 
@@ -64,7 +66,7 @@ function calledByMarkup(html: string): Array<string> {
   return startTagsOf(html)
     .filter((t) => !t.inTemplate)
     .flatMap(({ tag, attrs }) => {
-      const painted = PAINT_ATTRS.flatMap((attr) =>
+      const painted = URL_ATTRS.flatMap((attr) =>
         urlIds(decodeQuoteEntities(attrs.get(attr) ?? ""))
       )
       if (tag !== "use") return painted
@@ -76,8 +78,8 @@ function calledByMarkup(html: string): Array<string> {
 }
 
 /**
- * The ids the two screens call and do not hold. Read: `url(#…)` in the paint
- * attributes and in the sheets, and the `href` of a `<use>`. An
+ * The ids the two screens call and do not hold. Read: `url(#…)` in
+ * `URL_ATTRS` and in the sheets, and the `href` of a `<use>`. An
  * `<a href="#…">` is a link, not a drawing. The other elements that call an id
  * by `href` (a gradient, `<textPath>`) and an id spelled with a CSS hex escape
  * are not read right: the first are passed, the second is blocked. A `<use>`
@@ -120,7 +122,7 @@ export function checkIds(
         "id-from-design-tool",
         name,
         `${name} keeps ${original.length} id(s) as a design tool wrote them: ${firstFew(original)}. ` +
-          "Another drawing of the same set brings the same names, and the first one on the page then paints both. " +
+          "Another drawing of the same set brings the same names, and a reference then finds the first one on the page only. " +
           "Put the drawing's name in front (clip0_12_34 → rocket-clip0_12_34), and change the references to it too (url(#…), href)."
       )
     )
@@ -136,7 +138,7 @@ export function checkIds(
         "id-duplicated",
         name,
         `${name} writes ${twice.length} id(s) on more than one element of the same theme's screen: ${firstFew(twice)}. ` +
-          "A reference finds the first one only, so the second drawing takes the first one's colours. " +
+          "A reference finds the first one only, so a second drawing that calls it gets the first one's gradient, clip or symbol. " +
           "Give each its own name, with the drawing's name in front, and change the references to it too (url(#…), href)."
       )
     )
@@ -148,7 +150,7 @@ export function checkIds(
         "id-reference-broken",
         name,
         `${name} calls ${missing.length} id(s) that no element of the same theme's screen has: ${firstFew(missing)}. ` +
-          "What a url(#…) or a <use> cannot find is not drawn, with no error. " +
+          "The drawing comes out without the gradient, clip or symbol it calls, with no error. " +
           "Write the name the id has now, bring over the gradient, clip or symbol it names, or paint the shape with a plain colour."
       )
     )
