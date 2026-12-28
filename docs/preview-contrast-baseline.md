@@ -444,7 +444,7 @@ run 번호로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다. **그 run
 `BASELINE_TABLE`, 아래 두 분류표, 「유보 사유」의 표와 보류 행 수 줄, 분류 run 기록(`src/lib/contrast-classified-run.json`),
 분류표 절의 run 번호를 그 run 으로 함께 다시 쓴다(「게이트는 이것을 어떻게 다루나」). 이 문단의 날짜와 run 처럼
 날짜가 붙은 관찰과 「어느 슬러그부터」 같은 판단 산문 가운데 사람이 쓸 것이 있으면 명령이 남은 일로 찍는다 — 분류표나 보류 행 수가 이 표와 어긋나면 테스트가 막는다.
-main 을 합치기 전에 받은 run 을 명령이 허용해도 되는 예외는 `.claude/rules/preview.md` 「프리뷰 대비 게이트」에 있다.
+base 를 합치기 전에 받은 run 을 명령이 허용해도 되는 예외는 `.claude/rules/preview.md` 「프리뷰 대비 게이트」에 있다.
 
 새 항목은 자기 네 줄(라이트·다크 × 텍스트·비텍스트)을 여기와 `BASELINE_TABLE` 양쪽에
 슬러그 순서대로 적는다. **수치는 CI 가 만든다** — `pnpm gate:contrast` 가 기록에 없는
