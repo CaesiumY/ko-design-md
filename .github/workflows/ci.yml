@@ -175,10 +175,10 @@ jobs:
     # head holds its base (the step below).
     permissions:
       contents: read
-    # Far above a healthy run. The cap is for the apt mirror crawling, so that
-    # a stalled download ends as a failure instead of running to the 6-hour
-    # default.
-    timeout-minutes: 15
+    # Far above a healthy run, the mutations included. The cap is for the apt
+    # mirror crawling, so that a stalled download ends as a failure instead of
+    # running to the 6-hour default.
+    timeout-minutes: 25
     env:
       # The measurement font, pinned to the version and not just the name, so
       # an archive update cannot move the numbers through it. This is the only
@@ -186,8 +186,11 @@ jobs:
       # bumping it also rotates the cached .deb.
       NOTO_CJK_VERSION: "1:20230817+repack1-3"
     steps:
-      # Depth 1 is enough: unlike `build`, nothing here diffs against a base.
+      # The commit and its parents, all this job diffs against ("Did the
+      # measuring code change?" below).
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - uses: pnpm/action-setup@v6
 
@@ -330,6 +333,76 @@ jobs:
       # the line; run it again.
       - name: Does the measurement still work?
         run: pnpm audit:contrast --self-check
+
+      # The step after this one runs the self-check once per mutation, which
+      # takes longer than the rest of the job, so it waits for a change to a file
+      # listed here: every file the self-check and that command import, the pages
+      # the self-check opens with what they load from `public/`, and this file,
+      # for the fonts and the OS. `src/lib/contrast-mutations-ci.test.ts` holds
+      # the list to those. Packages and tsconfig.json are not on it, so a
+      # Playwright bump that lets a mutation through shows at the next change to
+      # these files.
+      #
+      # `HEAD^1` is the base of a PR's merge commit, and the commit before a
+      # squash merge on main. After a direct push of several commits only the
+      # last one is read. With no parent in the clone git fails, and so does
+      # this step.
+      - name: Did the measuring code change?
+        id: measurer
+        env:
+          MEASURER_FILES: >-
+            .github/workflows/ci.yml
+            public/logos/samsung-one-ui-logotype.svg
+            public/logos/samsung-one-ui.webp
+            public/preview/_runtime/frame.css
+            public/preview/_runtime/iframe.js
+            public/preview/_runtime/tokens.css
+            public/preview/samsung-one-ui/preview.html
+            scripts/audit-contrast-cell-overflow.ts
+            scripts/audit-contrast-collector.ts
+            scripts/audit-contrast-component-values.ts
+            scripts/audit-contrast-fonts.ts
+            scripts/audit-contrast-mutations.ts
+            scripts/audit-contrast-oracle.ts
+            scripts/audit-contrast-overflow.ts
+            scripts/audit-contrast-slugs.ts
+            scripts/audit-contrast-sweep.ts
+            scripts/audit-contrast.ts
+            scripts/check-contrast-mutations.ts
+            scripts/fixtures
+            src/lib/cell-overflow.ts
+            src/lib/clip-rules.ts
+            src/lib/component-values.ts
+            src/lib/contrast-baseline.ts
+            src/lib/contrast-gradient.ts
+            src/lib/contrast-mutations.ts
+            src/lib/contrast-pseudo.ts
+            src/lib/contrast-report.ts
+            src/lib/contrast.ts
+            src/lib/defined.ts
+            src/lib/font-usage.ts
+            src/lib/oklch-convert.ts
+            src/lib/page-overflow.ts
+            src/lib/preview-layout.ts
+            src/lib/restricted-ports.ts
+            src/lib/unused-font-declarations.ts
+            src/lib/work-tree-copy.ts
+        run: |
+          changed="$(git diff --name-only HEAD^1 HEAD -- $MEASURER_FILES)"
+          if [ -n "$changed" ]; then
+            printf 'Changed:\n%s\n' "$changed"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No measuring file changed; the mutations are not run."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Breaks the measuring code one way at a time and fails when the
+      # self-check above does not notice. The table in the log names the anchors
+      # that passed. Exit codes: scripts/check-contrast-mutations.ts.
+      - name: Does the self-check catch a broken measurement?
+        if: steps.measurer.outputs.changed == 'true'
+        run: pnpm audit:contrast:mutations
 
       # Which commit the numbers below are of: on a PR, the merge of the branch
       # with its base. `pnpm audit:contrast:rebaseline` writes only when that
