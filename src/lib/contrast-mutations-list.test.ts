@@ -8,7 +8,7 @@ import { defined } from "./defined"
 
 // The mutation command needs a browser, which `pnpm test` does not have, so this
 // keeps the list itself honest: an entry the code has moved past is caught here
-// rather than on the next local run, where it would read as a broken command.
+// rather than on the next run of the command, where it would read as a broken command.
 
 const ROOT = process.cwd()
 const ORACLE = readFileSync(
