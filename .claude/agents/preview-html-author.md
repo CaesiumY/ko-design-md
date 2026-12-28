@@ -241,7 +241,7 @@ design.md defines a component that belongs in it.
   - An input control inside a sheet goes with the sheet, in feedback, when the cell shows the sheet; a
     cell that shows the control itself goes in the control's own zone.
   - A tab-shaped filter that narrows the list in place by a condition is selection; one that moves to
-    other content is navigation. A component the design.md calls only a tab, without saying what it
+    other content is navigation. A component the design.md describes only as a tab, without saying what it
     filters or picks, is navigation even when the sample text names states or conditions.
 - Leave out a zone the design.md defines no component for — whole. No empty zone, and no
   component made up from another zone's tokens to fill one: that shows the brand a component it
