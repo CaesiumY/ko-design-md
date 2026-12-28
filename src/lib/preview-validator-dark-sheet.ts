@@ -105,7 +105,10 @@ const UNREAD_WHY = {
  *
  * Such a rule pairs with no light rule, so a copy behind it would be no copy.
  * It is refused instead of guessed at. Light nesting that says nothing of dark
- * is not this check's to refuse.
+ * is not this check's to refuse. Naming the theme in one of these places is
+ * enough, whether or not the rule is meant for dark: a light rule that names
+ * dark to leave it out (`:root:not([data-theme="dark"]) .x`) is refused, and so
+ * is a demo element that borrows the attribute (`button[data-theme="dark"]`).
  *
  * A scope on the root at the front is read, with whatever else is written in
  * that compound. `html` and `:root` there name the root again and are folded
