@@ -489,7 +489,7 @@
     {
       "name": "dark-green-700",
       "value": "oklch(0.824 0.155 162)",
-      "note": "#4EE4A6 — TDS 발행값 green700 (colors.dark.css)",
+      "note": "#4EE4A6 — TDS 발행값 green700 (colors.dark.css). TDS 의 다크 배지 글자는 이보다 어둡다",
       "group": "Dark palette (TDS adaptive)"
     },
     {
@@ -734,7 +734,7 @@
       "name": "radius-xs",
       "value": "4px",
       "px": 4,
-      "note": "small badges"
+      "note": "small badges, TDS 의 Badge 와 다르다"
     },
     {
       "name": "radius-s",
@@ -746,7 +746,7 @@
       "name": "radius-m",
       "value": "12px",
       "px": 12,
-      "note": "text inputs"
+      "note": "text inputs, M button (40px). TDS 의 TextField, Button 과 다르다"
     },
     {
       "name": "radius-l",
@@ -764,7 +764,7 @@
       "name": "radius-2xl",
       "value": "20px",
       "px": 20,
-      "note": "sheets, dialogs"
+      "note": "sheets, dialogs, TDS 의 BottomSheet, Modal 과 다르다"
     },
     {
       "name": "radius-3xl",
