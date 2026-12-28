@@ -3,8 +3,8 @@
 // The contract (see .claude/skills/design-md/references/{stitch-format,rubric-design}.md):
 //   - `## References` is the entry's one list of sources
 //     (docs/adr/0004-public-sources-listed-once.md).
-//   - Body `[src:N]` cites the Nth entry of `## References`. `[src:N]` is
-//     stripped at render time, so there is no runtime mapping beyond this list.
+//   - `[src:N]`, in the body or the frontmatter, cites the Nth entry of
+//     `## References`. There is no mapping beyond this list.
 //   - Every entry must be an externally-accessible public URL — label-only /
 //     ephemeral placeholder entries are NOT allowed (`non-public-reference`),
 //     and no URL may be an ephemeral handoff link or a cache/relative/file
@@ -235,13 +235,19 @@ export function auditSourceCitations(
   }
 
   // Every citation in range 1..R.
-  const cites = extractCitations(body)
-  for (const n of [...cites].sort((a, b) => a - b)) {
+  const bodyCites = extractCitations(body)
+  const frontmatterCites = extractCitations(frontmatter)
+  const cited = new Set([...bodyCites, ...frontmatterCites])
+  for (const n of [...cited].sort((a, b) => a - b)) {
     if (n < 1 || n > R) {
+      const where = [
+        ...(bodyCites.has(n) ? ["the body"] : []),
+        ...(frontmatterCites.has(n) ? ["the frontmatter"] : []),
+      ].join(" and ")
       issues.push({
         severity: "block",
         rule: "citation-range",
-        message: `[${slug}] body cites [src:${n}] but ## References has ${R} entries (valid range 1..${R}).`,
+        message: `[${slug}] [src:${n}] in ${where} is out of range: ## References has ${R} entries (valid range 1..${R}).`,
       })
     }
   }
@@ -276,7 +282,6 @@ export function auditSourceCitations(
 
   // Warn: a reference index cited nowhere, or cited only where the next
   // re-audit overwrites it.
-  const frontmatterCites = extractCitations(frontmatter)
   const { inNotes, outside } = splitByAuditNote(body)
   for (let n = 1; n <= R; n++) {
     if (frontmatterCites.has(n) || outside.has(n)) continue
@@ -286,7 +291,7 @@ export function auditSourceCitations(
         rule: "audit-note-only-source",
         message: `[${slug}] [src:${n}] is cited only inside an audit note, which the next re-audit overwrites. State the fact it backs in one sentence of the section body or in a token row's trailing comment, and cite it there.`,
       })
-    } else if (!cites.has(n)) {
+    } else if (!bodyCites.has(n)) {
       issues.push({
         severity: "warn",
         rule: "unused-source",
