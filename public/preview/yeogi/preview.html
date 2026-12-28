@@ -4,6 +4,30 @@
     <meta name="robots" content="noindex">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>여기어때 preview</title>
+  <!-- Fluent Emoji (https://github.com/microsoft/fluentui-emoji), modified: the letter on the hotel sign is left out and the numbers in the copied shapes are rounded to two decimal places
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+  -->
     <link rel="stylesheet" href="/preview/_runtime/tokens.css">
     <link rel="stylesheet" href="/preview/_runtime/frame.css">
     <link rel="preload" as="font" type="font/woff" crossorigin="" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff">
@@ -25,7 +49,6 @@
         --yg-red-50: oklch(0.978 0.011 17.3);
         --yg-red-100: oklch(0.96 0.02 28.9);
         --yg-red-200: oklch(0.929 0.034 20);
-        --yg-red-500: oklch(0.736 0.152 24.3);
         --yg-red-800: oklch(0.65 0.22 27.9); /* #F94239 — UI primary */
         --yg-red-900: oklch(0.598 0.232 29.6);
         --yg-cyan-50: oklch(0.977 0.011 252);
@@ -45,13 +68,11 @@
         --yg-green-800: oklch(0.64 0.124 172.3);
         --yg-orange-50: oklch(0.943 0.035 57.5);
         --yg-orange-100: oklch(0.913 0.052 54.8);
-        --yg-orange-600: oklch(0.724 0.177 39.8);
         --yg-navy-10: oklch(0.975 0.005 258.2);
         --yg-navy-500: oklch(0.486 0.049 247.7);
         --yg-violet-10: oklch(0.974 0.013 290.8);
         --yg-violet-50: oklch(0.948 0.027 290.5);
         --yg-violet-100: oklch(0.894 0.056 292);
-        --yg-violet-400: oklch(0.737 0.145 288.6);
         --yg-violet-600: oklch(0.581 0.229 283.2);
         --yg-violet-800: oklch(0.472 0.212 280.8);
         --yg-neutral-10: oklch(0.985 0 0);
@@ -808,14 +829,9 @@
         position: relative;
         height: 116px;
         border-radius: var(--radius-12);
-        background: linear-gradient(
-          135deg,
-          var(--yg-orange-600),
-          var(--yg-red-500) 52%,
-          var(--yg-violet-400)
-        );
         overflow: hidden;
       }
+      .ph-photo-art { display: block; width: 100%; height: 100%; }
       .ph-tag {
         position: absolute;
         left: 10px;
@@ -1077,6 +1093,7 @@
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">Key screen, 지도 검색 · 숙소 상세 시트</p>
+        <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
         <div class="pv-stage pv-stage--stack">
           <div>
             <div class="phone">
@@ -1110,6 +1127,16 @@
               </div>
               <div class="ph-sheet">
                 <div class="ph-photo">
+                  <svg class="ph-photo-art" viewBox="0 0 268 116" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                    <rect width="268" height="116" fill="var(--yg-cyan-200)"></rect>
+                    <path d="M60 24a8 8 0 0 1 15-4 7 7 0 0 1 11 4ZM186 40a8 8 0 0 1 15-4 7 7 0 0 1 11 4Z" fill="var(--yg-neutral-10)"></path>
+                    <path d="M0 88 44 60a14 14 0 0 1 15 0L104 88ZM166 88l42-24a14 14 0 0 1 14 0l46 26v-2Z" fill="var(--yg-green-800)" opacity="0.45"></path>
+                    <rect y="80" width="268" height="18" fill="var(--yg-cyan-500)"></rect>
+                    <rect y="94" width="268" height="22" fill="var(--yg-yellow-100)"></rect>
+                    <svg x="52" y="40" width="64" height="64" viewBox="0 0 32 32"><path d="M19.04 8.86H13.6V30H19.04V8.86Z" fill="#6D4534"/><path d="M5 8.16C4.45 8.16 3.99 7.71 4.08 7.16C4.56 4.24 7.1 2 10.16 2C13.56 2 16.32 4.75 16.32 8.16H5Z" fill="#86D72F"/><path d="M16.32 8.16H27.64C28.19 8.16 28.65 7.71 28.56 7.16C28.08 4.23 25.54 2 22.48 2C19.08 2 16.32 4.76 16.32 8.16Z" fill="#86D72F"/><path d="M15.64 7.62C16.05 7.89 16.59 7.89 17 7.62C19.39 6.1 22.58 6.39 24.66 8.47C26.82 10.64 27.04 14.02 25.31 16.42C24.98 16.87 24.34 16.86 23.95 16.47L17.03 9.55C16.64 9.16 16 9.16 15.61 9.55L8.69 16.47C8.3 16.86 7.66 16.87 7.33 16.42C5.59 14.01 5.81 10.64 7.98 8.47C10.06 6.4 13.26 6.11 15.64 7.62Z" fill="#44911B"/><path d="M15.55 11.93C15.55 13.12 14.58 14.09 13.39 14.09C12.2 14.09 11.23 13.12 11.23 11.93C11.23 10.74 12.2 9.77 13.39 9.77C14.58 9.77 15.55 10.74 15.55 11.93Z" fill="#D3883E"/><path d="M21.41 13.7C21.41 14.89 20.44 15.86 19.25 15.86C18.06 15.86 17.09 14.89 17.09 13.7C17.09 12.51 18.06 11.54 19.25 11.54C20.44 11.54 21.41 12.51 21.41 13.7Z" fill="#D3883E"/></svg>
+                    <svg x="162" y="48" width="56" height="56" viewBox="0 0 32 32"><path d="M19.04 8.86H13.6V30H19.04V8.86Z" fill="#6D4534"/><path d="M5 8.16C4.45 8.16 3.99 7.71 4.08 7.16C4.56 4.24 7.1 2 10.16 2C13.56 2 16.32 4.75 16.32 8.16H5Z" fill="#86D72F"/><path d="M16.32 8.16H27.64C28.19 8.16 28.65 7.71 28.56 7.16C28.08 4.23 25.54 2 22.48 2C19.08 2 16.32 4.76 16.32 8.16Z" fill="#86D72F"/><path d="M15.64 7.62C16.05 7.89 16.59 7.89 17 7.62C19.39 6.1 22.58 6.39 24.66 8.47C26.82 10.64 27.04 14.02 25.31 16.42C24.98 16.87 24.34 16.86 23.95 16.47L17.03 9.55C16.64 9.16 16 9.16 15.61 9.55L8.69 16.47C8.3 16.86 7.66 16.87 7.33 16.42C5.59 14.01 5.81 10.64 7.98 8.47C10.06 6.4 13.26 6.11 15.64 7.62Z" fill="#44911B"/><path d="M15.55 11.93C15.55 13.12 14.58 14.09 13.39 14.09C12.2 14.09 11.23 13.12 11.23 11.93C11.23 10.74 12.2 9.77 13.39 9.77C14.58 9.77 15.55 10.74 15.55 11.93Z" fill="#D3883E"/><path d="M21.41 13.7C21.41 14.89 20.44 15.86 19.25 15.86C18.06 15.86 17.09 14.89 17.09 13.7C17.09 12.51 18.06 11.54 19.25 11.54C20.44 11.54 21.41 12.51 21.41 13.7Z" fill="#D3883E"/></svg>
+                    <svg x="88" y="14" width="92" height="92" viewBox="0 0 32 32"><path d="M21 8.02C21 5.24 18.76 3 16 3C13.24 3 11 5.25 11 8.02V8H3V8.02V29.17V30H3.83H11H21H28.17H29V29.17V8.02V8H21V8.02Z" fill="#FFDEA7"/><path d="M11 8V30H10V8H11ZM22 8H21V30H22V8Z" fill="#F3AD61"/><path d="M20 20H12V28H20V20Z" fill="#F3C07B"/><path d="M6 21.31V23.69C6 23.86 5.86 24 5.68 24H4.31C4.14 24 4 23.86 4 23.69V21.31C4 21.14 4.14 21 4.31 21H5.69C5.86 21 6 21.14 6 21.31Z" fill="#83CBFF"/><path d="M9 21.31V23.69C9 23.86 8.86 24 8.68 24H7.31C7.14 24 7 23.86 7 23.69V21.31C7 21.14 7.14 21 7.31 21H8.69C8.86 21 9 21.14 9 21.31Z" fill="#83CBFF"/><path d="M6 16.3V18.68C6 18.85 5.86 18.99 5.68 18.99H4.31C4.14 18.99 4 18.85 4 18.68V16.3C4 16.13 4.14 15.99 4.31 15.99H5.69C5.86 15.99 6 16.13 6 16.3Z" fill="#83CBFF"/><path d="M9 16.3V18.68C9 18.85 8.86 18.99 8.68 18.99H7.31C7.14 18.99 7 18.85 7 18.68V16.3C7 16.13 7.14 15.99 7.31 15.99H8.69C8.86 15.99 9 16.13 9 16.3Z" fill="#83CBFF"/><path d="M6 11.31V13.69C6 13.86 5.86 14 5.68 14H4.31C4.14 14 4 13.86 4 13.69V11.31C4 11.14 4.14 11 4.31 11H5.69C5.86 11 6 11.14 6 11.31Z" fill="#83CBFF"/><path d="M9 11.31V13.69C9 13.86 8.86 14 8.68 14H7.31C7.14 14 7 13.86 7 13.69V11.31C7 11.14 7.14 11 7.31 11H8.69C8.86 11 9 11.14 9 11.31Z" fill="#83CBFF"/><path d="M24.99 21.31V23.69C24.99 23.86 24.85 24 24.68 24H23.31C23.14 24 23 23.86 23 23.69V21.31C23 21.14 23.14 21 23.31 21H24.68C24.85 21 24.99 21.14 24.99 21.31Z" fill="#83CBFF"/><path d="M28 21.31V23.69C28 23.86 27.86 24 27.69 24H26.32C26.15 24 26.01 23.86 26.01 23.69V21.31C26.01 21.14 26.15 21 26.32 21H27.69C27.86 21 28 21.14 28 21.31Z" fill="#83CBFF"/><path d="M24.99 16.3V18.68C24.99 18.85 24.85 18.99 24.68 18.99H23.31C23.14 18.99 23 18.85 23 18.68V16.3C23 16.13 23.14 15.99 23.31 15.99H24.68C24.85 15.99 24.99 16.13 24.99 16.3Z" fill="#83CBFF"/><path d="M28 16.3V18.68C28 18.85 27.86 18.99 27.69 18.99H26.32C26.15 18.99 26.01 18.85 26.01 18.68V16.3C26.01 16.13 26.15 15.99 26.32 15.99H27.69C27.86 15.99 28 16.13 28 16.3Z" fill="#83CBFF"/><path d="M24.99 11.31V13.69C24.99 13.86 24.85 14 24.68 14H23.31C23.14 14 23 13.86 23 13.69V11.31C23 11.14 23.14 11 23.31 11H24.68C24.85 11 24.99 11.14 24.99 11.31Z" fill="#83CBFF"/><path d="M28 11.31V13.69C28 13.86 27.86 14 27.69 14H26.32C26.15 14 26.01 13.86 26.01 13.69V11.31C26.01 11.14 26.15 11 26.32 11H27.69C27.86 11 28 11.14 28 11.31Z" fill="#83CBFF"/><path d="M15 15.69V13.31C15 13.14 14.86 13 14.69 13H13.31C13.14 13 13 13.14 13 13.31V15.69C13 15.86 13.14 16 13.31 16H14.69C14.86 16 15 15.86 15 15.69Z" fill="#83CBFF"/><path d="M19 13.31V15.69C19 15.86 18.86 16 18.69 16H17.31C17.14 16 17 15.86 17 15.69V13.31C17 13.14 17.14 13 17.31 13H18.69C18.86 13 19 13.14 19 13.31Z" fill="#83CBFF"/><path d="M15.14 27H13.36C13.17 27 13 26.84 13 26.63V20.37C13 20.17 13.16 20 13.36 20H15.14C15.33 20 15.5 20.16 15.5 20.37V26.63C15.5 26.84 15.33 27 15.14 27Z" fill="#83CBFF"/><path d="M16.86 27H18.64C18.83 27 19 26.84 19 26.63V20.37C19 20.16 18.83 20 18.64 20H16.86C16.66 20 16.5 20.17 16.5 20.37V26.63C16.5 26.84 16.67 27 16.86 27Z" fill="#83CBFF"/><path d="M21.15 5.02H27.84C28.76 5.02 29.54 5.68 29.85 6.61C29.99 7.03 30.04 7.44 29.7 7.77C29.54 7.93 29.32 8.02 29.08 8.02H20.96C20.96 8.01 20.96 8.01 20.95 8C20.95 7.98 20.94 7.96 20.94 7.94C20.94 7.63 20.91 7.32 20.85 7.02C20.71 6.28 20.39 5.61 19.96 5.02C19.06 3.8 17.62 3 15.99 3C14.36 3 12.92 3.8 12.02 5.02C11.59 5.61 11.27 6.28 11.13 7.02C11.07 7.32 11.04 7.63 11.04 7.94C11.04 7.96 11.04 7.97 11.03 7.98C11.03 7.99 11.02 8.01 11.02 8.02H2.9C2.62 8.02 2.38 7.9 2.22 7.7C1.96 7.4 1.99 7.06 2.09 6.7C2.37 5.72 3.17 5.02 4.12 5.02H10.81C11.83 3.22 13.77 2 15.98 2C18.19 2 20.13 3.22 21.15 5.02ZM21.99 30H10V29.62C10 29.28 10.28 29 10.62 29H11V28.57C11 28.25 11.25 28 11.56 28H20.44C20.75 28 21 28.25 21 28.57V29H21.38C21.72 29 22 29.28 22 29.62V30H21.99ZM20.46 20.36C20.45 20.36 20.45 20.35 20.45 20.34C20.45 20.33 20.45 20.32 20.45 20.32C19.55 18.81 17.91 17.79 16.01 17.79C14.11 17.79 12.47 18.81 11.57 20.32C11.57 20.32 11.57 20.33 11.57 20.33C11.57 20.33 11.57 20.33 11.56 20.34C11.53 20.4 11.5 20.47 11.5 20.55C11.5 20.8 11.7 21 11.95 21H20.05C20.3 21 20.5 20.8 20.5 20.55C20.5 20.48 20.49 20.41 20.46 20.36Z" fill="#F8312F"/></svg>
+                  </svg>
                   <span class="ph-tag">블랙</span>
                   <button type="button" class="ph-heart" aria-label="찜하기">
                     <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
