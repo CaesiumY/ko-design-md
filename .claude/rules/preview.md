@@ -320,8 +320,8 @@ CI 의 **별도 `contrast` 잡**에서 돈다. 프리뷰 대비를 라이트·�
 `pnpm audit:contrast:rebaseline <run id>` 를 돌리면(최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. 그 run 이 잰 트리가 HEAD 의 트리와 다르면 쓰지 않고 멈추고, 같으면 run 뒤에 main 이 움직였어도 쓴다. 자세한 것은 `docs/preview-contrast-baseline.md` 「슬러그별 총계」) 산출물(`contrast-report`)을 받기 전에 묻고, 표와 분류 run
 기록을 그 run 으로 다시 쓴다(어긋나면 `pnpm test` 가 막고, 실패 메시지가 이 명령을 가리킨다).
 명령이 남은 일로 찍은 것은 사람이 쓴다.
-**예외로, 다른 PR 이 먼저 머지되어 main 을 합친 브랜치에서는 합치기 전에 받은 run 을 쓰도록 명령이 허용해도 된다.** 허용해도
-되는 것은, 바뀐 항목(`services/{slug}.md`, 프리뷰 폴더, 프리뷰가 부르는 `public/` 파일 가운데 하나라도 HEAD 에 합쳐 둔 main 커밋과 다른 항목)의 줄은
+**예외로, 다른 PR 이 먼저 머지되어 main 을 합친 브랜치에서는 합치기 전에 받은 run 을 쓰도록 명령이 허용해도 된다.** 다른 브랜치
+위에 쌓은 브랜치에서는 이 예외의 main 을 그 밑의 브랜치(PR 의 base)로 읽는다. 허용해도 되는 것은, 바뀐 항목(`services/{slug}.md`, 프리뷰 폴더, 프리뷰가 부르는 `public/` 파일 가운데 하나라도 HEAD 에 합쳐 둔 main 커밋과 다른 항목)의 줄은
 그 run 에서, 나머지 줄은 그 main 커밋의 기록에서 가져오고 아래가 모두 맞을 때뿐이다. 맞지 않으면 main 을 합쳐 push 한 뒤의 run 을 새로 받는다.
 
 - 바뀐 항목의 그 파일들이 그 run 이 잰 것과 지금 HEAD 에서 같다.
