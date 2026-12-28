@@ -116,8 +116,14 @@ function judge(
   if (ref === undefined) {
     const check = judgeRun(run, recordText, readHead())
     if (!check.ok) fail(check.lines.join("\n"))
-    const measurer = measuringFingerprint(measuringStateIn(git, "HEAD"))
-    return { measurer, base: check.base }
+    try {
+      const measurer = measuringFingerprint(measuringStateIn(git, "HEAD"))
+      return { measurer, base: check.base }
+    } catch (error) {
+      return fail(
+        `Nothing written — the measuring code at HEAD cannot be read: ${(error as Error).message}`
+      )
+    }
   }
   const check = judgeMerge(git, { run, recordText, ref, previewSlugs })
   if (!check.ok) {

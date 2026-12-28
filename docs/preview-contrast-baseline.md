@@ -463,7 +463,8 @@ pnpm audit:contrast:rebaseline <이 브랜치를 잰 run id> --merge origin/main
 - **그 항목**: `services/{slug}.md`, `public/preview/{slug}/` 의 파일, 프리뷰가 `src` 나 `href` 에 `/` 로 시작하는 주소로 적어
   부르는 `public/` 의 파일.
 - **측정 코드**: `src/lib/contrast-measurer.ts` 의 `MEASURING_FILES`(공용 틀 `public/preview/_runtime/` 포함)와, `src/lib/contrast-baseline.ts`
-  의 표 밖.
+  의 표 밖. 브랜드별 관찰색 목록(`src/lib/contrast-pairs.ts` 의 `OBSERVED_COLOURS`)도 여기에 들므로, 한 항목의 관찰색만 고쳐도 겹친 PR 은
+  새 run 을 받는다.
 - **판**: `ci.yml` 의 `contrast` 잡이 적은 글꼴 버전과 러너 OS 이름, `pnpm-lock.yaml` 의 Playwright 버전(Chromium 의 판을 정한다).
 
 main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 항목마다 측정 코드와 판의 지문을 담고, 이 브랜치의 것과 다르면 합치지 않는다.
