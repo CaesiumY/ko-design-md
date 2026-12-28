@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process"
 import {
   cpSync,
   existsSync,
@@ -15,23 +14,19 @@ import {
 } from "../../../../src/lib/skill-asset-paths"
 import { TERMS_FILE } from "./board-prep/usage-terms"
 import { answeredPictures } from "./board-prep/usage-terms-fixture"
+import { CLI_TIMEOUT, loadScript, spawnScript } from "./script-fixture"
 
-// The board approval, run as the skill runs it on an entry cache holding a
-// built board of one artboard and two decisions.
+// The board approval on an entry cache holding a built board of one artboard
+// and two decisions.
 
-const CLI_TIMEOUT = 60_000
 const cache = join(process.cwd(), DESIGN_MD_APPROVE_TEST_CACHE)
 const project = join(cache, "board-prep/board-src/project")
 const doc = join(cache, "approved-decisions.md")
 
-const run = (...args: Array<string>) => {
-  const r = spawnSync(
-    process.execPath,
-    ["--import", "tsx", DESIGN_MD_APPROVE_SCRIPT, ...args],
-    { encoding: "utf8", timeout: CLI_TIMEOUT }
-  )
-  return { status: r.status, out: `${r.stdout}${r.stderr}` }
-}
+const run = (...args: Array<string>) =>
+  loadScript(() => import("./approve"), ...args)
+const spawnRun = (...args: Array<string>) =>
+  spawnScript(DESIGN_MD_APPROVE_SCRIPT, ...args)
 
 const option = (key: string, label: string, policy: string) => ({
   key,
@@ -84,19 +79,25 @@ afterAll(() => rmSync(cache, { recursive: true, force: true }))
 describe("approve.ts", () => {
   it(
     "asks with the table, approves, and asks again once the board changes",
-    () => {
-      const first = run("ask", "--cache", cache)
+    async () => {
+      const first = await run("ask", "--cache", cache)
       expect(first.status).toBe(4)
       expect(first.out).toMatch(/OPTION 다크 A \[정책 위반, 고를 수 없음\]/)
       expect(existsSync(doc)).toBe(false)
 
-      const approved = run("answer", "--cache", cache, "--change", "대표색=B")
+      const approved = await run(
+        "answer",
+        "--cache",
+        cache,
+        "--change",
+        "대표색=B"
+      )
       expect(approved.status).toBe(0)
       expect(readFileSync(doc, "utf8")).toContain("화면의 노랑")
-      expect(run("ask", "--cache", cache).status).toBe(0)
+      expect((await run("ask", "--cache", cache)).status).toBe(0)
 
       writeFileSync(join(project, "Main.dc.html"), "<main>고친 보드</main>\n")
-      const again = run("ask", "--cache", cache)
+      const again = await run("ask", "--cache", cache)
       expect(again.status).toBe(4)
       expect(again.out).toContain("STALE")
     },
@@ -105,9 +106,9 @@ describe("approve.ts", () => {
 
   it(
     "says the page captures were left out, not lost, when the terms are why",
-    () => {
+    async () => {
       writeFileSync(join(cache, TERMS_FILE), answeredPictures(["그림"]))
-      expect(run("ask", "--cache", cache).out).not.toContain("LEFT_OUT")
+      expect((await run("ask", "--cache", cache)).out).not.toContain("LEFT_OUT")
 
       const collect = join(cache, "board-prep/collect")
       mkdirSync(collect, { recursive: true })
@@ -117,18 +118,18 @@ describe("approve.ts", () => {
         JSON.stringify({ done: [target], files: [{ path: "home-375.png" }] })
       )
       writeFileSync(join(collect, "home-375.png"), "x")
-      const asked = run("ask", "--cache", cache).out
+      const asked = (await run("ask", "--cache", cache)).out
       expect(asked).toContain("LEFT_OUT")
       expect(asked).not.toContain("NO_PICTURE")
       rmSync(join(cache, TERMS_FILE))
-      expect(run("ask", "--cache", cache).out).not.toContain("LEFT_OUT")
+      expect((await run("ask", "--cache", cache)).out).not.toContain("LEFT_OUT")
     },
     CLI_TIMEOUT
   )
 
   it(
     "names each picture the board was drawn without",
-    () => {
+    async () => {
       const dir = join(cache, "board-prep/logo")
       mkdirSync(dir, { recursive: true })
       const files = ["icon-aaaa.svg", "icon-bbbb.svg"]
@@ -145,7 +146,7 @@ describe("approve.ts", () => {
         join(cache, "board-prep/board-brief/assets.md"),
         "| board-prep/logo/icon-aaaa.svg | /_blob/aa11 |\n"
       )
-      const asked = run("ask", "--cache", cache)
+      const asked = await run("ask", "--cache", cache)
       expect(asked.status).toBe(4)
       expect(asked.out).toContain("NO_PICTURE board-prep/logo/icon-bbbb.svg")
       expect(asked.out).not.toContain("NO_PICTURE board-prep/logo/icon-aaaa")
@@ -156,7 +157,7 @@ describe("approve.ts", () => {
   it(
     "approves nothing when the user picks an option that breaks policy",
     () => {
-      const refused = run("answer", "--cache", cache, "--change", "다크=A")
+      const refused = spawnRun("answer", "--cache", cache, "--change", "다크=A")
       expect(refused.status).toBe(4)
       expect(existsSync(doc)).toBe(false)
       expect(existsSync(join(cache, "board-prep/approval.json"))).toBe(false)
@@ -166,12 +167,14 @@ describe("approve.ts", () => {
 
   it(
     "says whether the published files are the local board byte for byte",
-    () => {
+    async () => {
       const copy = join(cache, "published")
       cpSync(project, copy, { recursive: true })
-      expect(run("published", "--cache", cache, "--from", copy).status).toBe(0)
+      expect(
+        (await run("published", "--cache", cache, "--from", copy)).status
+      ).toBe(0)
       writeFileSync(join(copy, "canvas.json"), "{ }\n")
-      const differs = run("published", "--cache", cache, "--from", copy)
+      const differs = await run("published", "--cache", cache, "--from", copy)
       expect(differs.status).toBe(4)
       expect(differs.out).toMatch(/DIFFERS canvas\.json/)
     },
@@ -223,7 +226,7 @@ describe("approve.ts", () => {
     "names the picked logo file once the board is approved",
     () => {
       deferLogo(true)
-      const approved = run("answer", "--cache", cache)
+      const approved = spawnRun("answer", "--cache", cache)
       expect(approved.status).toBe(0)
       expect(approved.out).toContain(
         `LOGO ${join(cache, "board-prep/logo/icon-aaaa.svg")}`
@@ -234,12 +237,12 @@ describe("approve.ts", () => {
 
   it(
     "refuses a table that leaves out the logo pick it waits for",
-    () => {
+    async () => {
       deferLogo(false)
-      const asked = run("ask", "--cache", cache)
+      const asked = await run("ask", "--cache", cache)
       expect(asked.status).toBe(2)
       expect(asked.out).toContain('no "logo" decision')
-      expect(run("answer", "--cache", cache).status).toBe(2)
+      expect((await run("answer", "--cache", cache)).status).toBe(2)
       expect(existsSync(doc)).toBe(false)
     },
     CLI_TIMEOUT
@@ -249,7 +252,7 @@ describe("approve.ts", () => {
   // screen names them at the top before the decision table.
   it(
     "names the blocking findings the last review round left",
-    () => {
+    async () => {
       const review = join(cache, "board-prep/board-review")
       mkdirSync(review, { recursive: true })
       const block = {
@@ -284,7 +287,7 @@ describe("approve.ts", () => {
       }
       const check = join(review, "revise-3.json")
       writeFileSync(check, JSON.stringify(checked))
-      const asked = run("ask", "--cache", cache)
+      const asked = await run("ask", "--cache", cache)
       expect(asked.status).toBe(4)
       expect(asked.out).toContain(
         "BLOCKING r3-1-app-01 Main: 막대 끝 색이 다르다"
@@ -300,14 +303,16 @@ describe("approve.ts", () => {
       // A check written before the count was kept.
       const uncounted = { ...checked, review_agents: undefined }
       writeFileSync(check, JSON.stringify(uncounted))
-      expect(run("ask", "--cache", cache).out).toContain("AGENTS unknown")
+      expect((await run("ask", "--cache", cache)).out).toContain(
+        "AGENTS unknown"
+      )
 
-      const unasked = run("answer", "--cache", cache)
+      const unasked = await run("answer", "--cache", cache)
       expect(unasked.status).toBe(4)
       expect(unasked.out).toContain("BLOCKING r3-1-app-01 Main")
       expect(existsSync(doc)).toBe(false)
 
-      const kept = run("answer", "--cache", cache, "--with-blocking")
+      const kept = await run("answer", "--cache", cache, "--with-blocking")
       expect(kept.status).toBe(0)
       expect(existsSync(doc)).toBe(true)
     },

@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process"
 import {
   existsSync,
   mkdirSync,
@@ -16,25 +15,20 @@ import {
 } from "../../../../src/lib/skill-asset-paths"
 import { approvalRecord } from "./board-prep/approval"
 import { hashedBoard } from "./board-prep/approval-files"
+import { CLI_TIMEOUT, loadScript, spawnScript } from "./script-fixture"
 
-const CLI_TIMEOUT = 60_000
 const cache = join(process.cwd(), DESIGN_MD_COPY_TEST_CACHE)
 const project = join(cache, "board-prep/board-src/project")
 const copy = (name: string) => join(cache, "board-prep/board-copy", name)
 
-const run = (...args: Array<string>) => {
-  const r = spawnSync(
-    process.execPath,
-    ["--import", "tsx", DESIGN_MD_COPY_SCRIPT, ...args],
-    { encoding: "utf8", timeout: CLI_TIMEOUT }
-  )
-  const out = `${r.stdout}${r.stderr}`
-  return {
-    status: r.status,
-    out,
-    paths: [...out.matchAll(/ PATH (.+)$/gm)].map((m) => m[1]),
-  }
-}
+const withPaths = <T extends { out: string }>(ran: T) => ({
+  ...ran,
+  paths: [...ran.out.matchAll(/ PATH (.+)$/gm)].map((m) => m[1]),
+})
+const run = async (...args: Array<string>) =>
+  withPaths(await loadScript(() => import("./copy"), ...args))
+const spawnRun = (...args: Array<string>) =>
+  withPaths(spawnScript(DESIGN_MD_COPY_SCRIPT, ...args))
 
 const draw = (name: string, text: string) =>
   writeFileSync(join(project, name), `<x-dc><p>${text}</p></x-dc>`)
@@ -60,7 +54,7 @@ describe("copy.ts", () => {
   it(
     "hands over a copy of each artboard and every other board file as it is",
     () => {
-      const made = run("--cache", cache)
+      const made = spawnRun("--cache", cache)
       expect(made.status, made.out).toBe(0)
       expect(made.paths).toEqual([
         copy("Main.dc.html.md"),
@@ -74,18 +68,18 @@ describe("copy.ts", () => {
 
   it(
     "writes only what changed, and drops the copy of an artboard that is gone",
-    () => {
-      const first = run("--cache", cache)
+    async () => {
+      const first = await run("--cache", cache)
       const old = new Date(0)
       for (const name of ["Main.dc.html.md", "Voice.dc.html.md"])
         utimesSync(copy(name), old, old)
-      expect(run("--cache", cache).paths).toEqual(first.paths)
+      expect((await run("--cache", cache)).paths).toEqual(first.paths)
       expect(statSync(copy("Main.dc.html.md")).mtime).toEqual(old)
 
       draw("Main.dc.html", "#F46600")
       rmSync(join(project, "Voice.dc.html"))
       approve()
-      expect(run("--cache", cache).paths).toEqual([
+      expect((await run("--cache", cache)).paths).toEqual([
         copy("Main.dc.html.md"),
         join(project, "canvas.json"),
       ])
@@ -97,26 +91,26 @@ describe("copy.ts", () => {
 
   it(
     "hands nothing over while the board is not the one approved",
-    () => {
-      run("--cache", cache)
+    async () => {
+      await run("--cache", cache)
       draw("Main.dc.html", "#F46600")
-      const stale = run("--cache", cache)
+      const stale = await run("--cache", cache)
       expect(stale.status).toBe(4)
       expect(stale.paths).toEqual([])
       rmSync(join(cache, "board-prep/approval.json"))
-      expect(run("--cache", cache).status).toBe(4)
+      expect((await run("--cache", cache)).status).toBe(4)
     },
     CLI_TIMEOUT
   )
 
   it(
     "refuses a bad call and a cache with no built board",
-    () => {
-      expect(run().status).toBe(2)
-      expect(run("--cache", cache, "--boards", "Main").status).toBe(2)
-      expect(run("--cache", "/tmp").status).toBe(2)
+    async () => {
+      expect(spawnRun().status).toBe(2)
+      expect((await run("--cache", cache, "--boards", "Main")).status).toBe(2)
+      expect((await run("--cache", "/tmp")).status).toBe(2)
       rmSync(project, { recursive: true })
-      expect(run("--cache", cache).status).toBe(2)
+      expect((await run("--cache", cache)).status).toBe(2)
     },
     CLI_TIMEOUT
   )
