@@ -308,6 +308,7 @@ jobs:
       # All three generics the rule maps, so none of them can silently fall
       # back to another font while the other two pass.
       - name: Is Korean text set in Noto CJK?
+        id: korean-font
         run: |
           status=0
           for pair in "sans-serif:Noto Sans CJK KR" "serif:Noto Serif CJK KR" "monospace:Noto Sans Mono CJK KR"; do
@@ -469,6 +470,15 @@ jobs:
             .claude/cache/contrast-findings.json
             .claude/cache/contrast-commit.json
           if-no-files-found: warn
+
+      # The board renderer measures overlap and clipping inside the browser,
+      # which no unit test runs. This draws a fixture with one of each and fails
+      # unless both, and nothing else, are reported. It has nothing to do with
+      # contrast and is here for the browser and the fonts, so it runs whichever
+      # way the contrast steps above went, and never in front of them.
+      - name: Does the board renderer still see overlap and clipping?
+        if: ${{ !cancelled() && steps.korean-font.outcome == 'success' }}
+        run: pnpm check:board-render
 
   # The Playwright E2E smoke (`pnpm test:e2e`), run in a real browser against
   # the production build. `pnpm exec playwright test --list` prints the titles

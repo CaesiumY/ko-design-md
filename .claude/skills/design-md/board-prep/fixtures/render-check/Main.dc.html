@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>지적이 없는 장</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<!--
+  지적이 하나도 없어야 한다. 넘침을 숨기는 상자가 자리를 잡아 주지 않는 요소는 그 상자
+  밖으로 나가도 잘리지 않는다. 담는 블록 대신 부모를 보면 여기서 잘림이 나온다.
+-->
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 600px; height: 800px; background: #FFFFFF; color: #222222; font: 16px/24px sans-serif">
+  <p style="position: absolute; left: 40px; top: 40px; margin: 0">떨어진 글 하나</p>
+  <p style="position: absolute; left: 40px; top: 80px; margin: 0">떨어진 글 둘</p>
+  <div style="width: 100px; height: 100px; overflow: hidden">
+    <div style="position: absolute; left: 40px; top: 160px; width: 300px; height: 40px; background: #E3E5E8"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":600,"height":800}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>
