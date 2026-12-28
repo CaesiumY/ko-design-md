@@ -21,6 +21,7 @@ import {
   evaluateText,
   isEmojiOnly,
 } from "../src/lib/contrast"
+import { evaluateWithClipRules } from "../src/lib/clip-rules"
 import { defined } from "../src/lib/defined"
 import { openOnAllowedPort } from "../src/lib/restricted-ports"
 import { COMPONENT_ATTRIBUTE, OUTER_PART } from "../src/lib/component-values"
@@ -473,12 +474,12 @@ export async function measureOne(
   // Ahead of the collection, which scrolls the page: the culprits are found by
   // how far they reach past the viewport's right edge.
   const overflow = await page.evaluate(readPageOverflow)
-  const cells = await page.evaluate(readCellOverflow)
+  const cells = await evaluateWithClipRules(page, readCellOverflow)
   const components = await page.evaluate(readComponentValues, {
     attribute: COMPONENT_ATTRIBUTE,
     outer: OUTER_PART,
   })
-  const collected = await page.evaluate(collectContrast)
+  const collected = await evaluateWithClipRules(page, collectContrast)
   const { slug, theme, width } = context_
   const defaults = toFindings(collected, {
     slug,
@@ -499,7 +500,7 @@ export async function measureOne(
     forced = hover.forced
     try {
       if (forced > 0) {
-        const after = await page.evaluate(collectContrast)
+        const after = await evaluateWithClipRules(page, collectContrast)
         findings.push(
           ...hoverDelta(
             defaults,

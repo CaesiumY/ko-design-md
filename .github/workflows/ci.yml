@@ -386,8 +386,8 @@ jobs:
           if-no-files-found: warn
 
   # The Playwright E2E smoke (`pnpm test:e2e`), run in a real browser against
-  # the production build. What it covers is listed in the first sentence of
-  # .claude/rules/e2e.md. Its own job, in parallel with the other two, for the
+  # the production build. `pnpm exec playwright test --list` prints the titles
+  # of the tests it runs. Its own job, in parallel with the other two, for the
   # same reason `contrast` is separate: it needs a browser.
   # Not `needs: build` either — reusing that job's output would run the two in
   # series and add this job's whole time to every PR's wait.

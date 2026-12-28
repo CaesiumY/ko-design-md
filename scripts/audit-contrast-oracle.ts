@@ -1082,6 +1082,19 @@ const PSEUDO_ANCHORS: Array<PathAnchor> = [
     verdict: "indeterminate",
     blockers: ["pseudo-background"],
   },
+  // `.pastplace` clips an absolute white layer by a static 40px wrapper it is
+  // placed inside of only by the `backdrop-filter` of the box between them: the
+  // run's ends sit on the wash, 1.55, a fail. Read as placed in the panel, the
+  // layer would escape the clip and the run would read 21. Held.
+  {
+    id: "raised text over a clipped layer a backdrop filter places",
+    pathEnds: "div.pastplace > span.t",
+    theme: "light",
+    state: "default",
+    kind: "text",
+    verdict: "indeterminate",
+    blockers: ["pseudo-background"],
+  },
   // `.pastimage` is `.past` with a `::before` that paints only a filled 60px
   // `border-image` of flat oklch(0.3 0 0) over the panel: on screen rgb(45) to
   // rgb(46) as the gradient rounds, about 1.55, a fail, where the stack reads

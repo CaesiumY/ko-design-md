@@ -339,7 +339,7 @@ Known gaps 의 「열거할 수 없는 줄」 항). 합집합을 쓰면 한 줄�
 `.stackunder` 는 위 문단의 돌연변이로 다시 확인했다.
 
 스택이 닿지 않는 조상의 의사요소 판은 `.past`, `.pastbox`, `.overblock`, `.pastedge`, `.pastimage`, `.lifted`, `.corner`,
-`.pastclip`, `.pastescape`, `.pastshape`, `.pastcontain`, `.pastrect`, `.pastboth`, `.pastmaskbox`, `.pastturn`, `.pastpath`, `.stackedge`, `.stackunder`, `.pastinline` 과 문서
+`.pastclip`, `.pastescape`, `.pastshape`, `.pastcontain`, `.pastrect`, `.pastboth`, `.pastmaskbox`, `.pastturn`, `.pastpath`, `.pastplace`, `.stackedge`, `.stackunder`, `.pastinline` 과 문서
 `pseudo-canvas-stop.html` 이다. 앞의 다섯은 불투명 흰 블록 위에 조상의 칠(앞의 셋은
 배경, `.pastedge` 는 배경 없는 테두리, `.pastimage` 는 배경 없는 `border-image`)이 덮여 화면은 미달인데 스택이 흰 블록에서
 멈춰 21 로 읽던 자리라 보류다. `.lifted` 는 그 칠이 위치를 준 흰 블록 **밑**이라 21 통과로 판정한다. `.corner` 는 둥근
@@ -348,7 +348,7 @@ Known gaps 의 「열거할 수 없는 줄」 항). 합집합을 쓰면 한 줄�
 자르는 `clip-path` 와 `contain: paint` 가 절대 위치 흰 층을 가운데 40px 만 남기는 자리(`.pastcontain` 은 감싸개의 `contain`
 이 칠 순서도 모르게 해 이중으로 보류된다), `.pastrect` 는 흰 층 자신의 옛 `clip: rect()` 가 같은 띠만 남기는 자리, `.pastboth` 는 한 감싸개의 `overflow` 와
 `clip-path` 가운데 `overflow` 만 층을 자르고 막은 빠져나가는 자리, `.pastmaskbox` 는 흰 층을 투명한 마스크 테두리가
-지우는 자리, `.pastturn` 은 30도 돌린 흰 띠의 외접 사각형이 줄을 품지만 줄 끝은 띠 밖인 자리, `.pastpath` 는 같은 띠를 `transform` 없이 모션 경로가 돌리는 자리, `.stackedge` 는 스택이 멈춘 흰 판 자신의 `::after` 가
+지우는 자리, `.pastturn` 은 30도 돌린 흰 띠의 외접 사각형이 줄을 품지만 줄 끝은 띠 밖인 자리, `.pastpath` 는 같은 띠를 `transform` 없이 모션 경로가 돌리는 자리, `.pastplace` 는 `backdrop-filter` 만으로 절대 위치 흰 층의 자리를 잡아 주는 상자가 40px 감싸개 안에 있어 층이 그 감싸개에 잘리는 자리(그 속성을 조건에서 빼면 21 통과로 읽혀 실패한다), `.stackedge` 는 스택이 멈춘 흰 판 자신의 `::after` 가
 배경 없이 `backdrop-filter: brightness(0.18)` 로 판과 글자를 함께 어둡게 하는 자리, `.stackunder` 는 그 필터를 판 자신의 음수 층에 둬 판 배경만 어둡게 하는 자리,
 `.pastinline` 은 두 줄로 나뉜 흰 인라인 층의 외접 사각형이 줄을 품지만 줄 왼쪽 끝은 조각
 밖인 자리,
@@ -1396,7 +1396,7 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
   `.mute`, `.between`, `.selfdraw`. `.between` 의 사이 층은 글자의 조상이라 스택 너머로도 보류되므로, 사이 층 검사는
   같은 식으로 읽는 요소 자신을 보는 `.selfdraw` 가 지킨다).
 - **잘라내기와 숨김**: `clip`(`.rectclip`, `.pastrect`), `clip-path` 와 `contain: paint`(`.pastshape`, `.pastcontain`),
-  마스크(`.pastmaskbox`), 주인 밖에 놓여 자르는 상자를 벗어난 칠(`.pastescape`), `visibility: hidden` 과 `collapse`
+  마스크(`.pastmaskbox`), 주인 밖에 놓여 자르는 상자를 벗어난 칠(`.pastescape`), 위치 지정 없이 자리를 잡아 주는 상자(`backdrop-filter`)를 거쳐 잘리는 층(`.pastplace`), `visibility: hidden` 과 `collapse`
   (`.unseen`, `.shroud`, `.collapsed`), 주인 배경의 `background-clip`(`.clipped`).
 - **상자의 모양**: 줄을 다 품지 않는 주인 상자(`.spill`), 둥근 모서리(`.round`, `.corner`. 테두리만 칠하는 의사요소의 둥근
   모서리는 `contrast.test.ts` 의 "counts a rounded corner's paint inside a square of its radius"), `corner-shape`(`.bevel`,
@@ -1445,6 +1445,9 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
 
 ## Known gaps
 
+- 자리를 잡아 주는 조상을 잘못 읽는 경우가 있다(`src/lib/clip-rules.ts` 머리 주석). `offset-path` 는 세지 않고, 인라인 요소는
+  필터가 아닌 속성(`transform`, `perspective`, `contain`, `will-change` 등)이 있어도 Chromium 에서 자리를 잡아 주지 않는데 센다. 상자가 없는 `display: contents` 요소도 센다. 멈춘 층이나 의사요소가 그런 조상 안에
+  놓이면 자르는 상자를 틀리게 골라 거짓 통과가 날 수 있는 열린 갈래다. 자기검사 판은 없다.
 - 가상 요소 칠을 보류하는 속성 목록(수집기의 `unsureOf`, `unsureFor`, 판정기의 `MAYBE_CONTEXT`) 가운데 여럿은 자기검사 판이
   없다(「보류를 푸는 변경의 점검 목록」의 보류 갈래). 보류 쪽이라 거짓 통과는 내지 않지만, 그 보류를 푸는 변경은 판부터 더해야
   한다.
@@ -1511,8 +1514,8 @@ run `42878751952` 재집계에서는 class101 의 비텍스트에 가상 요소 
   구한다. 그 밖(흐름 안의 `static` 이나 `relative` 의사요소, 평행 이동 밖의 변형이 걸린 것, 확대나 회전된 컨테이닝 블록)은 지금처럼
   보류한다. 방향은 안전한 쪽이다(과잉 보류). 겹침은 줄의 가운데 점이 아니라 줄 상자 전체로 본다. 줄 아래쪽만
   덮는 형광펜도 글자 아랫부분이 그 위에 있기 때문이다. 줄 상자와 겹치는 의사요소를 칠하는 순서로 가르고
-  합성하는 범위는 아래 #692 항목에 적는다. 컨테이닝 블록은 위치, 변형, 필터로만
-  찾는다. 그 밖에 상자를 붙잡거나 옮길 수 있는 드문 속성(`will-change`, `contain`, 크기 컨테이너,
+  합성하는 범위는 아래 #692 항목에 적는다. 컨테이닝 블록을 찾는 조건은
+  `src/lib/clip-rules.ts` 의 `clipRules` 가 정본이다. 위치, 변형, `filter` 밖에서 상자를 붙잡거나 옮길 수 있는 드문 속성(`will-change`, `contain`, 크기 컨테이너,
   `content-visibility`, `backdrop-filter`, 원근, 3D 문맥, 모션 경로)이 의사요소 자신, 그 요소, 조상 중 어디에
   하나라도 있으면 상자를 짐작하지 않고 보류한다. 기준 상자를 한 칸 가깝게 잡아도 멀게 잡은 것만큼 원점이
   틀리기 때문이다. 상자와 컨테이닝 블록의 단위를 어긋나게 할 수 있는 `zoom` 도 같은 자리에서 보류하고,
