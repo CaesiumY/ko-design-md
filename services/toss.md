@@ -319,7 +319,7 @@ red와 green 단계는 TDS 발행값이고 [src:12], `navy-900`은 번들 `color
 
 ## Typography
 
-> **글자 정정(2026-12-28).** 줄 높이, 버튼 글자의 굵기, 서체 목록을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. `display-1` 을 뺀 제목, 타이틀, 캡션의 줄 높이는 같은 크기의 TDS 줄 높이로, 버튼 글자는 굵기 600 과 줄 높이 1.252 로 고쳤다. 역할 이름은 TDS 에 없어 이 문서가 정한 이름으로 두고 TDS 의 이름을 곁에 적었다. `display-1` 은 같은 크기가 TDS 에 없어 그대로 두었다. 토스페이스를 이모지 그림에만 쓴다는 것은 이 문서가 정한 규칙이고, 그 주소와 이용 조건은 이번에 다시 맞대지 않았다. 이모지 서체 토스페이스(Tossface)를 불러오는 주소는 2026-12-12 에 `font-family-emoji-src` 로 더했다. 권리자 저장소의 안내가 jsDelivr 로 불러오는 법을 직접 제시하고 [src:7], 저작권 안내와 라이선스 전문이 누구나 무료로 쓰고 원본을 재배포하는 것을 허락한다 [src:16]. 안내의 주소는 버전이 없어, 이 문서는 같은 파일을 커밋(태그 v1.6.1 의 커밋)으로 고정한 주소를 적는다. 토스 Product Sans 는 전용 서체라 지금처럼 이름만 둔다.
+> **글자 정정(2026-12-28).** 줄 높이, 버튼 글자의 굵기, 서체 목록을 TDS Mobile 2.5.1 배포 코드 [src:17]에 맞췄다. `display-1` 을 뺀 제목, 타이틀, 캡션의 줄 높이는 같은 크기의 TDS 줄 높이로, 버튼 글자는 굵기 600 과 줄 높이 1.252 로 고쳤다. 역할 이름은 TDS 에 없어 이 문서가 정한 이름으로 두고 TDS 의 이름을 곁에 적었다. `display-1` 은 같은 크기가 TDS 에 없어 그대로 두었다. 이모지 서체 토스페이스(Tossface)를 이모지에만 쓴다는 것은 이 문서가 정한 규칙이고, 그 서체를 불러오는 주소와 이용 조건은 이번에 다시 맞대지 않았다. 토스페이스를 불러오는 주소는 2026-12-12 에 `font-family-emoji-src` 로 더했다. 권리자 저장소의 안내가 jsDelivr 로 불러오는 법을 직접 제시하고 [src:7], 저작권 안내와 라이선스 전문이 누구나 무료로 쓰고 원본을 재배포하는 것을 허락한다 [src:16]. 안내의 주소는 버전이 없어, 이 문서는 같은 파일을 커밋(태그 v1.6.1 의 커밋)으로 고정한 주소를 적는다. 토스 Product Sans 는 전용 서체라 지금처럼 이름만 둔다.
 
 본문/UI 서체는 **Toss Product Sans (TPS)**다 [src:8]. 토스가 산돌(2020)과 공동 제작한 자체 서체이며, iOS의 SF, Windows의 맑은 고딕, Android 기본 서체로 플랫폼별 파편화되어 있던 토스 화면을 단일 서체로 통합하기 위해 만들어졌다 [src:8]. 한글 자형은 산돌의 고딕 Neo1을 기반으로 미세 조정되었고, 라틴·문장부호·기타 글리프는 한글 디자인에 맞춰 새로 그려졌다 [src:8]. 디자인 3대 기준은 (1) **밸런스** — 라틴/숫자가 통상 본문 서체보다 크게 그려져 한글과 시각적으로 화합한다, (2) **금융 맥락** — 특수문자(%, comma, 화살표)는 텍스트가 아니라 UI 요소로 재설계되었다, (3) **중립 형태** — "글자 대신 글이, 형태 대신 내용이 보일 수 있도록" 콘텐츠를 가리지 않는 형태를 지향한다 [src:8].
 
@@ -571,7 +571,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### dialog
 
-흰 표면, `{rounded.radius-2xl}` (20) radius(TDS 와 다르다. `## Rounded`), 24px inner padding, `{elevation.shadow-3}`. 타이틀은 18/700, 본문은 15/400 `{colors.grey-700}`, primary blue + secondary grey-100 CTA 두 개가 각 48px 높이로 stack된다.
+흰 표면, `{rounded.radius-2xl}` (20) radius(TDS 와 다르다. `## Rounded`), 24px inner padding, `{elevation.shadow-3}`. 타이틀은 18/700, 본문은 15/400 `{colors.grey-700}`(타이틀의 크기와 본문의 굵기, 색은 TDS 와 다르다 [src:17]), primary blue + secondary grey-100 CTA 두 개가 각 48px 높이로 stack된다.
 
 ```tsx
 <Dialog
@@ -643,7 +643,7 @@ checkbox는 22px 정사각 + 6px radius, resting은 1.5px `{colors.grey-300}` �
 
 ### rating
 
-별점 표시·입력 컴포넌트. 채워진 별은 `{colors.yellow-500}`(일러스트 warm), 빈 별은 `{colors.grey-200}`이며, 반 칸(half) 상태를 지원한다. 숫자 평점은 `{typography.label-m}` Bold로 별 옆에 붙는다.
+별점 표시·입력 컴포넌트. 채워진 별은 `{colors.yellow-500}`(일러스트 warm), 빈 별은 `{colors.grey-200}`이며, 반 칸(half) 상태를 지원한다. 숫자 평점은 `{typography.label-m}` 크기의 Bold로 별 옆에 붙는다.
 
 ### progress-bar · progress-stepper
 
