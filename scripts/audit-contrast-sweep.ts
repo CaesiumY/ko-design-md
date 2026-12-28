@@ -547,10 +547,11 @@ export function hoverWidthOf(widths: Array<number>): number {
  */
 export async function newMeasuringContext(
   browser: Browser,
-  opts: { width: number; online: boolean }
+  opts: { width: number; online: boolean; scale?: number }
 ): Promise<BrowserContext> {
   const context = await browser.newContext({
     viewport: { width: opts.width, height: VIEWPORT_HEIGHT },
+    deviceScaleFactor: opts.scale ?? 1,
     // Deterministic where a preview asks to be: a `prefers-reduced-motion`
     // branch pins animated demos to a fixed frame. Every preview with CSS
     // motion carries the global reset that does it, which

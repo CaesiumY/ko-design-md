@@ -23,6 +23,7 @@ import {
   readFontLoads,
   typographySection,
 } from "./preview-validator-fonts"
+import { checkIds } from "./preview-validator-ids"
 import { block, warn } from "./preview-validator-issue"
 import { checkLegalMarks, visibleText } from "./preview-validator-legal-marks"
 import {
@@ -702,6 +703,14 @@ export function validatePreviewPair(
     checkStrayBraces(doc, issues)
   }
   checkVariantAnchors(input, issues)
+  checkIds(
+    served.length === 1
+      ? defined(served[0], "the served document").name
+      : "pair",
+    input.lightRaw,
+    input.darkRaw,
+    issues
+  )
   checkStandard(input, issues)
   const readVariables = checkUnreadVariables(served, input.readSheet, issues)
 

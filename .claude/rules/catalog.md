@@ -114,7 +114,7 @@ paths:
 - **기존 항목의 팔레트(`colors:` 나 `OBSERVED_COLOURS` 의 관찰색 목록)를 바꾸면, 그 항목이 발행색 분류표에 행이
   있는 한 그 PR 의 CI run 으로 `pnpm audit:contrast:rebaseline <run id>` 를 돌린다**(#669). 최신 main 을 합쳐 push 한 뒤의 run 을 쓴다. `--merge` 없이는 그 run 이 잰 트리가 HEAD 의 트리와 다르면 명령이 멈춘다(`docs/preview-contrast-baseline.md` 「슬러그별 총계」). 분류 run 기록이 분류에
   쓴 팔레트의 지문을 담아, 어긋나면 `pnpm test` 가 그 슬러그 이름으로 막는다. 무엇이 지문을 바꾸는지는 같은 문서
-  「발행색끼리의 경계선」 절 끝에, 재기록하는 PR 끼리 겹칠 때 새 run 없이 기록을 합치는 법(`--merge`)은 「슬러그별 총계」 절에 있다.
+  「발행색끼리의 경계선」 절 끝에, base 를 합치기 전에 받은 run 을 쓰는 예외(`--merge`)는 「슬러그별 총계」 절에 있다.
 
 ## Google DESIGN.md 표준 (`pnpm validate:spec`)
 

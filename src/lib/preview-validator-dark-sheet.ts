@@ -222,10 +222,10 @@ export interface DarkSheetReport {
  *
  * The second arm is what keeps a half-walked rule from passing: `color`
  * retuned, `padding` and `border-radius` still carried along beside it. Custom
- * properties are left out of that arm on purpose. A dark token block that
- * redeclares a few tokens at their light value beside the ones it changes is
- * the shape this rule asks authors to write towards, and the catalogue's
- * token-only dark sheets do exactly that.
+ * properties are left out of that arm on purpose: ADR 0015 lets a dark rule
+ * that changes at least one custom property repeat others at their light value.
+ * A rule whose only change is an ordinary property may not repeat them, and
+ * this check does not tell it apart: it passes.
  *
  * Position is read before outcome. Where light writes one selector twice and
  * the later rule overrides the earlier, a lone dark rule that puts the earlier
