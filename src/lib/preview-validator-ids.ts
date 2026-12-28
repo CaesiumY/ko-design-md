@@ -6,10 +6,12 @@ import { block } from "./preview-validator-issue"
 import type { ValidationIssue } from "./draft-validator"
 
 // The names Figma's SVG export gives (`paint0_linear_1_88`, `clip0_12_34`,
-// `path-1-inside-1_12_34`) and Illustrator's (`SVGID_1_`, `XMLID_1_`), from the
-// first character on, so a name with the drawing's own in front passes. Without
-// the node numbers only the `paint` and `filter` forms are read: `clip0` or
-// `image1` may be a name someone chose. Other tools' names are not known here.
+// `path-1-inside-1_12_34`) and the numbered ones Illustrator's Save As gives
+// (`SVGID_1_`, `XMLID_1_`), from the first character on, so a name with the
+// drawing's own in front passes. Without the node numbers only the `paint` and
+// `filter` forms are read: `clip0` or `image1` may be a name someone chose. So
+// may `linear-gradient`, `clip-path-2` or `Layer_1`, which Illustrator's Export
+// As gives: they pass, as do the names of other tools.
 const DESIGN_TOOL_ID =
   /^(?:(?:paint\d+_(?:linear|radial|angular|diamond)|filter\d+_[a-z]+)(?:(?:_\d+){2,})?|(?:clip|mask|pattern|image)\d+(?:_[a-z]+)?(?:_\d+){2,}|path-\d+-(?:inside|outside)-\d+(?:_\d+){2,}|(?:SVG|XML)ID_\d+_)$/
 
@@ -78,7 +80,9 @@ function calledByMarkup(html: string): Array<string> {
  * attributes and in the sheets, and the `href` of a `<use>`. An
  * `<a href="#…">` is a link, not a drawing. The other elements that call an id
  * by `href` (a gradient, `<textPath>`) and an id spelled with a CSS hex escape
- * are not read right: the first are passed, the second is blocked.
+ * are not read right: the first are passed, the second is blocked. A `<use>`
+ * with no id to look for (no `href`, an empty one, `#`) calls none and passes
+ * here; `readReferenceFaults` reports it when two previews are compared.
  *
  * The light half carries the page sheet and the dark half the dark sheet
  * alone. The page sheet paints both screens, so an id it calls may be on

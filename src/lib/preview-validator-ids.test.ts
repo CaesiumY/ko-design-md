@@ -93,6 +93,8 @@ describe("an id a design tool wrote", () => {
     "mask-1",
     "path-1",
     "paint-box",
+    "linear-gradient-2",
+    "Layer_1",
   ])("passes %s", (id) => {
     expect(rulesIn(`<svg><g id="${id}"/></svg>`)).toEqual([])
   })
