@@ -17,8 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Checkout reads the code; the date and rule copy checks read the PR behind
-    # a squash commit on a push to main.
+    # Checkout reads the code; on a push to main the date and rule copy checks
+    # read the PR behind a squash commit, and `check:pull-reads` one known PR.
     permissions:
       contents: read
       pull-requests: read
@@ -147,6 +147,18 @@ jobs:
       - name: HTTP smoke
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm test:http
+
+      # The date and rule copy checks read a squash commit's PR only when a
+      # trailer is missing, which is rare, and their tests answer with responses
+      # written by hand. This reads one known PR on every push to main, so a
+      # response that differs fails here without waiting for such a push. It
+      # stands after the build because `pnpm gates` mirrors the checks before it,
+      # and off a push this one reads nothing.
+      - name: Check PR reads against GitHub's real responses
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event_name == 'push' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm check:pull-reads
 
   # Separate from `build` because it needs a browser. Folding it in would widen
   # that job's failure surface — a Chromium download that 502s would read as a
