@@ -1,7 +1,7 @@
-import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { findAvoidedWords, namesConcept, readConcepts } from "./glossary-words"
+import { repoFiles } from "./repo-files"
 import type { Concept } from "./glossary-words"
 
 const COPY: Concept = {
@@ -159,18 +159,11 @@ describe("the repository's code", () => {
   })
 
   it("uses no word the glossary avoids for a concept, where it handles one", () => {
-    const tracked = execFileSync(
-      "git",
-      ["ls-files", "*.ts", "*.tsx", "*.js", "*.mjs"],
-      { encoding: "utf8" }
-    )
-      .split("\n")
-      // A tracked file deleted without `git rm` is still listed; skip it.
-      .filter((file) => file !== "" && existsSync(file))
-    const texts = new Map(tracked.map((f) => [f, readFileSync(f, "utf8")]))
+    const files = repoFiles(["*.ts", "*.tsx", "*.js", "*.mjs"])
+    const texts = new Map(files.map((f) => [f, readFileSync(f, "utf8")]))
     const problems = concepts.flatMap((concept) => {
       const listed = FILES_OF[concept.name] ?? []
-      expect(tracked).toEqual(expect.arrayContaining(listed))
+      expect(files).toEqual(expect.arrayContaining(listed))
       return [...texts]
         .filter(
           ([f, text]) => listed.includes(f) || namesConcept(text, concept)
