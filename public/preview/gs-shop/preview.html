@@ -142,6 +142,18 @@ SOFTWARE.
       --gs-inverse-ink: oklch(1.000 0.000 0);
       --gs-inverse-accent: oklch(0.722 0.206 351);
 
+      /* ---- 직접 그린 상품 그림 ---- */
+      --gs-art-white: oklch(1.000 0.000 0);
+      --gs-art-steel: oklch(0.874 0.023 281);
+      --gs-art-steel-shade: oklch(0.680 0.042 285);
+      --gs-art-ink: oklch(0.385 0.027 285);
+      --gs-art-cloth: oklch(0.600 0.219 258);
+      --gs-art-cloth-shade: oklch(0.538 0.221 261);
+      --gs-art-down: oklch(0.719 0.185 44);
+      --gs-art-down-shade: oklch(0.665 0.213 39);
+      --gs-art-pink: oklch(0.666 0.247 358);
+      --gs-art-pink-pale: oklch(0.970 0.017 344);
+
       /* ---- 히어로 브랜드 필드 · 라이브 스테이지 ---- */
       --gs-hero-field: oklch(0.538 0.221 261);
       --gs-hero-glow: oklch(0.600 0.219 258 / 55%);
@@ -405,8 +417,8 @@ SOFTWARE.
     .btn-text { background: transparent; color: var(--gs-primary-default); }
     /* shape=round(40dp) — rounded 축의 단계가 아니라 컴포넌트 속성값이라 리터럴로 둔다 */
     .btn-round { border-radius: 40px; }
-    /* icon=startIcon|endIcon — 20dp CSS 도형 글리프, 실제 아이콘 폰트 대체 표현 */
-    .btn-ic { display: block; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 4px; flex-shrink: 0; }
+    /* icon=startIcon|endIcon — 20dp */
+    .btn-ic { display: block; width: 20px; height: 20px; flex-shrink: 0; }
 
     /* ===== state layer ===== */
     .state-chip {
@@ -473,12 +485,7 @@ SOFTWARE.
     /* state=positive — 규정된 시각 처리가 없어 is-error 와 대칭으로 positive 토큰을 얹었다 */
     .field-input.is-positive { border-color: var(--gs-positive-middle); background: var(--gs-positive-light); }
     .field-input.is-disabled input { color: var(--gs-content-disabled); }
-    .field-adorn {
-      flex-shrink: 0;
-      width: 20px; height: 20px;
-      border-radius: var(--gs-radius-s);
-      border: 2px solid var(--gs-content-tertiary);
-    }
+    .field-adorn { display: block; flex-shrink: 0; width: 20px; height: 20px; color: var(--gs-content-tertiary); }
     .field-help {
       display: block;
       margin-top: 6px;
@@ -570,13 +577,7 @@ SOFTWARE.
       max-width: 100%;
       white-space: nowrap;
     }
-    .pill-cal {
-      flex-shrink: 0;
-      width: 12px; height: 12px;
-      border: 2px solid currentColor;
-      border-radius: 3px;
-      border-top-width: 4px;
-    }
+    .pill-cal { display: block; flex-shrink: 0; width: 14px; height: 14px; }
     .flag {
       display: inline-flex;
       align-items: center;
@@ -632,19 +633,13 @@ SOFTWARE.
       line-height: var(--gs-lh-tight);
       white-space: nowrap;
     }
-    .badge-info i {
-      width: 16px; height: 16px;
-      border-radius: 50%;
-      border: 2px solid var(--gs-content-quaternary);
-      display: block;
-      flex-shrink: 0;
-    }
+    .badge-info svg { display: block; width: 16px; height: 16px; flex-shrink: 0; color: var(--gs-content-quaternary); }
     .badge-info.is-positive { background: var(--gs-positive-light); color: var(--gs-positive-dark); }
-    .badge-info.is-positive i { border-color: var(--gs-positive-middle); }
+    .badge-info.is-positive svg { color: var(--gs-positive-middle); }
     .badge-info.is-notice { background: var(--gs-notice-light); color: var(--gs-notice-dark); }
-    .badge-info.is-notice i { border-color: var(--gs-notice-middle); }
+    .badge-info.is-notice svg { color: var(--gs-notice-middle); }
     .badge-info.is-info { background: var(--gs-information-light); color: var(--gs-information-dark); }
-    .badge-info.is-info i { border-color: var(--gs-information-middle); }
+    .badge-info.is-info svg { color: var(--gs-information-middle); }
     .badge-rank {
       display: inline-flex;
       align-items: center;
@@ -715,6 +710,7 @@ SOFTWARE.
       box-shadow: var(--gs-shadow-2);
     }
     .gcard-media {
+      position: relative;
       height: 96px;
       border-radius: var(--gs-radius-l) var(--gs-radius-l) 0 0;
       background: linear-gradient(135deg, var(--gs-primary-light), var(--gs-source-aquablue-light));
@@ -744,12 +740,7 @@ SOFTWARE.
       border-radius: var(--gs-radius-l);
       background: var(--gs-secondary-light);
     }
-    .banner-ic {
-      flex-shrink: 0;
-      width: 20px; height: 20px;
-      border: 3px solid var(--gs-secondary-default);
-      border-radius: var(--gs-radius-s);
-    }
+    .banner-ic { display: block; flex-shrink: 0; width: 20px; height: 20px; color: var(--gs-secondary-default); }
     .banner-body { min-width: 0; flex: 1; }
     .banner-title {
       font-size: var(--gs-fs-label-xlarge);
@@ -868,6 +859,9 @@ SOFTWARE.
       border: 1px solid var(--gs-border-secondary);
       overflow: hidden;
     }
+    /* 직접 그린 상품 그림 — 두 테마에서 같은 색을 쓴다 */
+    .pic { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pic.is-pale { --gs-art-cloth: var(--gs-art-white); --gs-art-cloth-shade: var(--gs-art-steel); }
     .prod-thumb {
       position: relative;
       aspect-ratio: 1 / 1;
@@ -974,13 +968,8 @@ SOFTWARE.
       text-overflow: ellipsis;
     }
     .app-bell { position: relative; flex-shrink: 0; padding-right: 4px; }
-    .bell-ic {
-      display: block;
-      width: 18px; height: 18px;
-      border: 2px solid var(--gs-content-secondary);
-      border-radius: 8px 8px 4px 4px;
-    }
-    .app-bell .badge-noti { position: absolute; top: -6px; right: -2px; }
+    .bell-ic { display: block; width: 20px; height: 20px; color: var(--gs-content-secondary); }
+    .app-bell .badge-noti { position: absolute; top: -8px; right: -5px; }
     .cat-row {
       display: flex;
       gap: 10px;
@@ -999,14 +988,15 @@ SOFTWARE.
       min-width: 0;
     }
     .cat i {
-      display: block;
+      display: grid; place-items: center;
       width: 40px; height: 40px;
       margin: 0 auto 5px;
       border-radius: var(--gs-radius-l);
       background: var(--gs-bg-tertiary);
-      border: 3px solid var(--gs-primary-light);
+      color: var(--gs-content-secondary);
     }
-    .cat.is-live i { border-color: var(--gs-secondary-light); background: var(--gs-secondary-light); }
+    .cat svg { display: block; width: 24px; height: 24px; }
+    .cat.is-live i { background: var(--gs-secondary-light); color: var(--gs-content-accent); }
     .sheet {
       background: var(--gs-bg-primary);
       margin-top: 8px;
@@ -1040,6 +1030,7 @@ SOFTWARE.
       border-radius: var(--gs-radius-m);
       background: linear-gradient(140deg, var(--gs-secondary-middle), var(--gs-primary-middle));
     }
+    .livecard-thumb .pic { top: 16px; height: 68px; }
     .livecard-thumb .flag { position: absolute; left: 6px; top: 6px; }
     .livecard-body { min-width: 0; }
     .livecard-title {
@@ -1073,20 +1064,12 @@ SOFTWARE.
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .bnav i {
-      display: block;
-      width: 18px; height: 18px;
-      margin: 0 auto 5px;
-      border: 3px solid currentColor;
-      border-radius: 6px;
-    }
-    .bnav .ic-circle { border-radius: 50%; }
-    .bnav .ic-vrect { width: 13px; height: 18px; }
-    .bnav .ic-hrect { width: 18px; height: 13px; margin: 3px auto 7px; }
+    .bnav svg { display: block; width: 20px; height: 20px; margin: 0 auto 3px; }
     .bnav.on { color: var(--gs-content-primary); font-weight: 600; }
 
     /* ===== livetalk overlay ===== */
     .live-screen {
+      position: relative;
       background: linear-gradient(165deg, var(--gs-live-stage-from), var(--gs-live-stage-to));
       min-height: 288px;
       padding: 12px;
@@ -1094,6 +1077,7 @@ SOFTWARE.
       flex-direction: column;
       gap: 10px;
     }
+    .live-screen .pic { inset: 74px 0 auto; height: 112px; }
     .live-hd { display: flex; align-items: center; gap: 8px; }
     .live-hd-mark {
       font-size: var(--gs-fs-label-medium);
@@ -1135,13 +1119,7 @@ SOFTWARE.
       font-feature-settings: "tnum";
       white-space: nowrap;
     }
-    .ov i {
-      display: block;
-      width: 10px; height: 10px;
-      border: 2px solid currentColor;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .ov svg { display: block; width: 12px; height: 12px; flex-shrink: 0; }
     .chat { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
     .chat-line {
       max-width: 100%;
@@ -1189,12 +1167,7 @@ SOFTWARE.
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .live-share {
-      flex-shrink: 0;
-      width: 18px; height: 18px;
-      border: 2px solid var(--gs-content-secondary);
-      border-radius: var(--gs-radius-s);
-    }
+    .live-share { display: block; flex-shrink: 0; width: 20px; height: 20px; color: var(--gs-content-secondary); }
     .live-input {
       display: flex;
       align-items: center;
@@ -1227,6 +1200,7 @@ SOFTWARE.
       font-weight: 700;
       flex-shrink: 0;
     }
+    .social svg { display: block; width: 20px; height: 20px; }
     .check-row {
       display: flex;
       align-items: center;
@@ -1241,7 +1215,8 @@ SOFTWARE.
       border: 2px solid var(--gs-border-primary);
       flex-shrink: 0;
     }
-    .check.on { background: var(--gs-primary-default); border-color: var(--gs-primary-default); }
+    .check.on { display: grid; place-items: center; background: var(--gs-primary-default); border-color: var(--gs-primary-default); color: var(--gs-ink-on-primary); }
+    .check svg { display: block; width: 14px; height: 14px; }
     .textlink {
       font-size: var(--gs-fs-body-small);
       line-height: var(--gs-lh-body);
@@ -1390,6 +1365,46 @@ SOFTWARE.
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-calendar-blank" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 256 256" fill="currentColor"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></symbol>
+  <symbol id="i-broadcast" viewBox="0 0 256 256" fill="currentColor"><path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Zm73.71,7.14a80,80,0,0,1-14.08,22.2,8,8,0,0,1-11.92-10.67,63.95,63.95,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67,80.08,80.08,0,0,1,14.08,84.47ZM69,103.09a64,64,0,0,0,11.26,67.58,8,8,0,0,1-11.92,10.67,79.93,79.93,0,0,1,0-106.67A8,8,0,1,1,80.29,85.34,63.77,63.77,0,0,0,69,103.09ZM248,128a119.58,119.58,0,0,1-34.29,84,8,8,0,1,1-11.42-11.2,103.9,103.9,0,0,0,0-145.56A8,8,0,1,1,213.71,44,119.58,119.58,0,0,1,248,128ZM53.71,200.78A8,8,0,1,1,42.29,212a119.87,119.87,0,0,1,0-168,8,8,0,1,1,11.42,11.2,103.9,103.9,0,0,0,0,145.56Z"/></symbol>
+  <symbol id="i-t-shirt" viewBox="0 0 256 256" fill="currentColor"><path d="M247.59,61.22,195.83,33A8,8,0,0,0,192,32H160a8,8,0,0,0-8,8,24,24,0,0,1-48,0,8,8,0,0,0-8-8H64a8,8,0,0,0-3.84,1L8.41,61.22A15.76,15.76,0,0,0,1.82,82.48l19.27,36.81A16.37,16.37,0,0,0,35.67,128H56v80a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V128h20.34a16.37,16.37,0,0,0,14.58-8.71l19.27-36.81A15.76,15.76,0,0,0,247.59,61.22ZM35.67,112a.62.62,0,0,1-.41-.13L16.09,75.26,56,53.48V112ZM184,208H72V48h16.8a40,40,0,0,0,78.38,0H184Zm36.75-96.14a.55.55,0,0,1-.41.14H200V53.48l39.92,21.78Z"/></symbol>
+  <symbol id="i-hair-dryer" viewBox="0 0 256 256" fill="currentColor"><path d="M200,88a32,32,0,1,0-32,32A32,32,0,0,0,200,88Zm-32,16a16,16,0,1,1,16-16A16,16,0,0,1,168,104Zm9.42,102.62L209,137.07A64,64,0,0,0,168,24a8.4,8.4,0,0,0-1.32.11L29.37,47A16,16,0,0,0,16,62.78v50.44A16,16,0,0,0,29.37,129L128,145.44V200a16,16,0,0,0,16,16,40,40,0,0,0,40,40h16a8,8,0,0,0,0-16H184a24,24,0,0,1-24-24h2.85A16,16,0,0,0,177.42,206.62ZM32,62.78,168.64,40a48,48,0,0,1,0,96L32,113.23Zm134.68,89.11A8.4,8.4,0,0,0,168,152a63.9,63.9,0,0,0,17.82-2.54l-23,50.54H144V148.11Z"/></symbol>
+  <symbol id="i-couch" viewBox="0 0 256 256" fill="currentColor"><path d="M240,106.17V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72v34.17A16,16,0,0,0,8,120v48a16,16,0,0,0,16,16h8v16a8,8,0,0,0,16,0V184H208v16a8,8,0,0,0,16,0V184h8a16,16,0,0,0,16-16V120A16,16,0,0,0,240,106.17ZM224,104h-8a16,16,0,0,0-16,16v16H136V72h88ZM120,72v64H56V120a16,16,0,0,0-16-16H32V72Zm112,96H24V120H40v24a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V120h16Z"/></symbol>
+  <symbol id="i-bowl-food" viewBox="0 0 256 256" fill="currentColor"><path d="M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104Zm-24.46,0H148.12a71.84,71.84,0,0,1,41.27-29.57A71.45,71.45,0,0,1,199.54,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Zm36.66,152A8,8,0,0,0,160,199.3V208H96v-8.7A8,8,0,0,0,91.34,192a88.29,88.29,0,0,1-51-72H215.63A88.29,88.29,0,0,1,164.66,192Z"/></symbol>
+  <symbol id="i-airplane-tilt" viewBox="0 0 256 256" fill="currentColor"><path d="M185.33,114.21l29.14-27.42.17-.17a32,32,0,0,0-45.26-45.26c0,.06-.11.11-.17.17L141.79,70.67l-83-30.2a8,8,0,0,0-8.39,1.86l-24,24a8,8,0,0,0,1.22,12.31l63.89,42.59L76.69,136H56a8,8,0,0,0-5.65,2.34l-24,24A8,8,0,0,0,29,175.42l36.82,14.73,14.7,36.75.06.16a8,8,0,0,0,13.18,2.47l23.87-23.88A8,8,0,0,0,120,200V179.31l14.76-14.76,42.59,63.89a8,8,0,0,0,12.31,1.22l24-24a8,8,0,0,0,1.86-8.39Zm-.07,97.23-42.59-63.88A8,8,0,0,0,136.8,144c-.27,0-.53,0-.79,0a8,8,0,0,0-5.66,2.35l-24,24A8,8,0,0,0,104,176v20.69L90.93,209.76,79.43,181A8,8,0,0,0,75,176.57l-28.74-11.5L59.32,152H80a8,8,0,0,0,5.66-2.34l24-24a8,8,0,0,0-1.22-12.32L44.56,70.74l13.5-13.49,83.22,30.26a8,8,0,0,0,8.56-2L180.78,52.6A16,16,0,0,1,203.4,75.23l-32.87,30.93a8,8,0,0,0-2,8.56l30.26,83.22Z"/></symbol>
+  <symbol id="i-house-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></symbol>
+  <symbol id="i-coat-hanger" viewBox="0 0 256 256" fill="currentColor"><path d="M241.57,171.2,141.33,96l23.46-17.6A8,8,0,0,0,168,72a40,40,0,1,0-80,0,8,8,0,0,0,16,0,24,24,0,0,1,47.69-3.78L123.34,89.49l-.28.21L14.43,171.2A16,16,0,0,0,24,200H232a16,16,0,0,0,9.6-28.8ZM232,184H24l104-78,104,78Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 256 256" fill="currentColor"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 256 256" fill="currentColor"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></symbol>
+  <symbol id="i-clock-counter-clockwise" viewBox="0 0 256 256" fill="currentColor"><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 256 256" fill="currentColor"><path d="M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 256 256" fill="currentColor"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></symbol>
+  <symbol id="i-share-network" viewBox="0 0 256 256" fill="currentColor"><path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+  <symbol id="i-eye-slash" viewBox="0 0 256 256" fill="currentColor"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z"/></symbol>
+  <symbol id="i-square" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H208V208Z"/></symbol>
+  <symbol id="i-triangle" viewBox="0 0 256 256" fill="currentColor"><path d="M236.8,188.09,149.35,36.22a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.34,24.34,0,0,0,40.55,224h174.9a24.34,24.34,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8Z"/></symbol>
+  <symbol id="i-diamond" viewBox="0 0 256 256" fill="currentColor"><path d="M235.33,116.72,139.28,20.66a16,16,0,0,0-22.56,0l-96,96.06a16,16,0,0,0,0,22.56l96.05,96.06h0a16,16,0,0,0,22.56,0l96.05-96.06a16,16,0,0,0,0-22.56ZM128,224h0L32,128,128,32,224,128Z"/></symbol>
+  <symbol id="i-shopping-cart-simple" viewBox="0 0 256 256" fill="currentColor"><path d="M104,216a16,16,0,1,1-16-16A16,16,0,0,1,104,216Zm88-16a16,16,0,1,0,16,16A16,16,0,0,0,192,200ZM239.71,74.14l-25.64,92.28A24.06,24.06,0,0,1,191,184H92.16A24.06,24.06,0,0,1,69,166.42L33.92,40H16a8,8,0,0,1,0-16H40a8,8,0,0,1,7.71,5.86L57.19,64H232a8,8,0,0,1,7.71,10.14ZM221.47,80H61.64l22.81,82.14A8,8,0,0,0,92.16,168H191a8,8,0,0,0,7.71-5.86Z"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol>
+  <symbol id="i-truck-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M255.43,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A8.13,8.13,0,0,0,255.43,117ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208ZM32,136V72H176v64Zm160,72a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm0-96V88h34.58l9.6,24Z"/></symbol>
+  <symbol id="i-package-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.35,44L178.57,92.29l-80.35-44Zm0,88L47.65,76,81.56,57.43l80.35,44Zm88,55.85h0l-80,43.79V133.83l32-17.51V152a8,8,0,0,0,16,0V107.56l32-17.51v85.76Z"/></symbol>
+  <symbol id="i-warning-circle-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/></symbol>
+  <symbol id="i-clock-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></symbol>
+  <symbol id="i-credit-card-fill" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM136,176H120a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm64,0H168a8,8,0,0,1,0-16h32a8,8,0,0,1,0,16ZM32,88V64H224V88Z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 256 256" fill="currentColor"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a40,40,0,0,0,0,78.4Z"/></symbol>
+  <symbol id="art-knit" viewBox="0 0 200 200"><path d="M72 52C54 56 47 66 44 82L32 146C31 150 33 152 36 153L49 156C52 157 54 155 55 152L70 96Z" fill="var(--gs-art-cloth)"/><path d="M33.5 139L31.5 148C31 152 33 154 36 155L48 158C52 159 54 157 55 153L57 145Z" fill="var(--gs-art-cloth-shade)"/><path d="M50 80L42 132M58 78L50 134" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M72 52C54 56 47 66 44 82L32 146C31 150 33 152 36 153L49 156C52 157 54 155 55 152L70 96Z" fill="var(--gs-art-cloth)"/><path d="M33.5 139L31.5 148C31 152 33 154 36 155L48 158C52 159 54 157 55 153L57 145Z" fill="var(--gs-art-cloth-shade)"/><path d="M50 80L42 132M58 78L50 134" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M72 52Q100 62 128 52L137 74 138 158Q138 164 132 164H68Q62 164 62 158L63 74Z" fill="var(--gs-art-cloth)"/><path d="M74 70V148M82 68V148M90 68V148" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M74 70V148M82 68V148M90 68V148" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 150H138V160Q138 166 132 166H68Q62 166 62 160Z" fill="var(--gs-art-cloth-shade)"/><path d="M78 40Q100 34 122 40L128 55Q100 70 72 55Z" fill="var(--gs-art-cloth-shade)"/><path d="M86 42L84 56M114 42L116 56" fill="none" stroke="var(--gs-art-cloth)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 38V165" fill="none" stroke="var(--gs-art-steel)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="96.5" y="64" width="7" height="13" rx="3" fill="var(--gs-art-steel-shade)"/></symbol>
+  <symbol id="art-padding" viewBox="0 0 200 200"><path d="M66 60C46 62 40 76 38 90L30 140C29 150 34 156 43 156S56 151 57 144L68 96Z" fill="var(--gs-art-down)"/><path d="M40 86Q52 94 66 90M35 112Q46 120 60 114M31 136Q42 144 57 138" fill="none" stroke="var(--gs-art-down-shade)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M66 60C46 62 40 76 38 90L30 140C29 150 34 156 43 156S56 151 57 144L68 96Z" fill="var(--gs-art-down)"/><path d="M40 86Q52 94 66 90M35 112Q46 120 60 114M31 136Q42 144 57 138" fill="none" stroke="var(--gs-art-down-shade)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M68 54Q100 46 132 54Q142 60 142 72V150Q142 162 130 162H70Q58 162 58 150V72Q58 60 68 54Z" fill="var(--gs-art-down)"/><path d="M60 82Q80 90 98 84M58 108Q78 116 98 110M59 134Q78 142 98 136" fill="none" stroke="var(--gs-art-down-shade)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M60 82Q80 90 98 84M58 108Q78 116 98 110M59 134Q78 142 98 136" fill="none" stroke="var(--gs-art-down-shade)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M74 52Q72 28 100 28T126 52Q124 64 100 64T74 52Z" fill="var(--gs-art-down-shade)"/><path d="M83 50Q82 38 100 38T117 50Q115 56 100 56T83 50Z" fill="var(--gs-art-ink)"/><path d="M100 62V160" fill="none" stroke="var(--gs-art-white)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 122L78 142" fill="none" stroke="var(--gs-art-down-shade)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M70 122L78 142" fill="none" stroke="var(--gs-art-down-shade)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></symbol>
+  <symbol id="art-pots" viewBox="0 0 200 200"><g transform="translate(104 82)"><path d="M4 12H-9Q-13 12 -13 18T-9 24H4M54 12H67Q71 12 71 18T67 24H54" fill="none" stroke="var(--gs-art-steel-shade)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0H58V28Q58 40 46 40H12Q0 40 0 28Z" fill="var(--gs-art-steel)"/><path d="M41.76 0H58V28Q58 40 46 40H41.76Z" fill="var(--gs-art-steel-shade)" opacity=".45"/><rect x="10" y="8" width="7" height="18" rx="3.5" fill="var(--gs-art-white)" opacity=".85"/><path d="M4 -4Q29 -30 54 -4Z" fill="var(--gs-art-steel)"/><path d="M14 -8Q17.4 -17 26.1 -17" fill="none" stroke="var(--gs-art-white)" stroke-width="3" stroke-linecap="round"/><rect x="-4" y="-6" width="66" height="8" rx="4" fill="var(--gs-art-steel-shade)"/><rect x="20.0" y="-26" width="18" height="9" rx="4.5" fill="var(--gs-art-ink)"/></g><g transform="translate(44 112)"><path d="M4 16.2H-9Q-13 16.2 -13 24.3T-9 32.4H4M84 16.2H97Q101 16.2 101 24.3T97 32.4H84" fill="none" stroke="var(--gs-art-steel-shade)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0H88V42Q88 54 76 54H12Q0 54 0 42Z" fill="var(--gs-art-steel)"/><path d="M63.36 0H88V42Q88 54 76 54H63.36Z" fill="var(--gs-art-steel-shade)" opacity=".45"/><rect x="10" y="8" width="7" height="32" rx="3.5" fill="var(--gs-art-white)" opacity=".85"/><path d="M4 -4Q44 -30 84 -4Z" fill="var(--gs-art-steel)"/><path d="M14 -8Q26.4 -17 39.6 -17" fill="none" stroke="var(--gs-art-white)" stroke-width="3" stroke-linecap="round"/><rect x="-4" y="-6" width="96" height="8" rx="4" fill="var(--gs-art-steel-shade)"/><rect x="35.0" y="-26" width="18" height="9" rx="4.5" fill="var(--gs-art-ink)"/></g></symbol>
+  <symbol id="art-fan" viewBox="0 0 200 200"><rect x="95" y="120" width="10" height="34" rx="4" fill="var(--gs-art-steel-shade)"/><path d="M62 164Q64 150 82 150H118Q136 150 138 164Z" fill="var(--gs-art-white)" stroke="var(--gs-art-steel)" stroke-width="3"/><rect x="92" y="156" width="16" height="4" rx="2" fill="var(--gs-art-pink)"/><circle cx="100" cy="82" r="50" fill="var(--gs-art-white)"/><path d="M100 82C92 66 96 48 110 46C122 46 122 64 100 82Z" fill="var(--gs-art-cloth)" opacity=".85" transform="rotate(0 100 82)"/><path d="M100 82C92 66 96 48 110 46C122 46 122 64 100 82Z" fill="var(--gs-art-cloth)" opacity=".85" transform="rotate(72 100 82)"/><path d="M100 82C92 66 96 48 110 46C122 46 122 64 100 82Z" fill="var(--gs-art-cloth)" opacity=".85" transform="rotate(144 100 82)"/><path d="M100 82C92 66 96 48 110 46C122 46 122 64 100 82Z" fill="var(--gs-art-cloth)" opacity=".85" transform="rotate(216 100 82)"/><path d="M100 82C92 66 96 48 110 46C122 46 122 64 100 82Z" fill="var(--gs-art-cloth)" opacity=".85" transform="rotate(288 100 82)"/><circle cx="100" cy="82" r="50" fill="none" stroke="var(--gs-art-steel-shade)" stroke-width="5"/><circle cx="100" cy="82" r="33" fill="none" stroke="var(--gs-art-steel)" stroke-width="2"/><path d="M112.0 82.0L148.0 82.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M110.4 88.0L141.6 106.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M106.0 92.4L124.0 123.6" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M100.0 94.0L100.0 130.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M94.0 92.4L76.0 123.6" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M89.6 88.0L58.4 106.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M88.0 82.0L52.0 82.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M89.6 76.0L58.4 58.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M94.0 71.6L76.0 40.4" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M100.0 70.0L100.0 34.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M106.0 71.6L124.0 40.4" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M110.4 76.0L141.6 58.0" fill="none" stroke="var(--gs-art-steel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="82" r="11" fill="var(--gs-art-pink)"/></symbol>
+  <symbol id="art-fryer" viewBox="0 0 200 200"><rect x="62" y="162" width="16" height="8" rx="3" fill="var(--gs-art-ink)"/><rect x="122" y="162" width="16" height="8" rx="3" fill="var(--gs-art-ink)"/><path d="M52 74Q52 40 100 40T148 74V152Q148 164 136 164H64Q52 164 52 152Z" fill="var(--gs-art-white)" stroke="var(--gs-art-steel)" stroke-width="3"/><path d="M58 72Q60 46 100 46T142 72Z" fill="var(--gs-art-steel)"/><circle cx="100" cy="60" r="9" fill="var(--gs-art-ink)"/><path d="M100 60L105 55" fill="none" stroke="var(--gs-art-white)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="84" width="76" height="68" rx="10" fill="var(--gs-art-ink)"/><rect x="72" y="94" width="56" height="30" rx="6" fill="var(--gs-art-down)"/><path d="M80 116L92 102M90 117L104 101M103 117L117 102" fill="none" stroke="var(--gs-art-pink-pale)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="76" y="132" width="48" height="11" rx="5.5" fill="var(--gs-art-steel)"/></symbol>
+  <symbol id="art-live" viewBox="0 0 240 96"><rect x="92" y="10" width="56" height="100" rx="9" fill="var(--gs-art-ink)"/><rect x="96" y="15" width="48" height="95" rx="6" fill="var(--gs-art-pink)"/><svg x="97" y="32" width="46" height="46" viewBox="24 30 152 142"><g style="--gs-art-cloth:var(--gs-art-white);--gs-art-cloth-shade:var(--gs-art-steel)"><path d="M72 52C54 56 47 66 44 82L32 146C31 150 33 152 36 153L49 156C52 157 54 155 55 152L70 96Z" fill="var(--gs-art-cloth)"/><path d="M33.5 139L31.5 148C31 152 33 154 36 155L48 158C52 159 54 157 55 153L57 145Z" fill="var(--gs-art-cloth-shade)"/><path d="M50 80L42 132M58 78L50 134" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M72 52C54 56 47 66 44 82L32 146C31 150 33 152 36 153L49 156C52 157 54 155 55 152L70 96Z" fill="var(--gs-art-cloth)"/><path d="M33.5 139L31.5 148C31 152 33 154 36 155L48 158C52 159 54 157 55 153L57 145Z" fill="var(--gs-art-cloth-shade)"/><path d="M50 80L42 132M58 78L50 134" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M72 52Q100 62 128 52L137 74 138 158Q138 164 132 164H68Q62 164 62 158L63 74Z" fill="var(--gs-art-cloth)"/><path d="M74 70V148M82 68V148M90 68V148" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M74 70V148M82 68V148M90 68V148" fill="none" stroke="var(--gs-art-cloth-shade)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M62 150H138V160Q138 166 132 166H68Q62 166 62 160Z" fill="var(--gs-art-cloth-shade)"/><path d="M78 40Q100 34 122 40L128 55Q100 70 72 55Z" fill="var(--gs-art-cloth-shade)"/><path d="M86 42L84 56M114 42L116 56" fill="none" stroke="var(--gs-art-cloth)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 38V165" fill="none" stroke="var(--gs-art-steel)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="96.5" y="64" width="7" height="13" rx="3" fill="var(--gs-art-steel-shade)"/></g></svg><rect x="101" y="20" width="20" height="8" rx="4" fill="var(--gs-art-white)"/><circle cx="106" cy="24" r="2" fill="var(--gs-art-pink)"/><rect x="110" y="22.5" width="8" height="3" rx="1.5" fill="var(--gs-art-pink)"/><rect x="102" y="82" width="36" height="8" rx="4" fill="var(--gs-art-white)"/><rect x="28" y="22" width="52" height="16" rx="8" fill="var(--gs-art-white)"/><rect x="37" y="28.5" width="34" height="3" rx="1.5" fill="var(--gs-art-steel)"/><rect x="40" y="46" width="40" height="16" rx="8" fill="var(--gs-art-cloth)"/><rect x="49" y="52.5" width="22" height="3" rx="1.5" fill="var(--gs-art-white)"/><path transform="translate(172 60) scale(1.05)" d="M0 9C-14 0-11-10-4.5-10Q-1-10 0-6 1-10 4.5-10C11-10 14 0 0 9Z" fill="var(--gs-art-pink)"/><path transform="translate(192 38) scale(0.75)" d="M0 9C-14 0-11-10-4.5-10Q-1-10 0-6 1-10 4.5-10C11-10 14 0 0 9Z" fill="var(--gs-art-down)"/><path transform="translate(166 30) scale(0.6)" d="M0 9C-14 0-11-10-4.5-10Q-1-10 0-6 1-10 4.5-10C11-10 14 0 0 9Z" fill="var(--gs-art-cloth)"/></symbol>
+  <symbol id="art-tv" viewBox="0 0 240 96"><rect x="40" y="12" width="104" height="62" rx="8" fill="var(--gs-art-ink)"/><rect x="45" y="17" width="94" height="52" rx="4" fill="var(--gs-art-pink-pale)"/><rect x="82" y="74" width="20" height="8" rx="0" fill="var(--gs-art-steel-shade)"/><rect x="66" y="81" width="52" height="5" rx="2.5" fill="var(--gs-art-steel-shade)"/><g transform="translate(44 8) scale(.36)"><g transform="translate(104 82)"><path d="M4 12H-9Q-13 12 -13 18T-9 24H4M54 12H67Q71 12 71 18T67 24H54" fill="none" stroke="var(--gs-art-steel-shade)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0H58V28Q58 40 46 40H12Q0 40 0 28Z" fill="var(--gs-art-steel)"/><path d="M41.76 0H58V28Q58 40 46 40H41.76Z" fill="var(--gs-art-steel-shade)" opacity=".45"/><rect x="10" y="8" width="7" height="18" rx="3.5" fill="var(--gs-art-white)" opacity=".85"/><path d="M4 -4Q29 -30 54 -4Z" fill="var(--gs-art-steel)"/><path d="M14 -8Q17.4 -17 26.1 -17" fill="none" stroke="var(--gs-art-white)" stroke-width="3" stroke-linecap="round"/><rect x="-4" y="-6" width="66" height="8" rx="4" fill="var(--gs-art-steel-shade)"/><rect x="20.0" y="-26" width="18" height="9" rx="4.5" fill="var(--gs-art-ink)"/></g><g transform="translate(44 112)"><path d="M4 16.2H-9Q-13 16.2 -13 24.3T-9 32.4H4M84 16.2H97Q101 16.2 101 24.3T97 32.4H84" fill="none" stroke="var(--gs-art-steel-shade)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0H88V42Q88 54 76 54H12Q0 54 0 42Z" fill="var(--gs-art-steel)"/><path d="M63.36 0H88V42Q88 54 76 54H63.36Z" fill="var(--gs-art-steel-shade)" opacity=".45"/><rect x="10" y="8" width="7" height="32" rx="3.5" fill="var(--gs-art-white)" opacity=".85"/><path d="M4 -4Q44 -30 84 -4Z" fill="var(--gs-art-steel)"/><path d="M14 -8Q26.4 -17 39.6 -17" fill="none" stroke="var(--gs-art-white)" stroke-width="3" stroke-linecap="round"/><rect x="-4" y="-6" width="96" height="8" rx="4" fill="var(--gs-art-steel-shade)"/><rect x="35.0" y="-26" width="18" height="9" rx="4.5" fill="var(--gs-art-ink)"/></g></g><rect x="104" y="28" width="28" height="4" rx="2" fill="var(--gs-art-steel-shade)"/><rect x="104" y="38" width="20" height="4" rx="2" fill="var(--gs-art-steel)"/><rect x="104" y="50" width="28" height="11" rx="5.5" fill="var(--gs-art-pink)"/><rect x="160" y="20" width="48" height="50" rx="8" fill="var(--gs-art-white)" stroke="var(--gs-art-steel)" stroke-width="2"/><path d="M160 32V28Q160 20 168 20H200Q208 20 208 28V32Z" fill="var(--gs-art-cloth)"/><path d="M172 16V24M196 16V24" fill="none" stroke="var(--gs-art-steel-shade)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="167" y="38" width="8" height="8" rx="2" fill="var(--gs-art-steel)"/><rect x="167" y="51" width="8" height="8" rx="2" fill="var(--gs-art-steel)"/><rect x="180" y="38" width="8" height="8" rx="2" fill="var(--gs-art-steel)"/><rect x="180" y="51" width="8" height="8" rx="2" fill="var(--gs-art-pink)"/><rect x="193" y="38" width="8" height="8" rx="2" fill="var(--gs-art-steel)"/><rect x="193" y="51" width="8" height="8" rx="2" fill="var(--gs-art-steel)"/></symbol>
+</defs></svg>
+
 <main class="pv-page">
   <header class="pv-hero" data-pv-zone="hero">
     <div class="hero">
@@ -1410,7 +1425,7 @@ SOFTWARE.
         <aside class="hero-panel">
           <h2>방송 도메인이 UI 표면에 남은 자리</h2>
           <div class="panel-row">
-            <span class="pill"><i class="pill-cal" aria-hidden="true"></i>편성표</span>
+            <span class="pill"><svg class="pill-cal" aria-hidden="true"><use href="#i-calendar-blank"/></svg>편성표</span>
             <span class="flag flag-live"><i aria-hidden="true"></i>LIVE</span>
             <span class="flag flag-replay"><i aria-hidden="true"></i>REPLAY</span>
           </div>
@@ -1425,7 +1440,7 @@ SOFTWARE.
     <div class="pv-cells">
       <div class="pv-cell">
         <p class="pv-label">bottom-navigation-web, 모바일 웹 홈 (가정)</p>
-        <p class="catalog-dummy">아이콘은 대체 그림</p>
+        <p class="catalog-dummy">아이콘과 그림은 대체 그림</p>
         <p class="catalog-dummy">아래 화면의 상단 상태바 시각, 카테고리 이름, 방송 제목과 종료 예정 시각, ‘다시보기 제공’ 문구, LIVE 플래그, 상품명·판매가·할인율·별점·리뷰수, 순위 배지와 알림 개수는 전부 레이아웃 시연용 더미 데이터이며, 실제 편성·판매·알림 정보가 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
           <div class="stage">
@@ -1435,23 +1450,23 @@ SOFTWARE.
                 <div class="app-top">
                   <img class="app-mark" src="/logos/gs-shop.webp" alt="GS SHOP 심볼" width="26" height="26">
                   <span class="app-search">검색어를 입력하세요</span>
-                  <span class="app-bell"><i class="bell-ic" aria-hidden="true"></i><span class="badge-noti">3</span></span>
+                  <span class="app-bell"><svg class="bell-ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="badge-noti">3</span></span>
                 </div>
                 <div class="cat-row">
-                  <span class="cat is-live"><i aria-hidden="true"></i>라이브</span>
-                  <span class="cat"><i aria-hidden="true"></i>패션</span>
-                  <span class="cat"><i aria-hidden="true"></i>뷰티</span>
-                  <span class="cat"><i aria-hidden="true"></i>리빙</span>
-                  <span class="cat"><i aria-hidden="true"></i>식품</span>
-                  <span class="cat"><i aria-hidden="true"></i>여행</span>
+                  <span class="cat is-live"><i aria-hidden="true"><svg><use href="#i-broadcast"/></svg></i>라이브</span>
+                  <span class="cat"><i aria-hidden="true"><svg><use href="#i-t-shirt"/></svg></i>패션</span>
+                  <span class="cat"><i aria-hidden="true"><svg><use href="#i-hair-dryer"/></svg></i>뷰티</span>
+                  <span class="cat"><i aria-hidden="true"><svg><use href="#i-couch"/></svg></i>리빙</span>
+                  <span class="cat"><i aria-hidden="true"><svg><use href="#i-bowl-food"/></svg></i>식품</span>
+                  <span class="cat"><i aria-hidden="true"><svg><use href="#i-airplane-tilt"/></svg></i>여행</span>
                 </div>
                 <div class="sheet">
                   <div class="sheet-hd">
                     <h4>지금 방송 중</h4>
-                    <span class="pill"><i class="pill-cal" aria-hidden="true"></i>편성표</span>
+                    <span class="pill"><svg class="pill-cal" aria-hidden="true"><use href="#i-calendar-blank"/></svg>편성표</span>
                   </div>
                   <div class="livecard">
-                    <div class="livecard-thumb"><span class="flag flag-live"><i aria-hidden="true"></i>LIVE</span></div>
+                    <div class="livecard-thumb"><svg class="pic is-pale" aria-hidden="true"><use href="#art-knit"/></svg><span class="flag flag-live"><i aria-hidden="true"></i>LIVE</span></div>
                     <div class="livecard-body">
                       <p class="livecard-title">가을 니트 특집 · 오늘의 모바일 라이브</p>
                       <p class="livecard-meta">오후 9시 종료 예정 · 다시보기 제공</p>
@@ -1462,7 +1477,7 @@ SOFTWARE.
                   <div class="sheet-hd"><h4>오늘의 딜</h4><span class="badge-rank">1</span></div>
                   <div class="prod-row">
                     <article class="prod">
-                      <div class="prod-thumb thumb-a"></div>
+                      <div class="prod-thumb thumb-a"><svg class="pic" aria-hidden="true"><use href="#art-knit"/></svg></div>
                       <div class="prod-body">
                         <p class="prod-name">메리노 혼방 니트 집업</p>
                         <p class="prod-price"><span class="price-discount">32%</span><span class="price-now">69,000원</span></p>
@@ -1470,7 +1485,7 @@ SOFTWARE.
                       </div>
                     </article>
                     <article class="prod">
-                      <div class="prod-thumb thumb-c"></div>
+                      <div class="prod-thumb thumb-c"><svg class="pic" aria-hidden="true"><use href="#art-padding"/></svg></div>
                       <div class="prod-body">
                         <p class="prod-name">구스 다운 경량 패딩</p>
                         <p class="prod-price"><span class="price-discount">21%</span><span class="price-now">159,000원</span></p>
@@ -1481,11 +1496,11 @@ SOFTWARE.
                 </div>
               </div>
               <nav class="bottom-nav" aria-label="모바일 웹 하단 내비게이션">
-                <span class="bnav on"><i class="ic-hrect" aria-hidden="true"></i>홈</span>
-                <span class="bnav"><i class="ic-vrect" aria-hidden="true"></i>패션Now</span>
-                <span class="bnav"><i class="ic-circle" aria-hidden="true"></i>마이쇼핑</span>
-                <span class="bnav"><i aria-hidden="true"></i>찜</span>
-                <span class="bnav"><i class="ic-circle" aria-hidden="true"></i>최근본상품</span>
+                <span class="bnav on"><svg aria-hidden="true"><use href="#i-house-fill"/></svg>홈</span>
+                <span class="bnav"><svg aria-hidden="true"><use href="#i-coat-hanger"/></svg>패션Now</span>
+                <span class="bnav"><svg aria-hidden="true"><use href="#i-user"/></svg>마이쇼핑</span>
+                <span class="bnav"><svg aria-hidden="true"><use href="#i-heart"/></svg>찜</span>
+                <span class="bnav"><svg aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg>최근본상품</span>
               </nav>
             </div>
           </div>
@@ -1507,9 +1522,10 @@ SOFTWARE.
                     <span class="live-close" role="img" aria-label="닫기"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></span>
                   </div>
                   <div class="live-overlay">
-                    <span class="ov"><i aria-hidden="true"></i>55:03 남음</span>
-                    <span class="ov"><i aria-hidden="true"></i>시청 85</span>
+                    <span class="ov"><svg aria-hidden="true"><use href="#i-timer"/></svg>55:03 남음</span>
+                    <span class="ov"><svg aria-hidden="true"><use href="#i-eye"/></svg>시청 85</span>
                   </div>
+                  <svg class="pic is-pale" aria-hidden="true"><use href="#art-knit"/></svg>
                   <div class="chat">
                     <p class="chat-line"><b>구름달</b> 색상 실물이랑 비슷한가요?</p>
                     <p class="chat-line"><span class="chat-role">호스트</span>네, 화면보다 살짝 진합니다.</p>
@@ -1519,7 +1535,7 @@ SOFTWARE.
                 <div class="live-foot">
                   <span class="live-drop">전체 라이브톡 보기</span>
                   <button class="btn btn-cta btn-small" type="button">구매하기</button>
-                  <i class="live-share" aria-hidden="true"></i>
+                  <svg class="live-share" role="img" aria-label="공유"><use href="#i-share-network"/></svg>
                 </div>
                 <div class="live-input" aria-disabled="true">로그인 후 참여할 수 있습니다</div>
               </div>
@@ -1538,16 +1554,16 @@ SOFTWARE.
             </label>
             <label class="field">
               <span class="field-label">비밀번호</span>
-              <span class="field-input"><input type="password" placeholder="비밀번호를 입력하세요" aria-label="로그인 비밀번호"><i class="field-adorn" aria-hidden="true"></i></span>
+              <span class="field-input"><input type="password" placeholder="비밀번호를 입력하세요" aria-label="로그인 비밀번호"><svg class="field-adorn" aria-hidden="true"><use href="#i-eye-slash"/></svg></span>
             </label>
-            <span class="check-row"><i class="check on" aria-hidden="true"></i>아이디저장</span>
+            <span class="check-row"><i class="check on" aria-hidden="true"><svg><use href="#i-check"/></svg></i>아이디저장</span>
             <button class="btn btn-primary btn-big btn-block" type="button">로그인</button>
             <button class="btn btn-outline btn-big btn-block" type="button">회원가입</button>
             <div class="social-row" aria-label="원형 소셜 로그인 배지 4종">
-              <span class="social" aria-hidden="true"></span>
-              <span class="social" aria-hidden="true"></span>
-              <span class="social" aria-hidden="true"></span>
-              <span class="social" aria-hidden="true"></span>
+              <span class="social" aria-hidden="true"><svg><use href="#i-circle"/></svg></span>
+              <span class="social" aria-hidden="true"><svg><use href="#i-square"/></svg></span>
+              <span class="social" aria-hidden="true"><svg><use href="#i-triangle"/></svg></span>
+              <span class="social" aria-hidden="true"><svg><use href="#i-diamond"/></svg></span>
             </div>
             <a class="textlink" href="#login">비회원 배송조회</a>
           </div>
@@ -1627,8 +1643,8 @@ SOFTWARE.
             </div>
             <div class="demo">
               <button class="btn btn-primary" type="button">none</button>
-              <button class="btn btn-primary" type="button"><i class="btn-ic" aria-hidden="true"></i>startIcon</button>
-              <button class="btn btn-primary" type="button">endIcon<i class="btn-ic" aria-hidden="true"></i></button>
+              <button class="btn btn-primary" type="button"><svg class="btn-ic" aria-hidden="true"><use href="#i-shopping-cart-simple"/></svg>startIcon</button>
+              <button class="btn btn-primary" type="button">endIcon<svg class="btn-ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
             </div>
           </div>
         </div>
@@ -1645,7 +1661,7 @@ SOFTWARE.
           <div class="demo demo--stack">
             <label class="field">
               <span class="field-label">아이디</span>
-              <span class="field-input"><i class="field-adorn" aria-hidden="true"></i><input type="text" placeholder="아이디를 입력하세요" aria-label="아이디"></span>
+              <span class="field-input"><svg class="field-adorn" aria-hidden="true"><use href="#i-user"/></svg><input type="text" placeholder="아이디를 입력하세요" aria-label="아이디"></span>
             </label>
             <label class="field">
               <span class="field-label">이메일</span>
@@ -1662,7 +1678,7 @@ SOFTWARE.
             </label>
             <label class="field">
               <span class="field-label">비밀번호 <i aria-hidden="true">*</i></span>
-              <span class="field-input is-error"><input type="password" placeholder="비밀번호를 입력하세요" aria-label="비밀번호"><i class="field-adorn" aria-hidden="true"></i></span>
+              <span class="field-input is-error"><input type="password" placeholder="비밀번호를 입력하세요" aria-label="비밀번호"><svg class="field-adorn" aria-hidden="true"><use href="#i-eye-slash"/></svg></span>
               <span class="field-help is-error">입력한 비밀번호가 잘못되었습니다.</span>
             </label>
             <label class="field">
@@ -1763,27 +1779,27 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="prod-row">
             <article class="prod">
-              <div class="prod-thumb thumb-a"><span class="flag flag-live prod-flag"><i aria-hidden="true"></i>LIVE</span></div>
+              <div class="prod-thumb thumb-a"><svg class="pic" aria-hidden="true"><use href="#art-knit"/></svg><span class="flag flag-live prod-flag"><i aria-hidden="true"></i>LIVE</span></div>
               <div class="prod-body">
                 <span class="var-tag">default</span>
                 <p class="prod-name">메리노 혼방 니트 집업 카디건 (3컬러)</p>
                 <p class="prod-price"><span class="price-discount">32%</span><span class="price-now">69,000원</span><span class="price-was">101,000원</span></p>
                 <p class="prod-rate"><svg class="star" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></svg> <b>4.8</b> · 리뷰 1,204</p>
-                <p class="prod-foot"><span class="badge-info is-positive"><i aria-hidden="true"></i>내일도착</span></p>
+                <p class="prod-foot"><span class="badge-info is-positive"><svg aria-hidden="true"><use href="#i-truck-fill"/></svg>내일도착</span></p>
               </div>
             </article>
             <article class="prod">
-              <div class="prod-thumb thumb-b"></div>
+              <div class="prod-thumb thumb-b"><svg class="pic" aria-hidden="true"><use href="#art-pots"/></svg></div>
               <div class="prod-body">
                 <span class="var-tag">deal</span>
                 <p class="prod-name">스테인리스 3중 바닥 냄비 5종 세트</p>
                 <p class="prod-price"><span class="price-discount">18%</span><span class="price-now">128,000원</span><span class="price-was">156,000원</span></p>
                 <p class="prod-rate"><svg class="star" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></svg> <b>4.6</b> · 리뷰 318</p>
-                <p class="prod-foot"><span class="badge-info"><i aria-hidden="true"></i>무료배송</span></p>
+                <p class="prod-foot"><span class="badge-info"><svg aria-hidden="true"><use href="#i-package-fill"/></svg>무료배송</span></p>
               </div>
             </article>
             <article class="prod">
-              <div class="prod-thumb thumb-c"></div>
+              <div class="prod-thumb thumb-c"><svg class="pic" aria-hidden="true"><use href="#art-fan"/></svg></div>
               <div class="prod-body">
                 <span class="var-tag">tvSquare</span>
                 <p class="prod-name">미니 무선 선풍기</p>
@@ -1791,7 +1807,7 @@ SOFTWARE.
               </div>
             </article>
             <article class="prod">
-              <div class="prod-thumb thumb-a"></div>
+              <div class="prod-thumb thumb-a"><svg class="pic" aria-hidden="true"><use href="#art-fryer"/></svg></div>
               <div class="prod-body">
                 <span class="var-tag">tvCTA</span>
                 <p class="prod-name">에어프라이어 5.5L</p>
@@ -1810,7 +1826,7 @@ SOFTWARE.
           <div class="demo demo--stack">
             <div class="gcard-row">
               <article class="gcard">
-                <div class="gcard-media"></div>
+                <div class="gcard-media"><svg class="pic" aria-hidden="true"><use href="#art-live"/></svg></div>
                 <div class="gcard-body">
                   <span class="var-tag">Card</span>
                   <p class="gcard-title">이번 주 모바일 라이브 편성</p>
@@ -1818,7 +1834,7 @@ SOFTWARE.
                 </div>
               </article>
               <article class="gcard">
-                <div class="gcard-media"></div>
+                <div class="gcard-media"><svg class="pic" aria-hidden="true"><use href="#art-tv"/></svg></div>
                 <div class="gcard-body">
                   <span class="var-tag">Full Card</span>
                   <p class="gcard-title is-full">이번 주 모바일 라이브 편성</p>
@@ -1837,9 +1853,9 @@ SOFTWARE.
           <div class="demo">
             <span class="badge-noti">3</span>
             <span class="badge-noti">12</span>
-            <span class="badge-info"><i aria-hidden="true"></i>품절 임박</span>
-            <span class="badge-info is-notice"><i aria-hidden="true"></i>오늘 마감</span>
-            <span class="badge-info is-info"><i aria-hidden="true"></i>무이자 할부</span>
+            <span class="badge-info"><svg aria-hidden="true"><use href="#i-warning-circle-fill"/></svg>품절 임박</span>
+            <span class="badge-info is-notice"><svg aria-hidden="true"><use href="#i-clock-fill"/></svg>오늘 마감</span>
+            <span class="badge-info is-info"><svg aria-hidden="true"><use href="#i-credit-card-fill"/></svg>무이자 할부</span>
             <span class="badge-rank">1</span>
             <span class="badge-rank">2</span>
           </div>
@@ -1870,7 +1886,7 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="demo demo--stack">
             <div class="banner">
-              <i class="banner-ic" aria-hidden="true"></i>
+              <svg class="banner-ic" aria-hidden="true"><use href="#i-ticket"/></svg>
               <div class="banner-body">
                 <p class="banner-title">장바구니에 담아 둔 상품</p>
                 <p class="banner-content">사용할 수 있는 쿠폰이 2장 있습니다.</p>
