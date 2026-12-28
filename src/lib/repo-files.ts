@@ -10,18 +10,16 @@ import { join } from "node:path"
 export function repoFiles(pathspecs: Array<string>, root = "."): Array<string> {
   // `-z`, because git quotes a non-ASCII path otherwise, and it would not open.
   const args = ["-z", "--cached", "--others", "--exclude-standard", "--"]
-  return (
-    execFileSync("git", ["ls-files", ...args, ...pathspecs], {
-      cwd: root,
-      encoding: "utf8",
-      maxBuffer: 64 << 20,
-    })
-      .split("\0")
+  const listed = execFileSync("git", ["ls-files", ...args, ...pathspecs], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 64 << 20,
+  })
+  // A Set, because git lists a file in a merge conflict once for each stage it has.
+  return [...new Set(listed.split("\0"))].filter(
+    (file) =>
+      file !== "" &&
       // A tracked file can be gone, and a nested repository is listed as a folder.
-      .filter(
-        (file) =>
-          file !== "" &&
-          statSync(join(root, file), { throwIfNoEntry: false })?.isFile()
-      )
+      statSync(join(root, file), { throwIfNoEntry: false })?.isFile()
   )
 }

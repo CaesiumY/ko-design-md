@@ -45,13 +45,24 @@ describe("repoFiles", () => {
     expect(repoFiles(["*.ts"], root)).toContain("src/새 파일.ts")
   })
 
+  it("lists a file in a merge conflict once", () => {
+    const id = execFileSync("git", ["hash-object", "src/added.ts"], {
+      cwd: root,
+      encoding: "utf8",
+    }).trim()
+    execFileSync("git", ["update-index", "--index-info"], {
+      cwd: root,
+      input:
+        `0 ${"0".repeat(40)}\tsrc/added.ts\n` +
+        `100644 ${id} 2\tsrc/added.ts\n100644 ${id} 3\tsrc/added.ts\n`,
+    })
+    expect(repoFiles(["*.ts"], root)).toEqual(["src/added.ts"])
+  })
+
   it("leaves out a repository nested in a folder it was asked for", () => {
     write("docs/a.md")
     write("docs/other/b.md")
-    execFileSync("git", ["init"], {
-      cwd: join(root, "docs/other"),
-      stdio: "ignore",
-    })
+    git("init", "docs/other")
     expect(repoFiles(["docs"], root)).toEqual(["docs/a.md"])
   })
 })
