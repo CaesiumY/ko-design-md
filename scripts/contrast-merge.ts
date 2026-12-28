@@ -192,14 +192,16 @@ export function judgeMerge(
       reasons.push(`${slug} changed since run ${run}: ${since.join(", ")}`)
     }
   }
-  if (slugs.length === 0 && code.length === 0) {
+  if (code.length === 0 && own.length > 0) {
+    reasons.push(
+      `this branch changes the measuring code against ${ref} (${own.join(", ")}), so every entry has to be measured again`
+    )
+  } else if (code.length === 0 && slugs.length === 0) {
     const removed = removedSince(git, ref)
     reasons.push(
-      own.length > 0
-        ? `this branch changes the measuring code against ${ref} (${own.join(", ")}), so every entry has to be measured again`
-        : removed.length > 0
-          ? `this branch only removes ${removed.join(", ")} against ${ref}, whose record still holds its rows`
-          : `this branch changes no entry against ${ref}, so ${ref}'s record is already the one to keep`
+      removed.length > 0
+        ? `this branch only removes ${removed.join(", ")} against ${ref}, whose record still holds its rows`
+        : `this branch changes no entry against ${ref}, so ${ref}'s record is already the one to keep`
     )
   }
   return reasons.length > 0

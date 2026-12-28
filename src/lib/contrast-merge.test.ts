@@ -342,6 +342,17 @@ describe("judgeMerge", () => {
       ])
     })
 
+    it("a branch that changes an entry and the measuring code, all of it measured", () => {
+      commit({ "src/lib/contrast.ts": "another ratio\n" })
+      const [tree, main, head] = run(
+        ...["rev-parse", "HEAD^{tree}", "main", "HEAD"]
+      ).split("\n")
+      const record = { ...JSON.parse(recordText), tree, parents: [main, head] }
+      expect(reasons({ recordText: JSON.stringify(record) })).toEqual([
+        "this branch changes the measuring code against main (src/lib/contrast.ts), so every entry has to be measured again",
+      ])
+    })
+
     it("everything at once, so one answer names all there is to fix", () => {
       onMain({ "src/lib/contrast.ts": "another ratio\n" })
       mergeMain()
