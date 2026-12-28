@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { CopyStatus } from "@/components/ui/copy-status"
 import { CheckIcon, CopyIcon } from "@/components/ui/icons"
 import { useCopyFeedback } from "@/hooks/use-copy-feedback"
 import { cn } from "@/lib/utils"
@@ -9,7 +10,7 @@ interface Props {
 }
 
 // Pinned as the accessible name so it survives the swap to "복사됨"; screen readers differ
-// on re-announcing a renamed control, so a live region speaks (as InlineCopyButton, SwatchCard).
+// on re-announcing a renamed control, so CopyStatus speaks instead.
 const IDLE_LABEL = "DESIGN.md 전체 복사"
 
 export function CopyButton({ raw, slug }: Props) {
@@ -19,7 +20,7 @@ export function CopyButton({ raw, slug }: Props) {
   })
 
   return (
-    <>
+    <CopyStatus copied={copied} message="DESIGN.md 복사됨">
       <Button
         onClick={copy}
         size="lg"
@@ -44,11 +45,6 @@ export function CopyButton({ raw, slug }: Props) {
           <span>{copied ? "복사됨" : IDLE_LABEL}</span>
         </span>
       </Button>
-      {/* Sibling, not child: a button makes its descendants presentational,
-          which would strip role="status" and silence this. */}
-      <span role="status" className="sr-only">
-        {copied ? "DESIGN.md 복사됨" : ""}
-      </span>
-    </>
+    </CopyStatus>
   )
 }

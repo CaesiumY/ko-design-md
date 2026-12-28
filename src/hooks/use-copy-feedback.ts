@@ -58,8 +58,8 @@ export function copyEventName(surface: CopySurface): CopyEventName {
  *
  * This was copy-pasted into every copy affordance instead of shared, and the
  * duplication cost real defects: the "a second click inherits the first one's
- * deadline" bug and the "live region nested in a button never announces" bug
- * each had to be found and fixed in three separate components, and the fourth
+ * deadline" bug and the misplaced live region (see `CopyStatus`) each had to be
+ * found and fixed in three separate components, and the fourth
  * (the home skill hint) still carried the original version of both. Owning the
  * state, the timer and the cleanup in one place is what keeps the next fix from
  * having to be made once per affordance.
@@ -74,7 +74,8 @@ export function copyEventName(surface: CopySurface): CopyEventName {
  *
  * Rendering stays with the caller — the icon swap, the visible label and the
  * wording of the live region differ per affordance, and that is the part that
- * legitimately varies.
+ * legitimately varies. Where that live region goes does not vary, so
+ * `CopyStatus` places it.
  */
 export function useCopyFeedback(text: string, event: CopyEvent) {
   const [copied, setCopied] = useState(false)
