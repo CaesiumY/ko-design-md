@@ -548,7 +548,7 @@
       "weight": 700,
       "lineHeight": "1.30",
       "tracking": "-0.005em",
-      "note": "이 문서가 정한 이름. TDS 의 크기는 기본 설정에서 30px(t1)까지라 크기, 굵기, 줄 높이, 자간 모두 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS 의 크기는 기본 설정에서 30px(t1)까지라 크기, 굵기, 줄 높이, 자간 모두 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "display-2",
@@ -556,7 +556,7 @@
       "weight": 700,
       "lineHeight": "1.25",
       "tracking": "-0.020em",
-      "note": "이 문서가 정한 이름. TDS 에서는 글자를 크게 보는 설정에서만 40px 이 나온다. 40px 을 이 역할에 쓰는 것과 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS 에서는 글자를 크게 보는 설정에서만 40px 이 나온다. 40px 을 이 역할에 쓰는 것과 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "h1",
@@ -564,7 +564,7 @@
       "weight": 700,
       "lineHeight": "1.321",
       "tracking": "-0.020em",
-      "note": "이 문서가 정한 이름. TDS st2(28px, 줄 높이 37px). 제목으로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS st2(28px, 줄 높이 37px). 제목으로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "h2",
@@ -572,7 +572,7 @@
       "weight": 700,
       "lineHeight": "1.375",
       "tracking": "-0.020em",
-      "note": "이 문서가 정한 이름. TDS st5(24px, 줄 높이 33px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS st5(24px, 줄 높이 33px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "h3",
@@ -580,7 +580,7 @@
       "weight": 700,
       "lineHeight": "1.409",
       "tracking": "-0.015em",
-      "note": "이 문서가 정한 이름. TDS t3(22px, 줄 높이 31px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS t3(22px, 줄 높이 31px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "h4",
@@ -588,7 +588,7 @@
       "weight": 700,
       "lineHeight": "1.45",
       "tracking": "-0.015em",
-      "note": "이 문서가 정한 이름. TDS t4(20px, 줄 높이 29px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS t4(20px, 줄 높이 29px). 굵기와 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "title-1",
@@ -596,7 +596,7 @@
       "weight": 600,
       "lineHeight": "1.50",
       "tracking": "-0.010em",
-      "note": "이 문서가 정한 이름. TDS st9(18px, 줄 높이 27px). 타이틀로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS st9(18px, 줄 높이 27px). 타이틀로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "title-2",
@@ -604,7 +604,7 @@
       "weight": 600,
       "lineHeight": "1.50",
       "tracking": "-0.010em",
-      "note": "이 문서가 정한 이름. TDS t5(17px, 줄 높이 25.5px). 타이틀로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS t5(17px, 줄 높이 25.5px). 타이틀로 쓰는 것, 굵기, 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "body-1",
@@ -612,7 +612,7 @@
       "weight": 400,
       "lineHeight": "1.50",
       "tracking": "-0.005em",
-      "note": "이 문서가 정한 이름. TDS t5(17px, 줄 높이 25.5px). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS t5(17px, 줄 높이 25.5px). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "body-2",
@@ -620,7 +620,7 @@
       "weight": 400,
       "lineHeight": "1.50",
       "tracking": "-0.005em",
-      "note": "이 문서가 정한 이름. TDS t6(15px, 줄 높이 22.5px). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS t6(15px, 줄 높이 22.5px). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "body-3",
@@ -628,7 +628,7 @@
       "weight": 400,
       "lineHeight": "1.50",
       "tracking": "0em",
-      "note": "이 문서가 정한 이름. TDS t7(13px, 줄 높이 19.5px). 본문으로 쓰는 것은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS t7(13px, 줄 높이 19.5px). 본문으로 쓰는 것은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "label-l",
@@ -636,7 +636,7 @@
       "weight": 600,
       "lineHeight": "1.252",
       "tracking": "-0.005em",
-      "note": "이 문서가 정한 이름. TDS Button xlarge, large 의 글자(t5). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS Button xlarge, large 의 글자(t5). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "label-m",
@@ -644,7 +644,7 @@
       "weight": 600,
       "lineHeight": "1.252",
       "tracking": "-0.005em",
-      "note": "이 문서가 정한 이름. TDS Button medium 의 글자(t6). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS Button medium 의 글자(t6). 자간은 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "label-s",
@@ -652,7 +652,7 @@
       "weight": 600,
       "lineHeight": "1.252",
       "tracking": "0em",
-      "note": "이 문서가 정한 이름. TDS Button small 의 글자(t7). Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS Button small 의 글자(t7). Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "caption",
@@ -660,7 +660,7 @@
       "weight": 500,
       "lineHeight": "1.50",
       "tracking": "0em",
-      "note": "이 문서가 정한 이름. TDS st12(12px, 줄 높이 18px). 캡션으로 쓰는 것과 굵기는 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS st12(12px, 줄 높이 18px). 캡션으로 쓰는 것과 굵기는 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     },
     {
       "name": "caption-s",
@@ -668,7 +668,7 @@
       "weight": 500,
       "lineHeight": "1.50",
       "tracking": "0em",
-      "note": "이 문서가 정한 이름. TDS st13(11px, 줄 높이 16.5px). 캡션으로 쓰는 것과 굵기는 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 로 대신한다"
+      "note": "이 문서가 정한 이름. TDS st13(11px, 줄 높이 16.5px). 캡션으로 쓰는 것과 굵기는 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다"
     }
   ],
   "spacing": [
