@@ -903,7 +903,7 @@ SOFTWARE.
       cursor: pointer;
     }
 
-    .tbox[aria-pressed="true"] {
+    .tbox[aria-selected="true"] {
       box-shadow: inset 0 0 0 1px var(--zg-orange1);
       color: var(--zg-orange1);
     }
@@ -914,7 +914,7 @@ SOFTWARE.
       color: var(--zg-gray50);
     }
 
-    .tbox-gray .tbox[aria-pressed="true"] {
+    .tbox-gray .tbox[aria-selected="true"] {
       color: var(--zg-navy1);
     }
 
@@ -3680,19 +3680,6 @@ SOFTWARE.
                 <button type="button" class="seg-i" data-pv-option aria-pressed="false"><span>월세</span></button>
                 <span class="seg-pill" aria-hidden="true"></span>
               </div>
-              <p class="kicker">tab-box · orange · gray · 선택 표시 (가정)</p>
-              <div class="tbox-row" data-pv-toggle="aria-pressed">
-                <button type="button" class="tbox" data-pv-option aria-pressed="true">전체</button>
-                <button type="button" class="tbox" data-pv-option aria-pressed="false">59㎡</button>
-                <button type="button" class="tbox" data-pv-option aria-pressed="false">84㎡</button>
-                <button type="button" class="tbox" data-pv-option aria-pressed="false">114㎡</button>
-              </div>
-              <div class="tbox-row tbox-gray" data-pv-toggle="aria-pressed">
-                <button type="button" class="tbox" data-pv-option aria-pressed="true">1년</button>
-                <button type="button" class="tbox" data-pv-option aria-pressed="false">3년</button>
-                <button type="button" class="tbox" data-pv-option aria-pressed="false">5년</button>
-                <button type="button" class="tbox" data-pv-option aria-pressed="false">전체</button>
-              </div>
             </div>
           </div>
         </div>
@@ -3726,6 +3713,26 @@ SOFTWARE.
                 <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>원룸</span></button>
                 <button type="button" class="tab-i" role="tab" data-pv-option aria-selected="false"><span>분양</span></button>
                 <span class="tab-ink" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pv-cell">
+          <p class="pv-label">tab-box · orange · gray · 선택 표시 (가정)</p>
+          <div class="pv-stage pv-stage--stack">
+            <div class="demo">
+              <div class="tbox-row" role="tablist" aria-label="면적" data-pv-toggle="aria-selected">
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="true">전체</button>
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="false">59㎡</button>
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="false">84㎡</button>
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="false">114㎡</button>
+              </div>
+              <div class="tbox-row tbox-gray" role="tablist" aria-label="기간" data-pv-toggle="aria-selected">
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="true">1년</button>
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="false">3년</button>
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="false">5년</button>
+                <button type="button" class="tbox" role="tab" data-pv-option aria-selected="false">전체</button>
               </div>
             </div>
           </div>

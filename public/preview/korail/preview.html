@@ -376,7 +376,7 @@
   .pay:hover, .pay[aria-pressed="true"] { border-color: var(--ink-blue); color: var(--ink-blue); }
   .pay[aria-pressed="true"] .ic { visibility: visible; }
   .tchip { height: var(--chip-h); padding: 0.2222em 0.7777em; border: 0; background: var(--glass-75); color: var(--white); font-size: calc(var(--r) * 0.8888); }
-  .tchip[aria-pressed="true"] { background: var(--fill-tour); color: var(--on-fill); font-weight: 600; }
+  .tchip[aria-selected="true"] { background: var(--fill-tour); color: var(--on-fill); font-weight: 600; }
   .time { font-weight: 600; }
   .time[aria-pressed="true"] { border-color: var(--fill-blue); background: var(--fill-blue); color: var(--on-fill); font-weight: 700; }
   .time:disabled { border-color: var(--line-soft); background: var(--off-bg); color: var(--off-ink); cursor: default; }
@@ -1102,18 +1102,6 @@
           </div>
         </div>
       </div>
-      <div class="pv-cell">
-        <p class="pv-label">tour-chip</p>
-        <div class="pv-stage pv-stage--stack">
-          <div class="shot shot-pad">
-            <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
-            <div class="row" role="group" aria-label="여행 종류" data-pv-toggle="aria-pressed">
-              <button class="pill tchip" type="button" data-pv-option aria-pressed="true" data-component="tour-chip-selected">테마열차</button>
-              <button class="pill tchip" type="button" data-pv-option aria-pressed="false" data-component="tour-chip">대표 상품</button>
-            </div>
-          </div>
-        </div>
-      </div>
       <div class="pv-cell pv-cell--wide">
         <p class="pv-label">time-option</p>
         <div class="pv-stage">
@@ -1195,6 +1183,18 @@
             <button class="gtab" role="tab" type="button" data-pv-option aria-selected="true" data-component="guide-tab-current">어린이</button>
             <button class="gtab" role="tab" type="button" data-pv-option aria-selected="false" data-component="guide-tab">청소년</button>
             <button class="gtab" role="tab" type="button" data-pv-option aria-selected="false" data-component="guide-tab">경로</button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">tour-chip</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="shot shot-pad">
+            <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#scene"/></svg>
+            <div class="row" role="tablist" aria-label="여행 종류" data-pv-toggle="aria-selected">
+              <button class="pill tchip" role="tab" type="button" data-pv-option aria-selected="true" data-component="tour-chip-selected">테마열차</button>
+              <button class="pill tchip" role="tab" type="button" data-pv-option aria-selected="false" data-component="tour-chip">대표 상품</button>
+            </div>
           </div>
         </div>
       </div>
