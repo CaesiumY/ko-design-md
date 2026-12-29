@@ -442,7 +442,9 @@ type Band = { inBand: number; compositeInBand: number }
 /**
  * Whether the run's tolerance bands keep the shape the document's tolerance
  * prose states: the borderline readings leave both bands empty, the fail
- * readings fill both. `fail` is null when the run speaks for a few entries
+ * readings fill both. The prose allows one composite reading, toss's dark
+ * screen background; this does not know it, so a run holding that reading is
+ * flagged and the reader compares it with the prose. `fail` is null when the run speaks for a few entries
  * only: theirs may well leave the bands empty, while one borderline reading
  * inside them is news from any entry.
  */
