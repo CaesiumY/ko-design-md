@@ -688,7 +688,7 @@ checkbox 에는 네모 모양이 없고 원과 체크 선 두 모양이 있다 [
 
 누르는 동안 0.8배로 줄고, 비활성은 그림이 불투명도 0.4 다 [src:17].
 
-switch는 50×30px 트랙(radius 15) + 흰 knob 이다. knob 은 꺼진 동안 16px 이고 켜지면 24px 로 커지면서 16px 옮겨 가 오른쪽 끝에 3px 을 남긴다 [src:17]. 트랙은 off 가 `{colors.grey-200}`, on 이 `{colors.blue-500}` 이고, knob 에는 그림자가 없다 [src:17]. knob은 스프링 `medium`으로 움직이고 트랙의 색은 켜고 끌 때 스프링 `quick`, 누를 때 `rapid`으로 바뀐다 [src:17]. 누르는 동안 0.96배로 줄고 트랙이 off 는 `{colors.grey-400}`, on 은 `{colors.blue-700}` 이 되며, 비활성은 전체가 불투명도 0.3 이다 [src:17].
+switch는 50×30px 트랙(radius 15) + 흰 knob 이다. knob 은 꺼진 동안 16px 이고 켜지면 24px 로 커지면서 16px 옮겨 가 오른쪽 끝에 3px 을 남긴다 [src:17]. 트랙은 off 가 `{colors.grey-200}`, on 이 `{colors.blue-500}` 이고, knob 에는 그림자가 없다 [src:17]. knob은 스프링 `medium`으로 움직이고 트랙의 색은 켜고 끌 때 스프링 `quick`, 누를 때 `rapid`로 바뀐다 [src:17]. 누르는 동안 0.96배로 줄고 트랙이 off 는 `{colors.grey-400}`, on 은 `{colors.blue-700}` 이 되며, 비활성은 전체가 불투명도 0.3 이다 [src:17].
 
 ### segmented-control
 

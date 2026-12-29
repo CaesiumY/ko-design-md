@@ -379,11 +379,15 @@ SOFTWARE.
   .btn-weak-danger { --btn-dim: oklch(0.641 0.208 21 / 0.26); background: var(--tds-btn-weak-danger); color: var(--tds-btn-weak-danger-fg); }
   .btn-weak-dark   { --btn-dim: oklch(0.460 0.028 256 / 0.26); background: var(--tds-grey-opacity-100); color: var(--tds-grey-700); }
   /* md button 절의 눌림. fill 은 검정, weak 는 그 색의 fill 바탕색을 글자까지 덮는다 */
-  .btn.pressed::after, .btn:not(.btn-ghost):active::after {
+  .btn:not(.btn-ghost)::after {
     content: "";
     position: absolute; inset: 0;
     background: var(--btn-dim, var(--tds-overlay-press));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--tds-spring-quick);
   }
+  .btn.pressed:not(.btn-ghost)::after, .btn:not(.btn-ghost):active::after { opacity: 1; }
   .btn.pressed, .btn:not(.btn-ghost):active { transform: scale(0.96); }
   .btn:active { transition: filter var(--tds-hover), transform var(--tds-spring-rapid); }
   .btn-ghost    { background: transparent; color: var(--tds-blue-500); }
@@ -439,7 +443,8 @@ SOFTWARE.
     transition: transform var(--tds-spring-quick);
   }
   .chip:active { transition: transform var(--tds-spring-rapid); transform: scale(0.96); }
-  .chip:active::after { content: ""; position: absolute; inset: 0; background: var(--chip-dim, var(--tds-chip-dim)); }
+  .chip::after { content: ""; position: absolute; inset: 0; background: var(--chip-dim, var(--tds-chip-dim)); opacity: 0; pointer-events: none; transition: opacity var(--tds-spring-quick); }
+  .chip:active::after { opacity: 1; transition: opacity var(--tds-spring-rapid); }
   .chip.s { min-height: 32px; min-width: 52px; padding: 2px 11px; font-size: 13px; }
   .chip.square { border-radius: 10px; padding: 2px 12px; }
   .chip.active { --chip-dim: oklch(0 0 0 / 0.20); background: var(--tds-grey-opacity-800); color: var(--tds-bg-canvas); border-color: var(--tds-grey-opacity-500); }
@@ -513,7 +518,7 @@ SOFTWARE.
     height: 16px;
     border-radius: 50%;
     background: #fff;
-    transition: transform var(--tds-spring-medium), width var(--tds-spring-medium), height var(--tds-spring-medium), top var(--tds-spring-medium);
+    transition: transform var(--tds-spring-medium), width var(--tds-spring-quick), height var(--tds-spring-quick), top var(--tds-spring-quick);
   }
   .tds-switch.on::after, .ctrl-input:checked + .tds-switch::after { top: 3px; width: 24px; height: 24px; transform: translateX(16px); }
   .ctrl-line:active .ctrl-input + .tds-switch { transition: background-color var(--tds-spring-rapid), transform var(--tds-spring-rapid); transform: scale(0.96); background: var(--tds-grey-400); }
