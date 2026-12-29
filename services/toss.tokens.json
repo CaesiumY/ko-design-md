@@ -320,8 +320,8 @@
     },
     {
       "name": "bg-overlay",
-      "value": "oklch(0.000 0.000 0 / 0.56)",
-      "note": "bottom-sheet scrim — 번들 고유 이름(토스 배포물에 없음)",
+      "value": "oklch(0.000 0.000 0 / 0.20)",
+      "note": "시트와 대화상자 뒤의 막. 값은 TDS 의 `dimmedBackground` 와 같다 — 번들 고유 이름(토스 배포물에 없음)",
       "group": "Semantic alpha tokens"
     },
     {
@@ -575,6 +575,12 @@
       "value": "oklch(0.994 0.001 286 / 0.89)",
       "note": "#FDFDFE, 불투명도 0.89 — TDS 발행값 greyOpacity800 (colors.dark.css)",
       "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-bg-overlay",
+      "value": "oklch(0.000 0.000 0 / 0.56)",
+      "note": "시트와 대화상자 뒤의 막, 다크. 값은 TDS 의 다크 `dimmedBackground` 와 같다 — 이 문서가 정한 이름(토스 배포물에 없음)",
+      "group": "Dark palette (TDS adaptive)"
     }
   ],
   "typography": [
@@ -786,7 +792,7 @@
       "name": "radius-xs",
       "value": "4px",
       "px": 4,
-      "note": "small badges, TDS 의 Badge 와 다르다"
+      "note": "아주 작은 표식, 이 문서가 정한 값. 배지는 크기에 따라 9, 11, 12, 13px 이다(`### badge`)"
     },
     {
       "name": "radius-s",
@@ -816,13 +822,13 @@
       "name": "radius-2xl",
       "value": "20px",
       "px": 20,
-      "note": "sheets, dialogs, TDS 의 BottomSheet, Modal 과 다르다"
+      "note": "menu, 두 줄 이상의 toast, keypad 의 눌린 키. 시트는 28px, 대화상자는 radius-3xl 이다"
     },
     {
       "name": "radius-3xl",
       "value": "24px",
       "px": 24,
-      "note": "big cards / sections, 이 문서가 정한 값(TDS 에 Card, Section 이 없다)"
+      "note": "dialog. 큰 카드와 섹션에 쓰는 것은 이 문서가 정한 값(TDS 에 Card, Section 이 없다)"
     },
     {
       "name": "radius-4xl",
@@ -840,23 +846,23 @@
   "elevation": [
     {
       "name": "shadow-1",
-      "value": "0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04)",
-      "note": "menu, 번들의 값이고 TDS 와 다르다"
+      "value": "0 16px 60px oklch(0.220 0.064 251 / 0.10)",
+      "note": "menu, TDS 의 라이트 값. 다크는 검정 0.25"
     },
     {
       "name": "shadow-2",
-      "value": "0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04)",
-      "note": "tooltip, 번들의 값이고 TDS 와 다르다"
+      "value": "0 16px 60px oklch(0.228 0.066 251 / 0.18)",
+      "note": "tooltip, TDS 의 라이트 값. 다크는 거의 검정인 남색 0.91"
     },
     {
       "name": "shadow-3",
       "value": "0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06)",
-      "note": "dialog, 이 문서가 정한 값(TDS 의 Modal 에는 그림자 선언이 없다)"
+      "note": "떠 있는 카드, 이 문서가 정한 값(TDS 에 Card 가 없다). dialog 에는 쓰지 않는다"
     },
     {
       "name": "shadow-toast",
-      "value": "0 8px 24px oklch(0.155 0.060 261 / 0.16)",
-      "note": "toast, 번들의 값이고 TDS 와 다르다"
+      "value": "0 2px 30px oklch(0.220 0.064 251 / 0.10)",
+      "note": "위쪽 toast, TDS 의 값. 아래쪽 toast 에는 그림자가 없다"
     }
   ]
 }

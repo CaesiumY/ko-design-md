@@ -61,6 +61,7 @@ SOFTWARE.
 <style>
   :root {
     /* === TDS base palette — light canonical (OKLCH from services/toss.md) === */
+    --tds-blue-300: oklch(0.725 0.145 255);
     --tds-blue-500: oklch(0.620 0.191 258);
     --tds-blue-700: oklch(0.532 0.194 260);
     --tds-blue-800: oklch(0.486 0.179 261);
@@ -119,7 +120,7 @@ SOFTWARE.
     --tds-border-strong:     var(--tds-grey-400);
     --tds-border-subtle:     oklch(0 0 0 / 0.08);
 
-    --tds-overlay-scrim:     oklch(0 0 0 / 0.56);
+    --tds-bg-overlay:        oklch(0 0 0 / 0.20);
     --tds-overlay-press:     oklch(0 0 0 / 0.26);
 
     /* md button 절의 색 표. fill 은 다크에서도 라이트 팔레트를 쓰므로 다크 시트가 다시 정의하지 않는다 */
@@ -131,11 +132,10 @@ SOFTWARE.
     --tds-btn-weak-danger:     oklch(0.755 0.140 17 / 0.15);
     --tds-btn-weak-danger-fg:  oklch(0.595 0.219 23);
 
-    --tds-shadow-1: 0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04);
-    --tds-shadow-2: 0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04);
+    --tds-shadow-1: 0 16px 60px oklch(0.220 0.064 251 / 0.10);
+    --tds-shadow-2: 0 16px 60px oklch(0.228 0.066 251 / 0.18);
     --tds-shadow-3: 0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06);
-    --tds-shadow-toast: 0 8px 24px oklch(0.155 0.060 261 / 0.16);
-    --tds-shadow-sheet: 0 -2px 12px oklch(0.155 0.060 261 / 0.06);
+    --tds-shadow-toast: 0 2px 30px oklch(0.220 0.064 251 / 0.10); /* 다크에서도 라이트 값 그대로라 다크 시트가 다시 정의하지 않는다 */
 
     /* TDS radius ladder */
     --tds-radius-xs: 4px;
@@ -184,19 +184,38 @@ SOFTWARE.
     --tds-chip-weak-line: oklch(0.620 0.191 258 / 0.32);
     --tds-bg-chip-x: oklch(0 0 0 / 0.08);
     --tds-bg-chip-x-active: oklch(1 0 0 / 0.18);
-    --tds-bg-badge-red: oklch(0.940 0.040 18);
-    --tds-bg-badge-green: oklch(0.952 0.040 154);
-    --tds-bg-row-hover: oklch(0 0 0 / 0.018);
+    --tds-hairline: oklch(0.112 0.078 264 / 0.07); /* md Shapes 절의 구분선 */
+    --tds-badge-blue-fg:  oklch(0.532 0.194 260);
+    --tds-badge-blue-bg:  oklch(0.620 0.191 258 / 0.16);
+    --tds-badge-green-fg: var(--tds-green-700);
+    --tds-badge-green-bg: oklch(0.627 0.149 157 / 0.16);
+    --tds-badge-red-fg:   oklch(0.556 0.209 24);
+    --tds-badge-red-bg:   oklch(0.643 0.215 29 / 0.16);
+    --tds-badge-elephant-fg: oklch(0.460 0.028 256);
+    --tds-badge-elephant-bg: oklch(0.460 0.028 256 / 0.16);
     --tds-bg-fill-weak: var(--tds-grey-100);
-    --tds-bg-inverse: var(--tds-grey-900);
-    --tds-fg-inverse: #fff;
+    /* md toast, dialog, bottom-sheet, menu, tooltip, progress-stepper 절 */
+    --tds-toast-bg: var(--tds-grey-500);
+    --tds-toast-top-bg: var(--tds-white);
+    --tds-toast-top-fg: var(--tds-grey-opacity-800);
+    --tds-bg-float: var(--tds-white);
+    --tds-bg-layered: var(--tds-white);
+    --tds-menu-bg: oklch(1 0 0 / 0.80);
+    --tds-menu-line: oklch(0.995 0.003 286 / 0.75);
+    --tds-step-track: oklch(0.951 0.005 258);
+    --tds-step-line: oklch(0.249 0.081 256 / 0.05);
+    --tds-step-fill: linear-gradient(90deg, oklch(0.620 0.191 258 / 0.24), oklch(0.620 0.191 258 / 0.29)), oklch(1 0 0);
+    --tds-step-glow: 0 0 50px oklch(0.620 0.191 258 / 0.50);
+    --tds-step-fill-icon: linear-gradient(90deg, oklch(0.620 0.191 258 / 0.15), oklch(0.620 0.191 258 / 0.25)), oklch(1 0 0);
+    --tds-step-glow-icon: 0 0 30px oklch(0.620 0.191 258 / 0.30);
+    --tds-step-dot: oklch(0.994 0.001 286 / 0.89);
+    --tds-step-halo: oklch(0.620 0.191 258 / 0.20);
+    --tds-step-ring: oklch(0.620 0.191 258 / 0.30);
     --tds-bg-selected: var(--tds-white);
     --tds-fg-on-grey: #fff;
     --tds-bg-raised: var(--tds-white);
-    --tds-shadow-sheet-lift: 0 -8px 28px oklch(0.155 0.060 261 / 0.16);
     --tds-bg-stepper: var(--tds-white);
     --tds-bg-inset: var(--tds-grey-50);
-    --tds-line-row: var(--tds-grey-100);
     --tds-bg-canvas-clear: oklch(1 0 0 / 0);
     --tds-bg-key-press: oklch(0.249 0.081 256 / 0.05);
     --tds-shadow-done: 0 8px 24px oklch(0.620 0.191 258 / 0.32);
@@ -204,6 +223,7 @@ SOFTWARE.
     /* TDS 스프링의 CSS 대체 값과 hover(md 의 Motion 절) */
     --tds-spring-quick: 350ms cubic-bezier(0.2, 1, 0.35, 1);
     --tds-spring-rapid: 200ms cubic-bezier(0.4, 1, 0.5, 1);
+    --tds-spring-small: 600ms cubic-bezier(0.28, 0.85, 0.11, 1);
     --tds-spring-medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2);
     --tds-spring-bounce: 800ms cubic-bezier(0.35, 2.1, 0, 0.7);
     --tds-hover: 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -211,6 +231,10 @@ SOFTWARE.
     /* md 의 loading 절: Loader 의 파랑 */
     --tds-loader: oklch(0.639 0.195 258);
     --tds-bg-skeleton: var(--tds-grey-100);
+    --tds-bg-grey: var(--tds-grey-100); /* md 역할 표의 greyBackground */
+    --tds-bg-grey-clear: oklch(1 0 0 / 0);
+    --tds-board-open: oklch(0.620 0.191 258 / 0.04);
+    --tds-footer-press: var(--tds-grey-100);
 
     /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
        불러오지 못할 때의 대체 글꼴이다. 순서는 services/toss.md 의 fontFamily 와 같다 */
@@ -252,9 +276,9 @@ SOFTWARE.
   }
   .btn .lu { margin-left: 4px; }
   /* 도형 옆의 빈 자리만큼 당겨 줄의 오른쪽 끝에 맞춘다 */
-  .arrow .lu, .ar .lu, .list-header a .lu { margin-right: -0.3em; }
-  .arrow, .ar, .chev, .list-header a, .nav-back, .chip.brand { --lu-w: 2; }
-  .clear-x, .chip .x, .menu-pop .ck, .toast .ic, .pstep .node { --lu-w: 3; }
+  .arrow .lu, .list-header a .lu { margin-right: -0.3em; }
+  .chev, .list-header a, .nav-back, .chip.brand { --lu-w: 2; }
+  .clear-x, .chip .x, .toast .ic { --lu-w: 3; }
 
   /* === TOP STRIP — wordmark === */
   .strip {
@@ -457,20 +481,25 @@ SOFTWARE.
   .chip .x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; background: var(--tds-bg-chip-x); color: inherit; font-weight: 700; font-size: 11px; margin-right: -6px; margin-left: 2px; }
   .chip.active .x { background: var(--tds-bg-chip-x-active); }
 
+  .badge-row + .badge-row { margin-top: 12px; }
+  /* md badge 절. 기본 꼴은 medium 이다 */
   .badge {
     display: inline-flex;
     align-items: center;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 6px;
-    font-size: 11px;
+    justify-content: center;
+    padding: 3px 7px;
+    border-radius: 12px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: -0.005em;
+    line-height: 1.5;
   }
-  .b-red   { background: var(--tds-bg-badge-red); color: var(--tds-red-500); }
-  .b-green { background: var(--tds-bg-badge-green); color: var(--tds-green-700); }
-  .b-blue  { background: var(--tds-blue-50); color: var(--tds-blue-500); }
-  .b-grey  { background: var(--tds-grey-100); color: var(--tds-fg-secondary); }
+  .badge.l  { padding: 4px 8px; border-radius: 13px; font-size: 14px; }
+  .badge.s  { border-radius: 11px; font-size: 12px; }
+  .badge.xs { border-radius: 9px; font-size: 10px; font-weight: 600; }
+  .b-red   { background: var(--tds-badge-red-bg); color: var(--tds-badge-red-fg); }
+  .b-green { background: var(--tds-badge-green-bg); color: var(--tds-badge-green-fg); }
+  .b-blue  { background: var(--tds-badge-blue-bg); color: var(--tds-badge-blue-fg); }
+  .b-elephant { background: var(--tds-badge-elephant-bg); color: var(--tds-badge-elephant-fg); }
 
   /* === INPUT === */
   .field-stack { display: flex; flex-direction: column; gap: 20px; max-width: 420px; }
@@ -575,80 +604,91 @@ SOFTWARE.
     color: var(--tds-fg-secondary);
     text-decoration: none;
   }
+  /* md list-row 절. 왼쪽 그림과 글 사이 12, 글과 오른쪽 자리 사이 16 */
   .lrow {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 24px;
+    min-height: 44px;
+    padding: 12px 24px;
     cursor: pointer;
+    transition: transform var(--tds-spring-rapid);
   }
-  .lrow + .lrow { border-top: 1px solid var(--tds-grey-200); }
-  .lrow:hover { background: var(--tds-bg-row-hover); }
+  .lrow::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--tds-grey-opacity-100); opacity: 0; transition: opacity var(--tds-spring-rapid); }
+  .lrow:active { transform: scale(0.96); transition: transform var(--tds-spring-quick); }
+  .lrow:active::before { opacity: 1; transition: opacity var(--tds-spring-quick); }
+  /* ListRow.AssetIcon 의 36px squircle 틀. 그림은 틀의 0.66배다 */
   .av {
-    width: 44px; height: 44px; border-radius: 14px;
+    width: 36px; height: 36px;
+    clip-path: path("M0 17.352C0 3.564 3.564 0 17.352 0H18.648C32.436 0 36 3.564 36 17.352V18.648C36 32.436 32.436 36 18.648 36H17.352C3.564 36 0 32.436 0 18.648V17.352Z");
     flex: none;
+    margin-right: 12px;
     background: var(--tds-yellow-500);
     display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
+    font-size: 24px;
   }
   .av.av-blue { background: var(--tds-blue-50); }
   .av.av-grey { background: var(--tds-bg-fill-weak); }
   .av.av-warm { background: var(--tds-orange-300); }
   .catalog-attribution { margin: 0; font-size: 12px; color: var(--tds-fg-secondary); }
   /* 토스페이스를 첫 글꼴로 두는 것은 이모지를 그림 자산으로 쓰는 칸뿐이다. 그 밖의 글에서는 --tds-font-sans 의 차례를 따른다 */
-  .av, .ic-circle, .b-av, .gl-ic, .p-av, .done-illo {
+  .av, .b-av, .gl-ic, .p-av, .done-illo {
     font-family: "Tossface", "Toss Product Sans", "Pretendard Variable", sans-serif;
   }
   .lrow .body { flex: 1; min-width: 0; }
-  .ttl { font-size: 15px; font-weight: 600; color: var(--tds-grey-900); letter-spacing: -0.005em; }
-  .sub { font-size: 13px; color: var(--tds-fg-secondary); margin-top: 2px; }
-  .right { text-align: right; flex: none; }
+  .ttl { font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--tds-grey-800); }
+  .sub { font-size: 15px; line-height: 1.35; color: var(--tds-grey-600); }
+  .right { text-align: right; flex: none; margin-left: 16px; }
   .amt { font-size: 15px; font-weight: 700; color: var(--tds-grey-900); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
   .amt.plus { color: var(--tds-blue-500); }
   .stamp { font-size: 12px; color: var(--tds-fg-tertiary); margin-top: 2px; }
-  .arrow { color: var(--tds-grey-400); font-size: 18px; }
+  .arrow { display: flex; color: var(--tds-grey-400); font-size: 24px; }
 
   /* === TOAST + DIALOG === */
   .toast {
     display: inline-flex;
+    align-self: center;
     align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    background: var(--tds-bg-inverse);
-    color: var(--tds-fg-inverse);
-    border-radius: 14px;
-    box-shadow: var(--tds-shadow-toast);
+    max-width: 100%;
+    padding: 14px 20px 14px 16px;
+    border-radius: 100px;
+    background: var(--tds-toast-bg);
+    color: var(--tds-fg-on-fill);
   }
-  .toast .ic {
+  .toast.top { padding: 12px 16px 12px 12px; background: var(--tds-toast-top-bg); color: var(--tds-toast-top-fg); box-shadow: var(--tds-shadow-toast); }
+  .toast.multi { border-radius: 20px; }
+  .toast.plain { padding-left: 20px; }
+  /* 모양과 색은 이 문서가 정한 것. 24px 틀 안에 20px 원을 둔다 */
+  .toast .ic { flex: none; width: 24px; height: 24px; margin-right: 12px; display: flex; align-items: center; justify-content: center; }
+  .toast.top .ic { margin-right: 8px; }
+  .toast .ic i {
     width: 20px; height: 20px;
     border-radius: 999px;
     background: var(--tds-green-500);
     display: flex; align-items: center; justify-content: center;
-    color: var(--tds-fg-on-fill); font-size: 12px; font-weight: 700;
+    color: var(--tds-fg-on-fill); font-size: 12px;
   }
-  .toast .txt { font-size: 14px; font-weight: 600; letter-spacing: -0.005em; }
+  .toast .txt { font-size: 15px; font-weight: 600; line-height: 1.5; word-break: keep-all; }
+  .toast-stage { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px; border-radius: 14px; background: var(--tds-bg-canvas); }
 
+  .dlg-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 24px 16px; border-radius: 14px; background: linear-gradient(var(--tds-bg-overlay), var(--tds-bg-overlay)), var(--tds-bg-canvas); }
   .dialog {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: var(--tds-shadow-3);
+    width: 100%;
+    max-width: 320px;
+    overflow: hidden;
+    background: var(--tds-bg-float);
+    border-radius: 24px;
   }
-  .dlg-title { font-size: 18px; font-weight: 700; color: var(--tds-grey-900); letter-spacing: -0.010em; }
-  .dlg-body { font-size: 15px; color: var(--tds-fg-secondary); line-height: 1.5; margin-top: 8px; }
-  .dlg-actions { display: flex; gap: 8px; margin-top: 20px; }
-  .dlg-btn { flex: 1; height: 48px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 600; line-height: 1.252; cursor: pointer; font-family: inherit; }
-  .dlg-btn.primary { background: var(--tds-btn-primary); color: var(--tds-fg-on-fill); }
-  .dlg-btn.secondary { background: var(--tds-grey-opacity-100); color: var(--tds-grey-700); }
+  .dlg-in { padding: 22px 22px 0; }
+  .dlg-title { font-size: 20px; font-weight: 700; line-height: 1.35; color: var(--tds-grey-800); }
+  .dlg-body { margin-top: 8px; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--tds-grey-600); }
+  .dlg-actions { display: flex; flex-wrap: wrap-reverse; gap: 8px; margin: 20px 16px 16px; }
+  .dlg-actions .btn { flex: 1 0 calc(50% - 8px); }
+  .dlg-one { display: flex; justify-content: flex-end; margin: 14px 16px 16px; }
+  .dlg-one button { padding: 6px 12px; border: 0; background: transparent; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--tds-btn-primary); cursor: pointer; }
 
   /* === NEW COMPONENTS (06) === */
-  .comp-caption {
-    font-size: 12px;
-    color: var(--tds-fg-tertiary);
-    margin: 0 0 18px;
-    font-family: ui-monospace, monospace;
-  }
-
   /* Segmented control */
   .seg {
     display: flex;
@@ -676,28 +716,6 @@ SOFTWARE.
     font-weight: 600;
     box-shadow: var(--tds-shadow-selected);
   }
-  .seg-line {
-    display: flex;
-    border-bottom: 1px solid var(--tds-grey-200);
-    margin-top: 12px;
-  }
-  .seg-line .it {
-    flex: 1;
-    text-align: center;
-    padding: 14px 12px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.005em;
-    color: var(--tds-fg-secondary);
-    cursor: pointer;
-    border-bottom: 2.5px solid transparent;
-    margin-bottom: -1px;
-  }
-  .seg-line .it.active, .seg-line .it[aria-selected="true"] {
-    color: var(--tds-fg-primary);
-    border-bottom-color: var(--tds-grey-900);
-  }
-
   /* Search field */
   .search-field {
     display: flex;
@@ -743,17 +761,14 @@ SOFTWARE.
 
   /* Progress bar */
   .pb-row { display: flex; flex-direction: column; gap: 8px; }
-  .pb-row + .pb-row { margin-top: 14px; }
+  .pb-row + .pb-row { margin-top: 18px; }
   .pb-head { display: flex; justify-content: space-between; align-items: baseline; }
   .pb-lab { font-size: 14px; font-weight: 600; color: var(--tds-fg-primary); }
   .pb-val { font-size: 13px; font-weight: 600; color: var(--tds-fg-secondary); }
-  .pb-track { height: 8px; border-radius: 999px; background: var(--tds-grey-200); overflow: hidden; }
-  .pb-track.l { height: 12px; }
-  .pb-track.s { height: 4px; }
-  .pb-fill { height: 100%; border-radius: 999px; background: var(--tds-blue-500); }
-  .pb-fill.danger { background: var(--tds-red-500); }
-  .pb-fill.success { background: var(--tds-green-500); }
-  .pb-fill.brand-grad { background: linear-gradient(90deg, var(--tds-blue-500), var(--tds-blue-700)); }
+  .pb-track { height: 5px; border-radius: 2.5px; background: var(--tds-grey-200); overflow: hidden; }
+  .pb-track.light { height: 2px; }
+  .pb-track.bold { height: 8px; border-radius: 4px; }
+  .pb-fill { height: 100%; border-radius: inherit; background: var(--tds-slider-fill); }
 
   /* Rating */
   .rating-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -807,15 +822,16 @@ SOFTWARE.
   /* Tooltip */
   .tt-stage {
     position: relative;
-    background: var(--tds-grey-100);
+    background: var(--tds-bg-canvas);
     border-radius: 14px;
-    padding: 64px 24px 32px;
+    padding: 20px 12px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    min-height: 120px;
+    gap: 24px;
   }
-  .tt-anchor-wrap { position: relative; display: inline-block; }
+  .tt-anchor-wrap { display: flex; flex-direction: column; align-items: center; gap: 24px; max-width: 100%; }
+  .tt-anchor-wrap.s { gap: 18px; }
   .tt-anchor {
     height: 36px;
     padding: 0 14px;
@@ -832,97 +848,37 @@ SOFTWARE.
     white-space: nowrap;
   }
   .tt {
-    position: absolute;
-    left: 50%;
-    background: var(--tds-bg-inverse);
-    color: var(--tds-fg-inverse);
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.005em;
+    position: relative;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: var(--tds-bg-float);
+    box-shadow: var(--tds-shadow-2);
+    color: var(--tds-grey-800);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
     white-space: nowrap;
   }
-  .tt::after {
-    content: "";
-    position: absolute;
-    width: 8px; height: 8px;
-    background: inherit;
-    left: 50%;
-    margin-left: -4px;
-  }
-  .tt.top {
-    bottom: 100%;
-    margin-bottom: 10px;
-    transform: translateX(-50%);
-  }
-  .tt.top::after {
-    top: 100%;
-    margin-top: -4px;
-    transform: rotate(45deg);
-  }
-  .tt.brand { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); }
+  .tt.s { padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+  .tt.l { padding: 13px 20px; border-radius: 18px; font-size: 17px; }
+  /* 말꼬리의 그림은 직접 그렸다. 자리와 크기만 TDS 를 따른다 */
+  .tt svg { position: absolute; left: 50%; top: 100%; width: 38px; height: 15px; margin: -1px 0 0 -19px; fill: var(--tds-bg-float); }
+  .tt.s svg { width: 24px; height: 13px; margin-left: -12px; }
 
   /* Bottom-sheet preview */
   .sheet-stage {
-    position: relative;
-    background: var(--tds-overlay-scrim);
+    padding: 72px 10px 10px;
     border-radius: 16px;
-    padding: 24px 0 0;
-    overflow: hidden;
-    min-height: 320px;
+    background: linear-gradient(var(--tds-bg-overlay), var(--tds-bg-overlay)), var(--tds-bg-canvas);
   }
-  .sheet {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    background: var(--card);
-    border-radius: 24px 24px 0 0;
-    padding: 8px 20px 20px;
-    box-shadow: var(--tds-shadow-sheet-lift);
-  }
-  .sheet .grab {
-    width: 36px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--tds-grey-300);
-    margin: 6px auto 14px;
-  }
-  .sheet .sheet-ttl {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--tds-fg-primary);
-    letter-spacing: -0.010em;
-  }
-  .sheet .sheet-desc {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--tds-fg-secondary);
-    margin-top: 4px;
-  }
-  .sheet .opt {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-  }
-  .sheet .opt + .opt { border-top: 1px solid var(--tds-grey-200); }
-  .sheet .opt .ic-circle {
-    width: 36px; height: 36px;
-    border-radius: 12px;
-    background: var(--tds-bg-fill-weak);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
-    flex: none;
-  }
-  .sheet .opt .name {
-    flex: 1;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--tds-fg-primary);
-    letter-spacing: -0.005em;
-  }
-  .sheet .opt .ar { color: var(--tds-grey-400); }
+  .sheet { overflow: hidden; border-radius: 28px; padding-bottom: 16px; background: var(--tds-bg-layered); }
+  .sheet .grab { width: 48px; height: 4px; margin: 12px auto 0; border-radius: 5px; background: var(--tds-grey-200); }
+  .sheet .sheet-ttl { margin-top: 4px; padding: 0 24px; font-size: 20px; font-weight: 700; line-height: 29px; color: var(--tds-grey-900); }
+  .sheet .sheet-desc { padding: 8px 44px 0 24px; font-size: 15px; line-height: 22.5px; color: var(--tds-grey-600); }
+  .sheet .opts { padding-top: 8px; }
+  .sheet .opt { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; font-size: 17px; font-weight: 500; line-height: 25.5px; color: var(--tds-grey-700); }
+  .sheet .opt .lu { --lu-w: 2.4; font-size: 24px; color: var(--tds-grey-300); }
+  .sheet .opt.on .lu { color: var(--tds-blue-500); }
 
   /* === 08 · FULL COMPONENT GRID === */
   .ftile-demo {
@@ -932,26 +888,50 @@ SOFTWARE.
     justify-content: center;
   }
 
-  /* Bar-Chart — 막대가 배경 위에 그대로, axis line 없음 */
-  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 72px; padding-top: 4px; }
-  .bar-chart .bc-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
-  .bar-chart .bc-bar { width: 100%; min-height: 2px; border-radius: 6px 6px 0 0; background: var(--tds-grey-200); }
-  .bar-chart .bc-bar.on { background: var(--tds-blue-500); }
-  .bar-chart .bc-lab { font-size: 11px; color: var(--tds-fg-tertiary); letter-spacing: -0.005em; }
+  /* Bar-Chart: 칠한 막대는 왼쪽 아래에서 번지고, 축선은 없다 */
+  .bar-chart { display: flex; height: 180px; padding: 12px 24px; }
+  .bar-chart .bc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .bar-chart .bc-val { margin-bottom: 2px; font-size: 12px; font-weight: 600; line-height: 18px; color: var(--tds-grey-500); }
+  .bar-chart .bc-bar { width: 65.5%; max-width: 38px; border-radius: 8px; background: var(--tds-grey-100); }
+  .bar-chart .on .bc-bar { background: radial-gradient(circle at left bottom, var(--tds-blue-300) 0%, var(--tds-blue-500) 66%); }
+  .bar-chart .on .bc-val { color: var(--tds-blue-700); }
+  .bar-chart .bc-lab { margin-top: 6px; font-size: 11px; font-weight: 500; line-height: 16.5px; color: var(--tds-grey-600); }
 
-  /* Board-Row */
-  .board-row { display: flex; align-items: center; gap: 12px; }
-  .board-row .rank { font-size: 16px; font-weight: 800; color: var(--tds-blue-500); width: 18px; font-variant-numeric: tabular-nums; }
-  .board-row .rank.lead { color: var(--tds-grey-900); }
-  .board-row .b-av {
+  /* Board-Row: 누르면 펼쳐지는 행 */
+  .board-row { position: relative; }
+  .board-row summary {
+    position: relative;
+    display: flex; align-items: center;
+    padding: 16px 16px 16px 24px;
+    font-size: 17px; font-weight: 400; line-height: 1.35;
+    color: var(--tds-grey-900);
+    list-style: none;
+    cursor: pointer;
+  }
+  .board-row summary::-webkit-details-marker { display: none; }
+  .board-row .q { margin-right: 8px; color: var(--tds-blue-500); }
+  .board-row .t { flex: 1; margin-right: 16px; }
+  .board-row .arw { --lu-w: 2; display: flex; font-size: 24px; color: var(--tds-grey-400); transform: rotate(90deg); transition: transform var(--tds-spring-small), color var(--tds-spring-small); }
+  .board-row:not([open])::after { content: ""; position: absolute; left: 24px; right: 0; bottom: 0; height: 0.5px; background: var(--tds-hairline); }
+  .board-row:last-child::after { display: none; }
+  .board-row[open] summary { font-weight: 500; }
+  .board-row[open] .t { color: var(--tds-blue-500); }
+  .board-row[open] .arw { color: var(--tds-grey-600); transform: rotate(-90deg); }
+  .board-row .a { margin: 0; padding: 16px 24px; background: var(--tds-board-open); font-size: 15px; line-height: 1.5; color: var(--tds-grey-700); }
+
+  /* 순위 행: TDS 에 없는, 이 문서가 정한 모양 */
+  .rank-row { display: flex; align-items: center; gap: 12px; }
+  .rank-row .rank { font-size: 16px; font-weight: 800; color: var(--tds-blue-500); width: 18px; font-variant-numeric: tabular-nums; }
+  .rank-row .rank.lead { color: var(--tds-grey-900); }
+  .rank-row .b-av {
     width: 36px; height: 36px; border-radius: 999px;
     background: var(--tds-yellow-500);
     display: flex; align-items: center; justify-content: center;
     font-size: 18px; flex: none;
   }
-  .board-row .b-av.blue { background: var(--tds-blue-50); }
-  .board-row .b-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--tds-fg-primary); }
-  .board-row .b-score { font-size: 14px; font-weight: 700; color: var(--tds-fg-primary); font-variant-numeric: tabular-nums; }
+  .rank-row .b-av.blue { background: var(--tds-blue-50); }
+  .rank-row .b-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--tds-fg-primary); }
+  .rank-row .b-score { font-size: 14px; font-weight: 700; color: var(--tds-fg-primary); font-variant-numeric: tabular-nums; }
 
   /* Border / hairline */
   .border-demo { display: flex; flex-direction: column; gap: 14px; }
@@ -962,76 +942,72 @@ SOFTWARE.
   .border-demo .hr.def { border-top: 1px solid var(--tds-border-secondary); }
   .border-demo .hr.strong { border-top: 1px solid var(--tds-border-strong); }
 
-  /* Bottom-Info (info pill above CTA) */
-  .bottom-info { display: flex; flex-direction: column; gap: 10px; }
-  .bottom-info .info-pill {
-    display: inline-flex; align-self: center; align-items: center; gap: 6px;
-    height: 30px; padding: 0 12px;
-    border-radius: 999px;
-    background: var(--tds-blue-50);
-    color: var(--tds-blue-500);
-    font-size: 12px; font-weight: 600;
-    letter-spacing: -0.005em;
-  }
-  .bottom-info .bi-cta {
-    height: 48px; border-radius: 14px; border: 0;
-    background: var(--tds-btn-primary); color: var(--tds-fg-on-fill);
-    font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.252;
-    letter-spacing: -0.005em; cursor: pointer;
-  }
+  /* Bottom-Info: 화면 맨 아래의 고지 영역 */
+  .bottom-info { border-radius: 14px; overflow: hidden; background: var(--tds-bg-canvas); }
+  .bottom-info .bi-body { padding: 24px 24px 0; background: var(--tds-bg-grey); font-size: 13px; line-height: 1.5; color: var(--tds-grey-600); }
+  .bottom-info .bi-body p { margin: 0; }
+  .bottom-info .bi-fade { height: 160px; background: linear-gradient(var(--tds-bg-grey), var(--tds-bg-grey-clear)); }
 
   /* Bubble (chat) */
   .bubble-demo { display: flex; flex-direction: column; gap: 8px; }
   .bubble {
-    max-width: 80%;
-    padding: 10px 14px;
-    font-size: 13px;
-    line-height: 1.45;
-    letter-spacing: -0.005em;
     position: relative;
-  }
-  .bubble.them {
-    align-self: flex-start;
-    background: var(--tds-grey-200);
-    color: var(--tds-fg-primary);
-    border-radius: 14px 14px 14px 4px;
-  }
-  .bubble.me {
-    align-self: flex-end;
-    background: var(--tds-blue-500);
-    color: var(--tds-fg-on-fill);
-    border-radius: 14px 14px 4px 14px;
-  }
-
-  /* Grid-List 2x2 */
-  .grid-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .grid-list .gl-tile {
-    background: var(--tds-bg-raised);
-    border: 1px solid var(--tds-border-secondary);
-    border-radius: 12px;
-    padding: 12px 10px;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-  }
-  .grid-list .gl-ic {
-    width: 32px; height: 32px; border-radius: 10px;
-    background: var(--tds-blue-50);
-    display: flex; align-items: center; justify-content: center;
+    max-width: 253px;
+    margin: 0 5px;
+    padding: 12px 14px;
+    border-radius: 16px;
     font-size: 16px;
+    line-height: 24px;
   }
-  .grid-list .gl-lab { font-size: 11px; font-weight: 600; color: var(--tds-fg-secondary); }
+  .bubble svg { position: absolute; bottom: 0; width: 13px; height: 17px; }
+  .bubble.them { align-self: flex-start; background: var(--tds-grey-200); color: var(--tds-grey-800); }
+  .bubble.them svg { left: -5px; fill: var(--tds-grey-200); transform: scaleX(-1); }
+  .bubble.me { align-self: flex-end; background: var(--tds-btn-primary); color: var(--tds-fg-on-fill); }
+  .bubble.me svg { right: -5px; fill: var(--tds-btn-primary); }
+
+  /* Grid-List: 기본 세 열 */
+  .grid-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 24px 8px; }
+  .grid-list .gl-tile {
+    min-height: 72px;
+    padding: 12px 8px;
+    border-radius: 9px;
+    background: var(--tds-grey-opacity-50);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    text-align: center;
+    transition: background-color 0.2s ease;
+  }
+  .grid-list .gl-tile:active { background: var(--tds-grey-100); }
+  .grid-list .gl-ic { height: 28px; font-size: 24px; line-height: 28px; }
+  .grid-list .gl-lab { font-size: 14px; font-weight: 500; line-height: 21px; color: var(--tds-grey-900); }
 
   /* List-Footer */
   .list-footer {
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    height: 44px; border-radius: 12px;
-    border: 1px solid var(--tds-border-secondary);
-    background: var(--tds-bg-raised);
-    color: var(--tds-fg-secondary);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%; min-height: 59px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 24px;
+    border: 0;
+    background: var(--tds-bg-canvas);
+    color: var(--tds-blue-500);
     font-family: inherit;
-    font-size: 14px; font-weight: 600; letter-spacing: -0.005em;
+    font-size: 17px; font-weight: 500; line-height: 1.252;
     cursor: pointer;
   }
-  .list-footer .chev { color: var(--tds-grey-400); }
+  .list-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 0.5px; background: var(--tds-hairline); }
+  .list-footer::after {
+    content: "";
+    position: absolute; z-index: -1; left: -10%; top: 50%;
+    width: 120%; aspect-ratio: 1;
+    transform: translateY(-50%);
+    background: radial-gradient(closest-side, var(--tds-footer-press) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity var(--tds-spring-rapid);
+  }
+  .list-footer:active::after { opacity: 1; }
+  .list-footer .lf-in { transition: transform var(--tds-spring-rapid); }
+  .list-footer:active .lf-in { transform: scale(0.96); }
 
   /* Loader: 도는 원호 (md 의 loading 절) */
   .loader-row { display: flex; align-items: center; justify-content: center; gap: 24px; color: var(--tds-loader); }
@@ -1083,25 +1059,36 @@ SOFTWARE.
   @keyframes tds-skel { from { opacity: 0.2; transform: scale(0.96); } }
 
   /* Menu popover */
+  .menu-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border-radius: 14px; background: var(--tds-bg-canvas); }
   .menu-pop {
-    width: 100%;
-    background: var(--tds-bg-raised);
-    border: 1px solid var(--tds-border-secondary);
-    border-radius: 14px;
-    padding: 6px;
+    min-width: 180px;
+    padding: 10px 0;
+    border: 1px solid var(--tds-menu-line);
+    border-radius: 20px;
+    background: var(--tds-menu-bg);
+    -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(30px);
     box-shadow: var(--tds-shadow-1);
   }
+  .menu-pop .mh { margin-bottom: 4px; padding: 8px 20px 8px 16px; font-size: 13px; font-weight: 700; line-height: 19.5px; color: var(--tds-grey-500); }
   .menu-pop .mi {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px;
-    font-size: 14px; font-weight: 600;
-    color: var(--tds-fg-primary);
-    letter-spacing: -0.005em;
-    border-radius: 8px;
+    position: relative; isolation: isolate;
+    display: flex; align-items: center;
+    width: 100%;
+    padding: 8px 20px 8px 12px;
+    border: 0; background: transparent;
+    font-family: inherit; font-size: 17px; font-weight: 500; line-height: 25.5px;
+    text-align: left;
+    color: var(--tds-grey-700);
     cursor: pointer;
+    transition: transform var(--tds-spring-quick);
   }
-  .menu-pop .mi.active { background: var(--tds-blue-50); color: var(--tds-blue-500); }
-  .menu-pop .mi .ck { font-size: 12px; }
+  .menu-pop .mi::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 8px; background: var(--tds-grey-opacity-100); opacity: 0; transition: opacity var(--tds-spring-quick); }
+  .menu-pop .mi:active { transform: scale(0.96); transition: transform var(--tds-spring-rapid); }
+  .menu-pop .mi:active::before { opacity: 1; transition: opacity var(--tds-spring-rapid); }
+  .menu-pop .mi .lu { --lu-w: 2.4; margin-right: 6px; font-size: 24px; visibility: hidden; }
+  .menu-pop .mi[aria-pressed="true"] { font-weight: 700; color: var(--tds-blue-500); }
+  .menu-pop .mi[aria-pressed="true"] .lu { visibility: visible; }
 
   /* Navigation - Apps in Toss */
   .nav-ait {
@@ -1139,6 +1126,8 @@ SOFTWARE.
   .num-spin button:active { color: var(--tds-grey-900); transition: transform var(--tds-spring-rapid); transform: scale(0.9); }
   .num-spin button:disabled { color: var(--tds-grey-300); cursor: not-allowed; transform: none; }
   .num-spin .lu { --lu-w: 2.2; }
+  /* 앱의 화면 바탕을 깐다. 좌우로 꽉 차는 행과 블록이 놓인다 */
+  .on-app { border-radius: 14px; overflow: hidden; background: var(--tds-bg-canvas); }
   /* 상자의 바탕이 다크에서 칸의 바탕과 같아, 앱의 화면 바탕 위에 놓는다 */
   .on-canvas { gap: 12px; padding: 16px; border-radius: 14px; background: var(--tds-bg-canvas); }
   .num-spin .nv {
@@ -1151,7 +1140,17 @@ SOFTWARE.
     font-variant-numeric: tabular-nums;
   }
 
-  /* Post */
+  /* Post: 줄글에 입히는 글자 스타일 */
+  .prose { color: var(--tds-grey-700); }
+  .prose h3 { margin: 0; padding: 16px 24px 8px; font-size: 26px; font-weight: 700; line-height: 1.35; }
+  .prose h4 { margin: 0; padding: 8px 24px 8px; font-size: 19px; font-weight: 700; line-height: 1.35; }
+  .prose p { margin: 0; padding: 0 24px 24px; font-size: 17px; line-height: 1.5; }
+  .prose ul { margin: 0; padding: 0 24px 24px; list-style: none; font-size: 17px; line-height: 1.5; }
+  .prose li { position: relative; padding-left: 24px; }
+  .prose li + li { margin-top: 8px; }
+  .prose li::before { content: "•"; position: absolute; left: 0; width: 16px; text-align: center; }
+
+  /* 피드 카드: TDS 에 없는, 이 문서가 정한 모양 */
   .post .p-head { display: flex; align-items: center; gap: 8px; }
   .post .p-av {
     width: 28px; height: 28px; border-radius: 999px;
@@ -1170,20 +1169,29 @@ SOFTWARE.
   .post .p-react .rx.on { color: var(--tds-blue-500); }
   .post .p-react .lu { --lu-w: 2; font-size: 14px; }
 
-  /* Progress-Stepper */
-  .pstep { display: flex; align-items: center; }
-  .pstep .node {
-    width: 26px; height: 26px; border-radius: 999px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
-    background: var(--tds-grey-200); color: var(--tds-fg-tertiary);
-    flex: none;
-    font-variant-numeric: tabular-nums;
-  }
-  .pstep .node.done { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); }
-  .pstep .node.active { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); box-shadow: 0 0 0 4px var(--tds-blue-50); }
-  .pstep .seg { flex: 1; height: 2px; background: var(--tds-grey-200); }
-  .pstep .seg.done { background: var(--tds-blue-500); }
+  /* Progress-Stepper: 트랙 위에 첫 단계부터 지금 단계까지 채운다 */
+  .pstep { position: relative; margin: 0; }
+  .pstep .trk { position: absolute; left: 0; right: 0; top: 0; height: 8px; border-radius: 40px; overflow: hidden; background: var(--tds-step-track); box-shadow: inset 0 0 0 0.5px var(--tds-step-line); }
+  .pstep .trk i { display: block; height: 100%; border-radius: 40px; background: var(--tds-step-fill); box-shadow: var(--tds-step-glow); }
+  .pstep .steps { position: relative; display: flex; justify-content: space-between; }
+  .pstep .st { flex: 1 1 0; min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 19.5px; color: var(--tds-grey-600); }
+  .pstep .st:first-child { flex-grow: 0.5; align-items: flex-start; }
+  .pstep .st:last-child { flex-grow: 0.5; align-items: flex-end; }
+  .pstep .st.on { font-weight: 700; color: var(--tds-grey-800); }
+  .pstep .nd { position: relative; width: 8px; height: 8px; display: flex; align-items: center; justify-content: center; }
+  .pstep .nd::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--tds-step-dot); }
+  .pstep .on .nd { border-radius: 50%; background: var(--tds-blue-500); box-shadow: 0 0 0 4px var(--tds-step-halo); }
+  .pstep .on .nd::before { display: none; }
+  .pstep.icon .trk { height: 28px; box-shadow: inset 0 0 0 1px var(--tds-step-line); }
+  .pstep.icon .trk i { background: var(--tds-step-fill-icon); box-shadow: var(--tds-step-glow-icon); }
+  .pstep.icon .st { gap: 8px; }
+  .pstep.icon .nd { width: 28px; height: 28px; border-radius: 50%; }
+  .pstep.icon .nd::before { display: none; }
+  .pstep.icon .nd b { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--tds-bg-canvas); font-size: 12px; font-weight: 700; color: var(--tds-grey-600); }
+  .pstep.icon .done .nd b { --lu-w: 3; font-size: 16px; color: var(--tds-blue-500); }
+  .pstep.icon .on .nd { background: var(--tds-step-ring); box-shadow: none; }
+  .pstep.icon .on .nd b { background: var(--tds-blue-500); color: var(--tds-fg-on-fill); }
+  .pstep-stage { display: flex; flex-direction: column; gap: 32px; padding: 24px; border-radius: 14px; background: var(--tds-bg-canvas); }
 
   /* Stepper (vertical) */
   .v-step {
@@ -1209,30 +1217,41 @@ SOFTWARE.
     font-variant-numeric: tabular-nums;
   }
 
-  /* Tab (inline underline) */
-  .tab-inline { display: flex; border-bottom: 1px solid var(--tds-border-secondary); }
+  /* Tab. 밑줄 하나가 고른 칸으로 옮겨 간다(md tab 문장) */
+  .tab-inline { --i: 0; position: relative; display: flex; background: var(--tds-bg-canvas); }
+  .tab-inline:has(.ti:nth-child(2)[aria-selected="true"]) { --i: 1; }
+  .tab-inline:has(.ti:nth-child(3)[aria-selected="true"]) { --i: 2; }
+  .tab-inline::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.5px; background: var(--tds-hairline); }
+  .tab-inline::after {
+    content: "";
+    position: absolute;
+    left: 10px; bottom: 0;
+    width: calc(100% / 3 - 20px); height: 2px;
+    border-radius: 1px;
+    background: var(--tds-grey-800);
+    transform: translateX(calc((100% + 20px) * var(--i)));
+    transition: transform var(--tds-spring-quick);
+  }
   .tab-inline .ti {
-    padding: 10px 4px; margin-right: 18px;
-    font-size: 14px; font-weight: 600;
-    color: var(--tds-fg-tertiary);
-    border-bottom: 2.5px solid transparent;
-    margin-bottom: -1px;
-    cursor: pointer; letter-spacing: -0.005em;
+    flex: 1; min-width: 64px;
+    padding: 12px 8px 14px;
+    font-size: 17px; font-weight: 600; line-height: 1.35;
+    color: var(--tds-grey-600);
+    cursor: pointer;
+    transition: color 0.3s ease;
   }
-  .tab-inline .ti.active, .tab-inline .ti[aria-selected="true"] { color: var(--tds-grey-900); border-bottom-color: var(--tds-grey-900); }
+  .tab-inline.s .ti { padding: 8px; font-size: 15px; }
+  .tab-inline .ti[aria-selected="true"] { font-weight: 700; color: var(--tds-grey-800); }
 
-  /* Table-Row */
-  .table-mini { width: 100%; border-collapse: collapse; }
-  .table-mini th, .table-mini td {
-    text-align: left; padding: 8px 0;
-    font-size: 12px;
-    border-bottom: 1px solid var(--tds-border-secondary);
-  }
-  .table-mini th { color: var(--tds-fg-tertiary); font-weight: 600; }
-  .table-mini td { color: var(--tds-fg-primary); font-weight: 500; }
-  .table-mini td.amt-cell, .table-mini th.amt-cell { text-align: right; font-variant-numeric: tabular-nums; }
-  .table-mini td.amt-cell { font-weight: 700; }
-  .table-mini tr:last-child td { border-bottom: 0; }
+  /* Table-Row: 이름과 값, 두 열 */
+  .table-row { display: flex; justify-content: space-between; margin: 0; font-size: 16px; line-height: 1.35; }
+  .table-row dt { flex: none; padding: 10px 8px 10px 24px; color: var(--tds-grey-700); }
+  .table-row dd { margin: 0; padding: 10px 24px 10px 8px; text-align: right; color: var(--tds-grey-900); font-variant-numeric: tabular-nums; }
+  .table-row dd.up { color: var(--tds-blue-500); }
+  .table-row dd.down { color: var(--tds-red-500); }
+
+  .bar-stack { display: flex; flex-direction: column; gap: 12px; }
+  .bar-stack .top-app-bar { border-radius: 14px; }
 
   /* === KEY SCREEN — 5-phone Send-Money flow === */
   .phone {
@@ -1242,31 +1261,35 @@ SOFTWARE.
     border: 1px solid var(--tds-grey-200);
     border-radius: 28px;
     overflow: hidden;
-    box-shadow: var(--tds-shadow-2);
+    box-shadow: var(--tds-shadow-3);
     position: relative;
   }
+  /* md top-app-bar 절. 기본 꼴은 Android(54px, 왼쪽 제목)다 */
   .top-app-bar {
-    height: 56px;
+    height: 54px;
     display: flex;
     align-items: center;
-    padding: 0 4px;
+    padding: 0 12px 0 4px;
     background: var(--tds-bg-canvas);
   }
   .top-app-bar .ic-btn {
     width: 48px; height: 48px;
-    border-radius: 12px;
+    border-radius: 16px;
     display: flex; align-items: center; justify-content: center;
-    color: var(--tds-grey-900);
+    flex: none;
+    color: var(--tds-grey-opacity-700);
     font-size: 24px;
   }
-  .top-app-bar .title {
-    font-size: 17px; font-weight: 600; color: var(--tds-grey-900); flex: 1; letter-spacing: -0.010em;
-  }
-  .top-app-bar .ic-btn.right { margin-left: auto; color: var(--tds-grey-700); }
+  .top-app-bar .ic-btn.back { color: var(--tds-grey-900); }
+  .top-app-bar .title { flex: 1; min-width: 0; padding-left: 20px; font-size: 17px; font-weight: 600; color: var(--tds-grey-900); }
+  .top-app-bar.root .title { font-size: 20px; font-weight: 700; }
+  .top-app-bar.ios { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: 44px; padding: 0 12px 0 2px; }
+  .top-app-bar.ios .title { padding-left: 0; }
+  .top-app-bar.ios .ic-btn:last-child { justify-self: end; }
 
   .phone .content {
     padding: 0 20px 88px;
-    height: calc(100% - 56px);
+    height: calc(100% - 54px);
     overflow: hidden;
   }
   .balance {
@@ -1314,13 +1337,8 @@ SOFTWARE.
     border-radius: 18px;
     overflow: hidden;
   }
-  .phone .lrow { padding: 10px 14px; }
-  .phone .lrow + .lrow { border-top: 1px solid var(--tds-line-row); }
-  .phone .av { width: 36px; height: 36px; border-radius: 12px; font-size: 18px; }
-  .phone .ttl { font-size: 14px; }
-  .phone .sub { font-size: 12px; }
-  .phone .amt { font-size: 14px; }
-  .phone .stamp { font-size: 11px; }
+  /* 좁은 카드 안에서는 horizontalPadding 의 small 을 쓴다 */
+  .phone .list-card .lrow { padding: 12px 20px; }
 
   /* Floating Tab-Bar (in phone) */
   .phone .tab-bar {
@@ -1330,7 +1348,7 @@ SOFTWARE.
     background: var(--card);
     border: 1px solid var(--tds-border-secondary);
     border-radius: 24px;
-    box-shadow: var(--tds-shadow-2);
+    box-shadow: var(--tds-shadow-3);
     display: flex;
     align-items: center;
     padding: 0 6px;
@@ -1509,7 +1527,7 @@ SOFTWARE.
 
   /* 고르기 시연의 버튼과 직접 선택 줄 */
   .seg button.it { border: 0; background: transparent; font-family: inherit; }
-  .seg-line button.it, .tab-inline button.ti { border-top: 0; border-left: 0; border-right: 0; background: transparent; font-family: inherit; }
+  .tab-inline button.ti { border: 0; background: transparent; font-family: inherit; }
   label.ctrl-line { position: relative; cursor: pointer; }
   .ctrl-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
   .direct-l { margin: 18px 0 12px; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--tds-fg-secondary); }
@@ -1546,6 +1564,7 @@ SOFTWARE.
        흰색, grey50 이 가장 어두운 회색이다.
        grey-150 은 TDS 에 없는 단계라 이 프리뷰가 파생한 값이다. === */
 
+    --tds-blue-300: oklch(0.484 0.152 260);   /* TDS dark blue300 */
     --tds-blue-500: oklch(0.630 0.192 258);   /* TDS dark blue500 */
     --tds-blue-700: oklch(0.740 0.139 250);   /* TDS dark blue700 */
     --tds-blue-800: oklch(0.825 0.095 244);   /* TDS dark blue800 */
@@ -1577,7 +1596,7 @@ SOFTWARE.
 
     --tds-border-subtle:     oklch(1 0 0 / 0.08);
 
-    --tds-overlay-scrim:     oklch(0 0 0 / 0.64);
+    --tds-bg-overlay:        oklch(0 0 0 / 0.56);
 
     --tds-grey-opacity-50:  oklch(0.875 0.061 285 / 0.05);
     --tds-grey-opacity-100: oklch(0.897 0.052 285 / 0.11);
@@ -1591,11 +1610,9 @@ SOFTWARE.
     --tds-btn-weak-danger:     oklch(0.595 0.219 23 / 0.22);
     --tds-btn-weak-danger-fg:  oklch(0.692 0.178 19);
 
-    --tds-shadow-1: 0 1px 2px oklch(0.155 0.060 261 / 0.30), 0 1px 1px oklch(0.155 0.060 261 / 0.24);
-    --tds-shadow-2: 0 4px 12px oklch(0.155 0.060 261 / 0.36), 0 1px 2px oklch(0.155 0.060 261 / 0.24);
+    --tds-shadow-1: 0 16px 60px oklch(0 0 0 / 0.25);
+    --tds-shadow-2: 0 16px 60px oklch(0.136 0.027 249 / 0.91);
     --tds-shadow-3: 0 12px 32px oklch(0.155 0.060 261 / 0.48), 0 2px 6px oklch(0.155 0.060 261 / 0.30);
-    --tds-shadow-toast: 0 8px 24px oklch(0.155 0.060 261 / 0.56);
-    --tds-shadow-sheet: 0 -2px 12px oklch(0.155 0.060 261 / 0.36);
 
     /* Mapped onto runtime tokens */
     --card: var(--tds-grey-100);
@@ -1609,26 +1626,47 @@ SOFTWARE.
     --tds-chip-weak-line: oklch(0.630 0.192 258 / 0.52);
     --tds-bg-chip-x: oklch(1 0 0 / 0.12);
     --tds-bg-chip-x-active: oklch(0 0 0 / 0.22);
-    --tds-bg-badge-red: oklch(0.220 0.062 18);
-    --tds-bg-badge-green: oklch(0.240 0.056 154);
-    --tds-bg-row-hover: oklch(1 0 0 / 0.03);
+    --tds-hairline: oklch(0.911 0.045 285 / 0.14);
+    --tds-badge-blue-fg:  oklch(0.666 0.174 257);
+    --tds-badge-blue-bg:  oklch(0.666 0.174 257 / 0.16);
+    --tds-badge-green-fg: oklch(0.724 0.165 158);
+    --tds-badge-green-bg: oklch(0.724 0.165 158 / 0.16);
+    --tds-badge-red-fg:   oklch(0.692 0.178 19);
+    --tds-badge-red-bg:   oklch(0.654 0.193 25 / 0.16);
+    --tds-badge-elephant-fg: oklch(0.818 0.004 286);
+    --tds-badge-elephant-bg: oklch(0.818 0.004 286 / 0.16);
     --tds-bg-fill-weak: var(--tds-grey-200);
-    --tds-bg-inverse: var(--tds-grey-200);
-    --tds-fg-inverse: var(--tds-grey-900);
+    --tds-toast-bg: var(--tds-grey-200);
+    --tds-toast-top-bg: var(--tds-grey-200);
+    --tds-toast-top-fg: var(--tds-white);
+    --tds-bg-float: oklch(0.297 0.016 285);
+    --tds-bg-layered: oklch(0.247 0.013 285);
+    --tds-menu-bg: oklch(0.297 0.016 285 / 0.80);
+    --tds-menu-line: oklch(1 0 0 / 0.01);
+    --tds-step-track: oklch(0.875 0.061 285 / 0.05);
+    --tds-step-line: oklch(0.875 0.061 285 / 0.05);
+    --tds-step-fill: linear-gradient(90deg, oklch(0.630 0.192 258 / 0.29), oklch(0.630 0.192 258 / 0.34)), oklch(0.204 0 0);
+    --tds-step-glow: 0 0 50px oklch(0.630 0.192 258 / 0.50);
+    --tds-step-fill-icon: linear-gradient(90deg, oklch(0.630 0.192 258 / 0.18), oklch(0.630 0.192 258 / 0.28)), oklch(0.204 0 0);
+    --tds-step-glow-icon: 0 0 30px oklch(0.630 0.192 258 / 0.30);
+    --tds-step-dot: oklch(0.207 0.010 286);
+    --tds-step-halo: oklch(0.630 0.192 258 / 0.30);
+    --tds-step-ring: oklch(0.630 0.192 258 / 0.30);
     --tds-bg-selected: oklch(0.425 0.020 286);
     --tds-fg-on-grey: var(--tds-white);
     --tds-bg-raised: var(--tds-grey-150);
-    --tds-shadow-sheet-lift: 0 -8px 28px oklch(0 0 0 / 0.56);
     --tds-bg-skeleton: var(--tds-grey-50);
+    --tds-bg-grey: oklch(0.174 0.006 286);
+    --tds-bg-grey-clear: oklch(0.174 0.006 286 / 0);
+    --tds-board-open: oklch(0.630 0.192 258 / 0.04);
+    --tds-footer-press: oklch(0.875 0.061 285 / 0.05);
     --tds-bg-stepper: oklch(0.230 0.012 285);
     --tds-bg-inset: var(--tds-grey-100);
-    --tds-line-row: var(--tds-grey-200);
     --tds-bg-canvas-clear: oklch(0.207 0.010 286 / 0);
     --tds-bg-key-press: oklch(0.875 0.061 285 / 0.05);
     --tds-shadow-done: 0 8px 24px oklch(0.630 0.192 258 / 0.40);
   }
 [data-theme="dark"] .btn:hover { filter: brightness(1.08); }
-[data-theme="dark"] .dialog { border: 1px solid var(--tds-grey-200); }
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
@@ -1660,7 +1698,7 @@ SOFTWARE.
         <span class="meta">TDS Mobile · 2026 (Apps in Toss)</span>
         <div class="right">
           <span class="text-meta-caps" style="font-size: 11px;"><span data-theme-text="">PREVIEW · LIGHT</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">PREVIEW · DARK</span></template></span>
-          <span class="badge b-blue">Token-driven</span>
+          <span class="badge s b-blue">Token-driven</span>
         </div>
       </div>
     </div>
@@ -1691,8 +1729,8 @@ SOFTWARE.
         <p class="catalog-dummy">일부 아이콘은 대체 그림</p>
         <div class="pv-stage">
           <div class="phone">
-            <div class="top-app-bar">
-              <div class="title" style="font-size: 22px; font-weight: 800; color: var(--tds-grey-900); padding-left: 16px; letter-spacing: -0.020em;">toss</div>
+            <div class="top-app-bar root">
+              <div class="title">toss</div>
               <div class="ic-btn" role="img" aria-label="검색"><svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg></div>
               <div class="ic-btn" role="img" aria-label="알림" style="position: relative;">
                 <svg class="lu" aria-hidden="true"><use href="#lu-bell"></use></svg>
@@ -1764,32 +1802,32 @@ SOFTWARE.
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
+              <div class="ic-btn back" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
               <div class="title">누구에게 보낼까요?</div>
-              <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
+              <div class="ic-btn" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
-            <div class="content" style="padding: 8px 16px 16px;">
-              <div class="search-field">
+            <div class="content" style="padding: 8px 0 16px;">
+              <div class="search-field" style="margin: 0 20px;">
                 <svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg>
                 <input placeholder="이름, 전화번호 또는 계좌번호">
               </div>
-              <p style="font-size: 13px; font-weight: 600; color: var(--tds-grey-600); margin: 18px 8px 6px;">자주 쓰는 친구</p>
-              <div class="lrow" style="padding: 10px 8px;">
+              <p style="font-size: 13px; font-weight: 600; color: var(--tds-grey-600); margin: 18px 24px 6px;">자주 쓰는 친구</p>
+              <div class="lrow">
                 <div class="av av-grey">😊</div>
                 <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크 · 1234</div></div>
                 <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
-              <div class="lrow" style="padding: 10px 8px;">
+              <div class="lrow">
                 <div class="av av-blue">🧑‍💼</div>
                 <div class="body"><div class="ttl">김민준</div><div class="sub">국민 · 5678</div></div>
                 <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
-              <div class="lrow" style="padding: 10px 8px;">
+              <div class="lrow">
                 <div class="av av-warm">🎂</div>
                 <div class="body"><div class="ttl">이서연</div><div class="sub">신한 · 9012</div></div>
                 <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
               </div>
-              <div class="lrow" style="padding: 10px 8px;">
+              <div class="lrow">
                 <div class="av av-grey">🐶</div>
                 <div class="body"><div class="ttl">박지호</div><div class="sub">카카오뱅크 · 3456</div></div>
                 <div class="right"><div class="arrow"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div></div>
@@ -1803,9 +1841,9 @@ SOFTWARE.
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
+              <div class="ic-btn back" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
               <div class="title"></div>
-              <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
+              <div class="ic-btn" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
             <div class="content" style="padding: 4px 20px 8px;">
               <p class="amt-screen-eyebrow">엄마 · 토스뱅크 1234</p>
@@ -1843,9 +1881,9 @@ SOFTWARE.
         <div class="pv-stage">
           <div class="phone">
             <div class="top-app-bar">
-              <div class="ic-btn" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
+              <div class="ic-btn back" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
               <div class="title"></div>
-              <div class="ic-btn right" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
+              <div class="ic-btn" role="img" aria-label="닫기"><svg class="lu" aria-hidden="true"><use href="#lu-x"></use></svg></div>
             </div>
             <div class="content" style="padding: 8px 24px 16px;">
               <p class="confirm-head">엄마에게<br>120,000원을 보낼까요?</p>
@@ -1937,7 +1975,7 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">TEXT-BUTTON · default / brand / danger / disabled</p>
+        <p class="pv-label">TEXT-BUTTON · default / disabled, brand (가정), danger (가정)</p>
         <div class="pv-stage pv-stage--stack">
         <div class="btn-group">
           <button class="text-btn" type="button">접기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
@@ -1945,25 +1983,6 @@ SOFTWARE.
           <button class="text-btn danger" type="button">연결 해제</button>
           <button class="text-btn is-disabled" type="button" aria-disabled="true">더 불러올 수 없어요</button>
         </div>
-        </div>
-      </div>
-      <div class="pv-cell">
-        <p class="pv-label">BOTTOM-INFO</p>
-        <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <div class="bottom-info">
-              <span class="info-pill">수수료 없이 보내요</span>
-              <button class="bi-cta" type="button">120,000원 보내기</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="pv-cell">
-        <p class="pv-label">LIST-FOOTER</p>
-        <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <button class="list-footer" type="button">더보기 <span class="chev"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></button>
-          </div>
         </div>
       </div>
     </div>
@@ -2042,11 +2061,13 @@ SOFTWARE.
       <div class="pv-cell">
         <p class="pv-label">MENU</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <div class="menu-pop">
-              <div class="mi active">최신순 <span class="ck"><svg class="lu" role="img" aria-label="선택됨"><use href="#lu-check"></use></svg></span></div>
-              <div class="mi">가나다순</div>
-              <div class="mi">금액순</div>
+          <div class="menu-stage">
+            <button class="btn btn-s btn-weak-dark" type="button">정렬</button>
+            <div class="menu-pop" data-pv-toggle="aria-pressed">
+              <div class="mh">정렬</div>
+              <button class="mi" type="button" data-pv-option aria-pressed="true"><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>최신순</button>
+              <button class="mi" type="button" data-pv-option aria-pressed="false"><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>가나다순</button>
+              <button class="mi" type="button" data-pv-option aria-pressed="false"><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>금액순</button>
             </div>
           </div>
         </div>
@@ -2211,21 +2232,10 @@ SOFTWARE.
     <h2 class="pv-zone-title" id="pv-navigation">내비게이션</h2>
     <div class="pv-cells">
       <div class="pv-cell">
-        <p class="pv-label">Underline Tab (가정)</p>
+        <p class="pv-label">TAB · large</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="seg-line" role="tablist" aria-label="언더라인 탭 시연" data-pv-toggle="aria-selected">
-            <button type="button" class="it" role="tab" data-pv-option aria-selected="true">예금</button>
-            <button type="button" class="it" role="tab" data-pv-option aria-selected="false">적금</button>
-            <button type="button" class="it" role="tab" data-pv-option aria-selected="false">투자</button>
-            <button type="button" class="it" role="tab" data-pv-option aria-selected="false">대출</button>
-          </div>
-        </div>
-      </div>
-      <div class="pv-cell">
-        <p class="pv-label">TAB</p>
-        <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <div class="tab-inline" role="tablist" aria-label="탭 시연" data-pv-toggle="aria-selected">
+          <div class="ftile-demo on-app">
+            <div class="tab-inline" role="tablist" aria-label="큰 탭 시연" data-pv-toggle="aria-selected">
               <button type="button" class="ti" role="tab" data-pv-option aria-selected="true">홈</button>
               <button type="button" class="ti" role="tab" data-pv-option aria-selected="false">송금</button>
               <button type="button" class="ti" role="tab" data-pv-option aria-selected="false">내역</button>
@@ -2234,7 +2244,40 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">NAVIGATION · APPS IN TOSS</p>
+        <p class="pv-label">TAB · small</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ftile-demo on-app">
+            <div class="tab-inline s" role="tablist" aria-label="작은 탭 시연" data-pv-toggle="aria-selected">
+              <button type="button" class="ti" role="tab" data-pv-option aria-selected="true">예금</button>
+              <button type="button" class="ti" role="tab" data-pv-option aria-selected="false">적금</button>
+              <button type="button" class="ti" role="tab" data-pv-option aria-selected="false">투자</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">TOP-APP-BAR · iOS / Android / 첫 화면</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="bar-stack">
+            <div class="top-app-bar ios">
+              <div class="ic-btn back" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-left"></use></svg></div>
+              <div class="title">거래 내역</div>
+              <div class="ic-btn" role="img" aria-label="검색"><svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg></div>
+            </div>
+            <div class="top-app-bar">
+              <div class="ic-btn back" role="img" aria-label="뒤로"><svg class="lu" aria-hidden="true"><use href="#lu-arrow-left"></use></svg></div>
+              <div class="title">거래 내역</div>
+              <div class="ic-btn" role="img" aria-label="검색"><svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg></div>
+            </div>
+            <div class="top-app-bar root">
+              <div class="title">전체</div>
+              <div class="ic-btn" role="img" aria-label="검색"><svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">NAVIGATION · APPS IN TOSS (가정)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="nav-ait">
@@ -2251,7 +2294,7 @@ SOFTWARE.
     <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
     <div class="pv-cells">
       <div class="pv-cell">
-        <p class="pv-label">LIST-HEADER, LIST-ROW</p>
+        <p class="pv-label">LIST-HEADER, LIST-ROW · 그림 36px, 금액 (가정)</p>
         <div class="pv-stage pv-stage--stack">
         <div class="listcard">
           <div class="list-header">
@@ -2261,7 +2304,7 @@ SOFTWARE.
           <p class="catalog-dummy">아래 거래 내역의 이름·가맹점명·계좌·금액·시각은 모두 레이아웃 시연용 더미 데이터이며, 실제 거래가 아닙니다.</p>
           <div class="lrow">
             <div class="av av-grey">😊</div>
-            <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크 · 1234</div></div>
+            <div class="body"><div class="ttl">엄마</div><div class="sub">토스뱅크</div></div>
             <div class="right"><div class="amt plus">+50,000원</div><div class="stamp">방금 전</div></div>
           </div>
           <div class="lrow">
@@ -2283,13 +2326,31 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">BADGE · washed bg + 시맨틱 텍스트 컬러</p>
+        <p class="pv-label">BADGE · weak, large / medium / small / xsmall</p>
         <div class="pv-stage pv-stage--stack">
         <div class="badge-row">
-          <span class="badge b-red">N</span>
-          <span class="badge b-green">완료</span>
+          <span class="badge l b-blue">신규</span>
+          <span class="badge l b-green">완료</span>
+          <span class="badge l b-red">마감</span>
+          <span class="badge l b-elephant">예약</span>
+        </div>
+        <div class="badge-row">
           <span class="badge b-blue">신규</span>
-          <span class="badge b-grey">예약</span>
+          <span class="badge b-green">완료</span>
+          <span class="badge b-red">마감</span>
+          <span class="badge b-elephant">예약</span>
+        </div>
+        <div class="badge-row">
+          <span class="badge s b-blue">신규</span>
+          <span class="badge s b-green">완료</span>
+          <span class="badge s b-red">마감</span>
+          <span class="badge s b-elephant">예약</span>
+        </div>
+        <div class="badge-row">
+          <span class="badge xs b-blue">신규</span>
+          <span class="badge xs b-green">완료</span>
+          <span class="badge xs b-red">마감</span>
+          <span class="badge xs b-elephant">예약</span>
         </div>
         </div>
       </div>
@@ -2319,16 +2380,31 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">BOARD-ROW</p>
+        <p class="pv-label">BOARD-ROW · 펼침 / 접힘</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ftile-demo on-app">
+            <details class="board-row" open>
+              <summary><span class="q">Q</span><span class="t">송금을 취소할 수 있나요?</span><span class="arw"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></summary>
+              <p class="a">받는 분이 아직 받지 않았다면 송금 내역에서 취소할 수 있어요.</p>
+            </details>
+            <details class="board-row">
+              <summary><span class="q">Q</span><span class="t">수수료가 있나요?</span><span class="arw"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></summary>
+              <p class="a">송금 화면에서 보내기 전에 수수료를 확인할 수 있어요.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">순위 행 (가정)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo" style="gap: 10px;">
-            <div class="board-row">
+            <div class="rank-row">
               <span class="rank lead">1</span>
               <span class="b-av">🦁</span>
               <span class="b-name">김토스</span>
               <span class="b-score num-tab">2,840P</span>
             </div>
-            <div class="board-row">
+            <div class="rank-row">
               <span class="rank">2</span>
               <span class="b-av blue">🐱</span>
               <span class="b-name">이서연</span>
@@ -2340,13 +2416,13 @@ SOFTWARE.
       <div class="pv-cell">
         <p class="pv-label">BAR-CHART</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
+          <div class="ftile-demo on-app">
             <div class="bar-chart">
-              <div class="bc-col"><span class="bc-bar" style="height: 40%;"></span><span class="bc-lab">월</span></div>
-              <div class="bc-col"><span class="bc-bar" style="height: 64%;"></span><span class="bc-lab">화</span></div>
-              <div class="bc-col"><span class="bc-bar on" style="height: 100%;"></span><span class="bc-lab">수</span></div>
-              <div class="bc-col"><span class="bc-bar" style="height: 52%;"></span><span class="bc-lab">목</span></div>
-              <div class="bc-col"><span class="bc-bar" style="height: 76%;"></span><span class="bc-lab">금</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">16만</span><span class="bc-bar" style="height: 40px;"></span><span class="bc-lab">월</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">25만</span><span class="bc-bar" style="height: 62px;"></span><span class="bc-lab">화</span></div>
+              <div class="bc-col on"><span class="bc-val num-tab">40만</span><span class="bc-bar" style="height: 100px;"></span><span class="bc-lab">수</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">21만</span><span class="bc-bar" style="height: 52px;"></span><span class="bc-lab">목</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">30만</span><span class="bc-bar" style="height: 75px;"></span><span class="bc-lab">금</span></div>
             </div>
           </div>
         </div>
@@ -2368,8 +2444,8 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="bubble-demo">
-              <div class="bubble them">언제 보내줄 수 있어?</div>
-              <div class="bubble me">방금 보냈어요</div>
+              <div class="bubble them">언제 보내줄 수 있어?<svg viewBox="0 0 13 17" aria-hidden="true"><path d="M5 0h3c0 7 1 12 5 15.5-5 2.5-10 1-13-3.5 3-3 5-7 5-12z"></path></svg></div>
+              <div class="bubble me">방금 보냈어요<svg viewBox="0 0 13 17" aria-hidden="true"><path d="M5 0h3c0 7 1 12 5 15.5-5 2.5-10 1-13-3.5 3-3 5-7 5-12z"></path></svg></div>
             </div>
           </div>
         </div>
@@ -2377,18 +2453,36 @@ SOFTWARE.
       <div class="pv-cell">
         <p class="pv-label">GRID-LIST</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
+          <div class="ftile-demo on-app">
             <div class="grid-list">
               <div class="gl-tile"><span class="gl-ic">💸</span><span class="gl-lab">송금</span></div>
               <div class="gl-tile"><span class="gl-ic">💳</span><span class="gl-lab">결제</span></div>
               <div class="gl-tile"><span class="gl-ic">📈</span><span class="gl-lab">투자</span></div>
               <div class="gl-tile"><span class="gl-ic">🧾</span><span class="gl-lab">내역</span></div>
+              <div class="gl-tile"><span class="gl-ic">🎁</span><span class="gl-lab">혜택</span></div>
+              <div class="gl-tile"><span class="gl-ic">🏦</span><span class="gl-lab">계좌</span></div>
             </div>
           </div>
         </div>
       </div>
       <div class="pv-cell">
         <p class="pv-label">POST</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ftile-demo on-app">
+            <div class="prose">
+              <h3>송금 한도 안내</h3>
+              <p>하루에 보낼 수 있는 금액은 인증 단계에 따라 달라요.</p>
+              <h4>한도를 올리려면</h4>
+              <ul>
+                <li>신분증을 등록해 주세요.</li>
+                <li>본인 계좌를 한 번 더 확인해 주세요.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">피드 카드 (가정)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="post">
@@ -2408,19 +2502,31 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">TABLE-ROW</p>
+        <p class="pv-label">TABLE-ROW · 고정폭 숫자와 등락 색 (가정)</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <table class="table-mini">
-              <caption class="catalog-dummy">표에 든 종목명·현재가·등락률은 레이아웃 시연용 더미 데이터입니다 — 실제 시세가 아닙니다.</caption>
-              <thead>
-                <tr><th>종목</th><th class="amt-cell">현재가</th><th class="amt-cell">등락</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>삼성전자</td><td class="amt-cell">74,200</td><td class="amt-cell" style="color: var(--tds-blue-500);">+1.2%</td></tr>
-                <tr><td>SK하이닉스</td><td class="amt-cell">182,500</td><td class="amt-cell" style="color: var(--tds-red-500);">−0.8%</td></tr>
-              </tbody>
-            </table>
+          <div class="ftile-demo on-app">
+            <p class="catalog-dummy">표에 든 현재가, 거래량, 등락률은 레이아웃 시연용 더미 데이터입니다. 실제 시세가 아닙니다.</p>
+            <dl class="table-row"><dt>현재가</dt><dd>74,200원</dd></dl>
+            <dl class="table-row"><dt>거래량</dt><dd>12,480,300주</dd></dl>
+            <dl class="table-row"><dt>오늘 등락</dt><dd class="up">+1.2%</dd></dl>
+            <dl class="table-row"><dt>지난주 등락</dt><dd class="down">−0.8%</dd></dl>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">LIST-FOOTER</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ftile-demo on-app">
+            <button class="list-footer" type="button"><span class="lf-in">더 보기</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">BOTTOM-INFO · 글자 (가정)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="bottom-info">
+            <div class="bi-body"><p>이 상품은 예금자보호법에 따라 보호돼요.<br>자세한 내용은 상품 설명서에서 확인해 주세요.</p></div>
+            <div class="bi-fade"></div>
           </div>
         </div>
       </div>
@@ -2430,120 +2536,111 @@ SOFTWARE.
     <h2 class="pv-zone-title" id="pv-feedback">피드백</h2>
     <div class="pv-cells">
       <div class="pv-cell">
-        <p class="pv-label">Tooltip (가정)</p>
-          <p class="comp-caption"><span data-theme-text="">grey-900 surface · caret · 10px gap</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">grey-200 surface · caret · 10px gap</span></template></p>
+        <p class="pv-label">TOOLTIP · small / medium / large</p>
         <div class="pv-stage pv-stage--stack">
           <div class="tt-stage">
-            <div class="tt-anchor-wrap">
-              <div class="tt-anchor">최대 한도</div>
-              <div class="tt top">월 1,000만원까지 한 번에</div>
-            </div>
-          </div>
-          <div class="tt-stage" style="margin-top: 12px;">
-            <div class="tt-anchor-wrap">
+            <div class="tt-anchor-wrap s">
+              <div class="tt s">매월 25일에 빠져나가요<svg viewBox="0 0 38 15" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h38c-5 0-8 2-11 5l-6 7.5a2.7 2.7 0 0 1-4 0l-6-7.5C8 2 5 0 0 0z"></path></svg></div>
               <div class="tt-anchor">자동이체</div>
-              <div class="tt top brand">매월 25일에 빠져나가요</div>
+            </div>
+            <div class="tt-anchor-wrap">
+              <div class="tt">하루 1,000만원까지 보내요<svg viewBox="0 0 38 15" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h38c-5 0-8 2-11 5l-6 7.5a2.7 2.7 0 0 1-4 0l-6-7.5C8 2 5 0 0 0z"></path></svg></div>
+              <div class="tt-anchor">최대 한도</div>
+            </div>
+            <div class="tt-anchor-wrap">
+              <div class="tt l">수수료가 없어요<svg viewBox="0 0 38 15" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h38c-5 0-8 2-11 5l-6 7.5a2.7 2.7 0 0 1-4 0l-6-7.5C8 2 5 0 0 0z"></path></svg></div>
+              <div class="tt-anchor">수수료</div>
             </div>
           </div>
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">Bottom Sheet — grab handle (가정)</p>
-          <p class="comp-caption"><span data-theme-text="">scrim 56% · radius 24 top · grey-300 handle bar</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">scrim 64% · radius 24 top · grey-300 handle bar</span></template></p>
+        <p class="pv-label">BOTTOM-SHEET</p>
         <div class="pv-stage pv-stage--stack">
           <div class="sheet-stage">
             <div class="sheet">
               <div class="grab"></div>
-              <div class="sheet-ttl">송금 방법을 선택해주세요</div>
+              <div class="sheet-ttl">어디로 보낼까요?</div>
               <div class="sheet-desc">친구에게 더 빠르게 보낼 수 있어요.</div>
-              <div style="margin-top: 12px;">
-                <div class="opt">
-                  <div class="ic-circle">📱</div>
-                  <div class="name">연락처로 보내기</div>
-                  <div class="ar"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div>
-                </div>
-                <div class="opt">
-                  <div class="ic-circle">🏦</div>
-                  <div class="name">계좌번호로 보내기</div>
-                  <div class="ar"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div>
-                </div>
-                <div class="opt">
-                  <div class="ic-circle">📷</div>
-                  <div class="name">QR로 보내기</div>
-                  <div class="ar"><svg class="lu" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></div>
-                </div>
+              <div class="opts">
+                <div class="opt on">연락처로 보내기<svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></div>
+                <div class="opt">계좌번호로 보내기<svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></div>
+                <div class="opt">QR로 보내기<svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></div>
               </div>
             </div>
           </div>
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">Progress Bar (가정)</p>
-          <p class="comp-caption">8px track · brand / success / danger fill</p>
+        <p class="pv-label">TOAST · 아래쪽 / 위쪽, 성공 아이콘 (가정)</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="pb-row">
-            <div class="pb-head"><div class="pb-lab">목표 달성률</div><div class="pb-val">68%</div></div>
-            <div class="pb-track l"><div class="pb-fill brand-grad" style="width: 68%;"></div></div>
-          </div>
-          <div class="pb-row">
-            <div class="pb-head"><div class="pb-lab">업로드 중</div><div class="pb-val">12 / 30 MB</div></div>
-            <div class="pb-track"><div class="pb-fill" style="width: 40%;"></div></div>
-          </div>
-          <div class="pb-row">
-            <div class="pb-head"><div class="pb-lab">한도 사용</div><div class="pb-val">92%</div></div>
-            <div class="pb-track"><div class="pb-fill danger" style="width: 92%;"></div></div>
-          </div>
-          <div class="pb-row">
-            <div class="pb-head"><div class="pb-lab">백업 완료</div><div class="pb-val">100%</div></div>
-            <div class="pb-track s"><div class="pb-fill success" style="width: 100%;"></div></div>
+          <div class="toast-stage">
+            <div class="toast"><span class="ic"><i><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></i></span><span class="txt">송금이 완료되었어요</span></div>
+            <div class="toast plain multi"><span class="txt">인터넷 연결이 불안정해요.<br>잠시 후 다시 시도해 주세요.</span></div>
+            <div class="toast top"><span class="ic"><i><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></i></span><span class="txt">계좌번호를 복사했어요</span></div>
           </div>
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label"><span data-theme-text="">TOAST · grey-900 surface + 흰 라벨</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">TOAST · grey-200 surface + 밝은 라벨 (다크)</span></template></p>
+        <p class="pv-label">DIALOG · 버튼 둘 / 버튼 하나</p>
         <div class="pv-stage pv-stage--stack">
-            <div class="toast">
-              <div class="ic"><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></div>
-              <div class="txt">송금이 완료되었어요</div>
-            </div>
-        </div>
-      </div>
-      <div class="pv-cell">
-        <p class="pv-label">DIALOG · radius 20 · shadow-3</p>
-        <div class="pv-stage pv-stage--stack">
+          <div class="dlg-stage">
             <div class="dialog">
-              <div class="dlg-title">송금을 취소할까요?</div>
-              <div class="dlg-body">취소하면 작성하던 내용이 사라져요.</div>
+              <div class="dlg-in">
+                <div class="dlg-title">송금을 취소할까요?</div>
+                <div class="dlg-body">취소하면 작성하던 내용이 사라져요.</div>
+              </div>
               <div class="dlg-actions">
-                <button class="dlg-btn secondary">계속 작성</button>
-                <button class="dlg-btn primary">취소</button>
+                <button class="btn btn-l btn-weak-dark" type="button">계속하기</button>
+                <button class="btn btn-l btn-brand" type="button">취소</button>
               </div>
             </div>
-        </div>
-      </div>
-      <div class="pv-cell">
-        <p class="pv-label">PROGRESS-BAR</p>
-        <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <div class="pb-row">
-              <div class="pb-head"><div class="pb-lab">목표 달성률</div><div class="pb-val num-tab">60%</div></div>
-              <div class="pb-track l"><div class="pb-fill" style="width: 60%;"></div></div>
+            <div class="dialog">
+              <div class="dlg-in">
+                <div class="dlg-title">계좌를 확인해 주세요</div>
+                <div class="dlg-body">계좌번호가 맞지 않아요.</div>
+              </div>
+              <div class="dlg-one"><button type="button">확인</button></div>
             </div>
           </div>
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">PROGRESS-STEPPER</p>
+        <p class="pv-label">PROGRESS-BAR · light / normal / bold, 퍼센트 (가정)</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <div class="pstep">
-              <span class="node done"><svg class="lu" role="img" aria-label="완료"><use href="#lu-check"></use></svg></span>
-              <span class="seg done"></span>
-              <span class="node active">2</span>
-              <span class="seg"></span>
-              <span class="node">3</span>
-              <span class="seg"></span>
-              <span class="node">4</span>
+          <div class="pb-row">
+            <div class="pb-head"><div class="pb-lab">업로드 중</div><div class="pb-val num-tab">40%</div></div>
+            <div class="pb-track light"><div class="pb-fill" style="width: 40%;"></div></div>
+          </div>
+          <div class="pb-row">
+            <div class="pb-head"><div class="pb-lab">목표 달성률</div><div class="pb-val num-tab">68%</div></div>
+            <div class="pb-track"><div class="pb-fill" style="width: 68%;"></div></div>
+          </div>
+          <div class="pb-row">
+            <div class="pb-head"><div class="pb-lab">한도 사용</div><div class="pb-val num-tab">92%</div></div>
+            <div class="pb-track bold"><div class="pb-fill" style="width: 92%;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">PROGRESS-STEPPER · compact / icon, 지난 단계 체크(checkForFinish)</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="pstep-stage">
+            <div class="pstep" role="img" aria-label="세 단계 가운데 두 번째">
+              <div class="trk"><i style="width: calc(50% + 4px);"></i></div>
+              <div class="steps">
+                <div class="st"><span class="nd"></span>정보 입력</div>
+                <div class="st on"><span class="nd"></span>본인 확인</div>
+                <div class="st"><span class="nd"></span>완료</div>
+              </div>
+            </div>
+            <div class="pstep icon" role="img" aria-label="세 단계 가운데 두 번째">
+              <div class="trk"><i style="width: calc(50% + 14px);"></i></div>
+              <div class="steps">
+                <div class="st done"><span class="nd"><b><svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg></b></span>정보 입력</div>
+                <div class="st on"><span class="nd"><b>2</b></span>본인 확인</div>
+                <div class="st"><span class="nd"><b>3</b></span>완료</div>
+              </div>
             </div>
           </div>
         </div>

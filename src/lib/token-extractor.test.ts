@@ -488,13 +488,15 @@ describe("elevation", () => {
   })
 
   it("reads a multi-layer shadow and its note from one row (toss)", () => {
-    const shadow2 = extractTokensFromMarkdown(loadRaw("toss")).elevation?.find(
-      (t) => t.name === "shadow-2"
+    const shadow3 = extractTokensFromMarkdown(loadRaw("toss")).elevation?.find(
+      (t) => t.name === "shadow-3"
     )
-    expect(shadow2?.value).toBe(
-      "0 4px 12px oklch(0.155 0.060 261 / 0.06), 0 1px 2px oklch(0.155 0.060 261 / 0.04)"
+    expect(shadow3?.value).toBe(
+      "0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06)"
     )
-    expect(shadow2?.note).toBe("tooltip, 번들의 값이고 TDS 와 다르다")
+    expect(shadow3?.note).toBe(
+      "떠 있는 카드, 이 문서가 정한 값(TDS 에 Card 가 없다). dialog 에는 쓰지 않는다"
+    )
   })
 
   it("strips YAML quotes an author wraps a value in", () => {
