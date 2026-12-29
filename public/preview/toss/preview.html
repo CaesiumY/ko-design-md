@@ -111,7 +111,6 @@ SOFTWARE.
     --tds-fg-primary:        var(--tds-grey-900);
     --tds-fg-secondary:      var(--tds-grey-700);
     --tds-fg-tertiary:       oklch(0.155 0.060 261 / 0.58);
-    --tds-fg-quaternary:     oklch(0.155 0.060 261 / 0.28);
     --tds-fg-on-fill:        var(--tds-white); /* 색 바탕 위 글자와 체크. TDS 의 fill 버튼처럼 다크에서도 흰색이라 다크 시트가 다시 정의하지 않는다 */
     --tds-fg-brand:          var(--tds-blue-500);
     --tds-fg-danger:         var(--tds-red-500);
@@ -177,14 +176,14 @@ SOFTWARE.
 
     /* 다크에서 값이 달라지는 자리. 다크 시트가 같은 이름을 다시 정의한다 */
     --tds-bg-canvas: var(--tds-white);
-    --tds-fg-on-chip: var(--tds-white);
+    --tds-chip-dim: oklch(0 0 0 / 0.05);
+    --tds-chip-dim-weak: oklch(0.575 0.198 259 / 0.10);
     --tds-chip-weak-bg: oklch(0.620 0.191 258 / 0.10);
     --tds-chip-weak-line: oklch(0.620 0.191 258 / 0.32);
     --tds-bg-chip-x: oklch(0 0 0 / 0.08);
     --tds-bg-chip-x-active: oklch(1 0 0 / 0.18);
     --tds-bg-badge-red: oklch(0.940 0.040 18);
     --tds-bg-badge-green: oklch(0.952 0.040 154);
-    --tds-bg-check: #fff;
     --tds-bg-row-hover: oklch(0 0 0 / 0.018);
     --tds-bg-fill-weak: var(--tds-grey-100);
     --tds-bg-inverse: var(--tds-grey-900);
@@ -370,7 +369,7 @@ SOFTWARE.
     transition: filter var(--tds-hover), transform var(--tds-spring-rapid);
   }
   .btn:hover { filter: brightness(0.96); }
-  .btn-xl { min-width: 96px; min-height: 56px; padding: 2px 28px; border-radius: 16px; font-size: 17px; }
+  .btn-xl { min-width: 96px; min-height: 56px; padding: 15px 28px; border-radius: 16px; font-size: 17px; }
   .btn-l  { min-width: 80px; min-height: 48px; padding: 2px 16px; border-radius: 14px; font-size: 17px; }
   .btn-m  { min-width: 64px; min-height: 38px; padding: 2px 16px; border-radius: 10px; font-size: 15px; }
   .btn-s  { min-width: 52px; min-height: 32px; padding: 2px 10px; border-radius: 8px; font-size: 13px; letter-spacing: 0; }
@@ -401,8 +400,8 @@ SOFTWARE.
     border: 0;
     background: transparent;
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 500;
     letter-spacing: -0.005em;
     color: var(--tds-grey-600);
     cursor: pointer;
@@ -437,11 +436,11 @@ SOFTWARE.
     cursor: pointer;
     transition: transform var(--tds-spring-rapid);
   }
-  .chip:active { transform: scale(0.96); }
+  .chip:active { transform: scale(0.96); box-shadow: inset 0 0 0 999px var(--chip-dim, var(--tds-chip-dim)); }
   .chip.s { min-height: 32px; min-width: 52px; padding: 2px 11px; font-size: 13px; }
   .chip.square { border-radius: 10px; padding: 2px 12px; }
-  .chip.active { background: var(--tds-grey-opacity-800); color: var(--tds-fg-on-chip); border-color: var(--tds-grey-opacity-500); }
-  .chip.active-weak { background: var(--tds-chip-weak-bg); color: var(--tds-blue-800); border-color: var(--tds-chip-weak-line); }
+  .chip.active { --chip-dim: oklch(0 0 0 / 0.20); background: var(--tds-grey-opacity-800); color: var(--tds-bg-canvas); border-color: var(--tds-grey-opacity-500); }
+  .chip.active-weak { --chip-dim: var(--tds-chip-dim-weak); background: var(--tds-chip-weak-bg); color: var(--tds-blue-800); border-color: var(--tds-chip-weak-line); }
   .chip.brand  { background: var(--tds-blue-50); color: var(--tds-blue-500); border-color: var(--tds-blue-50); }
   .chip.is-disabled { opacity: 0.5; pointer-events: none; }
   .chip .x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; background: var(--tds-bg-chip-x); color: inherit; font-weight: 700; font-size: 11px; margin-right: -6px; margin-left: 2px; }
@@ -522,7 +521,7 @@ SOFTWARE.
     margin: 1px;
     border-radius: 50%;
     border: 2px solid var(--tds-grey-300);
-    background: var(--tds-bg-check);
+    background: var(--tds-bg-canvas);
     color: var(--tds-grey-300);
     display: inline-flex;
     align-items: center;
@@ -533,8 +532,8 @@ SOFTWARE.
   .tds-check.on, .ctrl-input:checked + .tds-check { background: var(--tds-blue-500); border-color: var(--tds-blue-500); color: var(--tds-white); }
   .ctrl-line:active .ctrl-input + .tds-check { transform: scale(0.8); }
   .tds-check .lu { --lu-w: 3.4; font-size: 14px; }
-  .tds-check.line { width: 24px; height: 24px; margin: 0; border: 0; border-radius: 0; background: none; }
-  .tds-check.line.on { color: var(--tds-blue-500); }
+  .tds-check.line, .ctrl-input:checked + .tds-check.line { width: 24px; height: 24px; margin: 0; border: 0; border-radius: 0; background: none; }
+  .tds-check.line.on, .ctrl-input:checked + .tds-check.line { color: var(--tds-blue-500); }
   .tds-check.line .lu { --lu-w: 2.7; font-size: 24px; }
 
 
@@ -1040,7 +1039,7 @@ SOFTWARE.
     opacity: var(--tds-loading-peak);
     animation: tds-glow 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate;
   }
-  .btn-brand.is-loading { --tds-loading-glow: var(--tds-blue-600); --tds-loading-peak: 0.7; }
+  .btn-brand.is-loading { --tds-loading-glow: oklch(0.575 0.198 259); --tds-loading-peak: 0.7; }
   .btn-weak-dark.is-loading { --tds-loading-glow: var(--tds-btn-dark); --tds-loading-peak: 0.24; }
   .btn-dots { position: relative; display: inline-flex; gap: 5px; }
   .btn-dots i { width: 8px; height: 8px; border-radius: 999px; background: currentColor; animation: tds-dot 0.3s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate; }
@@ -1543,7 +1542,6 @@ SOFTWARE.
     --tds-grey-150: oklch(0.329 0.018 285);   /* derived — TDS에 없는 step, grey-100·200 중간 */
     --tds-grey-100: oklch(0.297 0.016 285);   /* secondary surface */
     --tds-grey-50:  oklch(0.247 0.013 285);   /* page bg */
-    --tds-near-black: oklch(0.118 0.020 257); /* canvas card bg */
 
     --tds-yellow-500: oklch(0.816 0.158 74);  /* TDS dark yellow500 */
     --tds-yellow-400: oklch(0.787 0.165 66);  /* TDS dark yellow400 */
@@ -1556,7 +1554,6 @@ SOFTWARE.
     /* Semantic alias — dark */
 
     --tds-fg-tertiary:       oklch(1 0 0 / 0.56);
-    --tds-fg-quaternary:     oklch(1 0 0 / 0.28);
 
     --tds-border-subtle:     oklch(1 0 0 / 0.08);
 
@@ -1584,15 +1581,15 @@ SOFTWARE.
     --card: var(--tds-grey-100);
 
     /* 라이트 :root 의 같은 이름을 다크 값으로 다시 정의한다 */
-    --tds-bg-canvas: var(--tds-near-black);
-    --tds-fg-on-chip: oklch(0.207 0.010 286);
+    --tds-bg-canvas: oklch(0.207 0.010 286); /* md 역할 표의 background */
+    --tds-chip-dim: oklch(0 0 0 / 0.35);
+    --tds-chip-dim-weak: oklch(0 0 0 / 0.35);
     --tds-chip-weak-bg: oklch(0.560 0.176 259 / 0.24);
     --tds-chip-weak-line: oklch(0.630 0.192 258 / 0.52);
     --tds-bg-chip-x: oklch(1 0 0 / 0.12);
     --tds-bg-chip-x-active: oklch(0 0 0 / 0.22);
     --tds-bg-badge-red: oklch(0.220 0.062 18);
     --tds-bg-badge-green: oklch(0.240 0.056 154);
-    --tds-bg-check: var(--tds-grey-100);
     --tds-bg-row-hover: oklch(1 0 0 / 0.03);
     --tds-bg-fill-weak: var(--tds-grey-200);
     --tds-bg-inverse: var(--tds-grey-200);
@@ -1605,7 +1602,7 @@ SOFTWARE.
     --tds-bg-stepper: oklch(0.230 0.012 285);
     --tds-bg-inset: var(--tds-grey-100);
     --tds-line-row: var(--tds-grey-200);
-    --tds-bg-canvas-clear: oklch(0.118 0.020 257 / 0);
+    --tds-bg-canvas-clear: oklch(0.207 0.010 286 / 0);
     --tds-bg-key-press: oklch(0.875 0.061 285 / 0.05);
     --tds-shadow-done: 0 8px 24px oklch(0.630 0.192 258 / 0.40);
   }
@@ -1678,11 +1675,8 @@ SOFTWARE.
               <div class="ic-btn" role="img" aria-label="검색"><svg class="lu" aria-hidden="true"><use href="#lu-search"></use></svg></div>
               <div class="ic-btn" role="img" aria-label="알림" style="position: relative;">
                 <svg class="lu" aria-hidden="true"><use href="#lu-bell"></use></svg>
-                <span style="position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid #fff;"></span>
-              </div><template data-theme-variant="dark" data-theme-op="swap"><div class="ic-btn" role="img" aria-label="알림" style="position: relative;">
-                <svg class="lu" aria-hidden="true"><use href="#lu-bell"></use></svg>
-                <span style="position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid var(--tds-near-black);"></span>
-              </div></template>
+                <span style="position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 999px; background: var(--tds-red-500); border: 1.5px solid var(--tds-bg-canvas);"></span>
+              </div>
             </div>
             <div class="content">
               <div class="balance-card">
@@ -2165,6 +2159,13 @@ SOFTWARE.
               </span>
               <span>마케팅 정보 수신에 동의해요 (선택)</span>
             </label>
+            <label class="ctrl-line">
+              <input class="ctrl-input" type="checkbox" checked="">
+              <span class="tds-check line" aria-hidden="true" data-pv-mark>
+                <svg class="lu" aria-hidden="true"><use href="#lu-check"></use></svg>
+              </span>
+              <span>개인정보 수집에 동의해요</span>
+            </label>
           </div>
         </div>
       </div>
@@ -2535,7 +2536,7 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">BUTTON · 로딩 · primary / neutral</p>
+        <p class="pv-label">BUTTON · 로딩 · fill primary / weak dark</p>
         <div class="pv-stage">
           <div class="btn-group">
             <button class="btn btn-l btn-brand is-loading" type="button" aria-label="로딩 중"><span class="btn-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>

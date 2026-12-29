@@ -309,7 +309,7 @@
     {
       "name": "fg-quaternary",
       "value": "oklch(0.155 0.060 261 / 0.28)",
-      "note": "placeholder — 번들 고유 이름(토스 배포물에 없음)",
+      "note": "번들의 placeholder 색. 이 문서의 입력창은 grey-500 을 쓴다 — 번들 고유 이름(토스 배포물에 없음)",
       "group": "Semantic alpha tokens"
     },
     {
@@ -834,7 +834,7 @@
       "name": "radius-full",
       "value": "999px",
       "px": 999,
-      "note": "chips, pills, capsules"
+      "note": "chips, pills"
     }
   ],
   "elevation": [
