@@ -445,7 +445,7 @@ back:   cubic-bezier(0.34, 1.56, 0.64, 1)     # 넘쳤다가 돌아온다
 | 자리 | 움직임 |
 |---|---|
 | Button 눌림 | 크기는 `rapid`, 덮개는 `quick`. 색, 테두리, 그림자, 불투명도의 CSS 전환은 0.1초 ease-in-out |
-| Switch | 트랙의 색과 크기는 `quick`, 손잡이 이동은 `medium` |
+| Switch | 트랙의 색과 크기는 누를 때 `rapid`, 돌아오거나 켜고 끌 때 `quick`. 손잡이 이동은 `medium` |
 | TextField | 포커스와 오류의 막은 0.2초 CSS `ease` |
 | BottomSheet | 들어올 때 `quick`, 나갈 때 `rapid`. 뒤 막이 사라질 때 `quick` |
 | Modal | 열릴 때 `quick`, 닫힐 때 `rapid` |
@@ -469,7 +469,7 @@ hover 에는 TDS 가 정한 지속 시간이 없다. 이 문서는 200ms 에 `ou
 
 기하학은 **공격적 라운드 + 평면 표면 + 헤어라인 보더**로 요약된다. 차분한 화이트 캔버스 위에 16~32px 라운드 카드(이 문서가 정한 값)와 크기에 따라 8~16px 로 둥근 버튼을 얹고, chips 에는 999px full pill을 적용한다. 화면 아래의 주요 액션도 알약이 아니라 16px 이다 [src:17]. 강조는 색(토스 블루)과 위계로 표현하며 장식은 절제된다.
 
-기본 보더는 **1px `{colors.grey-200}` 헤어라인**이다. 입력창은 포커스 때도 테두리를 바꾸지 않고, 상자 위에 옅은 막을 덮거나 밑줄의 색을 바꾼다 [src:17](`### text-field`). 2px 장식용 보더와 컬러 left-rail accent 카드를 쓰지 않는 것은 이 문서가 정한 규칙이다. TDS 배포 코드에서 색이 있는 2px 테두리는 TextField 의 밑줄뿐이고, 왼쪽에만 색 띠를 두른 카드는 찾지 못했다 [src:17]. 다만 줄여진 코드라 왼쪽 색 띠가 TDS 에 없다고 확인하지는 못했고, 토스가 이 둘을 금하는지도 확인하지 못했다.
+기본 보더는 **1px `{colors.grey-200}` 헤어라인**이다. 상자 모양 입력창은 포커스 때도 테두리를 바꾸지 않고 위에 옅은 막을 덮으며, 밑줄 모양 입력창은 밑줄의 색을 바꾼다 [src:17](`### text-field`). 2px 장식용 보더와 컬러 left-rail accent 카드를 쓰지 않는 것은 이 문서가 정한 규칙이다. TDS 배포 코드에서 색이 있는 2px 테두리는 TextField 의 밑줄뿐이고, 왼쪽에만 색 띠를 두른 카드는 찾지 못했다 [src:17]. 다만 줄여진 코드라 왼쪽 색 띠가 TDS 에 없다고 확인하지는 못했고, 토스가 이 둘을 금하는지도 확인하지 못했다.
 
 배경은 평면이 기본이다. 그라디언트는 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다 [src:17]:
 
@@ -583,7 +583,7 @@ TDS 의 Chip 은 `size` 가 small 과 medium(기본), `shape` 가 pill(기본)�
 | 고름, fill | `{colors.grey-opacity-800}` | `{colors.grey-opacity-500}` | 화면 바탕색(라이트 `{colors.white}`, 다크 oklch(0.207 0.010 286)) |
 | 고름, weak | `{colors.blue-500}` 10%, 다크 `{colors.dark-blue-400}` 24% | `{colors.blue-500}` 32%, 다크 `{colors.dark-blue-500}` 52% | `{colors.blue-800}` |
 
-다크 값을 따로 적지 않은 칸은 다크에서 같은 이름의 `dark-` 토큰을 쓴다. 누르는 동안 0.96배로 줄면서 옅은 막이 덮인다. 고르지 않은 칩은 검정 5%(다크 35%), 고른 fill 은 검정 20%, 고른 weak 는 `{colors.blue-600}` 10%(다크 검정 35%)다 [src:17]. 비활성은 칩 전체가 불투명도 0.5 다 [src:17]. brand 변형(`{colors.blue-50}` 배경 + `{colors.blue-500}` 텍스트)은 TDS 에 없고 이 문서가 정한 값이다.
+다크 값을 따로 적지 않은 칸은 다크에서 같은 이름의 `dark-` 토큰을 쓴다. 누르는 동안 0.96배로 줄면서 글자까지 칩 전체에 옅은 막이 덮인다. 고르지 않은 칩은 검정 5%(다크 35%), 고른 fill 은 검정 20%, 고른 weak 는 `{colors.blue-600}` 10%(다크 검정 35%)다 [src:17]. 비활성은 칩 전체가 불투명도 0.5 다 [src:17]. brand 변형(`{colors.blue-50}` 배경 + `{colors.blue-500}` 텍스트)은 TDS 에 없고 이 문서가 정한 값이다.
 
 ### badge
 
@@ -870,7 +870,7 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 
 ### Touch Targets
 
-모든 인터랙티브 표면은 **최소 44×44px** hit area를 보장한다. `{component.list-row}`는 한 줄 전체가 hit area이며, `{component.button}` 사이즈는 small(32)도 손가락 터치를 전제로 충분한 padding을 갖는다. `{component.bottom-cta}`는 56pt 높이로 한 손 엄지 도달성을 최적화한다.
+인터랙티브 표면은 **최소 44×44px** hit area를 둔다(이 문서가 정한 규칙). `{component.button}` 의 medium(38)과 small(32), `{component.chip}`, switch, checkbox 처럼 보이는 상자가 그보다 작은 컨트롤은 누르는 영역을 상자 밖으로 넓힌다. TDS 의 Chip 도 보이는 높이와 별개로 누르는 영역의 높이를 44px 이상으로 둔다 [src:17]. `{component.list-row}`는 한 줄 전체가 hit area이고, `{component.bottom-cta}`는 56pt 높이로 한 손 엄지 도달성을 최적화한다.
 
 ### Collapsing Strategy
 
@@ -888,7 +888,7 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 - **시맨틱 토큰의 이름과 대응** — 토스의 컬러 시스템 글은 시맨틱 토큰을 Target·Role·Variant 규약으로 짓는다고만 밝히고(`fill-brand`는 이름 예시다) 토큰 목록이나 팔레트 대응은 싣지 않았다 [src:3]. 같은 글의 빌드 오류 로그 스크린샷에 `text-on-fill`·`text-on-fill-brand`가 정의되지 않은 `color.base.static-white`를 참조하는 모습이 비치지만 [src:3], 역할 계층을 정의한 발행물이 아니고 가리키는 대상도 발행 팔레트에 없다. `@toss/tds-colors`가 팔레트 밖에서 이름으로 싣는 색은 adaptive 배경·선 역할과 `tds` 컴포넌트 토큰(`tToastBackground` 등, 테마별 hex·rgba·그라디언트 값)이다 [src:12]. 텍스트·채움·보더 역할은 이름 일부가 글 스크린샷에 비치지만 목록과 팔레트 대응은 공개되지 않았다. 컴포넌트 토큰은 역할 계층이 아니라 싣지 않는다. 그래서 본 문서는 그런 역할을 참조 행으로 싣지 않고, 컴포넌트 설명에서 팔레트 토큰을 직접 가리킨다. 핸드오프 번들의 `colors_and_type.css`가 내던 `--tds-fg-*`·`--tds-bg-*`·`--tds-line-*`·`--tds-press-overlay` 변수 이름(번들을 들여올 때 본문에 기록된 목록이다)은 토스 배포물에 없는 번들 고유 이름이라 싣지 않는다. 프리뷰는 이와 별개로 `--tds-fill-*`·`--tds-fg-*`·`--tds-border-*`·`--tds-overlay-*` 역할 변수를 내부 CSS 변수로 쓰는데, 이 이름들도 토스 배포물에 없어 싣지 않는다.
 - **다크 모드 역할 대응** — 다크 팔레트는 `@toss/tds-colors`의 `colors.dark.css`가 발행하며 [src:12], 본 문서는 라이트 쪽에 실은 발행 단계를 모두 `dark-` 토큰으로 옮겼다. `grey-150`(이 문서가 정한 값)과 번들 고유 이름의 알파 토큰(`fg-tertiary` 등)은 발행된 다크 짝이 없어, 프리뷰가 그중 쓰는 값은 여전히 라이트 값에서 파생한 것이다. 발행 역할 가운데 다크 `greyBackground`의 값 oklch(0.174 0.006 286)은 다크 grey 단계가 아니어서 `dark-` 참조 행을 두지 않는다 [src:12].
 - **다크 모드 텍스트 대비** — `colors.dark.css`의 `blue500`·`red500`을 다크 표면 위 본문 크기 텍스트로 쓰면 WCAG 4.5:1에 못 미친다. 프리뷰에서 잰 값으로 `dark-blue-500` 텍스트는 `dark-blue-50` 위 3.84:1, `dark-grey-100` 위 3.87:1이고, `dark-red-500` 텍스트는 `dark-grey-100` 위 3.69:1이다. 토스가 다크 텍스트에 어느 step을 쓰는지는 시맨틱 다크 alias가 공개되지 않아 확인하지 못했으므로, 본 문서와 프리뷰는 발행값을 그대로 둔다.
-- **버튼과 입력 컨트롤의 텍스트 대비** — TDS 의 값을 그대로 쓰면 WCAG 4.5:1 에 못 미치는 글자가 있다. 프리뷰의 카드 바탕(라이트 `white`, 다크 `dark-grey-100`)에서 잰 값으로, 채운 primary 와 danger 버튼은 두 테마 모두 3.72:1 과 3.71:1 이다. 라이트에서는 옅은 primary 와 danger 버튼 3.98:1, segmented-control 의 미선택 라벨 4.19:1, 입력창과 검색창의 placeholder 2.91:1 과 2.76:1 이고, 입력창의 포커스 라벨과 오류 글자는 4.5:1 안팎의 경계값이다. 다크에서는 옅은 primary 버튼 3.62:1, 옅은 danger 버튼 3.93:1, segmented-control 의 미선택 라벨 3.88:1, 입력창의 포커스 라벨과 오류 글자 3.07:1, 입력창과 검색창의 placeholder 3.02:1 과 2.57:1 이다. 토스가 배포한 값이라 고치지 않고 낮다는 것만 적는다.
+- **버튼과 입력 컨트롤의 텍스트 대비** — TDS 의 값을 그대로 쓰면 WCAG 4.5:1 에 못 미치는 글자가 있다. 프리뷰의 카드 바탕(라이트 `white`, 다크 `dark-grey-100`)에서 잰 값으로, 채운 primary 와 danger 버튼은 두 테마 모두 3.72:1 과 3.71:1 이다. 라이트에서는 옅은 primary 와 danger 버튼 3.98:1, segmented-control 의 미선택 라벨 4.19:1, 입력창과 검색창의 placeholder 2.91:1 과 2.76:1 이고, 입력창의 포커스 라벨과 오류 글자는 4.50:1 로 재어진 경계값이다(발행 hex 로 계산하면 4.49:1). 다크에서는 옅은 primary 버튼 3.62:1, 옅은 danger 버튼 3.93:1, segmented-control 의 미선택 라벨 3.88:1, 입력창의 포커스 라벨과 오류 글자 3.07:1, 입력창과 검색창의 placeholder 3.02:1 과 2.57:1 이다. 토스가 배포한 값이라 고치지 않고 낮다는 것만 적는다.
 - **전체 컬러 step ladder** — `@toss/tds-colors`는 blue, grey, green, red, orange, yellow, purple, teal 을 각각 50~900 단계로 발행한다 [src:12]. 본 문서는 번들이 쓰던 단계와 TDS 컴포넌트에 필요한 단계만 싣고, 나머지(예: `blue100`, `green50`, purple과 teal 전부)는 옮기지 않았다.
 - **철회된 부재 주장 2건 (2026-09-24)** — 「토큰 패키지도 값 표도 공개되지 않았다」(`## Colors` 이전 감사 메모)와 「나머지 hue별 step은 surface되지 않았다」(위 step ladder 항목의 이전 문구)는 번들 기준으로만 참이었다. 토스는 `@toss/tds-colors`로 라이트·다크 팔레트 값과 각 hue의 50~900 step을 발행한다 [src:12]. 위 시맨틱 토큰 항목의 공백은 철회 대상이 아니다 — 그 패키지는 팔레트(hex), adaptive 배경·선·불투명도 값(hex·rgba), `tds` 컴포넌트 토큰(hex·rgba·그라디언트)을 모두 테마별 값으로 싣고, 시맨틱 토큰이 테마별로 어느 base step을 참조하는지는 싣지 않는다.
 - **Toss Product Sans 이용 조건** — TPS를 다른 서비스에서 써도 된다는 공개 이용 조건은 찾지 못했고(2026-12-01 조회), 글꼴 파일에는 Viva Republica의 "All rights reserved" 저작권 표기가 있다(`## Typography`). 본 카탈로그를 적용하는 host 앱은 이용 허락을 따로 확인하지 않았다면 Pretendard를 불러와 substitute한다. 이때 글리프 디테일(특수문자 디자인, fixed-width 숫자)과 글자 너비에서 차이가 발생할 수 있다.

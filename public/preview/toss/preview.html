@@ -62,7 +62,6 @@ SOFTWARE.
   :root {
     /* === TDS base palette — light canonical (OKLCH from services/toss.md) === */
     --tds-blue-500: oklch(0.620 0.191 258);
-    --tds-blue-600: oklch(0.575 0.198 259);
     --tds-blue-700: oklch(0.532 0.194 260);
     --tds-blue-800: oklch(0.486 0.179 261);
     --tds-blue-50:  oklch(0.959 0.020 250);
@@ -415,6 +414,8 @@ SOFTWARE.
   /* === CHIPS / BADGES === */
   .chip-row, .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .chip {
+    position: relative;
+    overflow: hidden;
     flex: none;
     min-height: 38px;
     min-width: 64px;
@@ -436,7 +437,8 @@ SOFTWARE.
     cursor: pointer;
     transition: transform var(--tds-spring-rapid);
   }
-  .chip:active { transform: scale(0.96); box-shadow: inset 0 0 0 999px var(--chip-dim, var(--tds-chip-dim)); }
+  .chip:active { transform: scale(0.96); }
+  .chip:active::after { content: ""; position: absolute; inset: 0; background: var(--chip-dim, var(--tds-chip-dim)); }
   .chip.s { min-height: 32px; min-width: 52px; padding: 2px 11px; font-size: 13px; }
   .chip.square { border-radius: 10px; padding: 2px 12px; }
   .chip.active { --chip-dim: oklch(0 0 0 / 0.20); background: var(--tds-grey-opacity-800); color: var(--tds-bg-canvas); border-color: var(--tds-grey-opacity-500); }
@@ -513,7 +515,7 @@ SOFTWARE.
     transition: transform var(--tds-spring-medium), width var(--tds-spring-medium), height var(--tds-spring-medium), top var(--tds-spring-medium);
   }
   .tds-switch.on::after, .ctrl-input:checked + .tds-switch::after { top: 3px; width: 24px; height: 24px; transform: translateX(16px); }
-  .ctrl-line:active .ctrl-input + .tds-switch { transform: scale(0.96); background: var(--tds-grey-400); }
+  .ctrl-line:active .ctrl-input + .tds-switch { transition-duration: 200ms; transition-timing-function: cubic-bezier(0.4, 1, 0.5, 1); transform: scale(0.96); background: var(--tds-grey-400); }
   .ctrl-line:active .ctrl-input:checked + .tds-switch { background: var(--tds-blue-700); }
   .tds-check {
     width: 22px;
@@ -643,7 +645,7 @@ SOFTWARE.
     padding: 7px 12px;
     font-size: 17px;
     font-weight: 500;
-    line-height: 1.5;
+    line-height: 1.252;
     letter-spacing: -0.005em;
     color: var(--tds-grey-600);
     border-radius: 10px;
@@ -1039,7 +1041,7 @@ SOFTWARE.
     opacity: var(--tds-loading-peak);
     animation: tds-glow 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate;
   }
-  .btn-brand.is-loading { --tds-loading-glow: oklch(0.575 0.198 259); --tds-loading-peak: 0.7; }
+  .btn-brand.is-loading { --tds-loading-glow: oklch(0.487 0.190 259); --tds-loading-peak: 0.7; }
   .btn-weak-dark.is-loading { --tds-loading-glow: var(--tds-btn-dark); --tds-loading-peak: 0.24; }
   .btn-dots { position: relative; display: inline-flex; gap: 5px; }
   .btn-dots i { width: 8px; height: 8px; border-radius: 999px; background: currentColor; animation: tds-dot 0.3s cubic-bezier(0.25, 0.1, 0.25, 1) infinite alternate; }
@@ -1526,7 +1528,6 @@ SOFTWARE.
        grey-150 은 TDS 에 없는 단계라 이 프리뷰가 파생한 값이다. === */
 
     --tds-blue-500: oklch(0.630 0.192 258);   /* TDS dark blue500 */
-    --tds-blue-600: oklch(0.685 0.170 254);   /* TDS dark blue600 */
     --tds-blue-700: oklch(0.740 0.139 250);   /* TDS dark blue700 */
     --tds-blue-800: oklch(0.825 0.095 244);   /* TDS dark blue800 */
     --tds-blue-50:  oklch(0.300 0.062 267);   /* TDS dark blue50 */
