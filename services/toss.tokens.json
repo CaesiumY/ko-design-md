@@ -786,7 +786,7 @@
       "name": "radius-xs",
       "value": "4px",
       "px": 4,
-      "note": "small badges, TDS 의 Badge 와 다르다"
+      "note": "아주 작은 표식, 이 문서가 정한 값. 배지는 크기에 따라 9, 11, 12, 13px 이다(`### badge`)"
     },
     {
       "name": "radius-s",
