@@ -699,7 +699,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### bottom-sheet
 
-화면 아래에서 올라오는 패널이다. 화면 끝에 붙이지 않고 좌우로 10px 씩 띄운 카드이며, 네 모서리가 모두 28px 이다 [src:17]. 바탕은 흰색(다크 oklch(0.247 0.013 285))이고 그림자는 없다. 위쪽 가운데에 48×4px `{colors.grey-200}` 손잡이가 있다 [src:17]. 뒤 막은 `{colors.bg-overlay}`(검정 0.2, 다크 `{colors.dark-bg-overlay}` 0.56)이고, 시트를 위로 50px 넘게 끄는 동안 0.4, 다크 0.8 로 어두워진다 [src:17].
+화면 아래에서 올라오는 패널이다. 화면 끝에 붙이지 않고 좌우로 10px 씩 띄운 카드이며, 네 모서리가 모두 28px 이다 [src:17]. 바탕은 흰색(다크 oklch(0.247 0.013 285))이고 그림자는 없다. 위쪽 가운데에 48×4px `{colors.grey-200}` 손잡이가 있다 [src:17]. 뒤 막은 `{colors.bg-overlay}`(검정 0.2, 다크 `{colors.dark-bg-overlay}` 0.56)이고, 시트를 위로 50px 이상 끄는 동안 0.4, 다크 0.8 로 어두워진다 [src:17].
 
 제목은 20px Bold `{colors.grey-900}`, 설명은 15px Regular `{colors.grey-600}` 이다. 좌우 여백은 24px 이고 설명의 오른쪽만 44px 이다 [src:17]. 고르는 목록(`BottomSheet.Select`)의 한 줄은 17px Medium `{colors.grey-700}`, 여백 16px 24px 이고 오른쪽 끝에 체크가 온다 [src:17].
 
