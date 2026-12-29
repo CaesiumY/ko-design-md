@@ -90,7 +90,7 @@ export function decide({ env, cwd = process.cwd(), repoUrl = REPO_URL }) {
       return {
         build: false,
         reason:
-          "마지막 커밋의 메시지에 `Vercel-Preview: <이유>` 줄이 없다(미리보기는 이 줄이 있을 때만 만든다)",
+          "마지막 커밋의 메시지에 `Vercel-Preview: <이유>` 줄이 없어 미리보기를 만들지 않는다",
       }
     }
     const lastCommit = paths("diff-tree", "-r", "HEAD^1", "HEAD")
