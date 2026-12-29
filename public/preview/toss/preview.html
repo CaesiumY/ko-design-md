@@ -541,13 +541,18 @@ SOFTWARE.
     transition: transform var(--tds-spring-bounce), background-color var(--tds-spring-quick), border-color var(--tds-spring-quick), color var(--tds-spring-quick);
   }
   .tds-check.on, .ctrl-input:checked + .tds-check { background: var(--tds-blue-500); border-color: var(--tds-blue-500); color: var(--tds-white); }
-  .ctrl-line:hover .ctrl-input + .tds-check { transition: transform var(--tds-spring-bounce), background-color var(--tds-spring-rapid), border-color var(--tds-spring-rapid), color var(--tds-spring-rapid); border-color: var(--tds-grey-400); color: var(--tds-grey-400); }
-  .ctrl-line:active .ctrl-input + .tds-check { transition-duration: 200ms; transform: scale(0.8); }
-  .ctrl-line:hover .ctrl-input:checked + .tds-check { background: var(--tds-check-press); border-color: var(--tds-check-press); color: var(--tds-check-press-tick); }
   .tds-check .lu { --lu-w: 3.4; font-size: 14px; }
   .tds-check.line, .ctrl-input:checked + .tds-check.line { width: 24px; height: 24px; margin: 0; border: 0; border-radius: 0; background: none; }
   .tds-check.line.on, .ctrl-input:checked + .tds-check.line { color: var(--tds-blue-500); }
-  .ctrl-line:hover .ctrl-input:checked + .tds-check.line { background: none; color: var(--tds-check-press); }
+  /* 누르는 동안의 색은 마우스를 올린 동안에도 쓴다(md 의 checkbox 절) */
+  @media (hover: hover) {
+    .ctrl-line:hover .ctrl-input + .tds-check { transition: transform var(--tds-spring-bounce), background-color var(--tds-spring-rapid), border-color var(--tds-spring-rapid), color var(--tds-spring-rapid); border-color: var(--tds-grey-400); color: var(--tds-grey-400); }
+    .ctrl-line:hover .ctrl-input:checked + .tds-check { background: var(--tds-check-press); border-color: var(--tds-check-press); color: var(--tds-check-press-tick); }
+    .ctrl-line:hover .ctrl-input:checked + .tds-check.line { background: none; color: var(--tds-check-press); }
+  }
+  .ctrl-line:active .ctrl-input + .tds-check { transition: transform var(--tds-spring-rapid), background-color var(--tds-spring-rapid), border-color var(--tds-spring-rapid), color var(--tds-spring-rapid); transform: scale(0.8); border-color: var(--tds-grey-400); color: var(--tds-grey-400); }
+  .ctrl-line:active .ctrl-input:checked + .tds-check { background: var(--tds-check-press); border-color: var(--tds-check-press); color: var(--tds-check-press-tick); }
+  .ctrl-line:active .ctrl-input:checked + .tds-check.line { background: none; color: var(--tds-check-press); }
   .tds-check.line .lu { --lu-w: 2.7; font-size: 24px; }
 
 

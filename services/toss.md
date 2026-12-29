@@ -396,7 +396,7 @@ TDS 배포물에는 숫자 폭을 정한 선언이 없다 [src:17]. 표와 금�
 
 ## Elevation & Depth
 
-> **그림자와 모션 정정(2026-12-29).** 핸드오프 번들의 규칙을 TDS Mobile 2.5.1 배포 코드 [src:17]와 `@toss/tds-colors` [src:12]에 맞대어 고쳤다. 그림자는 떠 있는 화면에만 쓰인다는 규칙과 그림자 색이 모두 navy 라는 서술을 고치고, 밀리초 셋과 베지어 둘로 적었던 모션을 TDS 의 스프링과 베지어로 바꿨다. 버튼, 칩, 체크박스, 숫자 조절, 스위치, 입력창이 쓰는 움직임과 `bounce` 의 CSS 대체 값을 더하고, hover 에 정한 지속 시간이 없다는 서술을 체크박스를 뺀 자리로 좁혔다. frontmatter 의 `shadow-*` 값은 아직 번들의 값이다.
+> **그림자와 모션 정정(2026-12-29).** 핸드오프 번들의 규칙을 TDS Mobile 2.5.1 배포 코드 [src:17]와 `@toss/tds-colors` [src:12]에 맞대어 고쳤다. 그림자는 떠 있는 화면에만 쓰인다는 규칙과 그림자 색이 모두 navy 라는 서술을 고치고, 밀리초 셋과 베지어 둘로 적었던 모션을 TDS 의 스프링과 베지어로 바꿨다. 버튼, 칩, 체크박스, 숫자 조절, 스위치, 입력창이 쓰는 움직임과 `bounce` 의 CSS 대체 값을 더하고, hover 에 TDS 가 정한 지속 시간이 없다는 서술을 지우고 체크박스의 hover 를 더했다. frontmatter 의 `shadow-*` 값은 아직 번들의 값이다.
 
 토스는 평면이 기본이고, 그림자는 작은 컨트롤에도 쓴다. TDS 에서 NumericSpinner 의 가운데 숫자 칸, SegmentedControl 의 선택된 칸, Slider 의 손잡이, ProgressStepper 의 진행 구간에 그림자가 있다 [src:17]. 반대로 Modal 과 BottomSheet 본체에는 그림자 선언이 없고 뒤에 어두운 막을 깐다 [src:17]. 그래서 dialog 의 `{elevation.shadow-3}` 은 이 문서가 정한 값이다.
 
@@ -689,7 +689,7 @@ checkbox 에는 네모 모양이 없고 원과 체크 선 두 모양이 있다 [
 - **원**(`Checkbox.Circle`) — 24px 안에 지름 22px 의 원을 둔다. 꺼진 동안은 2px `{colors.grey-300}` 고리와 화면 바탕색 안쪽, `{colors.grey-300}` 체크이고, 켜지면 `{colors.blue-500}` 으로 채운 원 + 흰 체크로 바뀐다.
 - **선**(`Checkbox.Line`) — 고리와 바탕 없이 체크만 있다. 꺼진 동안 `{colors.grey-300}`, 켜지면 `{colors.blue-500}` 이다. `Checkbox.LineTransparent` 는 꺼진 동안 체크가 보이지 않는다.
 
-누르는 동안 0.8배로 줄고, 꺼진 쪽은 고리와 체크가 `{colors.grey-400}`, 켜진 쪽은 파랑이 `{colors.blue-700}`(다크 `{colors.dark-blue-300}`), 원 안의 흰 체크가 두 테마 모두 라이트의 `{colors.grey-400}` 이 된다 [src:17]. 비활성은 그림이 불투명도 0.4 다 [src:17].
+누르는 동안 0.8배로 줄고, 꺼진 쪽은 고리와 체크가 `{colors.grey-400}`, 켜진 쪽은 파랑이 `{colors.blue-700}`(다크 `{colors.dark-blue-300}`), 원 안의 흰 체크가 두 테마 모두 라이트의 `{colors.grey-400}` 이 된다 [src:17]. 마우스를 올린 동안에도 크기는 그대로인 채 같은 색이 된다 [src:17]. 비활성은 그림이 불투명도 0.4 다 [src:17].
 
 switch는 50×30px 트랙(radius 15) + 흰 knob 이다. knob 은 꺼진 동안 16px 이고 켜지면 24px 로 커지면서 16px 옮겨 가 오른쪽 끝에 3px 을 남긴다 [src:17]. 트랙은 off 가 `{colors.grey-200}`, on 이 `{colors.blue-500}` 이고, knob 에는 그림자가 없다 [src:17]. knob의 이동은 스프링 `medium`, 크기는 `quick`이고, 트랙의 색은 켜고 끌 때 스프링 `quick`, 누를 때 `rapid`로 바뀐다 [src:17]. 누르는 동안 0.96배로 줄고 트랙이 off 는 `{colors.grey-400}`, on 은 `{colors.blue-700}` 이 되며, 비활성은 전체가 불투명도 0.3 이다 [src:17].
 
