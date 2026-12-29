@@ -165,20 +165,21 @@ SOFTWARE.
     --accent-glow: var(--tds-blue-500);
     --ghost: var(--tds-grey-100);
 
-    /* md text-field, slider 절. 다크에서도 라이트 값 그대로라 다크 시트가 다시 정의하지 않는다 */
+    /* md text-field, slider, checkbox, segmented-control 절. 다크에서도 라이트 값 그대로라 다크 시트가 다시 정의하지 않는다 */
     --tds-field-line: oklch(0.249 0.081 256 / 0.05);
     --tds-field-focus: oklch(0.435 0.158 262 / 0.05);
     --tds-field-focus-fg: oklch(0.575 0.198 259);
     --tds-field-error: oklch(0.467 0.173 23 / 0.05);
     --tds-field-error-fg: oklch(0.595 0.219 23);
     --tds-slider-fill: oklch(0.666 0.174 257);
+    --tds-check-press-tick: oklch(0.779 0.016 251);
+    --tds-shadow-selected: 0 1px 2px 0 oklch(0 0 0 / 0.09);
 
     /* 다크에서 값이 달라지는 자리. 다크 시트가 같은 이름을 다시 정의한다 */
     --tds-bg-canvas: var(--tds-white);
     --tds-chip-dim: oklch(0 0 0 / 0.05);
     --tds-chip-dim-weak: oklch(0.575 0.198 259 / 0.10);
     --tds-check-press: var(--tds-blue-700);
-    --tds-check-press-tick: oklch(0.779 0.016 251); /* md checkbox 절: 두 테마 모두 라이트의 grey-400 */
     --tds-chip-weak-bg: oklch(0.620 0.191 258 / 0.10);
     --tds-chip-weak-line: oklch(0.620 0.191 258 / 0.32);
     --tds-bg-chip-x: oklch(0 0 0 / 0.08);
@@ -190,7 +191,6 @@ SOFTWARE.
     --tds-bg-inverse: var(--tds-grey-900);
     --tds-fg-inverse: #fff;
     --tds-bg-selected: var(--tds-white);
-    --tds-shadow-selected: 0 1px 2px 0 oklch(0 0 0 / 0.09);
     --tds-fg-on-grey: #fff;
     --tds-bg-raised: var(--tds-white);
     --tds-shadow-sheet-lift: 0 -8px 28px oklch(0.155 0.060 261 / 0.16);
@@ -541,12 +541,13 @@ SOFTWARE.
     transition: transform var(--tds-spring-bounce), background-color var(--tds-spring-quick), border-color var(--tds-spring-quick), color var(--tds-spring-quick);
   }
   .tds-check.on, .ctrl-input:checked + .tds-check { background: var(--tds-blue-500); border-color: var(--tds-blue-500); color: var(--tds-white); }
-  .ctrl-line:active .ctrl-input + .tds-check { transition: transform var(--tds-spring-rapid), background-color var(--tds-spring-rapid), border-color var(--tds-spring-rapid), color var(--tds-spring-rapid); transform: scale(0.8); border-color: var(--tds-grey-400); color: var(--tds-grey-400); }
-  .ctrl-line:active .ctrl-input:checked + .tds-check { background: var(--tds-check-press); border-color: var(--tds-check-press); color: var(--tds-check-press-tick); }
+  .ctrl-line:hover .ctrl-input + .tds-check { transition: transform var(--tds-spring-bounce), background-color var(--tds-spring-rapid), border-color var(--tds-spring-rapid), color var(--tds-spring-rapid); border-color: var(--tds-grey-400); color: var(--tds-grey-400); }
+  .ctrl-line:active .ctrl-input + .tds-check { transition-duration: 200ms; transform: scale(0.8); }
+  .ctrl-line:hover .ctrl-input:checked + .tds-check { background: var(--tds-check-press); border-color: var(--tds-check-press); color: var(--tds-check-press-tick); }
   .tds-check .lu { --lu-w: 3.4; font-size: 14px; }
   .tds-check.line, .ctrl-input:checked + .tds-check.line { width: 24px; height: 24px; margin: 0; border: 0; border-radius: 0; background: none; }
   .tds-check.line.on, .ctrl-input:checked + .tds-check.line { color: var(--tds-blue-500); }
-  .ctrl-line:active .ctrl-input:checked + .tds-check.line { background: none; color: var(--tds-check-press); }
+  .ctrl-line:hover .ctrl-input:checked + .tds-check.line { background: none; color: var(--tds-check-press); }
   .tds-check.line .lu { --lu-w: 2.7; font-size: 24px; }
 
 
