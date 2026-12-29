@@ -618,10 +618,10 @@ SOFTWARE.
   .lrow::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--tds-grey-opacity-100); opacity: 0; transition: opacity var(--tds-spring-rapid); }
   .lrow:active { transform: scale(0.96); transition: transform var(--tds-spring-quick); }
   .lrow:active::before { opacity: 1; transition: opacity var(--tds-spring-quick); }
-  /* ListRow.AssetIcon 의 40px squircle 틀. 그림은 틀의 0.66배다 */
+  /* ListRow.AssetIcon 의 36px squircle 틀. 그림은 틀의 0.66배다 */
   .av {
-    width: 40px; height: 40px;
-    clip-path: path("M0 19.28C0 3.96 3.96 0 19.28 0H20.72C36.04 0 40 3.96 40 19.28V20.72C40 36.04 36.04 40 20.72 40H19.28C3.96 40 0 36.04 0 20.72V19.28Z");
+    width: 36px; height: 36px;
+    clip-path: path("M0 17.352C0 3.564 3.564 0 17.352 0H18.648C32.436 0 36 3.564 36 17.352V18.648C36 32.436 32.436 36 18.648 36H17.352C3.564 36 0 32.436 0 18.648V17.352Z");
     flex: none;
     margin-right: 12px;
     background: var(--tds-yellow-500);
@@ -686,7 +686,7 @@ SOFTWARE.
   .dlg-actions { display: flex; flex-wrap: wrap-reverse; gap: 8px; margin: 20px 16px 16px; }
   .dlg-actions .btn { flex: 1 0 calc(50% - 8px); }
   .dlg-one { display: flex; justify-content: flex-end; margin: 14px 16px 16px; }
-  .dlg-one button { padding: 6px 12px; border: 0; background: transparent; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--tds-blue-500); cursor: pointer; }
+  .dlg-one button { padding: 6px 12px; border: 0; background: transparent; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--tds-btn-primary); cursor: pointer; }
 
   /* === NEW COMPONENTS (06) === */
   /* Segmented control */
@@ -2294,7 +2294,7 @@ SOFTWARE.
     <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
     <div class="pv-cells">
       <div class="pv-cell">
-        <p class="pv-label">LIST-HEADER, LIST-ROW · 그림 40px, 금액 (가정)</p>
+        <p class="pv-label">LIST-HEADER, LIST-ROW · 그림 36px, 금액 (가정)</p>
         <div class="pv-stage pv-stage--stack">
         <div class="listcard">
           <div class="list-header">
