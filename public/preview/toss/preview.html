@@ -365,7 +365,7 @@ SOFTWARE.
     letter-spacing: -0.005em;
     position: relative;
     overflow: hidden;
-    transition: filter var(--tds-hover), transform var(--tds-spring-rapid);
+    transition: filter var(--tds-hover), transform var(--tds-spring-quick);
   }
   .btn:hover { filter: brightness(0.96); }
   .btn-xl { min-width: 96px; min-height: 56px; padding: 15px 28px; border-radius: 16px; font-size: 17px; }
@@ -385,6 +385,7 @@ SOFTWARE.
     background: var(--btn-dim, var(--tds-overlay-press));
   }
   .btn.pressed, .btn:not(.btn-ghost):active { transform: scale(0.96); }
+  .btn:active { transition: filter var(--tds-hover), transform var(--tds-spring-rapid); }
   .btn-ghost    { background: transparent; color: var(--tds-blue-500); }
   .btn-disabled { opacity: 0.30; pointer-events: none; }
   .btn-disabled-weak { pointer-events: none; }
@@ -435,9 +436,9 @@ SOFTWARE.
     background: var(--tds-grey-opacity-100);
     color: var(--tds-grey-opacity-700);
     cursor: pointer;
-    transition: transform var(--tds-spring-rapid);
+    transition: transform var(--tds-spring-quick);
   }
-  .chip:active { transform: scale(0.96); }
+  .chip:active { transition: transform var(--tds-spring-rapid); transform: scale(0.96); }
   .chip:active::after { content: ""; position: absolute; inset: 0; background: var(--chip-dim, var(--tds-chip-dim)); }
   .chip.s { min-height: 32px; min-width: 52px; padding: 2px 11px; font-size: 13px; }
   .chip.square { border-radius: 10px; padding: 2px 12px; }
@@ -515,7 +516,7 @@ SOFTWARE.
     transition: transform var(--tds-spring-medium), width var(--tds-spring-medium), height var(--tds-spring-medium), top var(--tds-spring-medium);
   }
   .tds-switch.on::after, .ctrl-input:checked + .tds-switch::after { top: 3px; width: 24px; height: 24px; transform: translateX(16px); }
-  .ctrl-line:active .ctrl-input + .tds-switch { transition-duration: 200ms; transition-timing-function: cubic-bezier(0.4, 1, 0.5, 1); transform: scale(0.96); background: var(--tds-grey-400); }
+  .ctrl-line:active .ctrl-input + .tds-switch { transition: background-color var(--tds-spring-rapid), transform var(--tds-spring-rapid); transform: scale(0.96); background: var(--tds-grey-400); }
   .ctrl-line:active .ctrl-input:checked + .tds-switch { background: var(--tds-blue-700); }
   .tds-check {
     width: 22px;
