@@ -448,6 +448,10 @@ back:   cubic-bezier(0.34, 1.56, 0.64, 1)     # 넘쳤다가 돌아온다
 | Chip 눌림 | 크기와 덮개 모두 누를 때 `rapid`, 돌아올 때 `quick` |
 | Checkbox 눌림 | 크기와 색 모두 누를 때 `rapid`. 놓으면 색은 `quick`, 크기는 `bounce` 이고, 켤 때는 먼저 `quick` 으로 1.1배까지 커진다 |
 | Numeric-Spinner ± 눌림 | 누를 때 `rapid`. 놓으면 `rapid` 로 1.1배까지 커졌다가 `bounce` 로 돌아온다 |
+| ListRow 눌림 | 크기와 바탕 모두 누를 때 `quick`, 놓을 때 `rapid` |
+| BoardRow 펼침 | 화살표와 높이는 `small`, 글은 펼칠 때 `basic`, 접을 때 `quick` |
+| ListFooter 눌림 | 크기와 번짐 모두 `rapid` |
+| Tab 밑줄 | `quick` |
 | Switch | 트랙의 색과 크기는 누를 때 `rapid`, 돌아오거나 켜고 끌 때 `quick`. 손잡이의 이동은 `medium`, 크기는 `quick` |
 | TextField | 포커스와 오류의 막은 0.2초 CSS `ease` |
 | BottomSheet | 들어올 때 `quick`, 나갈 때 `rapid`. 뒤 막이 사라질 때 `quick` |
@@ -459,6 +463,7 @@ CSS 만 쓸 수 있어 스프링을 못 쓰는 곳에서는 아래로 대신한�
 ```text
 quick:  350ms cubic-bezier(0.2, 1, 0.35, 1)
 rapid:  200ms cubic-bezier(0.4, 1, 0.5, 1)
+small:  600ms cubic-bezier(0.28, 0.85, 0.11, 1)
 medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2)   # 끝에서 조금 넘쳤다가 돌아온다
 bounce: 800ms cubic-bezier(0.35, 2.1, 0, 0.7)     # 한 번 크게 넘쳤다가 돌아온다
 ```
@@ -481,7 +486,7 @@ TDS 의 Checkbox 는 hover 에서 `rapid` 로 누르는 동안의 색이 되고,
 - 로딩 중인 버튼 가운데의 번짐과 Chip, Rating 의 번짐
 - ListRow.Loader 의 지나가는 띠와, 오른쪽 아래(110deg)로 갈수록 흐려지는 Skeleton
 - SegmentedControl 의 좌우 가장자리와 Wheel 의 위아래 흐림
-- ProgressStepper 진행 구간의 채움과 Bubble 의 색 바탕
+- ProgressStepper 진행 구간의 채움, BarChart 의 칠한 막대, BottomInfo 아래의 사라지는 띠, Bubble 의 색 바탕
 
 yellow→orange 일러스트 그라디언트는 이 문서가 정한 값이다. TDS 의 Bubble 에는 노랑에서 노랑, 주황에서 주황으로 가는 바탕이 따로 있다 [src:17]. 화면 전체의 바탕이나 장식 무늬로는 그라디언트를 쓰지 않는다(이 문서가 정한 규칙).
 
@@ -602,7 +607,7 @@ TDS 의 Badge 는 `size`(xsmall, small, medium, large), `variant`(fill, weak), `
 | `large` | 14px Bold | 4 / 8 | 13 | 29 |
 | `medium` | 13px Bold | 3 / 7 | 12 | 25.5 |
 | `small` | 12px Bold | 3 / 7 | 11 | 24 |
-| `xsmall` | 10px Bold | 3 / 7 | 9 | 21 |
+| `xsmall` | 10px Semibold | 3 / 7 | 9 | 21 |
 
 옅은 배지(`weak`)는 배지 전용 색을 쓴다. 다크의 글자색은 같은 이름의 `dark-` 단계가 아니다 [src:17].
 
@@ -773,15 +778,30 @@ tooltip은 `{colors.grey-900}` 표면 + 흰 라벨 + caret을 가진 짧은 보�
 
 ### post · board-row · table-row · grid-list
 
-피드·랭킹·표·격자 등 콘텐츠 표시 단위. post는 28px 아바타 + 작성자/시간 헤더 + `{typography.body-3}` 본문 + 반응 strip(♥·💬, active는 `{colors.blue-500}`)으로 구성된다. board-row는 순위 숫자(`{colors.blue-500}`, 1위는 `{colors.grey-900}`) + 36px 원형 아바타 + 우측 tabular 점수의 리더보드 행이다. table-row는 라벨/값/증감 3열을 1px `{colors.grey-200}` 헤어라인으로 구분하며 수치는 tabular, 등락은 시맨틱 색을 쓴다. grid-list는 2열 격자에 흰 카드(`{rounded.radius-m}` + `{colors.blue-50}` 아이콘 칩)를 배치한다.
+**post** 는 줄글에 입히는 글자 스타일의 묶음이다. 제목은 네 단계(26, 22, 19, 17px, 모두 Bold, 줄 높이 1.35)이고 위쪽 여백이 앞의 둘은 16px, 뒤의 둘은 8px 이다. 문단과 순서 있는 목록, 없는 목록은 17px, 줄 높이 1.5 다. 글자색은 모두 `{colors.grey-700}`, 좌우 여백은 24px 이고, 아래 여백은 기본이 0 이라 `paddingBottom` 으로 준다. 왼쪽 24px 을 비운 구분선도 있다 [src:17].
+
+**board-row** 는 제목을 누르면 아래로 펼쳐지는 행이다. 여백은 위아래와 오른쪽 16px, 왼쪽 24px 이고 제목은 17px Regular `{colors.grey-900}` 다. 제목 앞에 `Q` 같은 머리글자를 `{colors.blue-500}` 로 둘 수 있고, 오른쪽에는 24px `{colors.grey-400}` 화살표를 둔다. 펼치면 제목이 Medium `{colors.blue-500}` 이 되고 화살표가 `small` 스프링으로 뒤집히며 `{colors.grey-600}` 으로 짙어진다. 펼친 글은 15px, 줄 높이 1.5, `{colors.grey-700}` 이고 `{colors.blue-500}` 4% 바탕 위에 위아래 16px 여백을 두고 놓인다. 접힌 행의 아래에는 왼쪽 24px 을 비운 구분선이 있다 [src:17].
+
+**table-row** 는 이름과 값을 좌우 두 열로 놓는 행이다. 글자는 둘 다 16px 이고 왼쪽이 `{colors.grey-700}`, 오른쪽이 `{colors.grey-900}` 다. 위아래 여백은 10px, 바깥 좌우 여백은 24px 이고 행 사이에 선을 긋지 않는다. `align` 으로 값을 오른쪽 끝에 붙이거나(`space-between`) 이름 옆에 붙인다(`left`, 위아래 여백 16px) [src:17]. 수치를 고정폭 숫자로 쓰고 등락을 시맨틱 색으로 칠하는 것은 이 문서가 정한 규칙이다.
+
+**grid-list** 는 기본 세 열의 격자다(`column` 으로 1, 2열도 된다). 칸 사이는 8px, 칸은 최소 높이 72px, 라운드 9px 이고 바탕은 `{colors.grey-opacity-50}` 과 값이 같은 옅은 회색이다. 누르는 동안 `{colors.grey-100}` 으로 짙어진다. 칸 안에는 높이 28px 까지의 그림과 14px Medium `{colors.grey-900}` 글자를 6px 간격으로 가운데에 쌓는다 [src:17]. 그림 뒤에 `{colors.blue-50}` 칩을 까는 것은 TDS 에 없고 이 문서가 정한 모양이다.
+
+번들이 같은 이름으로 부르던 두 모양은 TDS 에 없다 [src:17]. 아래의 부품과 값은 모두 이 문서가 정한 것이다.
+
+- **피드 카드**(번들의 post): 28px 아바타와 작성자, 시간의 머리줄, `{typography.body-3}` 본문, 반응 줄(♥, 💬. 누른 반응은 `{colors.blue-500}`).
+- **순위 행**(번들의 board-row): 순위 숫자(`{colors.blue-500}`, 1위는 `{colors.grey-900}`), 36px 원형 아바타, 오른쪽의 고정폭 숫자 점수.
 
 ### bar-chart
 
-막대형 데이터 시각화. 막대는 `{colors.grey-200}` 기본 + 강조 막대만 `{colors.blue-500}`이며, 상단만 6px 라운드된다. **axis line·divider를 두지 않는다** — 막대가 차분한 표면 위에 그대로 떠 있는 것이 토스 차트의 규칙이다.
+막대형 차트다. 막대를 모두 칠하거나 하나만 칠하고(`fill`), 칠하지 않은 막대는 `{colors.grey-100}` 이다. 칠한 막대는 단색이 아니라 왼쪽 아래에서 번지는 그라디언트로, blue 는 `{colors.blue-300}` 에서 66% 지점의 `{colors.blue-500}` 까지다. green, yellow, orange, red, grey 도 있다 [src:17]. 막대는 네 모서리를 모두 둥글리고, 라운드는 막대의 폭에 따라 3~8px 사이에서 정해진다 [src:17].
+
+막대 위에는 값(12px Semibold. blue 는 `{colors.blue-700}`, 칠하지 않은 막대는 `{colors.grey-500}`), 아래에는 이름표(11px Medium `{colors.grey-600}`)를 둔다 [src:17]. **축선과 구분선은 두지 않는다** — TDS 의 차트에도 없다 [src:17].
 
 ### bottom-info · list-footer
 
-bottom-info는 `{component.bottom-cta}` 위에 얹히는 보조 안내 — `{colors.blue-50}` 배경 + `{colors.blue-500}`의 full pill 칩으로 "수수료 없이 보내요" 같은 한 줄 컨텍스트를 전한다. list-footer는 목록 하단의 "더보기" 액션 행으로 44px 높이 + 1px `{colors.grey-200}` 보더 + 우측 chevron(grey-400)을 둔다.
+**bottom-info** 는 화면 맨 아래에 두는 고지 영역이다. 법적 고지나 책임 제한 문구를 담는다. 바탕은 화면보다 한 단계 어두운 회색(라이트 `{colors.grey-100}`, 다크 oklch(0.174 0.006 286))이고 위쪽 여백은 24px 이다. 글 아래로 높이 160px 의 띠가 그 회색에서 투명으로 사라지며, 띠를 없애면(`bottomGradient="none"`) 아래 여백이 24px 이 된다 [src:17]. 글자의 크기와 색은 TDS 가 정하지 않는다. 13px `{colors.grey-600}` 과 좌우 여백 24px 은 이 문서가 정한 값이다.
+
+**list-footer** 는 목록 끝의 "더 보기" 행이다. 최소 높이 59px, 좌우 여백 24px 이고 글자는 가운데에 17px Medium `{colors.blue-500}` 로 놓인다. 위쪽에 구분선이 가로로 꽉 차게 그어진다(`border` 로 왼쪽 24px 을 비우거나 없앨 수 있다). 아이콘은 기본이 없고, 주면 글자 뒤에 같은 파랑으로 붙는다 [src:17]. 누르는 동안 내용이 `rapid` 로 0.96배로 줄고 가운데에서 `{colors.grey-100}`(다크는 `{colors.dark-grey-opacity-50}` 과 값이 같은 옅은 흰색) 번짐이 퍼진다 [src:17].
 
 ### result · text-button · icon-button · tab · navigation
 
@@ -883,7 +903,7 @@ result는 성공/실패 종료 화면 — 중앙 정렬된 원형 아이콘(성�
 - 화면을 기다리는 자리에 점 셋을 쓰지 않는다. 점 셋은 버튼 안의 로딩에만 쓰고, 화면은 도는 원호(Loader), 들어올 내용의 자리는 스켈레톤으로 보인다 [src:17].
 - parallax를 쓰지 않는다(이 문서가 정한 규칙). 지속 시간과 이징을 새로 짓지 말고 `### Motion`의 스프링과 베지어, 그 대체 값에서 고른다.
 - inner shadow를 사용하지 않는다 — 버튼의 pressed state 는 버튼 위에 얹는 덮개이지 shadow가 아니다.
-- 이모지를 product 카피에 inline으로 사용하지 않는다 — "emoji" 컨텐츠는 큐레이트된 `{component.asset}` 일러스트 세트로 다뤄지고, 텍스트 punctuation으로 쓰이지 않는다(이 문서가 정한 규칙). 사용자가 쓴 글에 섞인 이모지와 게시글 반응 줄의 표식(`♥`, `💬`)은 카피가 아니라 이 규칙의 대상이 아니다.
+- 이모지를 product 카피에 inline으로 사용하지 않는다 — "emoji" 컨텐츠는 큐레이트된 `{component.asset}` 일러스트 세트로 다뤄지고, 텍스트 punctuation으로 쓰이지 않는다(이 문서가 정한 규칙). 사용자가 쓴 글에 섞인 이모지와 피드 카드 반응 줄의 표식(`♥`, `💬`)은 카피가 아니라 이 규칙의 대상이 아니다.
 - 영문 UI 라벨에 ALL CAPS, 헤딩에 `!`, 한국어 문장 중간에 em-dash를 사용하지 않는다; "여기를 눌러주세요" 같은 디렉티브 라벨은 금지된다 — 버튼은 일어날 일을 직접 말한다(`송금하기`, `다음`, `시작하기`).
 - 토스의 금융 제품 도메인(송금·결제·계좌·증권 흐름, 미니앱을 토스 앱 안에서 띄우는 구조, `Send-Money Flow` 같은 화면 시퀀스)을 성격이 다른 제품에 그대로 이식하지 않는다 — TDS에서 차용할 것은 시각 언어(블루 강조색 운용·공격적 라운드 ladder·해요체 카피 운용·tabular 숫자 분리)이지 토스의 금융 서비스 개념이 아니다; 미니앱조차 토스 하단 네비게이션 복제와 브랜드 혼동이 금지된다 [src:6].
 

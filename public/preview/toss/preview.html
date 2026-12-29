@@ -61,6 +61,7 @@ SOFTWARE.
 <style>
   :root {
     /* === TDS base palette — light canonical (OKLCH from services/toss.md) === */
+    --tds-blue-300: oklch(0.725 0.145 255);
     --tds-blue-500: oklch(0.620 0.191 258);
     --tds-blue-700: oklch(0.532 0.194 260);
     --tds-blue-800: oklch(0.486 0.179 261);
@@ -209,6 +210,7 @@ SOFTWARE.
     /* TDS 스프링의 CSS 대체 값과 hover(md 의 Motion 절) */
     --tds-spring-quick: 350ms cubic-bezier(0.2, 1, 0.35, 1);
     --tds-spring-rapid: 200ms cubic-bezier(0.4, 1, 0.5, 1);
+    --tds-spring-small: 600ms cubic-bezier(0.28, 0.85, 0.11, 1);
     --tds-spring-medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2);
     --tds-spring-bounce: 800ms cubic-bezier(0.35, 2.1, 0, 0.7);
     --tds-hover: 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -216,6 +218,10 @@ SOFTWARE.
     /* md 의 loading 절: Loader 의 파랑 */
     --tds-loader: oklch(0.639 0.195 258);
     --tds-bg-skeleton: var(--tds-grey-100);
+    --tds-bg-grey: var(--tds-grey-100); /* md 역할 표의 greyBackground */
+    --tds-bg-grey-clear: oklch(1 0 0 / 0);
+    --tds-board-open: oklch(0.620 0.191 258 / 0.04);
+    --tds-footer-press: var(--tds-grey-100);
 
     /* Toss Product Sans 는 head 의 토스 스타일시트 두 개가 선언한다(ADR 0016). 뒤의 이름은
        불러오지 못할 때의 대체 글꼴이다. 순서는 services/toss.md 의 fontFamily 와 같다 */
@@ -476,7 +482,7 @@ SOFTWARE.
   }
   .badge.l  { padding: 4px 8px; border-radius: 13px; font-size: 14px; }
   .badge.s  { border-radius: 11px; font-size: 12px; }
-  .badge.xs { border-radius: 9px; font-size: 10px; }
+  .badge.xs { border-radius: 9px; font-size: 10px; font-weight: 600; }
   .b-red   { background: var(--tds-badge-red-bg); color: var(--tds-badge-red-fg); }
   .b-green { background: var(--tds-badge-green-bg); color: var(--tds-badge-green-fg); }
   .b-blue  { background: var(--tds-badge-blue-bg); color: var(--tds-badge-blue-fg); }
@@ -928,26 +934,50 @@ SOFTWARE.
     justify-content: center;
   }
 
-  /* Bar-Chart — 막대가 배경 위에 그대로, axis line 없음 */
-  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 72px; padding-top: 4px; }
-  .bar-chart .bc-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
-  .bar-chart .bc-bar { width: 100%; min-height: 2px; border-radius: 6px 6px 0 0; background: var(--tds-grey-200); }
-  .bar-chart .bc-bar.on { background: var(--tds-blue-500); }
-  .bar-chart .bc-lab { font-size: 11px; color: var(--tds-fg-tertiary); letter-spacing: -0.005em; }
+  /* Bar-Chart: 칠한 막대는 왼쪽 아래에서 번지고, 축선은 없다 */
+  .bar-chart { display: flex; height: 180px; padding: 12px 24px; }
+  .bar-chart .bc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .bar-chart .bc-val { margin-bottom: 2px; font-size: 12px; font-weight: 600; line-height: 18px; color: var(--tds-grey-500); }
+  .bar-chart .bc-bar { width: 65.5%; max-width: 38px; border-radius: 8px; background: var(--tds-grey-100); }
+  .bar-chart .on .bc-bar { background: radial-gradient(circle at left bottom, var(--tds-blue-300) 0%, var(--tds-blue-500) 66%); }
+  .bar-chart .on .bc-val { color: var(--tds-blue-700); }
+  .bar-chart .bc-lab { margin-top: 6px; font-size: 11px; font-weight: 500; line-height: 16.5px; color: var(--tds-grey-600); }
 
-  /* Board-Row */
-  .board-row { display: flex; align-items: center; gap: 12px; }
-  .board-row .rank { font-size: 16px; font-weight: 800; color: var(--tds-blue-500); width: 18px; font-variant-numeric: tabular-nums; }
-  .board-row .rank.lead { color: var(--tds-grey-900); }
-  .board-row .b-av {
+  /* Board-Row: 누르면 펼쳐지는 행 */
+  .board-row { position: relative; }
+  .board-row summary {
+    position: relative;
+    display: flex; align-items: center;
+    padding: 16px 16px 16px 24px;
+    font-size: 17px; font-weight: 400; line-height: 1.35;
+    color: var(--tds-grey-900);
+    list-style: none;
+    cursor: pointer;
+  }
+  .board-row summary::-webkit-details-marker { display: none; }
+  .board-row .q { margin-right: 8px; color: var(--tds-blue-500); }
+  .board-row .t { flex: 1; margin-right: 16px; }
+  .board-row .arw { display: flex; font-size: 24px; color: var(--tds-grey-400); transform: rotate(90deg); transition: transform var(--tds-spring-small), color var(--tds-spring-small); }
+  .board-row:not([open])::after { content: ""; position: absolute; left: 24px; right: 0; bottom: 0; height: 0.5px; background: var(--tds-hairline); }
+  .board-row:last-child::after { display: none; }
+  .board-row[open] summary { font-weight: 500; }
+  .board-row[open] .t { color: var(--tds-blue-500); }
+  .board-row[open] .arw { color: var(--tds-grey-600); transform: rotate(-90deg); }
+  .board-row .a { margin: 0; padding: 16px 24px; background: var(--tds-board-open); font-size: 15px; line-height: 1.5; color: var(--tds-grey-700); }
+
+  /* 순위 행: TDS 에 없는, 이 문서가 정한 모양 */
+  .rank-row { display: flex; align-items: center; gap: 12px; }
+  .rank-row .rank { font-size: 16px; font-weight: 800; color: var(--tds-blue-500); width: 18px; font-variant-numeric: tabular-nums; }
+  .rank-row .rank.lead { color: var(--tds-grey-900); }
+  .rank-row .b-av {
     width: 36px; height: 36px; border-radius: 999px;
     background: var(--tds-yellow-500);
     display: flex; align-items: center; justify-content: center;
     font-size: 18px; flex: none;
   }
-  .board-row .b-av.blue { background: var(--tds-blue-50); }
-  .board-row .b-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--tds-fg-primary); }
-  .board-row .b-score { font-size: 14px; font-weight: 700; color: var(--tds-fg-primary); font-variant-numeric: tabular-nums; }
+  .rank-row .b-av.blue { background: var(--tds-blue-50); }
+  .rank-row .b-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--tds-fg-primary); }
+  .rank-row .b-score { font-size: 14px; font-weight: 700; color: var(--tds-fg-primary); font-variant-numeric: tabular-nums; }
 
   /* Border / hairline */
   .border-demo { display: flex; flex-direction: column; gap: 14px; }
@@ -958,23 +988,11 @@ SOFTWARE.
   .border-demo .hr.def { border-top: 1px solid var(--tds-border-secondary); }
   .border-demo .hr.strong { border-top: 1px solid var(--tds-border-strong); }
 
-  /* Bottom-Info (info pill above CTA) */
-  .bottom-info { display: flex; flex-direction: column; gap: 10px; }
-  .bottom-info .info-pill {
-    display: inline-flex; align-self: center; align-items: center; gap: 6px;
-    height: 30px; padding: 0 12px;
-    border-radius: 999px;
-    background: var(--tds-blue-50);
-    color: var(--tds-blue-500);
-    font-size: 12px; font-weight: 600;
-    letter-spacing: -0.005em;
-  }
-  .bottom-info .bi-cta {
-    height: 48px; border-radius: 14px; border: 0;
-    background: var(--tds-btn-primary); color: var(--tds-fg-on-fill);
-    font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.252;
-    letter-spacing: -0.005em; cursor: pointer;
-  }
+  /* Bottom-Info: 화면 맨 아래의 고지 영역 */
+  .bottom-info { border-radius: 14px; overflow: hidden; background: var(--tds-bg-canvas); }
+  .bottom-info .bi-body { padding: 24px 24px 0; background: var(--tds-bg-grey); font-size: 13px; line-height: 1.5; color: var(--tds-grey-600); }
+  .bottom-info .bi-body p { margin: 0; }
+  .bottom-info .bi-fade { height: 160px; background: linear-gradient(var(--tds-bg-grey), var(--tds-bg-grey-clear)); }
 
   /* Bubble (chat) */
   .bubble-demo { display: flex; flex-direction: column; gap: 8px; }
@@ -999,35 +1017,49 @@ SOFTWARE.
     border-radius: 14px 14px 4px 14px;
   }
 
-  /* Grid-List 2x2 */
-  .grid-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* Grid-List: 기본 세 열 */
+  .grid-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 24px 8px; }
   .grid-list .gl-tile {
-    background: var(--tds-bg-raised);
-    border: 1px solid var(--tds-border-secondary);
-    border-radius: 12px;
-    padding: 12px 10px;
+    min-height: 72px;
+    padding: 12px 8px;
+    border-radius: 9px;
+    background: var(--tds-grey-opacity-50);
     display: flex; flex-direction: column; align-items: center; gap: 6px;
+    text-align: center;
+    transition: background-color 0.2s ease;
   }
-  .grid-list .gl-ic {
-    width: 32px; height: 32px; border-radius: 10px;
-    background: var(--tds-blue-50);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
-  }
-  .grid-list .gl-lab { font-size: 11px; font-weight: 600; color: var(--tds-fg-secondary); }
+  .grid-list .gl-tile:active { background: var(--tds-grey-100); }
+  .grid-list .gl-ic { height: 28px; font-size: 24px; line-height: 28px; }
+  .grid-list .gl-lab { font-size: 14px; font-weight: 500; line-height: 21px; color: var(--tds-grey-900); }
 
   /* List-Footer */
   .list-footer {
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    height: 44px; border-radius: 12px;
-    border: 1px solid var(--tds-border-secondary);
-    background: var(--tds-bg-raised);
-    color: var(--tds-fg-secondary);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%; min-height: 59px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 24px;
+    border: 0;
+    background: var(--tds-bg-canvas);
+    color: var(--tds-blue-500);
     font-family: inherit;
-    font-size: 14px; font-weight: 600; letter-spacing: -0.005em;
+    font-size: 17px; font-weight: 500; line-height: 1.252;
     cursor: pointer;
   }
-  .list-footer .chev { color: var(--tds-grey-400); }
+  .list-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 0.5px; background: var(--tds-hairline); }
+  .list-footer::after {
+    content: "";
+    position: absolute; z-index: -1; left: -10%; top: 50%;
+    width: 120%; aspect-ratio: 1;
+    transform: translateY(-50%);
+    background: radial-gradient(closest-side, var(--tds-footer-press) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity var(--tds-spring-rapid);
+  }
+  .list-footer:active::after { opacity: 1; }
+  .list-footer .lf-in { transition: transform var(--tds-spring-rapid); }
+  .list-footer:active .lf-in { transform: scale(0.96); }
 
   /* Loader: 도는 원호 (md 의 loading 절) */
   .loader-row { display: flex; align-items: center; justify-content: center; gap: 24px; color: var(--tds-loader); }
@@ -1135,6 +1167,8 @@ SOFTWARE.
   .num-spin button:active { color: var(--tds-grey-900); transition: transform var(--tds-spring-rapid); transform: scale(0.9); }
   .num-spin button:disabled { color: var(--tds-grey-300); cursor: not-allowed; transform: none; }
   .num-spin .lu { --lu-w: 2.2; }
+  /* 앱의 화면 바탕을 깐다. 좌우로 꽉 차는 행과 블록이 놓인다 */
+  .on-app { border-radius: 14px; overflow: hidden; background: var(--tds-bg-canvas); }
   /* 상자의 바탕이 다크에서 칸의 바탕과 같아, 앱의 화면 바탕 위에 놓는다 */
   .on-canvas { gap: 12px; padding: 16px; border-radius: 14px; background: var(--tds-bg-canvas); }
   .num-spin .nv {
@@ -1147,7 +1181,17 @@ SOFTWARE.
     font-variant-numeric: tabular-nums;
   }
 
-  /* Post */
+  /* Post: 줄글에 입히는 글자 스타일 */
+  .prose { color: var(--tds-grey-700); }
+  .prose h3 { margin: 0; padding: 16px 24px 0; font-size: 26px; font-weight: 700; line-height: 1.35; }
+  .prose h4 { margin: 0; padding: 8px 24px 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
+  .prose p { margin: 0; padding: 8px 24px 24px; font-size: 17px; line-height: 1.5; }
+  .prose ul { margin: 0; padding: 8px 24px 16px; list-style: none; font-size: 17px; line-height: 1.5; }
+  .prose li { position: relative; padding-left: 24px; }
+  .prose li + li { margin-top: 8px; }
+  .prose li::before { content: "•"; position: absolute; left: 0; width: 16px; text-align: center; }
+
+  /* 피드 카드: TDS 에 없는, 이 문서가 정한 모양 */
   .post .p-head { display: flex; align-items: center; gap: 8px; }
   .post .p-av {
     width: 28px; height: 28px; border-radius: 999px;
@@ -1231,20 +1275,15 @@ SOFTWARE.
   .tab-inline.s .ti { padding: 8px; font-size: 15px; }
   .tab-inline .ti[aria-selected="true"] { font-weight: 700; color: var(--tds-grey-800); }
 
-  /* Table-Row */
-  .table-mini { width: 100%; border-collapse: collapse; }
-  .table-mini th, .table-mini td {
-    text-align: left; padding: 8px 0;
-    font-size: 12px;
-    border-bottom: 1px solid var(--tds-border-secondary);
-  }
-  .table-mini th { color: var(--tds-fg-tertiary); font-weight: 600; }
-  .table-mini td { color: var(--tds-fg-primary); font-weight: 500; }
-  .table-mini td.amt-cell, .table-mini th.amt-cell { text-align: right; font-variant-numeric: tabular-nums; }
-  .table-mini td.amt-cell { font-weight: 700; }
-  .table-mini tr:last-child td { border-bottom: 0; }
+  /* Table-Row: 이름과 값, 두 열 */
+  .table-row { display: flex; justify-content: space-between; margin: 0; font-size: 16px; line-height: 1.35; }
+  .table-row dt { flex: none; padding: 10px 8px 10px 24px; color: var(--tds-grey-700); }
+  .table-row dd { margin: 0; padding: 10px 24px 10px 8px; text-align: right; color: var(--tds-grey-900); font-variant-numeric: tabular-nums; }
+  .table-row dd.up { color: var(--tds-blue-500); }
+  .table-row dd.down { color: var(--tds-red-500); }
 
   .bar-stack { display: flex; flex-direction: column; gap: 12px; }
+  .bar-stack .top-app-bar { border-radius: 14px; }
 
   /* === KEY SCREEN — 5-phone Send-Money flow === */
   .phone {
@@ -1556,6 +1595,7 @@ SOFTWARE.
        흰색, grey50 이 가장 어두운 회색이다.
        grey-150 은 TDS 에 없는 단계라 이 프리뷰가 파생한 값이다. === */
 
+    --tds-blue-300: oklch(0.484 0.152 260);   /* TDS dark blue300 */
     --tds-blue-500: oklch(0.630 0.192 258);   /* TDS dark blue500 */
     --tds-blue-700: oklch(0.740 0.139 250);   /* TDS dark blue700 */
     --tds-blue-800: oklch(0.825 0.095 244);   /* TDS dark blue800 */
@@ -1636,6 +1676,10 @@ SOFTWARE.
     --tds-bg-raised: var(--tds-grey-150);
     --tds-shadow-sheet-lift: 0 -8px 28px oklch(0 0 0 / 0.56);
     --tds-bg-skeleton: var(--tds-grey-50);
+    --tds-bg-grey: oklch(0.174 0.006 286);
+    --tds-bg-grey-clear: oklch(0.174 0.006 286 / 0);
+    --tds-board-open: oklch(0.630 0.192 258 / 0.04);
+    --tds-footer-press: oklch(0.875 0.061 285 / 0.05);
     --tds-bg-stepper: oklch(0.230 0.012 285);
     --tds-bg-inset: var(--tds-grey-100);
     --tds-bg-canvas-clear: oklch(0.207 0.010 286 / 0);
@@ -2228,7 +2272,7 @@ SOFTWARE.
       <div class="pv-cell">
         <p class="pv-label">TAB · large</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
+          <div class="ftile-demo on-app">
             <div class="tab-inline" role="tablist" aria-label="큰 탭 시연" data-pv-toggle="aria-selected">
               <button type="button" class="ti" role="tab" data-pv-option aria-selected="true">홈</button>
               <button type="button" class="ti" role="tab" data-pv-option aria-selected="false">송금</button>
@@ -2240,7 +2284,7 @@ SOFTWARE.
       <div class="pv-cell">
         <p class="pv-label">TAB · small</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
+          <div class="ftile-demo on-app">
             <div class="tab-inline s" role="tablist" aria-label="작은 탭 시연" data-pv-toggle="aria-selected">
               <button type="button" class="ti" role="tab" data-pv-option aria-selected="true">예금</button>
               <button type="button" class="ti" role="tab" data-pv-option aria-selected="false">적금</button>
@@ -2374,16 +2418,31 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">BOARD-ROW</p>
+        <p class="pv-label">BOARD-ROW · 펼침 / 접힘</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ftile-demo on-app">
+            <details class="board-row" open>
+              <summary><span class="q">Q</span><span class="t">송금을 취소할 수 있나요?</span><span class="arw"><svg class="lu" style="--lu-w: 2" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></summary>
+              <p class="a">받는 분이 아직 받지 않았다면 송금 내역에서 취소할 수 있어요.</p>
+            </details>
+            <details class="board-row">
+              <summary><span class="q">Q</span><span class="t">수수료가 있나요?</span><span class="arw"><svg class="lu" style="--lu-w: 2" aria-hidden="true"><use href="#lu-chevron-right"></use></svg></span></summary>
+              <p class="a">송금 화면에서 보내기 전에 수수료를 확인할 수 있어요.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">순위 행 (가정)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo" style="gap: 10px;">
-            <div class="board-row">
+            <div class="rank-row">
               <span class="rank lead">1</span>
               <span class="b-av">🦁</span>
               <span class="b-name">김토스</span>
               <span class="b-score num-tab">2,840P</span>
             </div>
-            <div class="board-row">
+            <div class="rank-row">
               <span class="rank">2</span>
               <span class="b-av blue">🐱</span>
               <span class="b-name">이서연</span>
@@ -2395,13 +2454,13 @@ SOFTWARE.
       <div class="pv-cell">
         <p class="pv-label">BAR-CHART</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
+          <div class="ftile-demo on-app">
             <div class="bar-chart">
-              <div class="bc-col"><span class="bc-bar" style="height: 40%;"></span><span class="bc-lab">월</span></div>
-              <div class="bc-col"><span class="bc-bar" style="height: 64%;"></span><span class="bc-lab">화</span></div>
-              <div class="bc-col"><span class="bc-bar on" style="height: 100%;"></span><span class="bc-lab">수</span></div>
-              <div class="bc-col"><span class="bc-bar" style="height: 52%;"></span><span class="bc-lab">목</span></div>
-              <div class="bc-col"><span class="bc-bar" style="height: 76%;"></span><span class="bc-lab">금</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">16만</span><span class="bc-bar" style="height: 40px;"></span><span class="bc-lab">월</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">25만</span><span class="bc-bar" style="height: 62px;"></span><span class="bc-lab">화</span></div>
+              <div class="bc-col on"><span class="bc-val num-tab">40만</span><span class="bc-bar" style="height: 100px;"></span><span class="bc-lab">수</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">21만</span><span class="bc-bar" style="height: 52px;"></span><span class="bc-lab">목</span></div>
+              <div class="bc-col"><span class="bc-val num-tab">30만</span><span class="bc-bar" style="height: 75px;"></span><span class="bc-lab">금</span></div>
             </div>
           </div>
         </div>
@@ -2432,18 +2491,36 @@ SOFTWARE.
       <div class="pv-cell">
         <p class="pv-label">GRID-LIST</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
+          <div class="ftile-demo on-app">
             <div class="grid-list">
               <div class="gl-tile"><span class="gl-ic">💸</span><span class="gl-lab">송금</span></div>
               <div class="gl-tile"><span class="gl-ic">💳</span><span class="gl-lab">결제</span></div>
               <div class="gl-tile"><span class="gl-ic">📈</span><span class="gl-lab">투자</span></div>
               <div class="gl-tile"><span class="gl-ic">🧾</span><span class="gl-lab">내역</span></div>
+              <div class="gl-tile"><span class="gl-ic">🎁</span><span class="gl-lab">혜택</span></div>
+              <div class="gl-tile"><span class="gl-ic">🏦</span><span class="gl-lab">계좌</span></div>
             </div>
           </div>
         </div>
       </div>
       <div class="pv-cell">
         <p class="pv-label">POST</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ftile-demo on-app">
+            <div class="prose">
+              <h3>송금 한도 안내</h3>
+              <p>하루에 보낼 수 있는 금액은 인증 단계에 따라 달라요.</p>
+              <h4>한도를 올리려면</h4>
+              <ul>
+                <li>신분증을 등록해 주세요.</li>
+                <li>본인 계좌를 한 번 더 확인해 주세요.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">피드 카드 (가정)</p>
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="post">
@@ -2463,19 +2540,31 @@ SOFTWARE.
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">TABLE-ROW</p>
+        <p class="pv-label">TABLE-ROW · 고정폭 숫자와 등락 색 (가정)</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="ftile-demo">
-            <table class="table-mini">
-              <caption class="catalog-dummy">표에 든 종목명·현재가·등락률은 레이아웃 시연용 더미 데이터입니다 — 실제 시세가 아닙니다.</caption>
-              <thead>
-                <tr><th>종목</th><th class="amt-cell">현재가</th><th class="amt-cell">등락</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>삼성전자</td><td class="amt-cell">74,200</td><td class="amt-cell" style="color: var(--tds-blue-500);">+1.2%</td></tr>
-                <tr><td>SK하이닉스</td><td class="amt-cell">182,500</td><td class="amt-cell" style="color: var(--tds-red-500);">−0.8%</td></tr>
-              </tbody>
-            </table>
+          <div class="ftile-demo on-app">
+            <p class="catalog-dummy">표에 든 현재가, 거래량, 등락률은 레이아웃 시연용 더미 데이터입니다. 실제 시세가 아닙니다.</p>
+            <dl class="table-row"><dt>현재가</dt><dd>74,200원</dd></dl>
+            <dl class="table-row"><dt>거래량</dt><dd>12,480,300주</dd></dl>
+            <dl class="table-row"><dt>오늘 등락</dt><dd class="up">+1.2%</dd></dl>
+            <dl class="table-row"><dt>지난주 등락</dt><dd class="down">−0.8%</dd></dl>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">LIST-FOOTER</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="ftile-demo on-app">
+            <button class="list-footer" type="button"><span class="lf-in">더 보기</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cell">
+        <p class="pv-label">BOTTOM-INFO</p>
+        <div class="pv-stage pv-stage--stack">
+          <div class="bottom-info">
+            <div class="bi-body"><p>이 상품은 예금자보호법에 따라 보호돼요.<br>자세한 내용은 상품 설명서에서 확인해 주세요.</p></div>
+            <div class="bi-fade"></div>
           </div>
         </div>
       </div>
