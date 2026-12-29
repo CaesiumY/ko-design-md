@@ -1226,7 +1226,7 @@ export function collectContrast(rules: ClipRules): Collected {
    * An inset shadow WIDE enough to stand in for the background colour.
    *
    * `inset 0 0 0 999px <overlay>` fills the whole box, which is how toss
-   * paints a pressed button — `background-color` then describes a surface
+   * tints a focused text field — `background-color` then describes a surface
    * nobody sees. But `inset 0 0 0 1px` is the ordinary way to draw a hairline
    * border and covers nothing. So the spread is read and compared against the
    * box: a shadow reaching half the shorter side has covered the sample point

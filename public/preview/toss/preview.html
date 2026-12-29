@@ -177,6 +177,8 @@ SOFTWARE.
     --tds-bg-canvas: var(--tds-white);
     --tds-chip-dim: oklch(0 0 0 / 0.05);
     --tds-chip-dim-weak: oklch(0.575 0.198 259 / 0.10);
+    --tds-check-press: var(--tds-blue-700);
+    --tds-check-press-tick: oklch(0.779 0.016 251); /* md checkbox 절: 두 테마 모두 라이트의 grey-400 */
     --tds-chip-weak-bg: oklch(0.620 0.191 258 / 0.10);
     --tds-chip-weak-line: oklch(0.620 0.191 258 / 0.32);
     --tds-bg-chip-x: oklch(0 0 0 / 0.08);
@@ -203,6 +205,7 @@ SOFTWARE.
     --tds-spring-quick: 350ms cubic-bezier(0.2, 1, 0.35, 1);
     --tds-spring-rapid: 200ms cubic-bezier(0.4, 1, 0.5, 1);
     --tds-spring-medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2);
+    --tds-spring-bounce: 800ms cubic-bezier(0.35, 2.1, 0, 0.7);
     --tds-hover: 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
 
     /* md 의 loading 절: Loader 의 파랑 */
@@ -535,13 +538,15 @@ SOFTWARE.
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: transform var(--tds-spring-rapid);
+    transition: transform var(--tds-spring-bounce), background-color var(--tds-spring-quick), border-color var(--tds-spring-quick), color var(--tds-spring-quick);
   }
   .tds-check.on, .ctrl-input:checked + .tds-check { background: var(--tds-blue-500); border-color: var(--tds-blue-500); color: var(--tds-white); }
-  .ctrl-line:active .ctrl-input + .tds-check { transform: scale(0.8); }
+  .ctrl-line:active .ctrl-input + .tds-check { transition: transform var(--tds-spring-rapid), background-color var(--tds-spring-rapid), border-color var(--tds-spring-rapid), color var(--tds-spring-rapid); transform: scale(0.8); border-color: var(--tds-grey-400); color: var(--tds-grey-400); }
+  .ctrl-line:active .ctrl-input:checked + .tds-check { background: var(--tds-check-press); border-color: var(--tds-check-press); color: var(--tds-check-press-tick); }
   .tds-check .lu { --lu-w: 3.4; font-size: 14px; }
   .tds-check.line, .ctrl-input:checked + .tds-check.line { width: 24px; height: 24px; margin: 0; border: 0; border-radius: 0; background: none; }
   .tds-check.line.on, .ctrl-input:checked + .tds-check.line { color: var(--tds-blue-500); }
+  .ctrl-line:active .ctrl-input:checked + .tds-check.line { background: none; color: var(--tds-check-press); }
   .tds-check.line .lu { --lu-w: 2.7; font-size: 24px; }
 
 
@@ -1121,10 +1126,11 @@ SOFTWARE.
     color: var(--tds-grey-700); cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     font-size: 16px;
+    transition: transform var(--tds-spring-bounce);
   }
-  .num-spin button:first-child { padding-left: 12px; }
-  .num-spin button:last-child { padding-right: 12px; }
-  .num-spin button:active { color: var(--tds-grey-900); transform: scale(0.9); }
+  .num-spin button:first-child { padding-left: 12px; transform-origin: 100% 50%; }
+  .num-spin button:last-child { padding-right: 12px; transform-origin: 0 50%; }
+  .num-spin button:active { color: var(--tds-grey-900); transition: transform var(--tds-spring-rapid); transform: scale(0.9); }
   .num-spin button:disabled { color: var(--tds-grey-300); cursor: not-allowed; transform: none; }
   .num-spin .lu { --lu-w: 2.2; }
   /* 상자의 바탕이 다크에서 칸의 바탕과 같아, 앱의 화면 바탕 위에 놓는다 */
@@ -1188,6 +1194,7 @@ SOFTWARE.
     color: var(--tds-grey-700); cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
+  .v-step button:active { color: var(--tds-grey-900); }
   .v-step .sv {
     width: 44px; text-align: center; padding: 6px 0;
     font-size: 15px; font-weight: 700; color: var(--tds-fg-primary);
@@ -1591,6 +1598,7 @@ SOFTWARE.
     --tds-bg-canvas: oklch(0.207 0.010 286); /* md 역할 표의 background */
     --tds-chip-dim: oklch(0 0 0 / 0.35);
     --tds-chip-dim-weak: oklch(0 0 0 / 0.35);
+    --tds-check-press: oklch(0.484 0.152 260); /* dark-blue-300 */
     --tds-chip-weak-bg: oklch(0.560 0.176 259 / 0.24);
     --tds-chip-weak-line: oklch(0.630 0.192 258 / 0.52);
     --tds-bg-chip-x: oklch(1 0 0 / 0.12);
@@ -2072,7 +2080,7 @@ SOFTWARE.
     <h2 class="pv-zone-title" id="pv-selection">선택</h2>
     <div class="pv-cells">
       <div class="pv-cell">
-        <p class="pv-label">CHIP · default / fill / weak / disabled, brand (가정)</p>
+        <p class="pv-label">CHIP · default / fill / weak / disabled, brand (가정), 삭제 (가정)</p>
         <div class="pv-stage pv-stage--stack">
         <div class="chip-row">
           <span class="chip">전체</span>

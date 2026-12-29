@@ -446,6 +446,8 @@ back:   cubic-bezier(0.34, 1.56, 0.64, 1)     # 넘쳤다가 돌아온다
 |---|---|
 | Button 눌림 | 크기는 누를 때 `rapid`, 돌아올 때 `quick`. 덮개는 `quick`. 색, 테두리, 그림자, 불투명도의 CSS 전환은 0.1초 ease-in-out |
 | Chip 눌림 | 크기와 덮개 모두 누를 때 `rapid`, 돌아올 때 `quick` |
+| Checkbox 눌림 | 크기와 색 모두 누를 때 `rapid`. 놓으면 색은 `quick`, 크기는 `bounce` 이고, 켤 때는 먼저 `quick` 으로 1.1배까지 커진다 |
+| Numeric-Spinner ± 눌림 | 누를 때 `rapid`. 놓으면 `rapid` 로 1.1배까지 커졌다가 `bounce` 로 돌아온다 |
 | Switch | 트랙의 색과 크기는 누를 때 `rapid`, 돌아오거나 켜고 끌 때 `quick`. 손잡이의 이동은 `medium`, 크기는 `quick` |
 | TextField | 포커스와 오류의 막은 0.2초 CSS `ease` |
 | BottomSheet | 들어올 때 `quick`, 나갈 때 `rapid`. 뒤 막이 사라질 때 `quick` |
@@ -458,6 +460,7 @@ CSS 만 쓸 수 있어 스프링을 못 쓰는 곳에서는 아래로 대신한�
 quick:  350ms cubic-bezier(0.2, 1, 0.35, 1)
 rapid:  200ms cubic-bezier(0.4, 1, 0.5, 1)
 medium: 567ms cubic-bezier(0.25, 0.7, 0.1, 1.2)   # 끝에서 조금 넘쳤다가 돌아온다
+bounce: 800ms cubic-bezier(0.35, 2.1, 0, 0.7)     # 한 번 크게 넘쳤다가 돌아온다
 ```
 
 hover 에는 TDS 가 정한 지속 시간이 없다. 이 문서는 200ms 에 `out` 을 쓴다(이 문서가 정한 값).
@@ -686,7 +689,7 @@ checkbox 에는 네모 모양이 없고 원과 체크 선 두 모양이 있다 [
 - **원**(`Checkbox.Circle`) — 24px 안에 지름 22px 의 원을 둔다. 꺼진 동안은 2px `{colors.grey-300}` 고리와 화면 바탕색 안쪽, `{colors.grey-300}` 체크이고, 켜지면 `{colors.blue-500}` 으로 채운 원 + 흰 체크로 바뀐다.
 - **선**(`Checkbox.Line`) — 고리와 바탕 없이 체크만 있다. 꺼진 동안 `{colors.grey-300}`, 켜지면 `{colors.blue-500}` 이다. `Checkbox.LineTransparent` 는 꺼진 동안 체크가 보이지 않는다.
 
-누르는 동안 0.8배로 줄고, 비활성은 그림이 불투명도 0.4 다 [src:17].
+누르는 동안 0.8배로 줄고, 꺼진 쪽은 고리와 체크가 `{colors.grey-400}`, 켜진 쪽은 파랑이 `{colors.blue-700}`(다크 `{colors.dark-blue-300}`), 원 안의 흰 체크가 두 테마 모두 라이트의 `{colors.grey-400}` 이 된다 [src:17]. 비활성은 그림이 불투명도 0.4 다 [src:17].
 
 switch는 50×30px 트랙(radius 15) + 흰 knob 이다. knob 은 꺼진 동안 16px 이고 켜지면 24px 로 커지면서 16px 옮겨 가 오른쪽 끝에 3px 을 남긴다 [src:17]. 트랙은 off 가 `{colors.grey-200}`, on 이 `{colors.blue-500}` 이고, knob 에는 그림자가 없다 [src:17]. knob의 이동은 스프링 `medium`, 크기는 `quick`이고, 트랙의 색은 켜고 끌 때 스프링 `quick`, 누를 때 `rapid`로 바뀐다 [src:17]. 누르는 동안 0.96배로 줄고 트랙이 off 는 `{colors.grey-400}`, on 은 `{colors.blue-700}` 이 되며, 비활성은 전체가 불투명도 0.3 이다 [src:17].
 
@@ -731,9 +734,9 @@ numeric-spinner는 `−  값  +` 가로 배치로 금액·수량 미세 조정�
 | `medium` | 14 | 10 | 8px | 17px | 16px |
 | `large` | 16 | 14 | 12px 14px | 17px | 16px |
 
-숫자는 `{colors.grey-800}` Semibold 이고, 값이 바뀌는 순간 `{colors.blue-500}` 을 거쳐 돌아온다 [src:17]. 숫자를 tabular figure 로 쓰는 것은 이 문서가 정한 값이다. ± 버튼은 `{colors.grey-700}`, 누르는 동안 `{colors.grey-900}`, 최솟값이나 최댓값에 닿은 쪽은 `{colors.grey-300}` 이다 [src:17]. 전체 비활성은 불투명도 0.3 이다 [src:17].
+숫자는 `{colors.grey-800}` Semibold 이고, 값이 바뀌는 순간 `{colors.blue-500}` 을 거쳐 돌아온다 [src:17]. 숫자를 tabular figure 로 쓰는 것은 이 문서가 정한 값이다. ± 버튼은 `{colors.grey-700}`, 누르는 동안 `{colors.grey-900}` 에 숫자 칸 쪽 끝을 기준으로 0.9배, 최솟값이나 최댓값에 닿은 쪽은 `{colors.grey-300}` 이다 [src:17]. 전체 비활성은 불투명도 0.3 이다 [src:17].
 
-stepper는 같은 역할의 세로 변형(`▲ 값 ▼`)으로 `{rounded.radius-m}` 보더 컨테이너 안에서 값 행을 1px 헤어라인으로 분리하고, 버튼의 색은 numeric-spinner 를 따른다. TDS 에는 이런 세로 컨트롤이 없어 이 문서가 정한 컴포넌트다. TDS 의 `Stepper` 는 이름만 같고, 번호나 아이콘이 달린 단계를 세로로 잇는 진행 목록이다 [src:17].
+stepper는 같은 역할의 세로 변형(`▲ 값 ▼`)으로 `{rounded.radius-m}` 보더 컨테이너 안에서 값 행을 1px 헤어라인으로 분리하고, 버튼의 색은 누르는 동안까지 numeric-spinner 를 따른다. TDS 에는 이런 세로 컨트롤이 없어 이 문서가 정한 컴포넌트다. TDS 의 `Stepper` 는 이름만 같고, 번호나 아이콘이 달린 단계를 세로로 잇는 진행 목록이다 [src:17].
 
 ### tooltip · bubble
 
