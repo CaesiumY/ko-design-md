@@ -155,8 +155,9 @@ describe("/design-md catalog disclosure wiring", () => {
       "재고 수량",
       "취소 정책",
     ],
-    // 삼성전자·SK하이닉스 quotes, and a transaction list naming 카카오T·쿠팡.
-    toss: ["종목명", "가맹점명"],
+    // A price table with no company named, and a transaction list naming
+    // 카카오T·쿠팡.
+    toss: ["현재가, 거래량, 등락률", "가맹점명"],
     // The KRDS government-identification banner rendered inside a catalog page.
     krds: ["표시 예시"],
     // A named store (칭찬강정 딜리점) and a named third party (이마트슈퍼무배)
