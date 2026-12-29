@@ -8,8 +8,9 @@ import { fileURLToPath } from "node:url"
 
 const REPO_URL = "https://github.com/CaesiumY/ko-design-md.git"
 const FETCH_TIMEOUT_MS = 20_000
+const PREVIEW_MARK = /^Vercel-Preview:[ \t]*\S/m
 
-// 건너뛰어도 되는 경로만 적는다. 목록에 없는 경로는 모두 빌드한다.
+// 건너뛰어도 되는 경로만 적는다. 표시 있는 미리보기와 운영 배포는 목록에 없는 경로를 모두 빌드한다.
 // src/styles.css 가 Tailwind 의 범위를 좁혀 두어야 이 목록이 맞는다(이유는 그 파일의 @source 주석).
 const SKIPPABLE_FOLDERS = [
   ".agents/",
@@ -81,6 +82,17 @@ export function decide({ env, cwd = process.cwd(), repoUrl = REPO_URL }) {
 
   try {
     const head = git("rev-parse", "--verify", "HEAD^{commit}").trim()
+    // 마지막 커밋만 본다. 표시한 커밋 뒤에 올리는 수정까지 빌드하지 않으려는 것이다.
+    if (
+      env.VERCEL_ENV === "preview" &&
+      !PREVIEW_MARK.test(git("log", "-1", "--format=%B", "HEAD"))
+    ) {
+      return {
+        build: false,
+        reason:
+          "마지막 커밋의 메시지에 `Vercel-Preview: <이유>` 줄이 없어 미리보기를 만들지 않는다",
+      }
+    }
     const lastCommit = paths("diff-tree", "-r", "HEAD^1", "HEAD")
     if (lastCommit.length === 0) {
       // 빈 커밋은 일부러 다시 배포하려고 올리는 일이 많다.
