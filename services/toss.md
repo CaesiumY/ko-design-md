@@ -620,13 +620,13 @@ TDS 의 Badge 는 `size`(xsmall, small, medium, large), `variant`(fill, weak), `
 | `red` | `{colors.red-700}` / `{colors.red-400}` | oklch(0.643 0.215 29) / oklch(0.654 0.193 25) |
 | `elephant` | `{colors.grey-700}` / `{colors.dark-grey-700}` | `{colors.grey-700}` / `{colors.dark-grey-700}` |
 
-채운 배지(`fill`)는 흰 글자이고 바탕은 두 테마 모두 blue 가 `{colors.blue-500}`, green 이 oklch(0.627 0.149 157), red 가 `{colors.red-500}`, elephant 가 `{colors.grey-700}` 이다 [src:17]. 칩보다 작고 정보가 빽빽한 자리에 쓰는 것은 이 문서가 정한 규칙이다.
+채운 배지(`fill`)는 흰 글자이고(yellow 만 `{colors.grey-800}`) 바탕은 두 테마 모두 blue 가 `{colors.blue-500}`, green 이 oklch(0.627 0.149 157), red 가 `{colors.red-500}`, yellow 가 `{colors.yellow-500}`, elephant 가 `{colors.grey-700}` 이다 [src:17]. 칩보다 작고 정보가 빽빽한 자리에 쓰는 것은 이 문서가 정한 규칙이다.
 
 ### list-row
 
 왼쪽 그림, 가운데 글, 오른쪽 자리를 한 줄에 놓는 목록의 행이다. 안쪽 여백은 위아래 12px(`verticalPadding` 기본 medium. small 8, large 16, xlarge 24)과 좌우 24px(`horizontalPadding` 의 small 은 20)이고, 최소 높이는 44px 이다. 왼쪽 그림과 글 사이는 12px, 글과 오른쪽 자리 사이는 16px 이다 [src:17]. 행 사이의 선은 기본이 없음이고, `border="indented"` 를 주면 왼쪽 24px 을 비운 헤어라인이 행 위에 그어진다 [src:17]. 홈, 계좌 목록, 거래 내역의 표준 단위로 삼는 것은 이 문서가 정한 규칙이다.
 
-왼쪽 그림은 `ListRow.AssetIcon` 이고 기본은 30px squircle 이다. 크기는 24, 30, 36, 40, 52, 60px 여섯이다 [src:17]. 글은 `ListRow.Texts` 의 유형으로 고른다. 두 줄의 기본 유형 `2RowTypeA` 는 제목이 17px Bold `{colors.grey-800}`, 설명이 15px Regular `{colors.grey-600}` 이다 [src:17]. 오른쪽 화살표는 24px, `{colors.grey-400}` 이다 [src:17].
+왼쪽 그림은 `ListRow.AssetIcon` 이고 기본은 30px squircle 이다. 크기는 24, 30, 36, 40, 52, 60px 여섯이다 [src:17]. 글은 `ListRow.Texts` 의 유형으로 고른다. 유형에는 기본값이 없고, 이 문서는 두 줄에 `2RowTypeA` 를 쓴다. 이 유형은 제목이 17px Bold `{colors.grey-800}`, 설명이 15px Regular `{colors.grey-600}` 이다 [src:17]. 오른쪽 화살표는 24px, `{colors.grey-400}` 이다 [src:17].
 
 누르는 동안 행의 내용이 `quick` 으로 0.96배로 줄고 `{colors.grey-opacity-100}` 바탕(라운드 12px)이 나타나며, 놓으면 `rapid` 로 돌아온다 [src:17].
 
@@ -650,7 +650,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### top-app-bar
 
-화면 위쪽의 바다. TDS 의 `TopNavigation` 은 안전 영역을 뺀 높이가 iOS 44px, Android 54px 이고, 제목은 17px Semibold 다 [src:17]. 제목은 iOS 에서 가운데, Android 에서 뒤로 가기 단추 바로 옆 왼쪽에 놓인다. 첫 화면에 쓰는 `RootTopNavigation` 은 제목이 20px Bold 이고 왼쪽에 정렬된다 [src:17]. 오른쪽(`trailing`)에는 24px 아이콘 단추를 둔다. 바는 늘 화면 위에 고정되고, `fixed` 는 바의 높이만큼 자리를 비워 두지 않게 하는 속성이다 [src:17].
+화면 위쪽의 바다. TDS 의 `TopNavigation` 은 안전 영역을 뺀 높이가 iOS 44px, Android 54px 이고, 제목은 17px Semibold 다 [src:17]. 제목은 iOS 에서 가운데, Android 에서 왼쪽, 뒤로 가기 단추에서 20px 띄운 자리에 놓인다. 첫 화면에 쓰는 `RootTopNavigation` 은 제목이 20px Bold 이고 왼쪽에 정렬된다 [src:17]. 오른쪽(`trailing`)에는 24px 아이콘 단추를 둔다. 바는 늘 화면 위에 고정되고, `fixed` 는 바의 높이만큼 자리를 비워 두지 않게 하는 속성이다 [src:17].
 
 ### toast
 
@@ -799,7 +799,7 @@ TDS 의 SearchField 는 focus 때 배경과 테두리를 바꾸지 않는다 [sr
 | variant | 트랙 높이 | 지금 단계 | 지난 단계 | 남은 단계 |
 |---|---|---|---|---|
 | `compact`(기본) | 8px | 8px `{colors.blue-500}` 점과 지름 16px 의 20% 후광(다크 30%) | 5px 점, 흰색 89%(다크 oklch(0.207 0.010 286)) | 지난 단계와 같다 |
-| `icon` | 28px | 22px `{colors.blue-500}` 원에 흰 글리프, 둘레에 3px 폭의 30% 고리 | 22px 화면 바탕색 원에 `{colors.blue-500}` 체크 | 22px 화면 바탕색 원에 `{colors.grey-600}` 숫자 |
+| `icon` | 28px | 22px `{colors.blue-500}` 원에 흰 글리프, 둘레에 3px 폭의 30% 고리 | 남은 단계와 같다. `checkForFinish` 를 켜면 숫자 대신 `{colors.blue-500}` 체크 | 22px 화면 바탕색 원에 `{colors.grey-600}` 숫자 |
 
 글리프는 16px 이고, 호출하는 쪽이 아이콘을 주면 지금 단계가 아닌 아이콘은 `{colors.grey-500}` 이다. 단계의 이름은 13px 로, 지금 단계가 Bold `{colors.grey-800}`, 나머지가 Semibold `{colors.grey-600}` 이다 [src:17].
 
@@ -832,7 +832,7 @@ stepper는 같은 역할의 세로 변형(`▲ 값 ▼`)으로 `{rounded.radius-
 
 ### post · board-row · table-row · grid-list
 
-**post** 는 줄글에 입히는 글자 스타일의 묶음이다. 제목은 네 단계(26, 22, 19, 17px, 모두 Bold, 줄 높이 1.35)이고 위쪽 여백이 앞의 둘은 16px, 뒤의 둘은 8px 이다. 문단과 순서 있는 목록, 없는 목록은 17px, 줄 높이 1.5 다. 글자색은 모두 `{colors.grey-700}`, 좌우 여백은 24px 이고, 아래 여백은 기본이 0 이라 `paddingBottom` 으로 준다. 왼쪽 24px 을 비운 구분선도 있다 [src:17].
+**post** 는 줄글에 입히는 글자 스타일의 묶음이다. 제목은 네 단계(26, 22, 19, 17px, 모두 Bold, 줄 높이 1.35)이고 위쪽 여백이 앞의 둘은 16px, 뒤의 둘은 8px 이다. 문단과 순서 있는 목록, 없는 목록은 17px, 줄 높이 1.5 다. 글자색은 모두 `{colors.grey-700}`, 좌우 여백은 24px(순서 있는 목록은 왼쪽만 16px)이고, 아래 여백은 기본이 0 이라 `paddingBottom` 으로 준다. 왼쪽 24px 을 비운 구분선도 있다 [src:17].
 
 **board-row** 는 제목을 누르면 아래로 펼쳐지는 행이다. 여백은 위아래와 오른쪽 16px, 왼쪽 24px 이고 제목은 17px Regular `{colors.grey-900}` 다. 제목 앞에 `Q` 같은 머리글자를 `{colors.blue-500}` 로 둘 수 있고, 오른쪽에는 24px `{colors.grey-400}` 화살표를 둔다. 펼치면 제목이 Medium `{colors.blue-500}` 이 되고 화살표가 `small` 스프링으로 뒤집히며 `{colors.grey-600}` 으로 짙어진다. 펼친 글은 15px, 줄 높이 1.5, `{colors.grey-700}` 이고 `{colors.blue-500}` 4% 바탕 위에 위아래 16px 여백을 두고 놓인다. 접힌 행의 아래에는 왼쪽 24px 을 비운 구분선이 있다 [src:17].
 
