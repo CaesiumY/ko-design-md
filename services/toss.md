@@ -68,7 +68,7 @@ colors:
   fg-tertiary: oklch(0.155 0.060 261 / 0.58)   # 흐린 본문 텍스트 — 번들 고유 이름(토스 배포물에 없음)
   fg-quaternary: oklch(0.155 0.060 261 / 0.28)   # 번들의 placeholder 색. 이 문서의 입력창은 grey-500 을 쓴다 — 번들 고유 이름(토스 배포물에 없음)
   line-subtle: oklch(0.000 0.000 0 / 0.08)   # 그레이 배경 위 카드 보더 — 번들 고유 이름(토스 배포물에 없음)
-  bg-overlay: oklch(0.000 0.000 0 / 0.20)   # 시트와 대화상자 뒤의 막. 값은 TDS 와 같다 — 번들 고유 이름(토스 배포물에 없음)
+  bg-overlay: oklch(0.000 0.000 0 / 0.20)   # 시트와 대화상자 뒤의 막. 값은 TDS 의 `dimmedBackground` 와 같다 — 번들 고유 이름(토스 배포물에 없음)
   press-overlay: oklch(0.000 0.000 0 / 0.26)   # 채운 버튼의 눌림 덮개. 값은 TDS 의 Button 과 같다 — 번들 고유 이름(토스 배포물에 없음)
   ## Dark palette (TDS adaptive)
   dark-blue-900: oklch(0.913 0.046 241)   # #C8E7FF — TDS 발행값 blue900 (colors.dark.css)
@@ -112,7 +112,7 @@ colors:
   dark-grey-opacity-500: oklch(0.965 0.017 286 / 0.47)   # #F2F2FF, 불투명도 0.47 — TDS 발행값 greyOpacity500 (colors.dark.css)
   dark-grey-opacity-700: oklch(0.995 0.003 286 / 0.75)   # #FDFDFF, 불투명도 0.75 — TDS 발행값 greyOpacity700 (colors.dark.css)
   dark-grey-opacity-800: oklch(0.994 0.001 286 / 0.89)   # #FDFDFE, 불투명도 0.89 — TDS 발행값 greyOpacity800 (colors.dark.css)
-  dark-bg-overlay: oklch(0.000 0.000 0 / 0.56)   # 시트와 대화상자 뒤의 막, 다크. 값은 TDS 와 같다 — 이 문서가 정한 이름(토스 배포물에 없음)
+  dark-bg-overlay: oklch(0.000 0.000 0 / 0.56)   # 시트와 대화상자 뒤의 막, 다크. 값은 TDS 의 다크 `dimmedBackground` 와 같다 — 이 문서가 정한 이름(토스 배포물에 없음)
 typography:
   display-1:   # 이 문서가 정한 이름. TDS 의 크기는 기본 설정에서 30px(t1)까지라 크기, 굵기, 줄 높이, 자간 모두 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다
     fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
@@ -266,7 +266,7 @@ Voice는 **해요체(대화형 존댓말) + 위임형 + 일상어**로 요약된
 
 ## Colors
 
-> **팔레트 정정(2026-12-29).** 이름이 TDS 와 같은데 핸드오프 번들의 다른 색이던 열 가지(`blue-600`, `blue-700`, `yellow-400`, `yellow-600`, `yellow-700`, `orange-300`, `orange-400`, `orange-500`, `red-600`, `green-500`)를 `@toss/tds-colors` 0.1.0 의 값으로 바꾸고, 다크 짝과 TDS 컴포넌트가 쓰는 단계(`blue-300`, `blue-400`, `blue-800`, `blue-900`, `red-300`, `red-400`, `red-700`, `red-900`, `green-700`)와 반투명 회색 `grey-opacity-*` 를 더했다 [src:12]. 토큰 줄에 「TDS 발행값」이라고 적은 색이 그 패키지의 값이다. `grey-150`, `navy-900`, brown, 알파 토큰은 패키지에 같은 이름이 없는 번들의 색이다. 번들이 내던 역할 이름(`fill-brand` 등)은 토스가 발행한 이름이 아니어서 싣지 않는다. 발행된 역할은 아래 「TDS 발행 역할」 표에 있고, 참조 행으로 싣는 것은 문서가 팔레트 단계를 이름으로 가리키는 라이트 `greyBackground` 하나다 [src:13].
+> **팔레트 정정(2026-12-29).** 이름이 TDS 와 같은데 핸드오프 번들의 다른 색이던 열 가지(`blue-600`, `blue-700`, `yellow-400`, `yellow-600`, `yellow-700`, `orange-300`, `orange-400`, `orange-500`, `red-600`, `green-500`)를 `@toss/tds-colors` 0.1.0 의 값으로 바꾸고, 다크 짝과 TDS 컴포넌트가 쓰는 단계(`blue-300`, `blue-400`, `blue-800`, `blue-900`, `red-300`, `red-400`, `red-700`, `red-900`, `green-700`)와 반투명 회색 `grey-opacity-*` 를 더했다 [src:12]. 토큰 줄에 「TDS 발행값」이라고 적은 색이 그 패키지의 값이다. `grey-150`, `navy-900`, brown, 알파 토큰은 패키지에 같은 이름이 없는 번들의 색이다(`bg-overlay` 와 `press-overlay` 는 이름만 번들의 것이고 값은 TDS 의 것이다). 번들이 내던 역할 이름(`fill-brand` 등)은 토스가 발행한 이름이 아니어서 싣지 않는다. 발행된 역할은 아래 「TDS 발행 역할」 표에 있고, 참조 행으로 싣는 것은 문서가 팔레트 단계를 이름으로 가리키는 라이트 `greyBackground` 하나다 [src:13].
 
 TDS 컬러 시스템은 **4계층 구조**로 운영된다 [src:3]:
 
@@ -301,7 +301,7 @@ red와 green 단계는 TDS 발행값이고 [src:12], `navy-900`은 번들 `color
 
 ### Semantic alpha tokens
 
-원본 정의는 `colors_and_type.css`의 RGBA 토큰이며, 본 문서는 OKLCH alpha 표기로 변환한다. navy-900을 베이스로 한 투명도 계열은 본문 보조 텍스트·헤어라인·스크림에 사용된다.
+원본 정의는 `colors_and_type.css`의 RGBA 토큰이며, 본 문서는 OKLCH alpha 표기로 변환한다. navy-900을 베이스로 한 투명도 계열은 본문 보조 텍스트·헤어라인에 사용된다. 시트와 대화상자 뒤의 막 `bg-overlay` 는 이름만 번들의 것이고, 값은 TDS 의 `dimmedBackground` 와 같은 검정 0.20(다크는 `dark-bg-overlay` 0.56)이다 [src:12].
 
 ### Dark palette (TDS adaptive)
 
@@ -483,12 +483,12 @@ TDS 의 Checkbox 는 hover 에서 `rapid` 로 누르는 동안의 색이 되고,
 
 상자의 기본 보더는 **1px `{colors.grey-200}` 헤어라인**이다. TDS 가 목록, 탭 같은 컴포넌트 안에 긋는 구분선은 이보다 옅은 0.5px 선이고, 색은 라이트 oklch(0.112 0.078 264 / 0.07), 다크 oklch(0.911 0.045 285 / 0.14) 다 [src:17]. 상자 모양 입력창은 포커스 때도 테두리를 바꾸지 않고 위에 옅은 막을 덮으며, 밑줄 모양 입력창은 밑줄의 색을 바꾼다 [src:17](`### text-field`). 2px 장식용 보더와 컬러 left-rail accent 카드를 쓰지 않는 것은 이 문서가 정한 규칙이다. TDS 배포 코드에서 색이 있는 2px 테두리는 TextField 의 밑줄뿐이고, 왼쪽에만 색 띠를 두른 카드는 찾지 못했다 [src:17]. 다만 줄여진 코드라 왼쪽 색 띠가 TDS 에 없다고 확인하지는 못했고, 토스가 이 둘을 금하는지도 확인하지 못했다.
 
-배경은 평면이 기본이다. 그라디언트는 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다 [src:17]:
+배경은 평면이 기본이다. 그라디언트는 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다. 이 문서가 다루는 컴포넌트에서는 이렇다 [src:17]:
 
 - 하단 버튼 위쪽의 보호 띠(`{component.bottom-cta}`)
 - 로딩 중인 버튼 가운데의 번짐과 Chip, Rating, ListFooter 의 번짐
-- ListRow.Loader 의 지나가는 띠와, 오른쪽 아래(110deg)로 갈수록 흐려지는 Skeleton
-- SegmentedControl 의 좌우 가장자리와 Wheel 의 위아래 흐림
+- ListRow 를 눈에 띄게 할 때의 번짐과 띠(`blink`, `shine`), ListRow.Loader 의 지나가는 띠와, 오른쪽 아래(110deg)로 갈수록 흐려지는 Skeleton
+- SegmentedControl 의 좌우 가장자리와 끌 때의 번짐, Menu 와 Wheel 의 위아래 흐림
 - ProgressStepper 진행 구간의 채움, BarChart 의 칠한 막대, BottomInfo 아래의 사라지는 띠
 
 yellow→orange 일러스트 그라디언트는 이 문서가 정한 값이다. TDS 의 BarChart 에는 노랑에서 노랑, 주황에서 주황으로 가는 막대가 따로 있다 [src:17]. 화면 전체의 바탕이나 장식 무늬로는 그라디언트를 쓰지 않는다(이 문서가 정한 규칙).
@@ -662,7 +662,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 | `bottom` | `{colors.grey-500}` / `{colors.dark-grey-200}` | 흰색 | 14px 20px / 14px 20px 14px 16px | 없음 |
 | `top` | 흰색 / `{colors.dark-grey-200}` | `{colors.grey-opacity-800}` / 흰색 | 12px 16px / 12px 16px 12px 12px | `{elevation.shadow-toast}` |
 
-글자는 둘 다 15px Semibold 다. 라운드는 한 줄이면 100px, 두 줄 이상이면 `{rounded.radius-2xl}` (20)이다. 아래쪽 토스트의 바탕 뒤에는 화면을 30px 로 흐리는 층이 깔린다. 아이콘 틀은 24px 이고 글과의 사이는 아래쪽 12px, 위쪽 8px 이다 [src:17]. 아래쪽 토스트는 화면 아래에서 20px 띄우고, 하단 버튼이 있으면 그 위로 76px 을 더 올린다. 3초 뒤에 사라지고, 버튼이 있으면 5초다 [src:17].
+글자는 둘 다 15px Semibold 다. 라운드는 한 줄이면 100px, 두 줄 이상이면 `{rounded.radius-2xl}` (20)이다. 두 자리 모두 바탕 뒤에 화면을 30px 로 흐리는 층이 깔린다. 아이콘 틀은 24px 이고 글과의 사이는 아래쪽 12px, 위쪽 8px 이다 [src:17]. 아래쪽 토스트는 화면 아래에서 20px 띄우고, 하단 버튼이 있으면 그 위로 76px 을 더 올린다. 3초 뒤에 사라지고, 버튼이 있으면 5초다 [src:17].
 
 성공 아이콘은 이름(`icn-success-color`)으로 불러오는 그림이라 배포물에 모양과 색이 없어 확인하지 못했다. `{colors.green-500}` 원에 흰 체크를 그리는 것은 이 문서가 정한 모양이다.
 
@@ -821,7 +821,7 @@ stepper는 같은 역할의 세로 변형(`▲ 값 ▼`)으로 `{rounded.radius-
 
 ### tooltip · bubble
 
-**tooltip** 은 버튼이나 아이콘 옆에 뜨는 짧은 설명이다. 바탕은 흰색(다크 oklch(0.297 0.016 285)), 글자는 `{colors.grey-800}`, 줄 높이 1.5 이고 그림자는 `{elevation.shadow-2}` 다. 같은 색의 말꼬리가 붙는다 [src:17]. 말꼬리를 한쪽 끝에 붙이는 배치(`clipToEnd`)에서는 그림자가 옆으로 20px 치우치고 아래로는 16px 대신 6px 내려간다 [src:17]. 크기는 셋이다 [src:17]:
+**tooltip** 은 버튼이나 아이콘 옆에 뜨는 짧은 설명이다. 바탕은 흰색(다크 oklch(0.297 0.016 285)), 글자는 `{colors.grey-800}`, 줄 높이 1.5 이고 그림자는 `{elevation.shadow-2}` 다. 같은 색의 말꼬리가 붙는다 [src:17]. 말꼬리를 한쪽 끝에 붙이는 배치(`clipToEnd`)에서는 그림자가 옆으로 20px 치우치고 아래로는 16px 대신 6px 내려가며, 말꼬리가 붙은 모서리는 둥글리지 않는다 [src:17]. 크기는 셋이다 [src:17]:
 
 | size | 글자 | padding | radius | 대상과의 간격 |
 |---|---|---|---|---|

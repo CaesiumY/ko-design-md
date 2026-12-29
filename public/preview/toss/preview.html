@@ -120,7 +120,7 @@ SOFTWARE.
     --tds-border-strong:     var(--tds-grey-400);
     --tds-border-subtle:     oklch(0 0 0 / 0.08);
 
-    --tds-overlay-scrim:     oklch(0 0 0 / 0.20);
+    --tds-bg-overlay:     oklch(0 0 0 / 0.20);
     --tds-overlay-press:     oklch(0 0 0 / 0.26);
 
     /* md button 절의 색 표. fill 은 다크에서도 라이트 팔레트를 쓰므로 다크 시트가 다시 정의하지 않는다 */
@@ -187,7 +187,7 @@ SOFTWARE.
     --tds-hairline: oklch(0.112 0.078 264 / 0.07); /* md Shapes 절의 구분선 */
     --tds-badge-blue-fg:  oklch(0.532 0.194 260);
     --tds-badge-blue-bg:  oklch(0.620 0.191 258 / 0.16);
-    --tds-badge-green-fg: oklch(0.584 0.138 157);
+    --tds-badge-green-fg: var(--tds-green-700);
     --tds-badge-green-bg: oklch(0.627 0.149 157 / 0.16);
     --tds-badge-red-fg:   oklch(0.556 0.209 24);
     --tds-badge-red-bg:   oklch(0.643 0.215 29 / 0.16);
@@ -672,7 +672,7 @@ SOFTWARE.
   .toast .txt { font-size: 15px; font-weight: 600; line-height: 1.5; word-break: keep-all; }
   .toast-stage { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px; border-radius: 14px; background: var(--tds-bg-canvas); }
 
-  .dlg-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 24px 16px; border-radius: 14px; background: linear-gradient(var(--tds-overlay-scrim), var(--tds-overlay-scrim)), var(--tds-bg-canvas); }
+  .dlg-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 24px 16px; border-radius: 14px; background: linear-gradient(var(--tds-bg-overlay), var(--tds-bg-overlay)), var(--tds-bg-canvas); }
   .dialog {
     width: 100%;
     max-width: 320px;
@@ -869,7 +869,7 @@ SOFTWARE.
   .sheet-stage {
     padding: 72px 10px 10px;
     border-radius: 16px;
-    background: linear-gradient(var(--tds-overlay-scrim), var(--tds-overlay-scrim)), var(--tds-bg-canvas);
+    background: linear-gradient(var(--tds-bg-overlay), var(--tds-bg-overlay)), var(--tds-bg-canvas);
   }
   .sheet { overflow: hidden; border-radius: 28px; padding-bottom: 16px; background: var(--tds-bg-layered); }
   .sheet .grab { width: 48px; height: 4px; margin: 12px auto 0; border-radius: 5px; background: var(--tds-grey-200); }
@@ -1596,7 +1596,7 @@ SOFTWARE.
 
     --tds-border-subtle:     oklch(1 0 0 / 0.08);
 
-    --tds-overlay-scrim:     oklch(0 0 0 / 0.56);
+    --tds-bg-overlay:     oklch(0 0 0 / 0.56);
 
     --tds-grey-opacity-50:  oklch(0.875 0.061 285 / 0.05);
     --tds-grey-opacity-100: oklch(0.897 0.052 285 / 0.11);

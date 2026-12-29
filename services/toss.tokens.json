@@ -321,7 +321,7 @@
     {
       "name": "bg-overlay",
       "value": "oklch(0.000 0.000 0 / 0.20)",
-      "note": "시트와 대화상자 뒤의 막. 값은 TDS 와 같다 — 번들 고유 이름(토스 배포물에 없음)",
+      "note": "시트와 대화상자 뒤의 막. 값은 TDS 의 `dimmedBackground` 와 같다 — 번들 고유 이름(토스 배포물에 없음)",
       "group": "Semantic alpha tokens"
     },
     {
@@ -579,7 +579,7 @@
     {
       "name": "dark-bg-overlay",
       "value": "oklch(0.000 0.000 0 / 0.56)",
-      "note": "시트와 대화상자 뒤의 막, 다크. 값은 TDS 와 같다 — 이 문서가 정한 이름(토스 배포물에 없음)",
+      "note": "시트와 대화상자 뒤의 막, 다크. 값은 TDS 의 다크 `dimmedBackground` 와 같다 — 이 문서가 정한 이름(토스 배포물에 없음)",
       "group": "Dark palette (TDS adaptive)"
     }
   ],
