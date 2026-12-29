@@ -861,9 +861,9 @@ SOFTWARE.
   }
   .tt.s { padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; }
   .tt.l { padding: 13px 20px; border-radius: 18px; font-size: 17px; }
-  /* 말꼬리는 TDS 의 38×38 그림에서 밖으로 나오는 부분이다 */
-  .tt svg { position: absolute; left: 50%; top: 100%; width: 38px; height: 38px; margin: -1px 0 0 -19px; fill: var(--tds-bg-float); transform: rotate(180deg); }
-  .tt.s svg { width: 24px; height: 24px; margin: -1px 0 0 -12px; }
+  /* 말꼬리의 그림은 직접 그렸다. 자리와 크기만 TDS 를 따른다 */
+  .tt svg { position: absolute; left: 50%; top: 100%; width: 38px; height: 15px; margin: -1px 0 0 -19px; fill: var(--tds-bg-float); }
+  .tt.s svg { width: 24px; height: 13px; margin-left: -12px; }
 
   /* Bottom-sheet preview */
   .sheet-stage {
@@ -2444,8 +2444,8 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="ftile-demo">
             <div class="bubble-demo">
-              <div class="bubble them">언제 보내줄 수 있어?<svg viewBox="0 0 13 17" aria-hidden="true"><path d="M11.992 17c1.102.007 1.404-1.512.383-1.926-2.652-1.078-4.503-3.718-4.521-6.63V0h-2v.892C5.854 5.405 3.8 9.56.386 12.206c-.559.433-.504 1.293.105 1.652C3.898 15.865 7.922 16.974 11.992 17z"></path></svg></div>
-              <div class="bubble me">방금 보냈어요<svg viewBox="0 0 13 17" aria-hidden="true"><path d="M11.992 17c1.102.007 1.404-1.512.383-1.926-2.652-1.078-4.503-3.718-4.521-6.63V0h-2v.892C5.854 5.405 3.8 9.56.386 12.206c-.559.433-.504 1.293.105 1.652C3.898 15.865 7.922 16.974 11.992 17z"></path></svg></div>
+              <div class="bubble them">언제 보내줄 수 있어?<svg viewBox="0 0 13 17" aria-hidden="true"><path d="M5 0h3c0 7 1 12 5 15.5-5 2.5-10 1-13-3.5 3-3 5-7 5-12z"></path></svg></div>
+              <div class="bubble me">방금 보냈어요<svg viewBox="0 0 13 17" aria-hidden="true"><path d="M5 0h3c0 7 1 12 5 15.5-5 2.5-10 1-13-3.5 3-3 5-7 5-12z"></path></svg></div>
             </div>
           </div>
         </div>
@@ -2540,15 +2540,15 @@ SOFTWARE.
         <div class="pv-stage pv-stage--stack">
           <div class="tt-stage">
             <div class="tt-anchor-wrap s">
-              <div class="tt s">매월 25일에 빠져나가요<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.56 13.229 20.663 19.707C21.575 20.539 22.765 21 24 21V24H0V21C1.508 21 2.961 20.435 4.075 19.42L10.864 13.229C11.628 12.533 12.796 12.533 13.56 13.229Z"></path></svg></div>
+              <div class="tt s">매월 25일에 빠져나가요<svg viewBox="0 0 38 15" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h38c-5 0-8 2-11 5l-6 7.5a2.7 2.7 0 0 1-4 0l-6-7.5C8 2 5 0 0 0z"></path></svg></div>
               <div class="tt-anchor">자동이체</div>
             </div>
             <div class="tt-anchor-wrap">
-              <div class="tt">하루 1,000만원까지 보내요<svg viewBox="0 0 38 38" aria-hidden="true"><path d="M20.176 24 30.639 32.37C32.767 34.073 35.411 35 38 35V38H0V35C2.442 35 5.086 34.073 7.213 32.37L17.677 24C18.407 23.415 19.445 23.415 20.176 24Z"></path></svg></div>
+              <div class="tt">하루 1,000만원까지 보내요<svg viewBox="0 0 38 15" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h38c-5 0-8 2-11 5l-6 7.5a2.7 2.7 0 0 1-4 0l-6-7.5C8 2 5 0 0 0z"></path></svg></div>
               <div class="tt-anchor">최대 한도</div>
             </div>
             <div class="tt-anchor-wrap">
-              <div class="tt l">수수료가 없어요<svg viewBox="0 0 38 38" aria-hidden="true"><path d="M20.176 24 30.639 32.37C32.767 34.073 35.411 35 38 35V38H0V35C2.442 35 5.086 34.073 7.213 32.37L17.677 24C18.407 23.415 19.445 23.415 20.176 24Z"></path></svg></div>
+              <div class="tt l">수수료가 없어요<svg viewBox="0 0 38 15" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h38c-5 0-8 2-11 5l-6 7.5a2.7 2.7 0 0 1-4 0l-6-7.5C8 2 5 0 0 0z"></path></svg></div>
               <div class="tt-anchor">수수료</div>
             </div>
           </div>
