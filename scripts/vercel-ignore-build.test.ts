@@ -72,6 +72,10 @@ describe("isSkippable", () => {
 const NOT_IN_HISTORY =
   "앞선 배포가 받아 온 이력에 없다(rebase 했거나 커밋이 많다)"
 
+const PREVIEW = "c\n\nVercel-Preview: 화면 확인"
+const NO_PREVIEW_MARK =
+  "마지막 커밋의 메시지에 `Vercel-Preview: <이유>` 줄이 없다(미리보기는 이 줄이 있을 때만 만든다)"
+
 describe("decide", () => {
   let dir: string
   let origin: string
@@ -88,13 +92,13 @@ describe("decide", () => {
       { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
     ).trim()
 
-  const commit = (files: Record<string, string>) => {
+  const commit = (files: Record<string, string>, message = "c") => {
     for (const [path, text] of Object.entries(files)) {
       mkdirSync(dirname(join(origin, path)), { recursive: true })
       writeFileSync(join(origin, path), text)
     }
     git(origin, "add", "-A")
-    git(origin, "commit", "-q", "--allow-empty", "-m", "c")
+    git(origin, "commit", "-q", "--allow-empty", "-m", message)
     return git(origin, "rev-parse", "HEAD")
   }
 
@@ -226,7 +230,7 @@ describe("decide", () => {
   })
 
   it("main 을 받지 못하면 빌드한다", () => {
-    commit({ "docs/a.md": "1" })
+    commit({ "docs/a.md": "1" }, PREVIEW)
     const result = decide({
       env: { VERCEL_GIT_PREVIOUS_SHA: "", VERCEL_ENV: "preview" },
       cwd: origin,
@@ -316,15 +320,17 @@ describe("decide", () => {
     it("미리보기는 main 과 비교해 문서만 다르면 건너뛴다", () => {
       commit({ "src/a.ts": "1" })
       git(origin, "switch", "-q", "-c", "work")
-      commit({ "docs/a.md": "1" })
-      expect(run(shallowClone("work"), "", "preview").build).toBe(false)
+      commit({ "docs/a.md": "1" }, PREVIEW)
+      const result = run(shallowClone("work"), "", "preview")
+      expect(result.build).toBe(false)
+      expect(result.reason).toContain("모두 사이트와 무관하다")
     })
 
     it("미리보기의 마지막 커밋이 사이트 변경을 되돌리면 빌드한다", () => {
       commit({ "src/a.ts": "1" })
       git(origin, "switch", "-q", "-c", "work")
       commit({ "src/a.ts": "2" })
-      commit({ "src/a.ts": "1", "docs/a.md": "1" })
+      commit({ "src/a.ts": "1", "docs/a.md": "1" }, PREVIEW)
       expect(run(shallowClone("work"), "", "preview").build).toBe(true)
     })
 
@@ -332,8 +338,78 @@ describe("decide", () => {
       commit({ "src/a.ts": "1" })
       git(origin, "switch", "-q", "-c", "work")
       commit({ "src/a.ts": "2" })
-      commit({ "docs/a.md": "1" })
+      commit({ "docs/a.md": "1" }, PREVIEW)
       expect(run(shallowClone("work"), "", "preview").build).toBe(true)
+    })
+  })
+
+  describe("미리보기 표시", () => {
+    it.each([
+      ["표시 없음", "c"],
+      ["dependabot", "build(deps): bump a from 1 to 2\n\nBumps a.\n\n---\n..."],
+      [
+        "본문이 표시를 설명함",
+        "c\n\n본문에서 Vercel-Preview: 화면 을 설명한다",
+      ],
+      ["앞을 띄움", "c\n\n  Vercel-Preview: 화면"],
+      ["이유 없음", "c\n\nVercel-Preview:\nSigned-off-by: a <a@b>"],
+      ["이름이 이어짐", "c\n\nVercel-Preview-Off: 화면"],
+      ["소문자", "c\n\nvercel-preview: 화면"],
+    ])("없으면 사이트 파일이 바뀌어도 건너뛴다(%s)", (_, message) => {
+      const base = commit({ "src/a.ts": "1" })
+      commit({ "src/a.ts": "2" }, message)
+      expect(run(origin, base, "preview")).toEqual({
+        build: false,
+        reason: NO_PREVIEW_MARK,
+      })
+    })
+
+    it.each([
+      ["끝줄", PREVIEW],
+      ["다른 줄 앞", "c\n\nVercel-Preview: 화면\n\nSigned-off-by: a <a@b>"],
+      ["긴 메시지의 끝", `c\n\n${"가".repeat(3000)}\n\nVercel-Preview: 화면`],
+    ])("있고 사이트 파일이 바뀌면 빌드한다(%s)", (_, message) => {
+      const base = commit({ "src/a.ts": "1" })
+      commit({ "src/a.ts": "2" }, message)
+      expect(run(origin, base, "preview").build).toBe(true)
+    })
+
+    it("앞 커밋에만 있으면 건너뛴다", () => {
+      const base = commit({ "src/a.ts": "1" })
+      commit({ "src/a.ts": "2" }, PREVIEW)
+      commit({ "src/a.ts": "3" })
+      expect(run(origin, base, "preview").build).toBe(false)
+    })
+
+    it("표시 없이 올린 사이트 변경을 뒤의 문서 커밋이나 빈 커밋으로 빌드한다", () => {
+      const base = commit({ "src/a.ts": "1" })
+      commit({ "src/a.ts": "2" })
+      commit({ "docs/a.md": "1" }, PREVIEW)
+      expect(run(origin, base, "preview").build).toBe(true)
+      commit({}, PREVIEW)
+      expect(run(origin, base, "preview").build).toBe(true)
+    })
+
+    it("빈 커밋도 표시가 없으면 건너뛴다", () => {
+      const base = commit({ "src/a.ts": "1" })
+      commit({})
+      expect(run(origin, base, "preview").build).toBe(false)
+    })
+
+    it.each(["production", undefined])(
+      "미리보기가 아니면(%s) 표시가 없어도 빌드한다",
+      (vercelEnv) => {
+        const base = commit({ "src/a.ts": "1" })
+        commit({ "src/a.ts": "2" })
+        const env = { VERCEL_GIT_PREVIOUS_SHA: base, VERCEL_ENV: vercelEnv }
+        expect(decide({ env, cwd: origin, repoUrl }).build).toBe(true)
+      }
+    )
+
+    it("메시지를 읽지 못하면 빌드한다", () => {
+      const plain = join(dir, "plain")
+      mkdirSync(plain)
+      expect(run(plain, "", "preview").build).toBe(true)
     })
   })
 
