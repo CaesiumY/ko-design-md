@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { repoFiles } from "./repo-files"
 import { declares, filesNamed, findSymbolRefs } from "./symbol-refs"
 
 describe("findSymbolRefs", () => {
@@ -244,17 +244,12 @@ describe("declares", () => {
 // The checker's own files write example pointers to files that do not exist.
 const SELF = new Set(["src/lib/symbol-refs.ts", "src/lib/symbol-refs.test.ts"])
 
-const lsFiles = (...args: Array<string>) =>
-  execFileSync("git", ["ls-files", ...args], { encoding: "utf8" })
-    .split("\n")
-    .filter((file) => file !== "" && existsSync(file))
-// With files not added yet, which a comment may already point at.
-const repoFiles = lsFiles("--cached", "--others", "--exclude-standard")
+const allFiles = repoFiles([])
 
 const problemsIn = (file: string, text: string) =>
   findSymbolRefs(text, file).flatMap(({ line, path, symbol }) => {
     const where = `${file}:${line}: \`${symbol}\` in ${path}`
-    const targets = filesNamed(path, repoFiles, file)
+    const targets = filesNamed(path, allFiles, file)
     if (targets.length === 0)
       return [
         `${where}: no such file (a path that starts with ./ or ../ is read from this file's folder); point at the file that declares it now`,
@@ -268,7 +263,7 @@ const problemsIn = (file: string, text: string) =>
 
 describe("the repository's file-and-name pointers", () => {
   it("each name the file it points at", () => {
-    const files = lsFiles(
+    const files = repoFiles([
       ".claude/rules",
       ".claude/skills",
       "docs",
@@ -277,8 +272,8 @@ describe("the repository's file-and-name pointers", () => {
       "*.js",
       "*.mts",
       "*.mjs",
-      "*.md"
-    ).filter(
+      "*.md",
+    ]).filter(
       (file) =>
         !SELF.has(file) &&
         !file.startsWith(".claude/worktrees/") &&

@@ -117,7 +117,7 @@
     "nitro": "3.0.260603-beta",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "shiki": "^4.6.0",
+    "shiki": "^4.8.2",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0"
@@ -132,13 +132,13 @@
     "@testing-library/react": "^16.3.3",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/turndown": "^5.0.6",
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "jsdom": "^30.1.0",
     "oxc-transform-react": "~0.156.0",
     "parse5": "8.1.1",
@@ -152,7 +152,7 @@
     "tsx": "^4.23.16",
     "turndown": "^7.2.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   }
