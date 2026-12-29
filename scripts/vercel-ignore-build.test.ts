@@ -317,7 +317,7 @@ describe("decide", () => {
       })
     })
 
-    it("미리보기는 main 과 비교해 문서만 다르면 건너뛴다", () => {
+    it("표시한 미리보기는 main 과 비교해 문서만 다르면 건너뛴다", () => {
       commit({ "src/a.ts": "1" })
       git(origin, "switch", "-q", "-c", "work")
       commit({ "docs/a.md": "1" }, PREVIEW)
@@ -326,7 +326,7 @@ describe("decide", () => {
       expect(result.reason).toContain("모두 사이트와 무관하다")
     })
 
-    it("미리보기의 마지막 커밋이 사이트 변경을 되돌리면 빌드한다", () => {
+    it("표시한 미리보기의 마지막 커밋이 사이트 변경을 되돌리면 빌드한다", () => {
       commit({ "src/a.ts": "1" })
       git(origin, "switch", "-q", "-c", "work")
       commit({ "src/a.ts": "2" })
@@ -334,7 +334,7 @@ describe("decide", () => {
       expect(run(shallowClone("work"), "", "preview").build).toBe(true)
     })
 
-    it("미리보기는 main 과 사이트 파일이 다르면 빌드한다", () => {
+    it("표시한 미리보기는 main 과 사이트 파일이 다르면 빌드한다", () => {
       commit({ "src/a.ts": "1" })
       git(origin, "switch", "-q", "-c", "work")
       commit({ "src/a.ts": "2" })

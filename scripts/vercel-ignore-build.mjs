@@ -10,7 +10,7 @@ const REPO_URL = "https://github.com/CaesiumY/ko-design-md.git"
 const FETCH_TIMEOUT_MS = 20_000
 const PREVIEW_MARK = /^Vercel-Preview:[ \t]*\S/m
 
-// 건너뛰어도 되는 경로만 적는다. 목록에 없는 경로는 모두 빌드한다(표시 없는 미리보기는 경로를 보지 않는다).
+// 건너뛰어도 되는 경로만 적는다. 표시 있는 미리보기와 운영 배포는 목록에 없는 경로를 모두 빌드한다.
 // src/styles.css 가 Tailwind 의 범위를 좁혀 두어야 이 목록이 맞는다(이유는 그 파일의 @source 주석).
 const SKIPPABLE_FOLDERS = [
   ".agents/",
