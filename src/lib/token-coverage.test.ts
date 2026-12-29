@@ -187,7 +187,7 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
   },
   socar: { annotated: 37, judged: 37, drift: 40, references: 41, webfonts: 1 },
   teamsparta: { annotated: 52, judged: 52, drift: 54, references: 79 },
-  toss: { annotated: 76, judged: 76, drift: 88, references: 2, webfonts: 1 },
+  toss: { annotated: 82, judged: 82, drift: 94, references: 2, webfonts: 1 },
   "vapor-ui": {
     annotated: 226,
     judged: 226,
