@@ -587,10 +587,10 @@ main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 �
 | teamsparta | dark | non-text | 26 | 30 | 9 | 0 | 3 |
 | teamsparta | light | text | 104 | 220 | 11 | 0 | 1 |
 | teamsparta | light | non-text | 26 | 30 | 9 | 0 | 3 |
-| toss | dark | text | 170 | 351 | 30 | 0 | 14 |
+| toss | dark | text | 186 | 362 | 40 | 0 | 23 |
 | toss | dark | non-text | 31 | 42 | 14 | 4 | 0 |
-| toss | light | text | 170 | 351 | 39 | 1 | 14 |
-| toss | light | non-text | 31 | 42 | 17 | 4 | 0 |
+| toss | light | text | 186 | 362 | 41 | 4 | 23 |
+| toss | light | non-text | 31 | 42 | 18 | 3 | 0 |
 | vapor-ui | dark | text | 130 | 260 | 17 | 0 | 5 |
 | vapor-ui | dark | non-text | 24 | 35 | 17 | 0 | 0 |
 | vapor-ui | light | text | 131 | 263 | 2 | 13 | 5 |
@@ -625,14 +625,14 @@ main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 �
 
 | 사유 | 건수 |
 | --- | --- |
-| pseudo-background | 119 |
+| pseudo-background | 127 |
 | gradient | 78 |
 | overlay | 54 |
-| filter | 26 |
+| filter | 38 |
 | inset-shadow | 4 |
 | text-fill | 2 |
 
-보류 행 수: 277
+보류 행 수: 295
 
 - `gradient` — 배경(또는 스택 중간의 어떤 층)이 그라디언트를 그리는데, 그 그라디언트가 칠할 수
   있는 색들의 판정이 갈린다(#402). 글자가 그라디언트의 어느 부분 위에 있는지는 모르므로, 어떤 색에서는
@@ -840,7 +840,7 @@ detour 였다. 비텍스트가 정확값이 아닌 **플로어**인 이유는 �
 버리게 되는** 것. 후자의 사례가 samsung 의 라이트 강조 버튼(4.51:1, 발행 `primary-dark`
 위 흰 글자)이고, 그 파일은 값을 고치지 않고 가드 주석을 달았다.
 
-분류한 `borderline` 299행을 `services/{slug}.md` frontmatter `colors:` 와 대조했다. 측정된
+분류한 `borderline` 301행을 `services/{slug}.md` frontmatter `colors:` 와 대조했다. 측정된
 색 쌍이 모든 읽기에 실리므로(`--json-out` 의 `fg`/`bg`, 리포트 표의 `색` 열) 기계로
 가를 수 있다 — `readDefinitions` 로 발행 OKLCH 를 읽고 측정 hex 를 `hexToOklab` 으로
 옮겨 `deltaE` 로 잰다. 그 절차가 `src/lib/contrast-pairs.ts` 이고, 이 절과 다음 절의 표는
@@ -950,7 +950,7 @@ gs-shop 이 "라이브 실측 · 공식 문서와 불일치"·"공식 문서에 
 `observed-pair` 칸 없이)으로 같은 아티팩트를 돌리면 옛 표가 슬러그마다 그대로 나온다 — 이 스크립트가 그
 절차를 구현한다는 근거다.
 
-**결과: `borderline` 299행 중 224행이 두 색 모두 발행 토큰인 쌍이다.**
+**결과: `borderline` 301행 중 225행이 두 색 모두 발행 토큰인 쌍이다.**
 
 **이 수에는 두 방향의 오차가 있다.** 위 합성 대조는 반투명 토큰 **하나를** 불투명 색 하나 위에 얹은 경우만
 알아본다. 반투명 층이 둘 이상 겹친 배경, 프리뷰가 `opacity` 를 얹은 표면, 아래 색이 토큰이 아닌 합성은 **모든
@@ -993,8 +993,8 @@ gs-shop 이 "라이브 실측 · 공식 문서와 불일치"·"공식 문서에 
 | seed-design | text | 1 | 0 | 0 | 0 | 1 |
 | seed-design | non-text | 7 | 0 | 0 | 0 | 7 |
 | teamsparta | text | 2 | 0 | 0 | 0 | 2 |
-| toss | text | 1 | 0 | 0 | 0 | 1 |
-| toss | non-text | 8 | 0 | 0 | 0 | 8 |
+| toss | text | 4 | 0 | 0 | 0 | 4 |
+| toss | non-text | 6 | 0 | 1 | 0 | 7 |
 | vapor-ui | text | 13 | 0 | 0 | 0 | 13 |
 | vapor-ui | non-text | 1 | 0 | 0 | 0 | 1 |
 | yeogi | text | 2 | 0 | 4 | 0 | 6 |
@@ -1043,7 +1043,7 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 아래 caveat 의 합성 오차와 같은 방향이다. 그 구간의 읽기 수와 0.005 에서의 `both-published` 는 `audit:contrast:pairs` 와 `audit:contrast:rebaseline` 이
 `readings …` 줄로 낸다.
 
-**결과: `fail` 2192행 중 1779행이 두 색 모두 발행 토큰인 쌍이다.**
+**결과: `fail` 2205행 중 1784행이 두 색 모두 발행 토큰인 쌍이다.**
 
 **이 수도 위 절과 같은 두 방향의 오차를 진다.** 겹친 반투명 층·`opacity` 가 낀 표면은 입력이 모두 발행
 토큰이어도 `one-token`·`no-token` 칸에 들어가고(발행 쌍을 적게 센다), 우연히 토큰이나 합성 근처에 떨어진
@@ -1103,8 +1103,8 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 | socar | non-text | 40 | 0 | 0 | 0 | 40 |
 | teamsparta | text | 18 | 0 | 0 | 0 | 18 |
 | teamsparta | non-text | 7 | 0 | 11 | 0 | 18 |
-| toss | text | 66 | 0 | 3 | 0 | 69 |
-| toss | non-text | 29 | 0 | 2 | 0 | 31 |
+| toss | text | 71 | 0 | 10 | 0 | 81 |
+| toss | non-text | 29 | 0 | 3 | 0 | 32 |
 | vapor-ui | text | 13 | 0 | 4 | 2 | 19 |
 | vapor-ui | non-text | 26 | 0 | 2 | 0 | 28 |
 | wanted | text | 55 | 0 | 1 | 1 | 57 |
