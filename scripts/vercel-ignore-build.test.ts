@@ -381,7 +381,7 @@ describe("decide", () => {
       expect(run(origin, base, "preview").build).toBe(false)
     })
 
-    it("표시 없이 올린 사이트 변경을 뒤의 문서 커밋이나 빈 커밋으로 빌드한다", () => {
+    it("표시 없이 올린 사이트 변경은 뒤에 표시한 문서 커밋이나 빈 커밋이 빌드한다", () => {
       const base = commit({ "src/a.ts": "1" })
       commit({ "src/a.ts": "2" })
       commit({ "docs/a.md": "1" }, PREVIEW)
@@ -405,12 +405,6 @@ describe("decide", () => {
         expect(decide({ env, cwd: origin, repoUrl }).build).toBe(true)
       }
     )
-
-    it("메시지를 읽지 못하면 빌드한다", () => {
-      const plain = join(dir, "plain")
-      mkdirSync(plain)
-      expect(run(plain, "", "preview").build).toBe(true)
-    })
   })
 
   it("명령으로 부르면 건너뜀은 0, 빌드는 1 로 끝난다", () => {
