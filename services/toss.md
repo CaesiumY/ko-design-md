@@ -485,7 +485,7 @@ TDS 의 Checkbox 는 hover 에서 `rapid` 로 누르는 동안의 색이 되고,
 배경은 평면이 기본이다. 그라디언트는 TDS 가 컴포넌트 안에서 쓰는 자리에 쓴다 [src:17]:
 
 - 하단 버튼 위쪽의 보호 띠(`{component.bottom-cta}`)
-- 로딩 중인 버튼 가운데의 번짐과 Chip, Rating 의 번짐
+- 로딩 중인 버튼 가운데의 번짐과 Chip, Rating, ListFooter 의 번짐
 - ListRow.Loader 의 지나가는 띠와, 오른쪽 아래(110deg)로 갈수록 흐려지는 Skeleton
 - SegmentedControl 의 좌우 가장자리와 Wheel 의 위아래 흐림
 - ProgressStepper 진행 구간의 채움, BarChart 의 칠한 막대, BottomInfo 아래의 사라지는 띠
@@ -620,7 +620,7 @@ TDS 의 Badge 는 `size`(xsmall, small, medium, large), `variant`(fill, weak), `
 | `red` | `{colors.red-700}` / `{colors.red-400}` | oklch(0.643 0.215 29) / oklch(0.654 0.193 25) |
 | `elephant` | `{colors.grey-700}` / `{colors.dark-grey-700}` | `{colors.grey-700}` / `{colors.dark-grey-700}` |
 
-채운 배지(`fill`)는 흰 글자이고(yellow 만 `{colors.grey-800}`) 바탕은 두 테마 모두 blue 가 `{colors.blue-500}`, green 이 oklch(0.627 0.149 157), red 가 `{colors.red-500}`, yellow 가 `{colors.yellow-500}`, elephant 가 `{colors.grey-700}` 이다 [src:17]. 칩보다 작고 정보가 빽빽한 자리에 쓰는 것은 이 문서가 정한 규칙이다.
+채운 배지(`fill`)는 흰 글자이고(yellow 만 `{colors.grey-800}`) 바탕은 두 테마 모두 blue 가 `{colors.blue-500}`, green 이 oklch(0.627 0.149 157), red 가 `{colors.red-500}`, yellow 가 `{colors.yellow-500}`, elephant 가 `{colors.grey-700}` 이다 [src:17]. teal 배지와 옅은 yellow 배지의 색은 싣지 않았다. 칩보다 작고 정보가 빽빽한 자리에 쓰는 것은 이 문서가 정한 규칙이다.
 
 ### list-row
 
@@ -630,7 +630,7 @@ TDS 의 Badge 는 `size`(xsmall, small, medium, large), `variant`(fill, weak), `
 
 누르는 동안 행의 내용이 `quick` 으로 0.96배로 줄고 `{colors.grey-opacity-100}` 바탕(라운드 12px)이 나타나며, 놓으면 `rapid` 로 돌아온다 [src:17].
 
-TDS 에는 금액이나 시각을 위한 부품이 없다. 오른쪽에 금액과 시각을 두는 것, 금액을 15px Bold 로 쓰고 입금은 `{colors.blue-500}`(예: `+50,000원`), 출금은 `{colors.grey-900}`(예: `−12,300원`)로 칠하는 것은 이 문서가 정한 규칙이다. 그림의 모서리를 squircle 대신 14px 로 둥글리는 것도 TDS 에는 없고, 자체 이미지를 네모난 상자에 담을 때 이 문서가 정한 값이다.
+TDS 에는 금액이나 시각을 위한 부품이 없다. 오른쪽에 금액과 시각을 두는 것, 금액을 15px Bold 로 쓰고(아래 코드 예의 `Right1RowTypeE` 는 TDS 의 유형이라 17px Bold 다) 입금은 `{colors.blue-500}`(예: `+50,000원`), 출금은 `{colors.grey-900}`(예: `−12,300원`)로 칠하는 것은 이 문서가 정한 규칙이다. 그림의 모서리를 squircle 대신 14px 로 둥글리는 것도 TDS 에는 없고, 자체 이미지를 네모난 상자에 담을 때 이 문서가 정한 값이다.
 
 ```tsx
 <ListRow
@@ -661,7 +661,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 | `bottom` | `{colors.grey-500}` / `{colors.dark-grey-200}` | 흰색 | 14px 20px / 14px 20px 14px 16px | 없음 |
 | `top` | 흰색 / `{colors.dark-grey-200}` | `{colors.grey-opacity-800}` / 흰색 | 12px 16px / 12px 16px 12px 12px | `{elevation.shadow-toast}` |
 
-글자는 둘 다 15px Semibold 다. 라운드는 한 줄이면 100px, 두 줄이 넘으면 `{rounded.radius-2xl}` (20)이다. 바탕 뒤에는 화면을 30px 로 흐리는 층이 깔린다. 아이콘 틀은 24px 이고 글과의 사이는 아래쪽 12px, 위쪽 8px 이다 [src:17]. 아래쪽 토스트는 화면 아래에서 20px 띄우고, 하단 버튼이 있으면 그 위로 76px 을 더 올린다. 3초 뒤에 사라지고, 버튼이 있으면 5초다 [src:17].
+글자는 둘 다 15px Semibold 다. 라운드는 한 줄이면 100px, 두 줄 이상이면 `{rounded.radius-2xl}` (20)이다. 바탕 뒤에는 화면을 30px 로 흐리는 층이 깔린다. 아이콘 틀은 24px 이고 글과의 사이는 아래쪽 12px, 위쪽 8px 이다 [src:17]. 아래쪽 토스트는 화면 아래에서 20px 띄우고, 하단 버튼이 있으면 그 위로 76px 을 더 올린다. 3초 뒤에 사라지고, 버튼이 있으면 5초다 [src:17].
 
 성공 아이콘은 이름(`icn-success-color`)으로 불러오는 그림이라 배포물에 모양과 색이 없어 확인하지 못했다. `{colors.green-500}` 원에 흰 체크를 그리는 것은 이 문서가 정한 모양이다.
 
@@ -820,7 +820,7 @@ stepper는 같은 역할의 세로 변형(`▲ 값 ▼`)으로 `{rounded.radius-
 
 ### tooltip · bubble
 
-**tooltip** 은 버튼이나 아이콘 옆에 뜨는 짧은 설명이다. 바탕은 흰색(다크 oklch(0.297 0.016 285)), 글자는 `{colors.grey-800}`, 줄 높이 1.5 이고 그림자는 `{elevation.shadow-2}` 다. 같은 색의 말꼬리가 붙는다 [src:17]. 크기는 셋이다 [src:17]:
+**tooltip** 은 버튼이나 아이콘 옆에 뜨는 짧은 설명이다. 바탕은 흰색(다크 oklch(0.297 0.016 285)), 글자는 `{colors.grey-800}`, 줄 높이 1.5 이고 그림자는 `{elevation.shadow-2}` 다. 같은 색의 말꼬리가 붙는다 [src:17]. 말꼬리를 한쪽 끝에 붙이는 배치(`clipToEnd`)에서는 그림자가 옆으로 20px 치우치고 아래로는 16px 대신 6px 내려간다 [src:17]. 크기는 셋이다 [src:17]:
 
 | size | 글자 | padding | radius | 대상과의 간격 |
 |---|---|---|---|---|
