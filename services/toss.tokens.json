@@ -321,7 +321,7 @@
     {
       "name": "bg-overlay",
       "value": "oklch(0.000 0.000 0 / 0.20)",
-      "note": "시트와 대화상자 뒤의 막, 라이트. 다크는 불투명도 0.56. 값은 TDS 와 같다 — 번들 고유 이름(토스 배포물에 없음)",
+      "note": "시트와 대화상자 뒤의 막. 값은 TDS 와 같다 — 번들 고유 이름(토스 배포물에 없음)",
       "group": "Semantic alpha tokens"
     },
     {
@@ -574,6 +574,12 @@
       "name": "dark-grey-opacity-800",
       "value": "oklch(0.994 0.001 286 / 0.89)",
       "note": "#FDFDFE, 불투명도 0.89 — TDS 발행값 greyOpacity800 (colors.dark.css)",
+      "group": "Dark palette (TDS adaptive)"
+    },
+    {
+      "name": "dark-bg-overlay",
+      "value": "oklch(0.000 0.000 0 / 0.56)",
+      "note": "시트와 대화상자 뒤의 막, 다크. 값은 TDS 와 같다 — 이 문서가 정한 이름(토스 배포물에 없음)",
       "group": "Dark palette (TDS adaptive)"
     }
   ],

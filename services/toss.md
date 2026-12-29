@@ -68,7 +68,7 @@ colors:
   fg-tertiary: oklch(0.155 0.060 261 / 0.58)   # 흐린 본문 텍스트 — 번들 고유 이름(토스 배포물에 없음)
   fg-quaternary: oklch(0.155 0.060 261 / 0.28)   # 번들의 placeholder 색. 이 문서의 입력창은 grey-500 을 쓴다 — 번들 고유 이름(토스 배포물에 없음)
   line-subtle: oklch(0.000 0.000 0 / 0.08)   # 그레이 배경 위 카드 보더 — 번들 고유 이름(토스 배포물에 없음)
-  bg-overlay: oklch(0.000 0.000 0 / 0.20)   # 시트와 대화상자 뒤의 막, 라이트. 다크는 불투명도 0.56. 값은 TDS 와 같다 — 번들 고유 이름(토스 배포물에 없음)
+  bg-overlay: oklch(0.000 0.000 0 / 0.20)   # 시트와 대화상자 뒤의 막. 값은 TDS 와 같다 — 번들 고유 이름(토스 배포물에 없음)
   press-overlay: oklch(0.000 0.000 0 / 0.26)   # 채운 버튼의 눌림 덮개. 값은 TDS 의 Button 과 같다 — 번들 고유 이름(토스 배포물에 없음)
   ## Dark palette (TDS adaptive)
   dark-blue-900: oklch(0.913 0.046 241)   # #C8E7FF — TDS 발행값 blue900 (colors.dark.css)
@@ -112,6 +112,7 @@ colors:
   dark-grey-opacity-500: oklch(0.965 0.017 286 / 0.47)   # #F2F2FF, 불투명도 0.47 — TDS 발행값 greyOpacity500 (colors.dark.css)
   dark-grey-opacity-700: oklch(0.995 0.003 286 / 0.75)   # #FDFDFF, 불투명도 0.75 — TDS 발행값 greyOpacity700 (colors.dark.css)
   dark-grey-opacity-800: oklch(0.994 0.001 286 / 0.89)   # #FDFDFE, 불투명도 0.89 — TDS 발행값 greyOpacity800 (colors.dark.css)
+  dark-bg-overlay: oklch(0.000 0.000 0 / 0.56)   # 시트와 대화상자 뒤의 막, 다크. 값은 TDS 와 같다 — 이 문서가 정한 이름(토스 배포물에 없음)
 typography:
   display-1:   # 이 문서가 정한 이름. TDS 의 크기는 기본 설정에서 30px(t1)까지라 크기, 굵기, 줄 높이, 자간 모두 이 문서가 정한 값. Toss Product Sans 의 이용 허락이 없으면 목록의 첫 글꼴을 빼고 Pretendard 를 불러와 대신한다. Pretendard 없이 Tossface 만 불러온 화면은 숫자까지 Tossface 로 그린다
     fontFamily: "\"Toss Product Sans\", \"Pretendard Variable\", Pretendard, Tossface, \"SF Pro KR\", \"SF Pro Display\", \"SF Pro Icons\", -apple-system, BlinkMacSystemFont, \"Basier Square\", \"Apple SD Gothic Neo\", Roboto, \"Noto Sans KR\", \"Noto Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
@@ -661,7 +662,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 | `bottom` | `{colors.grey-500}` / `{colors.dark-grey-200}` | 흰색 | 14px 20px / 14px 20px 14px 16px | 없음 |
 | `top` | 흰색 / `{colors.dark-grey-200}` | `{colors.grey-opacity-800}` / 흰색 | 12px 16px / 12px 16px 12px 12px | `{elevation.shadow-toast}` |
 
-글자는 둘 다 15px Semibold 다. 라운드는 한 줄이면 100px, 두 줄 이상이면 `{rounded.radius-2xl}` (20)이다. 바탕 뒤에는 화면을 30px 로 흐리는 층이 깔린다. 아이콘 틀은 24px 이고 글과의 사이는 아래쪽 12px, 위쪽 8px 이다 [src:17]. 아래쪽 토스트는 화면 아래에서 20px 띄우고, 하단 버튼이 있으면 그 위로 76px 을 더 올린다. 3초 뒤에 사라지고, 버튼이 있으면 5초다 [src:17].
+글자는 둘 다 15px Semibold 다. 라운드는 한 줄이면 100px, 두 줄 이상이면 `{rounded.radius-2xl}` (20)이다. 아래쪽 토스트의 바탕 뒤에는 화면을 30px 로 흐리는 층이 깔린다. 아이콘 틀은 24px 이고 글과의 사이는 아래쪽 12px, 위쪽 8px 이다 [src:17]. 아래쪽 토스트는 화면 아래에서 20px 띄우고, 하단 버튼이 있으면 그 위로 76px 을 더 올린다. 3초 뒤에 사라지고, 버튼이 있으면 5초다 [src:17].
 
 성공 아이콘은 이름(`icn-success-color`)으로 불러오는 그림이라 배포물에 모양과 색이 없어 확인하지 못했다. `{colors.green-500}` 원에 흰 체크를 그리는 것은 이 문서가 정한 모양이다.
 
@@ -683,7 +684,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 - **글:** 위와 좌우 여백은 22px, 제목과 본문 사이는 8px 이다. 제목은 20px Bold `{colors.grey-800}`, 본문은 15px Medium, 줄 높이 1.5, `{colors.grey-600}` 이다 [src:17].
 - **버튼 둘:** 높이 48px 의 옅은 dark 버튼과 채운 primary 버튼을 8px 사이로 나란히 놓는다. 바깥 여백은 위 20px, 나머지 16px 이고, 글이 길어 넘칠 때만 확인 버튼이 위로 오게 두 줄로 쌓인다 [src:17].
 - **버튼 하나:** 오른쪽 아래에 17px Bold `{colors.blue-500}` 글자 버튼을 둔다 [src:17].
-- **뒤 막:** `{colors.bg-overlay}`(검정 0.2, 다크 0.56) [src:17].
+- **뒤 막:** `{colors.bg-overlay}`(검정 0.2, 다크 `{colors.dark-bg-overlay}` 0.56) [src:17].
 
 ```tsx
 <ConfirmDialog
@@ -698,7 +699,7 @@ list-row 그룹의 헤더 — 섹션 타이틀과 우측 액션 슬롯(예: "전
 
 ### bottom-sheet
 
-화면 아래에서 올라오는 패널이다. 화면 끝에 붙이지 않고 좌우로 10px 씩 띄운 카드이며, 네 모서리가 모두 28px 이다 [src:17]. 바탕은 흰색(다크 oklch(0.247 0.013 285))이고 그림자는 없다. 위쪽 가운데에 48×4px `{colors.grey-200}` 손잡이가 있다 [src:17]. 뒤 막은 `{colors.bg-overlay}`(검정 0.2, 다크 0.56)이고, 더 어두운 막은 0.4, 다크 0.8 이다 [src:17].
+화면 아래에서 올라오는 패널이다. 화면 끝에 붙이지 않고 좌우로 10px 씩 띄운 카드이며, 네 모서리가 모두 28px 이다 [src:17]. 바탕은 흰색(다크 oklch(0.247 0.013 285))이고 그림자는 없다. 위쪽 가운데에 48×4px `{colors.grey-200}` 손잡이가 있다 [src:17]. 뒤 막은 `{colors.bg-overlay}`(검정 0.2, 다크 `{colors.dark-bg-overlay}` 0.56)이고, 더 어두운 막은 0.4, 다크 0.8 이다 [src:17].
 
 제목은 20px Bold `{colors.grey-900}`, 설명은 15px Regular `{colors.grey-600}` 이고 좌우 여백은 24px 이다. 고르는 목록(`BottomSheet.Select`)의 한 줄은 17px Medium `{colors.grey-700}`, 여백 16px 24px 이고 오른쪽 끝에 체크가 온다 [src:17].
 
@@ -913,7 +914,7 @@ result는 성공/실패 종료 화면 — 중앙 정렬된 원형 아이콘(성�
 
 ### Live JSX kit & Send-Money click-through
 
-`ui_kits/mobile/Components.jsx`는 위 매트릭스 중 production 흐름에서 가장 자주 쓰이는 **7개**를 plain React 컴포넌트로 추출한다: `TopBar`(56pt 상단바), `BottomCTA`(56pt 하단 고정 액션 + 위쪽 보호 그라디언트), `TButton`(XL/L/M/S × primary/neutral/danger/ghost), `TextField`(48pt resting → focus 1.5px blue), `ListRow`(44pt 아바타 + amount 슬롯), `TabBar`(4-tab floating), `Toast`(grey-900 surface + green-500 check 아이콘). 모두 build 의존성 없이 `<script type="text/babel">`로 inline 컴파일되며, 토큰은 `colors_and_type.css`의 CSS custom property를 직접 참조한다. 괄호 안 값은 번들의 것이라 위 컴포넌트 절과 다르다. 값은 위 절을 따른다.
+`ui_kits/mobile/Components.jsx`는 위 매트릭스 중 production 흐름에서 가장 자주 쓰이는 **7개**를 plain React 컴포넌트로 추출한다: `TopBar`(56pt 상단바), `BottomCTA`(56pt 하단 고정 액션 + 위쪽 보호 그라디언트), `TButton`(XL/L/M/S × primary/neutral/danger/ghost), `TextField`(48pt resting → focus 1.5px blue), `ListRow`(44pt 아바타 + amount 슬롯), `TabBar`(4-tab floating), `Toast`(grey-900 surface + green-500 check 아이콘). 모두 build 의존성 없이 `<script type="text/babel">`로 inline 컴파일되며, 토큰은 `colors_and_type.css`의 CSS custom property를 직접 참조한다. 괄호 안 값은 번들의 것이고, `TopBar`, `TButton`, `TextField`, `ListRow` 의 값과 `Toast` 의 바탕은 위 컴포넌트 절과 다르다. 값은 위 절을 따른다.
 
 `ui_kits/mobile/Send-Money Flow.html`은 위 7개 컴포넌트와 `ios-frame.jsx`(390×780pt iOS bezel)를 조합해 **5-screen 송금 click-through**를 제공한다. 순서와 각 화면의 1차 액션:
 
@@ -993,7 +994,7 @@ TDS 의 공개 문서로는 TDS Mobile [src:5] 과 앱인토스 TDS 컴포넌트
 ## Known Gaps
 
 - **시맨틱 토큰의 이름과 대응** — 토스의 컬러 시스템 글은 시맨틱 토큰을 Target·Role·Variant 규약으로 짓는다고만 밝히고(`fill-brand`는 이름 예시다) 토큰 목록이나 팔레트 대응은 싣지 않았다 [src:3]. 같은 글의 빌드 오류 로그 스크린샷에 `text-on-fill`·`text-on-fill-brand`가 정의되지 않은 `color.base.static-white`를 참조하는 모습이 비치지만 [src:3], 역할 계층을 정의한 발행물이 아니고 가리키는 대상도 발행 팔레트에 없다. `@toss/tds-colors`가 팔레트 밖에서 이름으로 싣는 색은 adaptive 배경·선 역할과 `tds` 컴포넌트 토큰(`tToastBackground` 등, 테마별 hex·rgba·그라디언트 값)이다 [src:12]. 텍스트·채움·보더 역할은 이름 일부가 글 스크린샷에 비치지만 목록과 팔레트 대응은 공개되지 않았다. 컴포넌트 토큰은 역할 계층이 아니라 싣지 않는다. 그래서 본 문서는 그런 역할을 참조 행으로 싣지 않고, 컴포넌트 설명에서 팔레트 토큰을 직접 가리킨다. 핸드오프 번들의 `colors_and_type.css`가 내던 `--tds-fg-*`·`--tds-bg-*`·`--tds-line-*`·`--tds-press-overlay` 변수 이름(번들을 들여올 때 본문에 기록된 목록이다)은 토스 배포물에 없는 번들 고유 이름이라 싣지 않는다. 프리뷰는 이와 별개로 `--tds-fill-*`·`--tds-fg-*`·`--tds-border-*`·`--tds-overlay-*` 역할 변수를 내부 CSS 변수로 쓰는데, 이 이름들도 토스 배포물에 없어 싣지 않는다.
-- **다크 모드 역할 대응** — 다크 팔레트는 `@toss/tds-colors`의 `colors.dark.css`가 발행하며 [src:12], 본 문서는 라이트 쪽에 실은 발행 단계를 모두 `dark-` 토큰으로 옮겼다. `grey-150`(이 문서가 정한 값)과 번들 고유 이름의 알파 토큰(`fg-tertiary` 등)은 발행된 다크 짝이 없어, 프리뷰가 그중 쓰는 값은 여전히 라이트 값에서 파생한 것이다. 발행 역할 가운데 다크 `greyBackground`의 값 oklch(0.174 0.006 286)은 다크 grey 단계가 아니어서 `dark-` 참조 행을 두지 않는다 [src:12].
+- **다크 모드 역할 대응** — 다크 팔레트는 `@toss/tds-colors`의 `colors.dark.css`가 발행하며 [src:12], 본 문서는 라이트 쪽에 실은 발행 단계를 모두 `dark-` 토큰으로 옮겼다. `grey-150`(이 문서가 정한 값)과 번들 고유 이름의 알파 토큰(`fg-tertiary` 등. 다크 값을 TDS 에서 확인한 `bg-overlay` 는 빼고)은 발행된 다크 짝이 없어, 프리뷰가 그중 쓰는 값은 여전히 라이트 값에서 파생한 것이다. 발행 역할 가운데 다크 `greyBackground`의 값 oklch(0.174 0.006 286)은 다크 grey 단계가 아니어서 `dark-` 참조 행을 두지 않는다 [src:12].
 - **다크 모드 텍스트 대비** — `colors.dark.css`의 `blue500`·`red500`을 다크 표면 위 본문 크기 텍스트로 쓰면 WCAG 4.5:1에 못 미친다. 프리뷰에서 잰 값으로 `dark-blue-500` 텍스트는 `dark-blue-50` 위 3.84:1, `dark-grey-100` 위 3.87:1이고, `dark-red-500` 텍스트는 `dark-grey-100` 위 3.69:1이다. 토스가 다크 텍스트에 어느 step을 쓰는지는 시맨틱 다크 alias가 공개되지 않아 확인하지 못했으므로, 본 문서와 프리뷰는 발행값을 그대로 둔다.
 - **버튼과 입력 컨트롤의 텍스트 대비** — TDS 의 값을 그대로 쓰면 WCAG 4.5:1 에 못 미치는 글자가 있다. 프리뷰의 카드 바탕(라이트 `white`, 다크 `dark-grey-100`)에서 잰 값으로, 채운 primary 와 danger 버튼은 두 테마 모두 3.72:1 과 3.71:1 이다. 라이트에서는 옅은 primary 와 danger 버튼 3.98:1, segmented-control 의 미선택 라벨 4.19:1, 입력창과 검색창의 placeholder 2.91:1 과 2.76:1 이고, 입력창의 포커스 라벨과 오류 글자는 4.50:1 로 재어진 경계값이다(발행 hex 로 계산하면 4.49:1). 다크에서는 옅은 primary 버튼 3.62:1, 옅은 danger 버튼 3.93:1, segmented-control 의 미선택 라벨 3.88:1, 입력창의 포커스 라벨과 오류 글자 3.07:1, 입력창과 검색창의 placeholder 3.02:1 과 2.57:1 이다. 토스가 배포한 값이라 고치지 않고 낮다는 것만 적는다.
 - **목록과 콘텐츠, 떠 있는 화면의 텍스트 대비** — 여기도 TDS 의 값을 그대로 쓰면 WCAG 4.5:1 에 못 미치는 글자가 있다. 프리뷰에서 잰 값이다. 라이트에서는 옅은 배지의 초록 3.28:1, 빨강 4.27:1, 파랑 4.49:1(경계값), 흰 바탕의 `blue-500` 글자(펼친 board-row 의 제목, list-footer, 메뉴의 고른 항목, 버튼 하나짜리 대화상자의 버튼) 3.72:1, bar-chart 의 값과 메뉴 머리글 3.04:1, bottom-info 4.19:1, 아래쪽 토스트의 흰 글자 3.04:1 이다. 다크에서는 옅은 배지의 파랑 3.56:1, 빨강 3.87:1, 메뉴 머리글 3.65:1, 메뉴의 고른 항목 4.11:1, 대화상자의 버튼 3.87:1 이고, 옅은 배지의 초록 4.57:1 과 bar-chart 의 값 4.44:1 은 경계값이다. 내 말풍선의 흰 글자는 두 테마 모두 3.72:1 이다. 토스가 배포한 값이라 고치지 않고 낮다는 것만 적는다.
