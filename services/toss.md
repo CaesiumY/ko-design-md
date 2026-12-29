@@ -695,7 +695,7 @@ switch는 50×30px 트랙(radius 15) + 흰 knob 이다. knob 은 꺼진 동안 1
 
 ### segmented-control
 
-여러 옵션 중 하나를 고르는 분절형 컨트롤 [src:9]. 트랙은 `{colors.grey-opacity-100}` 배경이고, 라운드는 small 10, large `{rounded.radius-l}` (14)다 [src:17]. 선택된 분절은 라운드 8(small) 또는 10(large)의 흰 배경(다크 oklch(0.425 0.020 286))에 그림자 `0 1px 2px 0 oklch(0.000 0.000 0 / 0.09)` 로 떠오른다 [src:17]. 라벨은 small 15px, large 17px 이고, 선택되면 `{colors.grey-800}` Semibold, 미선택은 `{colors.grey-600}` Medium, 비활성은 `{colors.grey-400}` 이다 [src:17]. chip이 다중 필터라면 segmented-control은 상호 배타적 단일 선택이다.
+여러 옵션 중 하나를 고르는 분절형 컨트롤 [src:9]. 트랙은 `{colors.grey-opacity-100}` 배경이고, 라운드는 small 10, large `{rounded.radius-l}` (14)다 [src:17]. 선택된 분절은 라운드 8(small) 또는 10(large)의 흰 배경(다크 `{colors.dark-grey-300}`)에 그림자 `0 1px 2px 0 oklch(0.000 0.000 0 / 0.09)` 로 떠오른다 [src:17]. 라벨은 small 15px, large 17px 이고, 선택되면 `{colors.grey-800}` Semibold, 미선택은 `{colors.grey-600}` Medium, 비활성은 `{colors.grey-400}` 이다 [src:17]. chip이 다중 필터라면 segmented-control은 상호 배타적 단일 선택이다.
 
 ### search-field
 
@@ -725,7 +725,7 @@ progress-bar는 `{colors.grey-200}` 트랙 + `{colors.blue-500}` fill의 선형 
 
 ### numeric-spinner · stepper
 
-numeric-spinner는 `−  값  +` 가로 배치로 금액·수량 미세 조정에 쓰인다. 보더 없이 `{colors.grey-100}` 으로 채운 상자 안에, 흰 숫자 칸(다크 oklch(0.425 0.020 286))이 그림자 `0px 1px 3px 0px oklch(0.000 0.000 0 / 0.09)` 로 떠 있다 [src:17]. 크기는 넷이다 [src:17]:
+numeric-spinner는 `−  값  +` 가로 배치로 금액·수량 미세 조정에 쓰인다. 보더 없이 `{colors.grey-100}` 으로 채운 상자 안에, 흰 숫자 칸(다크 `{colors.dark-grey-300}`)이 그림자 `0px 1px 3px 0px oklch(0.000 0.000 0 / 0.09)` 로 떠 있다 [src:17]. 크기는 넷이다 [src:17]:
 
 | size | 상자 radius | 숫자 칸 radius | 숫자 칸 padding | 숫자 | ± 아이콘 |
 |---|---|---|---|---|---|
