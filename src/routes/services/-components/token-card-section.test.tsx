@@ -184,7 +184,13 @@ describe("TokenCardSection — elevation", () => {
     // The tile must actually carry the shadow — a value shown only as text
     // would make the card a listing, not a demonstration.
     const tile = container.querySelector<HTMLElement>('[style*="box-shadow"]')
-    expect(tile?.style.boxShadow).toBe(value)
+    // jsdom versions serialize the same shadow differently, so the expected
+    // string is read back from an element given the same value. The non-empty
+    // check keeps a value jsdom rejects from becoming that expected string.
+    const reference = document.createElement("div")
+    reference.style.boxShadow = value
+    expect(reference.style.boxShadow).not.toBe("")
+    expect(tile?.style.boxShadow).toBe(reference.style.boxShadow)
   })
 
   it("counts shadows in the section header", () => {
