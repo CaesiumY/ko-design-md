@@ -612,23 +612,26 @@ describe("pnpm gates ↔ CI build job (contract)", () => {
     expect(ci.length).toBeGreaterThan(0)
   })
 
-  // The smoke starts the built server. With the id gone from the build step its
-  // condition is never true, and the job passes without it.
-  it("runs the HTTP smoke only on a build that succeeded", () => {
-    const { steps } = (
-      parse(workflow) as {
-        jobs: {
-          build: { steps: Array<{ id?: string; if?: string; run?: string }> }
+  // With the id gone from the build step their condition is never true, and the
+  // job passes without them.
+  it.each(["pnpm test:http", "pnpm check:vercel-output"])(
+    "runs `%s` only on a build that succeeded",
+    (check) => {
+      const { steps } = (
+        parse(workflow) as {
+          jobs: {
+            build: { steps: Array<{ id?: string; if?: string; run?: string }> }
+          }
         }
-      }
-    ).jobs.build
-    const at = (run: string) => steps.findIndex((s) => s.run === run)
-    expect(steps[at("pnpm build")]?.id).toBe("build")
-    expect(steps[at("pnpm test:http")]?.if).toBe(
-      "${{ !cancelled() && steps.build.outcome == 'success' }}"
-    )
-    expect(at("pnpm test:http")).toBeGreaterThan(at("pnpm build"))
-  })
+      ).jobs.build
+      const at = (run: string) => steps.findIndex((s) => s.run === run)
+      expect(steps[at("pnpm build")]?.id).toBe("build")
+      expect(steps[at(check)]?.if).toBe(
+        "${{ !cancelled() && steps.build.outcome == 'success' }}"
+      )
+      expect(at(check)).toBeGreaterThan(at("pnpm build"))
+    }
+  )
 
   // Only a push run has a squash commit to read a PR behind; anywhere else the
   // script skips and passes, so a condition that never holds would go unseen.

@@ -395,7 +395,12 @@ const SKIP_DIR_NAMES = new Set(["node_modules", ".git"])
 // Compared against the path relative to the repository root, never as a
 // substring of the absolute path: a worktree checkout itself lives under
 // `<main checkout>/.claude/worktrees/`, so an absolute match would skip all.
-const SKIP_REL_DIRS = new Set([".claude/worktrees", ".claude/cache", "e2e"])
+const SKIP_REL_DIRS = new Set([
+  ".claude/worktrees",
+  ".claude/cache",
+  "e2e",
+  ".vercel",
+])
 
 function testFiles(dir: string): Array<string> {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

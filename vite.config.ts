@@ -10,6 +10,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { nitro } from "nitro/vite"
 import { productionCacheRouteRules } from "./src/lib/cache-headers"
 import { agentFolderIgnores } from "./src/lib/dev-watch-ignore"
+import { FUNCTION_REGIONS } from "./src/lib/function-regions"
 import { legacyLogoRedirectRouteRules } from "./src/lib/legacy-logo-redirects"
 import { entryModulesPlugin } from "./src/lib/entry-modules-plugin"
 import { lightScopeFile, resolvePreviewLayout } from "./src/lib/preview-layout"
@@ -219,11 +220,14 @@ const config = defineConfig({
     // e2e/ holds the Playwright suite (`pnpm test:e2e`). Its `*.spec.ts` files
     // match vitest's default include, and they need a browser and a running
     // server that `pnpm test` (and CI's build job) does not have.
+    //
+    // .vercel/ holds the build `pnpm check:vercel-output` leaves behind.
     exclude: [
       ...configDefaults.exclude,
       "**/.claude/worktrees/**",
       "**/.claude/cache/**",
       "e2e/**",
+      ".vercel/**",
     ],
     // What it checks, and what it cannot see: its head comment.
     setupFiles: ["./src/lib/shipped-preview-guard.ts"],
@@ -251,10 +255,7 @@ const config = defineConfig({
             ...productionCacheRouteRules,
             ...legacyLogoRedirectRouteRules,
           },
-          // Seoul, near the visitors. The view-count store the functions call is
-          // in Tokyo to be close by: change one region with the other in mind
-          // (docs/adr/0026).
-          vercel: { functions: { regions: ["icn1"] } },
+          vercel: { functions: { regions: FUNCTION_REGIONS } },
         }),
     tailwindcss(),
     tanstackStart(),

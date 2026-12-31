@@ -51,8 +51,9 @@ jobs:
       # so that one push shows everything that is broken; the job still fails.
       # Their condition reads this id: without a finished install every one of
       # them would fail for that reason alone. `src/lib/gates.ts` holds the
-      # condition to one spelling. The HTTP smoke needs the built server, so it
-      # reads the build's id.
+      # condition to one spelling. The HTTP smoke needs the built server, and
+      # the Vercel output check builds the same site again, so both read the
+      # build's id.
       - name: Install dependencies
         id: install
         run: pnpm install --frozen-lockfile
@@ -147,6 +148,14 @@ jobs:
       - name: HTTP smoke
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm test:http
+
+      # Vercel does not run the server the smoke asks. It reads the rules from
+      # files a build of its own preset writes, so this builds once more for it.
+      - name: Check the Vercel build output
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          VITE_SITE_URL: https://getdesign.kr
+        run: pnpm check:vercel-output
 
       # The date and rule copy checks read a squash commit's PR only when a
       # trailer is missing, which is rare, and their tests answer with responses
