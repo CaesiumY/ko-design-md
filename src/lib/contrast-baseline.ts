@@ -605,10 +605,10 @@ export const BASELINE_TABLE = `\
 | korail | dark | non-text | 24 | 31 | 2 | 5 | 7 |
 | korail | light | text | 243 | 536 | 35 | 20 | 1 |
 | korail | light | non-text | 24 | 31 | 8 | 0 | 7 |
-| krds | dark | text | 147 | 305 | 2 | 0 | 0 |
-| krds | dark | non-text | 24 | 31 | 10 | 0 | 1 |
-| krds | light | text | 145 | 297 | 7 | 31 | 0 |
-| krds | light | non-text | 23 | 27 | 7 | 0 | 1 |
+| krds | dark | text | 159 | 310 | 0 | 0 | 0 |
+| krds | dark | non-text | 25 | 32 | 6 | 0 | 3 |
+| krds | light | text | 158 | 303 | 4 | 21 | 0 |
+| krds | light | non-text | 24 | 28 | 3 | 0 | 3 |
 | kyobobook | dark | text | 93 | 164 | 0 | 0 | 0 |
 | kyobobook | dark | non-text | 13 | 13 | 6 | 0 | 0 |
 | kyobobook | light | text | 93 | 164 | 23 | 0 | 1 |
