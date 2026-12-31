@@ -1010,14 +1010,14 @@
 </style>
 <style>
 /*
-   * KRDS 선명한 화면 모드 (high-contrast mode)
+   * 다크 테마. KRDS 선명한 화면 모드를 참고해 카탈로그가 만든 값이고, 공식 high-contrast 토큰과 다르다
    * - 배경에서 레이어가 쌓일수록 표면이 점차 밝아진다(KRDS 색상 페이지). 그림자를
    *   줄인 것은 이 프리뷰의 렌더 선택이다
    * - primary 라이트니스를 끌어올려 명도 대비를 보강한다
    * - 그레이 단계를 반전 후 한 단계 더 분리해 표면 위계를 만든다
    */
 [data-theme="dark"] {
-    /* === DARK / 선명한 화면 모드 토큰 === */
+    /* === DARK === */
     /* Surface ladder — near-black canvas + 3 distinguishable lift levels */
     --krds-bg-canvas:  oklch(0.13 0.005 264);   /* near-black, 메인 배경 */
     --krds-focus-gap:  oklch(0.13 0.005 264);
@@ -1072,7 +1072,7 @@
     --border: var(--krds-border-default);
     --rule-strong: var(--krds-border-default);
 
-    /* Shadows — de-emphasized in 선명한 화면 모드 */
+    /* 다크 테마에서는 그림자를 약하게 한다 */
     --krds-shadow-2: 0 1px 2px rgba(0,0,0,.40);
     --krds-shadow-3: 0 2px 4px rgba(0,0,0,.50);
     --krds-shadow-4: 0 4px 10px rgba(0,0,0,.55);
@@ -1129,7 +1129,7 @@
       <div class="container">
         <div class="hero-grid">
           <div>
-            <p class="hero-eyebrow"><span data-theme-text="">KRDS · 전자정부 디자인 시스템 v1.0.0</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">선명한 화면 모드 · KRDS HIGH-CONTRAST</span></template></p>
+            <p class="hero-eyebrow"><span data-theme-text="">KRDS · 전자정부 디자인 시스템 v1.0.0</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">KRDS · 다크 테마(카탈로그 구성)</span></template></p>
             <h1>국민에게 전하는<br>분명한 디지털 행정</h1>
             <div class="hero-cta">
               <button class="btn btn-l btn-primary" type="button">민원 신청</button>

@@ -233,7 +233,7 @@ Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font Licens
 
 > **단계 정정(2027-01-01).** 이전 판은 값이 공식보다 한 단계씩 밀려 있었다(공식 small 인 4px를 xsmall 로 적음). 형태 페이지 [src:7]와 토큰 파일 [src:8]에 맞췄다.
 
-보수적인 스케일이며 원과 알약을 뺀 최댓값은 12px이다. 이는 "정부에 적합한 신뢰·안정·친근감을 유희적으로 흐르지 않게 전달하기 위한" 의도적 상한이다 [src:7]. 형태 페이지의 단계는 Xsmall 2px / Small 4px / Medium 6px / Large 10px / Xlarge 12px이고 [src:7], 토큰 파일은 medium 을 `medium1`, `medium2` 6px과 `medium3`, `medium4` 8px로 나눠 발행한다 [src:8]. 원과 알약 모양은 `radius-max` 1000px를 쓴다 [src:8].
+보수적인 스케일이며 원과 알약을 뺀 최댓값은 12px이다. 이는 "정부에 적합한 신뢰·안정·친근감을 유희적으로 흐르지 않게 전달하기 위한" 의도적 상한이다 [src:7]. 형태 페이지의 단계는 Xsmall 2px / Small 4px / Medium 6px / Large 10px / Xlarge 12px이고 [src:7], 토큰 파일은 단계마다 번호를 붙여 나눠 발행하며(`xsmall1`부터 `xsmall3` 등), 값이 갈리는 단계는 medium 이다. `medium1`, `medium2` 는 6px, `medium3`, `medium4` 는 8px이다 [src:8]. 위 토큰의 이름은 형태 페이지를 따르되, medium 은 토큰 파일의 번호를 붙여 나누고 `radius-max` 는 토큰 파일의 이름을 쓴다. 원과 알약 모양은 `radius-max` 1000px를 쓴다 [src:8].
 
 ## Elevation & Depth
 
@@ -573,7 +573,7 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 
 - 엘리베이션 1단계 그림자의 값은 확인하지 못했다. 공식 페이지는 4단계를 설명하지만 [src:12], 컴포넌트 CSS에는 세 가지 값이 쓰인다 [src:10].
 - 폼 검증·에러 상태는 이제 `{component.input-text}`의 error 상태(`{colors.danger-50}` 보더 + helper text)로 일부 토큰화되었다. 다만 폼 전체의 인라인 검증 타이밍·에러 메시지 카탈로그는 여전히 패턴 페이지에만 부분 노출된다.
-- KRDS 표준형 스타일은 사용자 접근성을 고려해 일반 모드와 **선명한 화면 모드**(색상 대비를 높인 모드)를 제공한다 [src:3]. 본 entry의 프리뷰 다크 테마는 일반 다크 모드가 아니라 이 **선명한 화면 모드**(near-black 표면 사다리 + 리프트된 primary 명도)를 시연하며, 별도의 일반 다크 모드 변형은 KRDS 범위 밖이다.
+- KRDS 표준형 스타일은 사용자 접근성을 고려해 일반 모드와 **선명한 화면 모드**(색상 대비를 높인 모드)를 제공한다 [src:3]. 프리뷰의 다크 테마는 선명한 화면 모드를 참고해 이 카탈로그가 만든 값이고, 토큰 파일이 `--krds-high-contrast-*` 로 발행하는 값과 다르다 [src:8].
 - `{component.service-tile}` 4-up grid의 정확한 gutter·column 토큰은 sample portal CSS 추출에 한계가 있어 24px·1248px 기준의 추정값을 사용했다.
 - 공식 토큰 파일은 역할 색(글자, 바탕, 테두리, 동작의 상태별 색)을 따로 발행한다 [src:8]. 이 문서는 단계 색을 옮기고, 역할은 본문이 쓰는 것을 옮겼다.
 - 모션은 전이의 기본값을 옮겼고, 컴포넌트별로 다른 전이는 옮기지 않았다.
