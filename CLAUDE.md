@@ -15,13 +15,15 @@ pnpm gates              # CI build 잡이 pnpm build 전에 돌리는 검사 전
 pnpm gates:premerge     # 머지 직전에만(아래 「기여 관례」). CI 는 돌리지 않는 로컬 절차다
 pnpm build              # VITE_SITE_URL 필요(셸이나 .env.production.local)
 pnpm test:http          # pnpm build 뒤 빌드된 Nitro 서버 HTTP 회귀 검사
+pnpm check:vercel-output  # Vercel 용으로 따로 빌드해(VITE_SITE_URL 필요) Vercel 이 읽는 파일에 캐시, 옛 로고 이동, 함수 지역
+                        # 규칙이 있는지 본다. .vercel/output 만 다시 만들고 .output 은 그대로 둔다
 pnpm test:e2e           # E2E 스모크(빌드된 서버 + Chromium), CI 는 별도 e2e 잡
 pnpm measure:bundle     # pnpm build 뒤 페이지마다 처음 받는 JS 크기를 잰 커밋과 함께 표로 찍는다. 재기만 하고 게이트가 아니다
 pnpm validate:spec      # 로컬 진단용 출력. 실제 게이트는 pnpm test 안의 google-designmd-corpus.test.ts
 ```
 
 `pnpm gates` 의 단계는 하나씩도 돌릴 수 있다(`pnpm test`, `pnpm validate:catalog` 등). 단계 목록과 설명은
-`src/lib/gates.ts` 에 있다. `pnpm test` 는 `.claude/worktrees`, `.claude/cache`, `e2e/` 를 제외한다.
+`src/lib/gates.ts` 에 있다. `pnpm test` 는 `.claude/worktrees`, `.claude/cache`, `e2e/`, `.vercel/` 을 제외한다.
 
 단일 파일 검사: `pnpm validate:draft <file.md> [--slug X --expected-logo <url> --lang ko]`,
 `pnpm validate:previews --slug <slug> --verbose`. 검증기 메시지는 막는 이유와 고치는 법을 말한다. 막히면

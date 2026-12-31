@@ -25,6 +25,7 @@ export default [
   {
     ignores: [
       ".output/**",
+      ".vercel/**",
       ".agents/**",
       ".claude/cache/**",
       ".claude/design-previews/**",

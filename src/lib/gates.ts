@@ -28,8 +28,9 @@ export interface GateStep {
 
 /**
  * The pre-build steps of CI's build job, in CI's order. Build, the HTTP smoke,
- * and the contrast and E2E jobs are left out on purpose: they cost far more,
- * and the contrast numbers are only canonical when CI records them (ADR 0007).
+ * the Vercel output check, and the contrast and E2E jobs are left out on
+ * purpose: they cost far more, and the contrast numbers are only canonical when
+ * CI records them (ADR 0007).
  * So is `check:pull-reads`, which reads nothing off a push run.
  */
 export const GATE_STEPS: ReadonlyArray<GateStep> = [

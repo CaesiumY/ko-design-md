@@ -91,6 +91,7 @@
     "test": "vitest run",
     "test:previews": "tsx scripts/test-previews.ts",
     "test:http": "tsx scripts/test-http.ts",
+    "check:vercel-output": "tsx scripts/check-vercel-output.ts",
     "measure:bundle": "tsx scripts/measure-bundle.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
