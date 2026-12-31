@@ -101,10 +101,12 @@ function readRoutes(dir: string): {
   return { before: routes.slice(0, lookup), after: routes.slice(lookup + 1) }
 }
 
-// Addresses put in place of a cache rule's `**`, one for each kind of file
-// `public/logos` and `public/preview` hold, at the top or in a folder. All are
-// tried under both rules. A new kind of file has to be added here.
-const CACHE_SAMPLES = [
+/**
+ * Addresses put in place of a cache rule's `**`, one for each kind of file
+ * `public/logos` and `public/preview` hold, at the top or in a folder. All are
+ * tried under both rules.
+ */
+export const CACHE_SAMPLES = [
   "sample.webp",
   "sample.svg",
   "folder/sample.webp",

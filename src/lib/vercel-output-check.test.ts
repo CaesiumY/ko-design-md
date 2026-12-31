@@ -1,8 +1,14 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, extname, join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { vercelOutputProblems } from "./vercel-output-check"
+import { CACHE_SAMPLES, vercelOutputProblems } from "./vercel-output-check"
 
 const RULES = {
   cache: { "/logos/**": { headers: { "cache-control": "max-age=60" } } },
@@ -256,4 +262,20 @@ describe("vercelOutputProblems on output it cannot read", () => {
     mkdirSync(join(dir, "functions", "bare.func"))
     expect(() => vercelOutputProblems(dir, RULES)).toThrow("bare.func")
   })
+})
+
+describe("CACHE_SAMPLES", () => {
+  it.each(["public/logos", "public/preview"])(
+    "holds every kind of file in %s, at the top and in a folder",
+    (folder) => {
+      const kinds = readdirSync(folder, { recursive: true, encoding: "utf8" })
+        .filter((file) => extname(file) !== "")
+        .map((file) => {
+          const place = dirname(file) === "." ? "" : "folder/"
+          return `${place}sample${extname(file)}`
+        })
+      expect(kinds.length).toBeGreaterThan(0)
+      expect(CACHE_SAMPLES).toEqual(expect.arrayContaining(kinds))
+    }
+  )
 })
