@@ -142,6 +142,17 @@ describe("vercelOutputProblems", () => {
     for (const problem of problems) expect(problem).toContain("cache-control")
   })
 
+  it("matches header names in any letter case on both sides", () => {
+    const cache = {
+      "/logos/**": { headers: { "Cache-Control": "max-age=60" } },
+    }
+    writeOutput([REDIRECT, CACHE, FILESYSTEM])
+    expect(vercelOutputProblems(dir, { ...RULES, cache })).toEqual([])
+    const headers = { "CACHE-CONTROL": "max-age=60" }
+    writeOutput([REDIRECT, { ...CACHE, headers }, FILESYSTEM])
+    expect(vercelOutputProblems(dir, RULES)).toEqual([])
+  })
+
   it("reads the last of two rules that set the same header", () => {
     const other = { ...CACHE_ON, headers: { "cache-control": "no-store" } }
     writeOutput([REDIRECT, other, CACHE, FILESYSTEM])

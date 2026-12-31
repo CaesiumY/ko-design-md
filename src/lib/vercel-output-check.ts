@@ -51,8 +51,11 @@ function matches(src: string, path: string): boolean {
  *   requests get it.
  * - `dest` with `continue` or `check`: the walk ends, since the request goes on
  *   under another path.
- * - `$1` in a header value, `caseSensitive`, and the older names `source` and
- *   `statusCode`: not read.
+ * - A `status` on a cached address: any counts as wrong, even a `200` that would
+ *   still serve the file.
+ * - `$1` in a header value, and every field `Route` leaves out (`transforms`,
+ *   `middlewarePath`, `caseSensitive`, the older names `source` and
+ *   `statusCode`): not read.
  */
 function answer(routes: ReadonlyArray<Route>, path: string): Answer {
   const headers: Answer["headers"] = new Map()
@@ -147,13 +150,14 @@ function routeProblems(dir: string, rules: VercelRules): Array<string> {
   for (const [pattern, { headers }] of Object.entries(rules.cache)) {
     for (const file of CACHE_SAMPLES) {
       for (const [name, value] of Object.entries(headers)) {
+        const key = name.toLowerCase()
         check(
           pattern.replace("**", file),
           `${name} 이 "${value}" 여야 하는데`,
-          (got) => got.status === undefined && got.headers.get(name) === value,
+          (got) => got.status === undefined && got.headers.get(key) === value,
           (got) => {
             if (got.status !== undefined) return `${got.status} 로 답합니다`
-            const actual = got.headers.get(name)
+            const actual = got.headers.get(key)
             return actual === undefined
               ? "요청이 닿는 헤더 규칙이 없습니다"
               : `"${actual}" 입니다`
