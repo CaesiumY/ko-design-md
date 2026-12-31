@@ -942,22 +942,6 @@ Copyright 2025 주식회사 당근마켓
       background: var(--critical-weak);
     }
 
-    .notification-dot {
-      position: absolute;
-      top: -6px;
-      right: -10px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border: 2px solid var(--surface);
-      border-radius: 9999px;
-      color: var(--on-brand);
-      background: var(--red);
-      font-size: 10px;
-      line-height: 12px;
-      text-align: center;
-    }
-
     .callout {
       display: grid;
       grid-template-columns: 42px minmax(0, 1fr);
@@ -1641,23 +1625,34 @@ Copyright 2025 주식회사 당근마켓
       cursor: pointer;
     }
 
-    /* Notification Badge — Large Size 와 Small Size 두 가지. md 가 적는 것은
-       Large 가 숫자 Label + Container 라는 것까지다. */
+    /* Notification Badge — Small 은 6px 점, Large 는 최소 18px 의 숫자. 자리는 붙는
+       대상(아이콘, 글자)의 상자에서 잰다. */
     .sd-badge-num,
     .sd-badge-dot {
       position: absolute;
+      box-sizing: border-box;
       background: var(--brand);
       color: var(--on-brand);
       border-radius: 9999px;
       font-style: normal;
+      translate: 100% -100%;
     }
     .sd-badge-num {
-      top: 1px; right: 0;
-      min-width: 15px; height: 15px; padding: 0 4px;
-      font-size: 11px; font-weight: 700;
-      line-height: 15px; text-align: center;
+      display: grid;
+      place-items: center;
+      top: 14px; right: 8px;
+      min-width: 18px; min-height: 18px; padding: 0 4px;
+      font-size: 11px; font-weight: 700; line-height: 15px;
     }
-    .sd-badge-dot { top: 0; right: 0; width: 7px; height: 7px; }
+    .sd-badge-dot { top: 7px; right: 7px; width: 6px; height: 6px; }
+    .sd-badge-text {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .sd-badge-text .sd-badge-num { top: auto; right: -2px; translate: 100% 0; }
 
     .sd-body {
       flex: 1 1 auto;
@@ -1838,9 +1833,9 @@ Copyright 2025 주식회사 당근마켓
       display: grid;
       place-items: center;
       min-width: 0;
-      height: 44px;
-      border-radius: 9999px;
-      font-size: 14px;
+      height: 52px;
+      border-radius: 12px;
+      font-size: 18px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -1850,7 +1845,7 @@ Copyright 2025 주식회사 당근마켓
       padding: 0 20px;
     }
     .sd-btn.ghost {
-      width: 44px;
+      width: 52px;
       border: 1px solid var(--hairline);
       color: var(--fg-secondary);
     }
@@ -2078,7 +2073,7 @@ Copyright 2025 주식회사 당근마켓
                 <span class="sd-nav-title"><strong class="sd-nav-name">이웃 목록</strong><span class="sd-nav-sub">역삼동</span></span>
                 <span class="sd-actions">
                   <button class="sd-iconbtn" type="button" aria-label="검색"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg></button>
-                  <button class="sd-iconbtn" type="button" aria-label="알림 3건"><svg class="ic" aria-hidden="true"><use href="#i-bell"></use></svg><i class="sd-badge-num">3</i></button>
+                  <button class="sd-iconbtn" type="button" aria-label="알림 3건"><span class="sd-tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-bell"></use></svg><i class="sd-badge-num">3</i></span></button>
                 </span>
               </div>
 
@@ -2346,7 +2341,7 @@ Copyright 2025 주식회사 당근마켓
             <span class="badge brand">Badge</span>
             <span class="badge positive">안전결제</span>
             <span class="badge critical">신고됨</span>
-            <span class="badge">채팅<span class="notification-dot">3</span></span>
+            <span class="sd-badge-text">채팅<i class="sd-badge-num">3</i></span>
           </div>
         </div>
       </div>

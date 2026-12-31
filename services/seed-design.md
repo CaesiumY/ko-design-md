@@ -3,7 +3,7 @@ name: 당근
 design_system_name: SEED Design
 slug: seed-design
 category: community
-last_updated: "2026-12-27"
+last_updated: "2026-12-31"
 created_at: 2026-05-14
 lang: ko
 logo: https://getdesign.kr/logos/seed-design-symbol.webp
@@ -668,7 +668,7 @@ Elevation은 물리 세계의 높낮이 개념을 빌려 UI 요소 간 상대적
 
 형태 언어는 둥글고 부드러운 쪽이다. 아이콘이 당근 로고의 형태적 특징에서 출발해 친근하고 부드러운 인상을 목표로 하고, 굵은 선과 간결한 형태로 정리된다는 서술이 그 기조를 드러낸다 [src:15]. 아이콘은 Monochrome과 Multicolor 두 범주로 나뉘고, 이름은 확장성을 위해 의미가 아니라 형상만으로 명명한다 [src:15].
 
-표면은 직각을 거의 쓰지 않는다. radius 사다리가 2px부터 촘촘히 시작해 `full`까지 이어지고 [src:10], Action Button처럼 브랜드를 실어 나르는 컨트롤은 `{rounded.full}` 쪽으로 간다. 이미지 표면은 Corner Radius를 별도 속성으로 다루며 중첩 시 동심 관계를 유지한다 [src:50].
+표면은 직각을 거의 쓰지 않는다. radius 사다리가 2px부터 촘촘히 시작해 `full`까지 이어지고 [src:10], Action Button의 모서리는 크기를 따라 `{rounded.r2}`나 `{rounded.r3}`이고 가장 작은 XSmall만 `{rounded.full}`이다 [src:77]. 이미지 표면은 Corner Radius를 별도 속성으로 다루며 중첩 시 동심 관계를 유지한다 [src:50].
 
 ## Motion
 
@@ -701,6 +701,8 @@ s98: 0.98
 
 ## Components
 
+> **공식 값 대조(2026-12-31).** Action Button의 높이와 반지름, Notification Badge의 크기와 자리, Skeleton의 바탕색을 배포 CSS와 [src:77], Manner Temp의 레벨 구간을 공식 저장소의 코드와 [src:81] 대조했다. 종전 판본은 CTA 버튼에 `{rounded.full}`을 적용한다고 적었으나 배포 CSS의 반지름은 용도가 아니라 크기로 정해지므로 고쳤다. 나머지 셋은 빠져 있던 값을 실었다. 다른 컴포넌트는 이번에 대조하지 않았다.
+
 공식 컴포넌트 카탈로그는 47개의 활성 컴포넌트와 9개의 Deprecated 항목으로 구성되며, 각 문서는 Anatomy · Properties · Guidelines · Specification 구조를 따른다 [src:22]. 대부분의 컴포넌트가 Figma · React · iOS · Android 네 플랫폼에 걸쳐 제공된다 [src:22].
 
 상태 표현은 전 컴포넌트 공통 규약을 따른다. UI 상태는 **상호작용 상태**(사용자 조작에 따라 변함)와 **옵션 상태**(적용된 옵션에 따름) 두 유형이며, 정의된 상태는 Enabled · Pressed · Selected · Disabled다 [src:17]. 두 유형은 한쪽이 다른 쪽을 덮어쓸 수도, 함께 적용될 수도 있다 [src:17].
@@ -711,7 +713,18 @@ s98: 0.98
 
 ### action-button
 
-명확한 액션을 쉽게 수행하도록 돕는 기본 인터랙션 컴포넌트다 [src:31]. Label을 감싸는 Container로 구성되며 Prefix Icon과 Suffix Icon을 가질 수 있다 [src:31]. Size · Layout · Variant · State · Width · Hierarchy 속성을 가지고, **Brand 컬러는 꼭 필요한 곳에만 사용**하라는 지침이 명시돼 있다 [src:31]. CTA에서는 `{colors.bg-brand-solid}`와 `{colors.fg-neutral-inverted}`를 짝지어 쓰고 `{rounded.full}`을 적용한다. 가로로 꽉 채울 때는 `fill` 같은 속성이 아니라 **`flexGrow`** 를 쓴다 — 공식 React API에 `fill` 속성은 없다 [src:25].
+명확한 액션을 쉽게 수행하도록 돕는 기본 인터랙션 컴포넌트다 [src:31]. Label을 감싸는 Container로 구성되며 Prefix Icon과 Suffix Icon을 가질 수 있다 [src:31]. Size · Layout · Variant · State · Width · Hierarchy 속성을 가지고, **Brand 컬러는 꼭 필요한 곳에만 사용**하라는 지침이 명시돼 있다 [src:31]. CTA에서는 `{colors.bg-brand-solid}`와 `{colors.fg-neutral-inverted}`를 짝지어 쓴다. 가로로 꽉 채울 때는 `fill` 같은 속성이 아니라 **`flexGrow`** 를 쓴다 — 공식 React API에 `fill` 속성은 없다 [src:25].
+
+모서리는 색이나 용도가 아니라 크기로 정해진다 [src:77]. Large는 주로 CTA 역할로, Small과 Medium은 화면 중앙에서 범용으로, XSmall은 작은 공간의 Pill 형태로 쓴다 [src:31].
+
+| Size | 높이 | 반지름 |
+| --- | --- | --- |
+| XSmall | `{spacing.x8}` (32px) | `{rounded.full}` |
+| Small | `{spacing.x9}` (36px) | `{rounded.r2}` (8px) |
+| Medium | `{spacing.x10}` (40px) | `{rounded.r2}` (8px) |
+| Large | `{spacing.x13}` (52px) | `{rounded.r3}` (12px) |
+
+표의 값은 모두 배포 CSS의 것이다 [src:77].
 
 ### alert-dialog
 
@@ -801,6 +814,21 @@ s98: 0.98
 
 사용자의 매너온도를 시각화해 신뢰도를 직관적으로 보여준다 [src:53]. Manner Temp는 프로필이나 게시글 상세처럼 매너온도가 중요한 자리에서 강조용으로 쓰고, Manner Temp Badge는 공간이 제한적이거나 다른 요약 정보와 함께 놓일 때 쓴다 [src:53]. 온도는 구간에 따라 10단계 레벨로 표시되고 레벨마다 텍스트 색과 그래픽이 달라지며, `temperature`가 받은 숫자에서 레벨과 시각 스타일이 자동 계산된다 [src:53]. 색은 `{colors.manner-temp-l1-bg}`~`{colors.manner-temp-l10-text}` 20개 토큰이 담당한다 [src:7].
 
+레벨의 구간은 공식 저장소의 코드가 정한다 [src:81]. 아래 경계는 그 레벨에 들고 위 경계는 다음 레벨에 든다 [src:81].
+
+| Level | 온도 |
+| --- | --- |
+| `l1` | 30 미만 |
+| `l2` | 30 이상 36 미만 |
+| `l3` | 36 이상 36.5 미만 |
+| `l4` | 36.5 이상 37 미만 |
+| `l5` | 37 이상 40 미만 |
+| `l6` | 40 이상 45 미만 |
+| `l7` | 45 이상 55 미만 |
+| `l8` | 55 이상 65 미만 |
+| `l9` | 65 이상 80 미만 |
+| `l10` | 80 이상 |
+
 ### menu
 
 사용자가 취할 수 있는 선택지나 액션 목록을 제공한다 [src:54]. Container · Menu Group · Menu Group Label · Menu Item · Divider로 구성되며, **Divider는 Menu Group 사이에만 표시하고 Menu Item 사이에는 쓰지 않는다** [src:54]. Placement와 Smart Positioning, Elevation을 속성으로 다룬다 [src:54].
@@ -812,6 +840,17 @@ s98: 0.98
 ### notification-badge
 
 새로운 알림이나 읽지 않은 메시지 수를 나타낸다 [src:56]. Large Size와 Small Size 두 가지로 구성되며, Large Size는 숫자를 표기하는 Label과 이를 감싸는 Container로 이뤄진다 [src:56]. 위치·동작·라벨 표시 규칙과 함께 **남용하지 말 것**이 명시돼 있다 [src:56]. Bottom Navigation의 탭, Segmented Control의 세그먼트, Tabs의 탭 아이템에 얹어 쓴다 [src:36][src:64][src:73].
+
+바탕은 두 크기 모두 `{colors.bg-brand-solid}`이고 모서리는 `{rounded.full}`이다 [src:77]. Small은 6×6px 점이다 [src:77]. Large는 최소 너비와 최소 높이가 18px이고 좌우 패딩은 `{spacing.x1}`(4px), 글자는 11px에 행간 15px, `weight-bold`다 [src:77].
+
+자리는 배지를 아이콘에 붙이는지 글자에 붙이는지로 갈린다 [src:77]. 아래 표의 거리는 붙는 대상의 상자에서 잰 것이다. 공식 문서는 자리와 크기를 임의로 바꾸지 말라고 한다 [src:56].
+
+| 붙는 대상 | Small | Large |
+| --- | --- | --- |
+| 아이콘 | 배지의 왼쪽 변이 아이콘 오른쪽 변에서 7px 안쪽, 아랫변이 아이콘 윗변에서 7px 아래 | 배지의 왼쪽 변이 아이콘 오른쪽 변에서 8px 안쪽, 아랫변이 아이콘 윗변에서 14px 아래 |
+| 글자 | 배지의 왼쪽 변이 글자 오른쪽 변에서 2px 바깥 | Small과 같음 |
+
+표의 값은 배포 CSS의 `top`, `right`, `translate`를 풀어 쓴 것이다 [src:77].
 
 ### page-banner
 
@@ -863,7 +902,7 @@ s98: 0.98
 
 ### skeleton
 
-콘텐츠 로딩 동안 이후 나타날 요소의 윤곽을 미리 보여줘 대기 시간을 짧게 느끼게 한다 [src:69]. background와 Corner radius로 구성되며 로딩 시작 시 shimmer 애니메이션이 나타난다 [src:69]. Progress Circle과의 선택 기준을 문서가 비교한다 [src:69]. 로딩 상황 전반의 조합 규칙은 별도 패턴 문서가 다룬다 [src:23].
+콘텐츠 로딩 동안 이후 나타날 요소의 윤곽을 미리 보여줘 대기 시간을 짧게 느끼게 한다 [src:69]. background와 Corner radius로 구성되며 로딩 시작 시 shimmer 애니메이션이 나타난다 [src:69]. 바탕색은 일반 콘텐츠에 쓰는 neutral 톤에서 `{colors.gray-200}`, AI 콘텐츠에 쓰는 magic 톤에서 `{colors.bg-magic-weak}`다 [src:69][src:77]. Progress Circle과의 선택 기준을 문서가 비교한다 [src:69]. 로딩 상황 전반의 조합 규칙은 별도 패턴 문서가 다룬다 [src:23].
 
 ### slider
 
@@ -919,7 +958,7 @@ s98: 0.98
 
 **Do** 라이선스 경계를 그대로 옮긴다. 이 시스템은 **소프트웨어와 브랜드 자산을 갈라 둔다** — 저장소는 Apache License 2.0이고 [src:28], 그 위에 얹힌 고지가 "브랜드 리소스"(로고·상호명·캐릭터 등 당근으로 식별될 수 있는 모든 요소)는 대한민국 상표법의 보호를 받으며 **사전 협의가 없으면 비상업적 목적으로만** 허가되고, 당근을 사칭하거나 제휴·후원 관계가 있는 것처럼 오인하게 하는 사용은 금지된다고 못 박는다 [src:29]. 즉 **토큰과 컴포넌트 구조는 자유롭게 쓰되 브랜드 자산은 아니다** — 이 문서가 옮기는 것도 앞쪽이다.
 
-**Don't** (브랜드 자산) 당근의 **자산 파일**을 가져다 쓰지 않는다. 로고·심볼·워드마크·서비스 앱아이콘·favicon은 상표이지 디자인 토큰이 아니며, 이 문서는 그 사용 규칙을 담고 있지도 않다(공개 출처가 없어 철회 상태다 — `## Known Gaps` 참고). 이 문서로 만드는 UI의 로고 자리에는 **그 제품 자신의 마크**가 들어가야 한다. 빌릴 수 있는 것은 아이콘의 형태 원리(둥근 실루엣, 굵은 선, 간결한 메타포)까지이고 [src:15], 그 원리로 **새로 그린** 아이콘이지 당근 아이콘 파일이 아니다. 이 항은 frontmatter의 `logo` 필드에도 적용된다 — 그 값은 카탈로그의 홈 목록과 상세 화면, OG 카드가 쓰는 **카탈로그 메타데이터**이지, 이 디자인 언어를 적용한 결과물이 표시할 로고가 아니다.
+**Don't** (브랜드 자산) 당근의 **로고 파일**을 가져다 쓰지 않는다. 로고·심볼·워드마크·서비스 앱아이콘·favicon은 상표이지 디자인 토큰이 아니며, 이 문서는 그 제작 규격을 담고 있지 않다(`## Known Gaps` 참고). 이 문서로 만드는 UI의 로고 자리에는 **그 제품 자신의 마크**가 들어가야 한다. **공개된 아이콘에는 다른 조건이 걸린다.** npm 패키지 `@karrotmarket/react-monochrome-icon`(1.40.0, 2026-12-31 확인)의 아이콘은 Apache License 2.0이라, 브랜드 리소스를 빼고는 상업적 목적을 포함해 사용, 수정, 재배포할 수 있다 [src:82]. 재배포할 때는 라이선스 사본과 고지(NOTICE)를 함께 주어야 하고, 당근을 사칭하거나 당근이 제공하는 것, 또는 당근과 제휴, 후원, 보증 관계가 있는 것으로 오인하게 하는 방식으로는 쓸 수 없다 [src:82]. 패키지 안의 것이라도 로고나 캐릭터처럼 당근으로 식별되는 그림은 브랜드 리소스이므로 이 허락에 들지 않는다 [src:82]. 아이콘을 새로 그릴 때는 형태 원리(둥근 실루엣, 굵은 선, 간결한 메타포)를 빌린다 [src:15]. 로고 파일을 쓰지 않는다는 이 항은 frontmatter의 `logo` 필드에도 적용된다 — 그 값은 카탈로그의 홈 목록과 상세 화면, OG 카드가 쓰는 **카탈로그 메타데이터**이지, 이 디자인 언어를 적용한 결과물이 표시할 로고가 아니다.
 
 **Don't** (벤더 중립성) 이 시스템의 이름과 식별자를 소비자 UI에 노출하지 않는다. `SEED`·`SEED Design`이라는 이름, `@seed-design/css`·`@seed-design/react`·`@seed-design/stackflow` 같은 패키지명, `seed-` 클래스 접두사가 생성물의 화면 문구·제목·라벨·클래스명에 나타나서는 안 된다. 빌리는 것은 시각 언어이지 시스템의 이름이 아니다.
 
@@ -946,7 +985,7 @@ Contents Layout의 max-width는 몰입감을 위해 기본 **1040px**을 권장�
 - **철회된 부재 주장 3건 (2026-08-05)** — 종전 판본은 (a) "shadow의 구체적 수치는 텍스트 출처에 없다", (b) "정량 토큰 값은 텍스트 출처만으로 대조가 불가능하다", (c) "static alpha 계열은 공개 출처 어디에서도 확인되지 않는다"를 각각 적어 두었다. **셋 다 지금은 거짓이다** — `/foundations/design-token/reference`가 11개 축 319행을 light/dark 병기 표로 발행하고, 그 안에 `$shadow.s1~s3`과 `$color.palette.static-black-alpha-*`·`static-white-alpha-*`가 모두 들어 있다 [src:7]. 부재를 주장하기 전에 색인을 끝까지 확인할 것.
 - **Deprecated 9건은 본문에서 제외했다** — **Action Chip** · **Action Sheet** · **Control Chip** · **Error State** · **Extended Action Sheet** · **Extended FAB** · **FAB** · **Inline Banner** · **Link Content**. 카탈로그 색인이 Deprecated로 표시하므로 `### ` 섹션으로 싣지 않았다 [src:22]. 이 이름들을 새 UI에 복사하지 말 것이며, 마이그레이션 대상을 찾는 경우에만 공식 문서를 참고한다.
 - **시맨틱 텍스트 스타일 — 이름은 발행되고 값은 안 된다 (2026-08-05)** — 배포 패키지 `@seed-design/design-token`이 38개 이름을 발행한다: `h1`~`h4`, `title1~3`, `subtitle1~2`, `body(L·M)1~2`, `label1~6`, `caption1~2` 각각의 `Bold`/`Regular` 짝이다 [src:27]. 문서가 예로 든 `screenTitle`·`articleBody`와는 다른 이름 체계다 [src:8]. **다만 값은 어디에도 없다** — 패키지는 `var(--seed-semantic-typography-*)` 참조만 담고 그 정의를 함께 배포하지 않으므로, 이 문서는 스케일 사다리(`t1`~`t14`)와 두께 3종까지만 싣는다.
-- 아이콘 라이브러리의 개별 아이콘 목록과 그리드 규격은 이미지로만 제공돼 텍스트 대조가 불가능하다 [src:15][src:16].
+- **철회된 부재 주장 1건 (2026-12-31)**: 종전 판본은 아이콘 라이브러리의 개별 아이콘 목록이 이미지로만 제공된다고 적었으나, 공식 문서가 이름과 React 컴포넌트 이름을 텍스트 표로 발행한다 [src:83]. 이 문서는 그 목록을 옮겨 싣지 않는다. 그리드 규격은 이미지로만 제공돼 텍스트 대조가 불가능하다 [src:15][src:16].
 - `scale` 축(`s95`·`s97`·`s98`)은 레퍼런스 표에만 존재하고 이를 설명하는 파운데이션 문서가 없다 [src:7]. 값의 모양(라이트 0.95~0.98, 다크 1)은 눌림 피드백을 시사하지만 공식 서술이 없어 용도를 단정하지 않았다.
 - Purple 계열은 공식 팔레트에 포함되지만 구체적 사용처가 확인된 brand role로 채택된 자리가 없어, 이 문서도 램프만 싣고 역할을 부여하지 않았다 [src:7].
 - **철회 정정 — 브랜드 자산 규칙은 있다, 다만 다른 종류다 (2026-08-05)** — 종전 판본은 "로고 사용 규칙 출처가 없다"고 적었으나 그건 **디자인 사이트만 본 결론**이었다. 저장소 고지가 브랜드 리소스의 상표 조건과 금지 사용을 명시하고 별도 가이드라인 문서까지 연결한다 [src:29]. 즉 "출처가 없다"는 서술을 철회한다. **다만 종전에 철회된 Signature/Symbol/App Icon 3분류와 clear space 수치는 여전히 되살릴 근거가 없다** — 그 고지는 상표 사용 조건을 다루지 제작 규격을 다루지 않고, 사이트의 `/llms/docs/foundation/logo.txt`는 제거된 채 현행 색인에도 logo·brand 페이지가 없다 [src:1]. 브랜딩 아티클 [src:26]도 **SEED 자체 로고**를 다룬다.
@@ -1030,7 +1069,10 @@ Contents Layout의 max-width는 몰입감을 위해 기본 **1040px**을 권장�
 74. https://seed-design.io/llms/components/tag-group.txt — Tag Group 컴포넌트 스펙 — Anatomy·Properties·Guidelines.
 75. https://seed-design.io/llms/components/text-input.txt — Text Input & Textarea 컴포넌트 스펙 — Anatomy·Properties·Guidelines.
 76. https://seed-design.io/llms/components/top-navigation.txt — Top Navigation 컴포넌트 스펙 — Anatomy·Properties·Guidelines.
-77. https://registry.npmjs.org/@seed-design/css/-/css-2.8.3.tgz — npm 배포 tarball(v2.8.3). `base.css` 의 light-only · dark-only 블록이 역할 토큰을 팔레트 참조(`--seed-color-bg-brand-solid: var(--seed-color-palette-carrot-600)` 꼴)로 싣는다
+77. https://registry.npmjs.org/@seed-design/css/-/css-2.8.3.tgz — npm 배포 tarball(v2.8.3). `base.css` 의 light-only · dark-only 블록이 역할 토큰을 팔레트 참조(`--seed-color-bg-brand-solid: var(--seed-color-palette-carrot-600)` 꼴)로 싣고, `recipes/` 의 파일이 컴포넌트마다 크기, 반지름, 자리를 싣는다
 78. https://about.daangn.com/ — 당근 회사소개. 서비스의 출발과 지향을 소개한다.
 79. https://seed-design.io/llms/react/getting-started/styling/fonts.txt — 권장 폰트 스택 `--seed-font-family` 의 값과 적용 방법.
 80. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.
+81. https://github.com/daangn/seed-design/blob/dev/docs/registry/react/lib/manner-temp-level.ts — 매너온도를 10단계 레벨로 나누는 경계값과 판정 함수.
+82. https://registry.npmjs.org/@karrotmarket/react-monochrome-icon/-/react-monochrome-icon-1.40.0.tgz — 모노크롬 아이콘 패키지의 npm 배포 tarball(v1.40.0). `LICENSE` 는 Apache License 2.0 이고 `NOTICE` 가 아이콘과 브랜드 리소스의 사용 조건을 나눠 적는다.
+83. https://seed-design.io/llms/foundations/iconography/library.txt — 아이콘 목록. 이름, React 컴포넌트 이름, 키워드를 표로 싣는다.
