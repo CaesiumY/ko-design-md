@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KRDS preview</title>
-<!-- Material Symbols Outlined (https://github.com/google/material-design-icons), modified. 옮긴 것은 경로의 홈 아이콘, 주 메뉴의 메뉴 아이콘, 선택 상자와 아코디언의 아래 화살표, 그것을 돌려 쓴 경로의 꺾쇠
+<!-- Material Symbols Outlined (https://github.com/google/material-design-icons), modified. 옮긴 것은 경로의 홈 아이콘, 주 메뉴의 메뉴 아이콘, 정부 누리집 안내 띠의 깃발 아이콘, 선택 상자와 아코디언의 아래 화살표, 그것을 돌려 쓴 경로의 꺾쇠
 
                                  Apache License
                            Version 2.0, January 2004
@@ -329,9 +329,11 @@
     color: var(--krds-fg-strong);
     display: flex;
     align-items: center;
+    gap: 8px;
     font-size: 15px;
     font-weight: 400;
   }
+  .gov-strip svg { flex: none; }
 
   /* === HeaderBrandBlock, UtilityRow, PrimaryNav === */
   .container { max-width: 1248px; margin: 0 auto; padding: 0 24px; }
@@ -1121,6 +1123,7 @@
   <defs>
     <symbol id="i-down" viewBox="0 -960 960 960"><path d="M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z"/></symbol>
     <symbol id="i-home" viewBox="0 -960 960 960"><path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Zm320-350Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 -960 960 960"><path d="M200-120v-680h343l19 86h238v370H544l-18.93-85H260v309h-60Zm300-452Zm95 168h145v-250H511l-19-86H260v251h316l19 85Z"/></symbol>
   </defs>
 </svg>
 <main class="pv-page">
@@ -1129,7 +1132,7 @@
       <div class="container">
         <div class="hero-grid">
           <div>
-            <p class="hero-eyebrow"><span data-theme-text="">KRDS · 전자정부 디자인 시스템 v1.0.0</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">KRDS · 다크 테마(카탈로그 구성)</span></template></p>
+            <p class="hero-eyebrow">KRDS · 전자정부 디자인 시스템 v1.0.0</p>
             <h1>국민에게 전하는<br>분명한 디지털 행정</h1>
             <div class="hero-cta">
               <button class="btn btn-l btn-primary" type="button">민원 신청</button>
@@ -1702,9 +1705,9 @@
         <div class="pv-stage pv-stage--stack">
           <div class="gov-strip-block">
             <div class="gov-strip" role="region" aria-label="공식 전자정부 안내">
-              이 누리집은 대한민국 공식 전자정부 누리집입니다.
+              <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="#i-flag"/></svg>이 누리집은 대한민국 공식 전자정부 누리집입니다.
             </div>
-            <p class="catalog-dummy">위 문장은 KRDS 정부 누리집 식별 배너 컴포넌트의 표시 예시이며, 이 페이지에 대한 사실 진술이 아닙니다. 문장 앞의 태극기 아이콘은 넣지 않았습니다.</p>
+            <p class="catalog-dummy">위 문장은 KRDS 정부 누리집 식별 배너 컴포넌트의 표시 예시이며, 이 페이지에 대한 사실 진술이 아닙니다.</p>
           </div>
         </div>
       </div>
