@@ -10,8 +10,8 @@
 //
 // The reviewer is given the path of its index.md. Anything that cannot be read
 // fails the run and leaves no bundle, the earlier one included. GitHub is read
-// over REST only. Uncommitted changes are not in the diff; the base is the ref
-// as this clone last fetched it. An issue registered while making this PR is
+// over REST only, and origin is fetched first. Uncommitted changes are not in
+// the diff. An issue registered while making this PR is
 // gathered only when the PR body names it after `Refs`.
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -29,25 +29,16 @@ const DIR = ".claude/cache/local-review"
 const SEEN = ".claude/cache/local-review-seen.json"
 const DIFF = ["--no-color", "--no-ext-diff"]
 
-function fail(message: string, code = 1): never {
-  console.error(message)
-  process.exit(code)
-}
-
 function readArgs() {
-  try {
-    return parseArgs({
-      options: {
-        base: { type: "string", default: "origin/main" },
-        since: { type: "string" },
-        body: { type: "string" },
-        pr: { type: "string" },
-        originals: { type: "string" },
-      },
-    }).values
-  } catch (error) {
-    return fail((error as Error).message, 2)
-  }
+  return parseArgs({
+    options: {
+      base: { type: "string", default: "origin/main" },
+      since: { type: "string" },
+      body: { type: "string" },
+      pr: { type: "string" },
+      originals: { type: "string" },
+    },
+  }).values
 }
 
 function readPull(args: ReturnType<typeof readArgs>) {
@@ -106,9 +97,10 @@ function readOriginals(folder: string): Array<string> {
   return files
 }
 
-const args = readArgs()
 try {
   const bundle = replaceBundle(DIR, SEEN, (seen) => {
+    const args = readArgs()
+    git("fetch", "-q", "origin")
     const head = git("rev-parse", "HEAD").trim()
     const base = git("merge-base", baseCommit(args.base), head).trim()
     const authored = lines(git("log", "--format=%aI", `${base}..${head}`))
@@ -135,5 +127,6 @@ try {
   for (const line of bundle.report) console.log(line)
   console.log(`\n리뷰어에게 줄 파일: ${resolve(DIR, "index.md")}`)
 } catch (error) {
-  fail(`자료를 묶지 못했다. ${(error as Error).message}`)
+  console.error(`자료를 묶지 못했다. ${(error as Error).message}`)
+  process.exitCode = 1
 }

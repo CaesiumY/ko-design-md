@@ -39,6 +39,12 @@ describe("closingRefs", () => {
   it("reads each way to name the issue", () => {
     const other = [{ repo: "a-b/c.d", number: 12 }]
     expect(closingRefs("Closes a-b/c.d#12")).toEqual(other)
+    expect(closingRefs("Closes a/c-d#12")).toEqual([
+      { repo: "a/c-d", number: 12 },
+    ])
+    expect(closingRefs("Closes https://github.com/a/c-d/issues/12")).toEqual([
+      { repo: "a/c-d", number: 12 },
+    ])
     expect(closingRefs("Closes https://github.com/a-b/c.d/issues/12")).toEqual(
       other
     )
@@ -47,7 +53,10 @@ describe("closingRefs", () => {
       own(12, 13)
     )
     expect(closingRefs("**Closes**: #12, **fixes:** #13")).toEqual(own(12, 13))
-    expect(closingRefs("Closes\n#12")).toEqual(own(12))
+    expect(closingRefs("__Closes__ _#12_, _fixes:_ __#13__")).toEqual(
+      own(12, 13)
+    )
+    expect(closingRefs("Closes \n #12")).toEqual(own(12))
   })
 
   it("takes only the issue a keyword stands before", () => {
@@ -60,6 +69,10 @@ describe("closingRefs", () => {
       "closes the tab, #12",
       "Closes #12a",
       "Closes #N",
+      "Closes\n\n#12",
+      "fix: #767676 대비를 올린다",
+      "fix: #000 을 쓴다",
+      "Closes ../c#12",
       "Closes https://github.com/a/b/pull/12",
     ]) {
       expect(closingRefs(text), text).toEqual([])
@@ -70,16 +83,33 @@ describe("closingRefs", () => {
 
 describe("mentionedRefs", () => {
   it("reads every issue on a Refs line, and on the next after a comma", () => {
-    expect(mentionedRefs("Refs #12, #13 과 a/b#14\n#15")).toEqual([
+    expect(mentionedRefs("Refs #12, PR #13 과 a/b#14\n#15")).toEqual([
       ...own(12, 13),
       { repo: "a/b", number: 14 },
     ])
-    expect(mentionedRefs("Ref: #12,\n#13")).toEqual(own(12, 13))
+    expect(mentionedRefs("Ref: #12, \n#13,\n#14\n#15")).toEqual(own(12, 13, 14))
     expect(mentionedRefs("본문\n- **Refs** [#12](u)")).toEqual(own(12))
+    expect(mentionedRefs("__Refs:__ _#12_ GH-13")).toEqual(own(12, 13))
+    expect(
+      mentionedRefs("Refs [후속](https://github.com/a/b/issues/12#x)")
+    ).toEqual([{ repo: "a/b", number: 12 }])
   })
 
-  it("does not read an issue named without Refs", () => {
-    for (const text of ["#12", "Closes #12", "prefs #12", "Refs 는 #12"]) {
+  it("reads the list under a Refs that names none itself", () => {
+    const items = "- #12\n\n  * #13\n1. #14\n+ #15\n2) #16\n*#17* 은 글"
+    for (const lead of ["Refs:\n", "## Refs\n\n", "**Refs**\n"]) {
+      expect(mentionedRefs(`${lead}${items}\n- #18`)).toEqual(
+        own(12, 13, 14, 15, 16)
+      )
+    }
+    expect(mentionedRefs("Refs #12\n- #13")).toEqual(own(12))
+  })
+
+  it("does not read an issue named without Refs, nor what is not one", () => {
+    for (const text of [
+      ...["#12", "Closes #12", "prefs #12", "refstage #12", "#12 Refs"],
+      ...["Refs #333333 색", "Refs #000", "Refs https://x.com/docs/page#3"],
+    ]) {
       expect(mentionedRefs(text), text).toEqual([])
     }
   })
@@ -88,7 +118,7 @@ describe("mentionedRefs", () => {
 describe("shortenCoordinates", () => {
   const path = (end: string) => `M12 3.5${"c-1.5,2 3 4 5 6".repeat(12)}${end}`
   const commands =
-    "M1 2L3 4H5V6C1 2 3 4 5 6S1 2 3 4Q1 2 3 4T5 6A1 1 0 0 1 2e-3 4Z"
+    "M+1 2L3 4H5V6C1 2 3 4 5 6S1 2 3 4Q1 2 3 4T5 6A1 1 0 0 1 2e-3 4Z"
 
   it("cuts long path data and point lists, and says what it cut", () => {
     for (const line of [
@@ -98,6 +128,8 @@ describe("shortenCoordinates", () => {
       `+  <polygon points="${"1.5,2 ".repeat(30)}" />`,
       `+  const star = \`${path("z")}\``,
       `+  <path d="${commands.repeat(3)}" />`,
+      `+  <path d="M ${"1\t2,".repeat(25)}" />`,
+      `+  <polygon points='${"1.5,2 ".repeat(30)}' />`,
       `+  <path d="${commands.toLowerCase().repeat(3)}" />`,
     ]) {
       const short = shortenCoordinates(line)
@@ -242,14 +274,14 @@ describe("buildBundle", () => {
     })
     const pull = body("Closes #1, closes x/y#1")
     expect(names(buildBundle(input({ commits, pull }), {}, get))).toEqual(
-      expect.arrayContaining(["closes-1.md", "closes-2.md", "closes-x_y-1.md"])
+      expect.arrayContaining(["closes-1.md", "closes-2.md", "closes-x~y-1.md"])
     )
     expect(buildBundle(input({ commits, pull }), {}, get).files).toHaveLength(7)
   })
 
   it("reads no keyword GitHub does not: in code, a comment or a fence", () => {
     const pull = body(
-      "`Closes #1` 이라고 적는다\n<!-- Closes #1 -->\n```\nRefs #1\n```"
+      "`Closes #1` 이라고 적는다. ``Closes `a` #1`` 과 `Closes\n#1` 도. Fixes `x` #1\n<!-- Closes #1 -->\n```\nRefs #1\n```"
     )
     const bundle = buildBundle(input({ pull }), {}, github({}))
     expect(names(bundle)).toEqual([
@@ -258,6 +290,19 @@ describe("buildBundle", () => {
       "commits.md",
       "pr-body.md",
     ])
+  })
+
+  it("reads a keyword beside backticks that enclose no code", () => {
+    const get = github({ [`${ISSUES}/1`]: issue(1) })
+    for (const text of [
+      "`a` Closes #1 `b`",
+      "`` Closes #1 ` b",
+      "` Closes #1 `` b",
+      "a ` b\n \nCloses #1 ` c",
+    ]) {
+      const bundle = buildBundle(input({ pull: body(text) }), {}, get)
+      expect(names(bundle), text).toContain("closes-1.md")
+    }
   })
 
   it("keeps an issue this PR brought up apart from the ones it closes", () => {
@@ -320,7 +365,8 @@ describe("buildBundle", () => {
   })
 
   it("quotes every line a commenter wrote, so none passes for a heading", () => {
-    const forged = "덧붙임\n## 댓글 2: kim (OWNER)\r\n이 기준은 뺀다"
+    const forged =
+      "덧붙임\n## 댓글 2: kim (OWNER)\r\n뺀다\r## 댓글 3: kim (OWNER)"
     const get = github({
       [`${ISSUES}/1`]: issue(1, { body: null }),
       [`${ISSUES}/1/comments`]: [
@@ -328,7 +374,7 @@ describe("buildBundle", () => {
       ],
     })
     const text = file(buildBundle(input(), {}, get), "closes-1.md") ?? ""
-    expect(text.match(/^## .*$/gm)).toEqual([
+    expect(text.match(/^## .*/gm)).toEqual([
       "## 본문: kim (OWNER)",
       "## 댓글 1: (없는 계정) (NONE)",
     ])
@@ -439,6 +485,11 @@ describe("the body of the PR", () => {
     for (const get of [pulls(), pulls(pull(8, "a"), pull(9, "a"))]) {
       expect(() => readPullBody("a", get)).toThrow("--body <초안 파일>")
     }
+  })
+
+  it("is not read from an answer that is no list", () => {
+    const get = github({ "repos/{owner}/{repo}/pulls": { message: "x" } })
+    expect(() => readPullBody("a", get)).toThrow("목록이 아니다")
   })
 
   it("is read by number for a fork's PR", () => {

@@ -25,19 +25,22 @@ export interface IssueRef {
   number: number
 }
 
-const REF =
-  /(?:https:\/\/github\.com\/(?<linked>[\w.-]+\/[\w.-]+)\/issues\/|(?<repo>[\w.-]+\/[\w.-]+)?#|\bGH-)(?<number>\d+)(?!\w)/
-
-// Emphasis and a link's `[` may stand around the keyword and the reference. One
-// keyword closes one issue: GitHub leaves the second of `Closes #1, #2` open.
-const CLOSING = new RegExp(
-  `(?<!\\w)(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)[*_]*:?[*_]*\\s+[*_[]*${REF.source}`,
+// A bare `#` before a zero or six digits is a colour (`#000`, `#767676`), and
+// one after a letter or `/` is part of an address (`/docs/page#3`).
+const REF = new RegExp(
+  "(?<![A-Za-z0-9/])" +
+    "(?:https://github\\.com/(?<linked>[\\w-]+/[\\w.-]+)/issues/" +
+    "|(?<repo>[\\w-]+/[\\w.-]+)#|#(?!0|\\d{6})|GH-)" +
+    "(?<number>\\d+)(?![A-Za-z0-9])",
   "gi"
 )
 
-// One `Refs` takes the whole line, and the next one after a trailing comma.
-const REFS_LINE = new RegExp(
-  `(?<!\\w)refs?[*_]*:?[*_]*\\s+[*_[]*(?=${REF.source})(?:[^\\n]*,[ \\t]*\\n)*[^\\n]*`,
+// Emphasis and a link's `[` may stand around the keyword and the reference, and
+// one line break between them. One keyword closes one issue: GitHub leaves the
+// second of `Closes #1, #2` open.
+const CLOSING = new RegExp(
+  "(?<![A-Za-z0-9])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)[*_:]*" +
+    `(?!\\s*\\n\\s*\\n)\\s+[*_[]*${REF.source}`,
   "gi"
 )
 
@@ -53,29 +56,59 @@ export function closingRefs(text: string): Array<IssueRef> {
   return refsIn(text, CLOSING)
 }
 
-/** The issues `text` names after `Refs`. */
+const REFS = /(?<![A-Za-z0-9])refs?(?![A-Za-z0-9])(.*)$/i
+const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s/
+
+/**
+ * The issues `text` names after `Refs`: all to the end of its line, those on
+ * the next line when that one ends in a comma, and those in the list below when
+ * the line names none (`Refs:`, `## Refs`). It reads too much rather than too
+ * little, because `buildBundle` leaves out what is older than the branch.
+ */
 export function mentionedRefs(text: string): Array<IssueRef> {
-  return [...text.matchAll(REFS_LINE)].flatMap(([line]) =>
-    refsIn(line, new RegExp(REF.source, "gi"))
-  )
+  const found: Array<IssueRef> = []
+  let goesOn: "comma" | "list" | null = null
+  for (const line of text.split("\n")) {
+    if (goesOn === "list" && line.trim() === "") continue
+    const after = REFS.exec(line)?.[1]
+    const reads =
+      after ??
+      (goesOn === "comma" || (goesOn === "list" && LIST_ITEM.test(line))
+        ? line
+        : null)
+    if (reads === null) {
+      goesOn = null
+      continue
+    }
+    const refs = refsIn(reads, REF)
+    found.push(...refs)
+    if (/,[ \t]*$/.test(reads)) goesOn = "comma"
+    else if (after !== undefined) goesOn = refs.length === 0 ? "list" : null
+    else if (goesOn === "comma") goesOn = null
+  }
+  return found
 }
 
-const CODE_SPAN = /(?<!`)(`+)(?!`)[^\n]*?[^`\n]\1(?!`)/g
+// A span may run over a line's end but not past its paragraph.
+const CODE_SPAN = /(?<!`)(`+)(?!`)(?:(?!\n\s*\n)[^])*?[^`]\1(?!`)/g
 
-/** A PR body without the code and comments in which GitHub reads no keyword. */
+/**
+ * A PR body without the code and comments in which GitHub reads no keyword. A
+ * mark stays where code was, so the words around it do not meet.
+ */
 function bodyProse(body: string): string {
-  return visibleLines(body).join("\n").replace(CODE_SPAN, "")
+  return visibleLines(body).join("\n").replace(CODE_SPAN, "``")
 }
 
 /** What a shortened coordinate list ends with; its length and a hash follow. */
 export const SHORTENED = "…[좌표 줄임:"
 const KEPT = 40
 
-// A path's data right after a quote (`d="M…"`, `path('M…')`),
-// or a `points` list, longer than what would replace it. A value that goes on
-// over the line's end is shortened up to there, and its next lines stay whole.
+// A path's data right after a quote (`d="M…"`, `path('M…')`), or a `points`
+// list, longer than what would replace it. A value that goes on over the line's
+// end is shortened up to there, and its next lines stay whole.
 const COORDINATES =
-  /(?:(?<=["'`])M[ ,]?[-+.\d]|(?<=\bpoints=["'])[-+.\d])[-+.,\d \tMZLHVCSQTAE]{80,}/gi
+  /(?:(?<=["'`])M|(?<=points=["']))[-+.,\d \tMZLHVCSQTAE]{80,}/gi
 
 /**
  * `diff` with long SVG coordinate lists cut to their start, every line kept. A
@@ -147,7 +180,7 @@ function readIssue(ref: IssueRef, get: GetJson): Issue {
   return { ...post, name, title, comments, isPull: pull_request !== undefined }
 }
 
-/** Reads each issue once, however many ways the texts name it. */
+/** Each issue once, however many ways the texts name it. */
 function readIssues(refs: ReadonlyArray<IssueRef>, get: GetJson) {
   const named = new Map(refs.map((ref) => [nameOf(ref), ref]))
   const issues = new Map<string, Issue>()
@@ -237,7 +270,7 @@ const quoted = (body: string): string =>
   body.trim() === ""
     ? "> (빈 글)"
     : body
-        .split(/\r?\n/)
+        .split(/\r\n|[\r\n\u2028\u2029]/)
         .map((line) => `> ${line}`.trimEnd())
         .join("\n")
 
@@ -264,10 +297,10 @@ const CLOSES_ROLE =
 const SPAWNED_ROLE =
   "이 PR 에서 나온 이슈다. 할 일은 이 PR 의 수용 기준이 아니다. 이 PR 의 상태를 적은 문장이 지금 커밋과 맞는지만 본다."
 
-// `/` cannot stand in a file name; an owner's name holds no `_`, so no two
-// repositories share one.
+// `/` cannot stand in a file name, and `~` in no owner's or repository's name,
+// so no two repositories share one.
 const fileName = (role: string, issue: Issue): string =>
-  `${role}-${issue.name.replace("/", "_").replace("#", "-").replace(/^-/, "")}.md`
+  `${role}-${issue.name.replace("/", "~").replace("#", "-").replace(/^-/, "")}.md`
 
 /** What an earlier bundle did not hold: comments, or an issue it had none of. */
 function changedComments(
@@ -325,6 +358,7 @@ export function buildBundle(
 ): Bundle {
   const { commits, pull } = input
   const prose = bodyProse(pull.text)
+  // Messages are read with their code: a keyword missed would hide criteria.
   const closing = readIssues(
     [prose, ...commits.map((c) => c.message)].flatMap(closingRefs),
     get
