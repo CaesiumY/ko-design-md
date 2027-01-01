@@ -109,64 +109,44 @@ describe("stepRefs", () => {
       { text: "steps 1, 2 and 4", steps: [1, 2, 4] },
     ],
     [
-      "a list of commas alone, up to the punctuation",
-      "after steps 1, 2, 4.",
+      "a list of commas alone, before a word",
+      "steps 1, 2, 4 run",
       { text: "steps 1, 2, 4", steps: [1, 2, 4] },
     ],
     [
-      "a list of commas alone, up to the end",
-      "steps 1, 2",
-      { text: "steps 1, 2", steps: [1, 2] },
+      "a pair of commas alone, before a word",
+      "alongside steps 4, 5 before",
+      { text: "steps 4, 5", steps: [4, 5] },
     ],
     [
-      "a list of commas alone, up to a blank line",
-      "steps 1, 2\n\nThen",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, up to the next bullet",
-      "- steps 1, 2\n- Next",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, up to the next numbered step",
-      "9. steps 1, 2\n10. Next",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, up to a heading",
-      "steps 1, 2\n## Next",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, up to a symbol",
-      "steps 1, 2 → next",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, up to a code block",
-      "steps 1, 2\n```bash\nrun\n```",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, in emphasis",
-      "**steps 1, 2** run",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, in brackets",
-      "「steps 1, 2」 run",
-      { text: "steps 1, 2", steps: [1, 2] },
-    ],
-    [
-      "a list of commas alone, up to a parenthesis",
-      "steps 1, 2 (3 images)",
+      "a list of commas alone, right before a symbol",
+      "steps 1, 2→ next",
       { text: "steps 1, 2", steps: [1, 2] },
     ],
     [
       "a range inside a list",
       "steps 1, 3 to 5, and 7",
       { text: "steps 1, 3 to 5, and 7", steps: [1, 3, 4, 5, 7] },
+    ],
+    [
+      "a list that opens with a range",
+      "steps 1 to 3, 5, 7 run",
+      { text: "steps 1 to 3, 5, 7", steps: [1, 2, 3, 5, 7] },
+    ],
+    [
+      "a list that opens with a range, up to its `and`",
+      "steps 1 to 3, 5 and 7 run",
+      { text: "steps 1 to 3, 5 and 7", steps: [1, 2, 3, 5, 7] },
+    ],
+    [
+      "a list that goes on after its `and`",
+      "steps 1, 2 and 4, 6.",
+      { text: "steps 1, 2 and 4, 6", steps: [1, 2, 4, 6] },
+    ],
+    [
+      "a range after a range",
+      "steps 1 to 3, 5 to 7.",
+      { text: "steps 1 to 3, 5 to 7", steps: [1, 2, 3, 5, 6, 7] },
     ],
     [
       "a stage's step",
@@ -202,7 +182,7 @@ describe("stepRefs", () => {
     ["a number of four digits", "Stage 8 steps 1 to 3, 1,000 times"],
     ["a percentage", "Stage 8 steps 1 to 3, 30% faster"],
     ["a number with a unit", "Stage 8 steps 1 to 3, 30-second waits"],
-  ])("does not read %s after a comma as a step", (_what, text) => {
+  ])("does not read %s as a step after a range and a comma", (_what, text) => {
     expect(stepRefs(text)).toEqual([
       {
         text: "Stage 8 steps 1 to 3",
@@ -213,23 +193,60 @@ describe("stepRefs", () => {
     ])
   })
 
+  it("does not read a count after a list with its `and` and a comma as a step", () => {
+    expect(stepRefs("steps 1, 2 and 4, 30 seconds later")).toEqual([
+      { text: "steps 1, 2 and 4", at: 0, steps: [1, 2, 4] },
+    ])
+  })
+
+  it.each([
+    ["a punctuation mark", "."],
+    ["the end", ""],
+    ["a blank line", "\n\nThen"],
+    ["a bullet", "\n- Next"],
+    ["a numbered step", "\n10. Next"],
+    ["a heading", "\n## Next"],
+    ["a code block", "\n```bash\nrun\n```"],
+    ["a symbol after a space", " → next"],
+    ["the end of its emphasis", "** run"],
+    ["a closing bracket", "」 run"],
+    ["a closing quote", "” run"],
+    ["a parenthesis", " (3 images)"],
+    ["`or` and a number", " or 7"],
+    ["`or` and a number in emphasis", " or **7**"],
+    ["`or` and a number on the next line", " or\n7"],
+    ["`and` on the next line", "\nand 7"],
+  ])("reads a step after a range and a comma, up to %s", (_what, after) => {
+    expect(stepRefs(`steps 1 to 3, 5${after}`)).toEqual([
+      { text: "steps 1 to 3, 5", at: 0, steps: [1, 2, 3, 5] },
+    ])
+  })
+
   // Written out so a caller knows them: each reads less than the text says, or
   // a count the words alone do not tell from a step.
   it.each([
     [
-      "leaves out the last step of a list with no `and` before a word",
-      "steps 1, 2, 4 run",
-      [1, 2],
+      "leaves out a step after a range and a comma, before a word",
+      "steps 1 to 3, 5 run",
+      [1, 2, 3],
     ],
     [
-      "leaves out the last step of a list with no `and` right before a symbol",
-      "steps 1, 2→ next",
-      [1],
+      "leaves out a step after a range and a comma, right before a symbol",
+      "steps 1 to 3, 5→ next",
+      [1, 2, 3],
+    ],
+    [
+      "leaves out a range after a range and a comma, before a word",
+      "steps 1 to 3, 5 to 7 run",
+      [1, 2, 3],
+    ],
+    [
+      "leaves out a step after `and` and a comma, before a word",
+      "steps 1, 2 and 4, 6 run",
+      [1, 2, 4],
     ],
     ["leaves out what follows `or`", "steps 1, 2 or 3", [1, 2]],
-    ["leaves out what follows `or` in emphasis", "steps 1, 2 or **3**", [1, 2]],
-    ["leaves out what follows a split `or`", "steps 1, 2 or\n3", [1, 2]],
-    ["leaves out what follows a line break", "steps 1, 2\nand 4", [1, 2]],
+    ["reads a count in an open list", "steps 1, 2, 30 seconds", [1, 2, 30]],
     [
       "reads the counts around `and`",
       "steps 1 to 3, 30 and 40 seconds",
@@ -241,9 +258,9 @@ describe("stepRefs", () => {
       [1, 2, 3, 30],
     ],
     [
-      "reads a count before a punctuation mark",
+      "reads the counts around a punctuation mark",
       "steps 1 to 3, 30, 40 seconds",
-      [1, 2, 3, 30],
+      [1, 2, 3, 30, 40],
     ],
     [
       "reads a count before a symbol after a space",

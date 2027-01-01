@@ -42,8 +42,9 @@ export interface StepRef {
   steps: Array<number>
 }
 
-const STEP_OR_RANGE = String.raw`\d+(?:(?: to |-)\d+)?`
-// The number this follows counts something: a word stands after it, or a word, a
+const RANGE = String.raw`\d+(?: to |-)\d+`
+const STEP_OR_RANGE = String.raw`(?:${RANGE}|\d+)`
+// The number this follows may count something: a word stands after it, or a word, a
 // unit or a symbol right against it.
 const COUNTS = `(?:${[
   // Anything right against it (`30-second`, `30+`, `30%`), except a closing
@@ -58,18 +59,26 @@ const COUNTS = `(?:${[
     String.raw`\d|and\b|\d+\. )[\p{L}\p{N}]`,
 ].join("|")})`
 
+// After a list that is whole, a number behind a comma is a step only if no count
+// can be read there. Another one makes the list an open one again.
+const AFTER_WHOLE = `(?:, ${STEP_OR_RANGE}(?!${COUNTS})(?:, ${STEP_OR_RANGE})*)?`
+
 /**
  * The numbered steps a prompt names: `step 3`, `steps 1 to 3`, `steps 1 and 4`.
  *
- * A number after a bare comma is a step only where the list goes on or ends
- * right after it, so the count in `steps 1 to 3, 30 seconds later` is not one.
- * A list with no `and` therefore loses its last step when a word follows, or a
- * symbol right against it (`steps 1, 2→`). A count is still read on either side
- * of `and`, before `or` and another number, before a punctuation mark and before
- * a symbol after a space.
+ * A list joined by commas is open until its `and`, so every number in it is a
+ * step: `steps 1, 2, 4 run` is 1, 2 and 4. A range alone and a list with its
+ * `and` are whole, so a number behind a comma after one is a step only where the
+ * list goes on or ends right after it: `steps 1 to 3, 30 seconds later` is 1, 2
+ * and 3, and so is `steps 1 to 3, 5 run`. A count is still read in an open list,
+ * on either side of `and`, before `or` and another number, before a punctuation
+ * mark and before a symbol after a space. `or` ends a list, so `steps 1, 2 or 3`
+ * is 1 and 2.
  */
 export function stepRefs(text: string): Array<StepRef> {
-  const list = `${STEP_OR_RANGE}(?:,? and ${STEP_OR_RANGE}|, ${STEP_OR_RANGE}(?!${COUNTS}))*`
+  const list =
+    `(?:${RANGE}${AFTER_WHOLE}|\\d+(?:, ${STEP_OR_RANGE})*)` +
+    `(?:,? and ${STEP_OR_RANGE}${AFTER_WHOLE})*`
   const refs = new RegExp(
     String.raw`\b(?:Stage (\d+(?:[a-z]\d*)?) )?(?:[Ss]tep (\d+)|[Ss]teps (${list}))\b`,
     "gu"
