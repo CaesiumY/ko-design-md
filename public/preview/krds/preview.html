@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KRDS preview</title>
-<!-- Material Symbols Outlined (https://github.com/google/material-design-icons), modified. 옮긴 것은 경로의 홈 아이콘, 주 메뉴의 메뉴 아이콘, 선택 상자와 아코디언의 아래 화살표
+<!-- Material Symbols Outlined (https://github.com/google/material-design-icons), modified. 옮긴 것은 경로의 홈 아이콘과 줄임표, 주 메뉴의 메뉴 아이콘, 긴급 공지의 느낌표 아이콘, 정부 누리집 안내 띠의 깃발 아이콘, 선택 상자와 아코디언의 아래 화살표, 그것을 돌려 쓴 경로와 페이지 이동의 꺾쇠
 
                                  Apache License
                            Version 2.0, January 2004
@@ -214,85 +214,87 @@
 <script src="/preview/_runtime/iframe.js" defer=""></script>
 <style>
   :root {
-    --krds-primary-10:   oklch(0.955 0.018 254);
-    --krds-primary-20:   oklch(0.92 0.036 263);
-    --krds-primary-30:   oklch(0.81 0.084 261);
-    --krds-primary-40:   oklch(0.668 0.157 261);
-    --krds-primary-50:   oklch(0.575 0.214 261);
-    --krds-primary-60:   oklch(0.475 0.21 261);
-    --krds-primary-70:   oklch(0.345 0.115 257);
+    --krds-primary-5: oklch(0.96 0.017 264);
+    --krds-primary-10: oklch(0.919 0.036 263);
+    --krds-primary-20: oklch(0.845 0.071 259);
+    --krds-primary-40: oklch(0.64 0.177 262);
+    --krds-primary-50: oklch(0.575 0.214 261);
+    --krds-primary-60: oklch(0.481 0.207 262);
 
-    --krds-secondary-10: oklch(0.960 0.008 254);
-    --krds-secondary-50: oklch(0.425 0.055 254);
-    --krds-secondary-70: oklch(0.292 0.090 255);
+    --krds-secondary-5: oklch(0.96 0.008 254);
+    --krds-secondary-10: oklch(0.902 0.019 251);
+    --krds-secondary-70: oklch(0.353 0.112 256);
+    --krds-secondary-80: oklch(0.292 0.09 255);
 
-    --krds-accent-10: oklch(0.945 0.022 17);
-    --krds-accent-50: oklch(0.633 0.194 25);
-    --krds-accent-60: oklch(0.543 0.192 26);
-
-    --krds-info:    oklch(0.563 0.154 250);
-    --krds-success: oklch(0.51 0.12 154);
-    --krds-warning: oklch(0.611 0.146 58);
-    --krds-danger:  oklch(0.576 0.201 27);
+    --krds-information-5: oklch(0.96 0.019 241);
+    --krds-information-50: oklch(0.563 0.154 250);
+    --krds-success-5: oklch(0.961 0.018 151);
+    --krds-success-50: oklch(0.549 0.147 147);
+    --krds-success-60: oklch(0.493 0.119 148);
+    --krds-warning-5: oklch(0.967 0.034 85);
+    --krds-warning-50: oklch(0.565 0.119 75);
+    --krds-warning-60: oklch(0.512 0.108 75);
+    --krds-danger-5: oklch(0.962 0.016 32);
+    --krds-danger-50: oklch(0.589 0.21 33);
+    --krds-danger-60: oklch(0.524 0.185 33);
 
     /* Mapped onto runtime token names */
     --background: oklch(1 0 0);
-    --foreground: var(--krds-gray-100);
+    --foreground: var(--krds-gray-95);
     --card: oklch(1 0 0);
-    --card-foreground: var(--krds-gray-100);
-    --primary: var(--krds-primary-50);
     --primary-foreground: oklch(1 0 0);
-    --muted: var(--krds-gray-10);
-    --muted-foreground: var(--krds-gray-60);
-    --accent: var(--krds-secondary-10);
-    --accent-foreground: var(--krds-gray-100);
-    --border: var(--krds-gray-30);
-    --rule-strong: var(--krds-gray-30);
+    --muted: var(--krds-gray-5);
+    --muted-foreground: var(--krds-gray-50);
+    --border: var(--krds-gray-20);
+    --rule-strong: var(--krds-gray-20);
     --accent-glow: var(--krds-primary-50);
-    --ghost: var(--krds-gray-10);
 
-    --krds-shadow-1: 0 1px 2px rgba(19,20,22,.06), 0 1px 1px rgba(19,20,22,.04);
-    --krds-shadow-2: 0 2px 6px rgba(19,20,22,.08), 0 1px 2px rgba(19,20,22,.04);
-    --krds-shadow-3: 0 6px 16px rgba(19,20,22,.10), 0 2px 4px rgba(19,20,22,.05);
-    --krds-shadow-4: 0 12px 28px rgba(19,20,22,.14), 0 4px 8px rgba(19,20,22,.06);
+    --krds-shadow-2: 0 0 2px 0 oklch(0 0 0 / 0.05), 0 4px 8px 0 oklch(0 0 0 / 0.08);
+    --krds-shadow-3: 0 0 2px 0 oklch(0 0 0 / 0.08), 0 8px 16px 0 oklch(0 0 0 / 0.12);
+    --krds-shadow-4: 0 0 2px 0 oklch(0 0 0 / 0.08), 0 16px 24px 0 oklch(0 0 0 / 0.12);
 
-    --krds-scrim: oklch(0.19 0.004 264 / 0.5);
+    --krds-scrim: oklch(0 0 0 / 0.75);
 
     --krds-font: "Pretendard GOV", "Pretendard Variable", "Pretendard",
       -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
       "Malgun Gothic", "Noto Sans KR", sans-serif;
 
     /* 다크에서 값이 달라지는 자리. 다크 시트가 같은 이름을 다시 정의한다 */
-    --krds-gov-strip-bg: var(--krds-gray-100);
-    --krds-masthead-bg: var(--background);
-    --krds-divider: var(--krds-gray-20);
-    --krds-fg-3: var(--krds-gray-60);
-    --krds-link-secondary-fg: var(--krds-gray-70);
-    --krds-border-default: var(--krds-gray-30);
+    --krds-divider: var(--krds-gray-10);
+    --krds-fg-1: var(--krds-gray-95);
+    --krds-fg-2: var(--krds-gray-70);
+    --krds-fg-3: var(--krds-gray-50);
+    --krds-fg-4: var(--krds-gray-40);
     --krds-fg-strong: var(--krds-gray-90);
-    --krds-bg-muted: var(--krds-secondary-10);
-    --krds-fg-1: var(--krds-gray-100);
+    --krds-placeholder: var(--krds-gray-40);
+    --krds-icon: var(--krds-gray-80);
+    --krds-link-secondary-fg: var(--krds-gray-60);
+    --krds-border-default: var(--krds-gray-20);
+    --krds-card-border: var(--krds-gray-30);
+    --krds-modal-border: var(--krds-gray-30);
+    --krds-control-border: var(--krds-gray-60);
+    --krds-bg-canvas: oklch(1 0 0);
+    --krds-bg-subtle: var(--krds-gray-5);
+    --krds-bg-muted: var(--krds-secondary-5);
     --krds-bg-raised: oklch(1 0 0);
     --krds-btn-primary-active-bg: var(--krds-primary-70);
-    --krds-btn-disabled-bg: var(--krds-gray-30);
-    --krds-fg-4: var(--krds-gray-50);
-    --krds-control-border: var(--krds-gray-30);
-    --krds-btn-tertiary-hover-bg: var(--krds-gray-10);
-    --krds-btn-tertiary-hover-border: var(--krds-gray-50);
-    --krds-fg-2: var(--krds-gray-80);
-    --krds-bg-subtle: var(--krds-gray-10);
-    --krds-tab-active-bg: var(--card);
-    --krds-toast-bg: var(--krds-gray-100);
+    --krds-btn-tertiary-hover-bg: var(--krds-gray-5);
+    --krds-btn-tertiary-active-bg: var(--krds-gray-10);
+    --krds-disabled-bg: var(--krds-gray-20);
+    --krds-disabled-border: var(--krds-gray-30);
+    --krds-disabled-fg: var(--krds-gray-50);
+    --krds-toggle-off-bg: var(--krds-gray-50);
+    --krds-step-done-bg: var(--krds-gray-50);
+    --krds-step-rest-bg: var(--krds-gray-10);
+    --krds-toast-bg: var(--krds-gray-95);
     --krds-fg-on-inverse: oklch(1 0 0);
-    --krds-footer-bg: var(--krds-gray-100);
-    --krds-footer-fg: oklch(0.78 0 0);
-    --krds-footer-divider: oklch(0.25 0.005 264);
-    --krds-footer-meta-fg: oklch(0.65 0 0);
-    --krds-mock-frame-bg: var(--krds-gray-10);
-    --krds-bg-canvas: oklch(1 0 0);
-    --krds-badge-success-bg: color-mix(in oklab, var(--krds-success) 10%, var(--card));
-    --krds-badge-danger-bg: color-mix(in oklab, var(--krds-danger) 2%, var(--card));
-    --krds-alert-body-fg: var(--krds-gray-80);
+    --krds-focus-gap: oklch(1 0 0);
+    --krds-footer-bg: var(--krds-gray-5);
+    --krds-footer-fg: var(--krds-gray-90);
+    --krds-footer-divider: var(--krds-gray-20);
+    --krds-footer-meta-fg: var(--krds-gray-70);
+    --krds-mock-frame-bg: var(--krds-gray-5);
+    --krds-alert-body-fg: var(--krds-gray-70);
 
     --pv-font: var(--krds-font);
     --pv-ink: var(--krds-fg-1);
@@ -302,34 +304,36 @@
     --pv-line: var(--krds-border-default);
     --pv-radius: 12px;
   }
-:root:where([data-theme="light"]) { --krds-gray-5:     oklch(0.985 0 0); --krds-gray-10:    oklch(0.965 0.002 247); --krds-gray-20:    oklch(0.93 0.003 248); --krds-gray-30:    oklch(0.86 0.007 248); --krds-gray-40:    oklch(0.779 0.012 240); --krds-gray-50:    oklch(0.662 0.019 246); --krds-gray-60:    oklch(0.567 0.020 246); --krds-gray-70:    oklch(0.488 0.018 247); --krds-gray-80:    oklch(0.41 0.014 250); --krds-gray-90:    oklch(0.333 0.013 268); --krds-gray-95:    oklch(0.25 0.007 264); --krds-gray-100:   oklch(0.19 0.004 264); --krds-primary-5:     oklch(0.98 0.01 256); --krds-primary-80:    oklch(0.292 0.090 255); --krds-primary-90:    oklch(0.252 0.086 258); --krds-secondary-20:  oklch(0.902 0.019 251); }
+:root:where([data-theme="light"]) { --krds-gray-5: oklch(0.97 0.002 248); --krds-gray-10: oklch(0.93 0.003 248); --krds-gray-20: oklch(0.859 0.007 248); --krds-gray-30: oklch(0.779 0.012 244); --krds-gray-40: oklch(0.662 0.019 248); --krds-gray-50: oklch(0.567 0.02 246); --krds-gray-60: oklch(0.488 0.018 248); --krds-gray-70: oklch(0.414 0.014 252); --krds-gray-80: oklch(0.333 0.013 267); --krds-gray-90: oklch(0.246 0.007 248); --krds-gray-95: oklch(0.191 0.004 264); --krds-primary-70: oklch(0.375 0.155 262); }
 
   body {
     font-family: var(--krds-font);
     background: var(--background);
     color: var(--foreground);
     font-size: 17px;
-    line-height: 1.55;
+    line-height: 1.5;
     letter-spacing: 0;
   }
 
   *:focus-visible {
-    outline: 2px solid var(--krds-primary-50);
-    outline-offset: 2px;
-    border-radius: 2px;
+    outline: 2px solid var(--krds-focus-gap);
+    outline-offset: 0;
+    box-shadow: 0 0 0 4px var(--krds-primary-50);
   }
 
   /* === Government identifier strip === */
   .gov-strip {
-    height: 40px;
-    background: var(--krds-gov-strip-bg);
-    color: oklch(1 0 0);
+    min-height: 32px;
+    padding: 4px 24px;
+    background: var(--krds-bg-muted);
+    color: var(--krds-fg-strong);
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 13px;
+    gap: 8px;
+    font-size: 15px;
     font-weight: 400;
   }
+  .gov-strip svg { flex: none; }
 
   /* === HeaderBrandBlock, UtilityRow, PrimaryNav === */
   .container { max-width: 1248px; margin: 0 auto; padding: 0 24px; }
@@ -347,9 +351,10 @@
     color: var(--krds-link-secondary-fg);
     text-decoration: none;
     border-right: 1px solid var(--krds-border-default);
-    line-height: 14px;
+    line-height: 16px;
   }
   .utility-row a:last-child { border-right: 0; padding-right: 0; }
+  .utility-row .nav-toggle { display: none; }
   .utility-row a:hover { color: var(--krds-primary-60); text-decoration: underline; }
 
   .header-brand-block {
@@ -368,7 +373,7 @@
   }
   .seal img { display: block; width: 100%; height: 100%; }
   .wordmark {
-    color: var(--krds-primary-70);
+    color: var(--krds-secondary-70);
     font-size: 22px;
     font-weight: 800;
     letter-spacing: -0.02em;
@@ -396,22 +401,24 @@
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    padding: 0 24px;
-    font-size: 17px;
+    padding: 0 16px;
+    font-size: 19px;
     font-weight: 700;
-    color: var(--krds-fg-strong);
+    color: var(--krds-fg-2);
     text-decoration: none;
     position: relative;
+    transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out;
   }
-  .primary-nav a.active { color: var(--krds-primary-60); }
   .primary-nav a.active::after {
     content: "";
     position: absolute;
-    left: 24px; right: 24px; bottom: 0;
-    height: 3px;
-    background: var(--krds-primary-50);
+    left: 0; right: 0; bottom: 0;
+    height: 4px;
+    background: var(--krds-secondary-70);
   }
-  .primary-nav a:hover { color: var(--krds-primary-60); }
+  .primary-nav a:hover { background: var(--krds-secondary-5); }
+  .primary-nav a:focus-visible, .nav-toggle:focus-visible, .utility-row a:focus-visible, .crumb a:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--krds-primary-50); }
+  .primary-nav a:active { background: var(--krds-secondary-10); color: var(--krds-fg-strong); }
   .nav-toggle {
     display: none;
     align-items: center;
@@ -442,13 +449,13 @@
     color: var(--krds-primary-60);
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     margin: 0 0 16px;
   }
   .hero h1 {
     font-size: 44px;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
+    line-height: 1.5;
+    letter-spacing: 1px;
     font-weight: 700;
     margin: 0 0 16px;
     color: var(--krds-fg-1);
@@ -462,12 +469,14 @@
 
   .search-label { display: block; }
   .popular { margin-top: 12px; }
+  .hero .search-label { color: var(--krds-fg-strong); }
+  .hero .popular { color: var(--krds-fg-2); }
   .hero-search + .catalog-dummy, .gov-strip + .catalog-dummy { margin-top: 12px; }
 
   .icon-sprite { position: absolute; }
 
   /* 문서의 select 화살표: 오른쪽에서 16px */
-  .select-box { position: relative; display: block; color: var(--krds-fg-strong); }
+  .select-box { position: relative; display: block; color: var(--krds-icon); }
   .select-box select { -webkit-appearance: none; appearance: none; }
   .select-box svg { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); pointer-events: none; }
 
@@ -507,20 +516,23 @@
     color: var(--krds-fg-1);
     font-family: inherit;
   }
-  .hero-search input::placeholder { color: var(--krds-fg-3); }
+  .hero-search select:focus, .hero-search input:focus { outline: 2px solid var(--krds-primary-50); outline-offset: -2px; box-shadow: none; }
+  .hero-search input::placeholder { color: var(--krds-placeholder); }
   .hero-search button {
     border: 0;
     background: var(--krds-primary-50);
     color: var(--primary-foreground);
     height: 40px;
-    padding: 0 20px;
+    padding: 0 12px;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 400;
     border-radius: 6px;
     cursor: pointer;
     font-family: inherit;
+    transition: background-color 0.4s ease-in-out;
   }
   .hero-search button:hover { background: var(--krds-primary-60); }
+  .hero-search button:active { background: var(--krds-btn-primary-active-bg); }
 
   /* === Buttons (general) === */
   .btn {
@@ -528,48 +540,52 @@
     align-items: center;
     justify-content: center;
     font-family: inherit;
-    font-weight: 700;
+    font-weight: 400;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+    transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out, border-color 0.4s ease-in-out;
   }
-  .btn-l { height: 56px; padding: 0 28px; font-size: 19px; border-radius: 8px; }
-  .btn-m { height: 48px; padding: 0 24px; font-size: 17px; border-radius: 6px; }
-  .btn-s { height: 40px; padding: 0 16px; font-size: 15px; border-radius: 6px; }
+  .btn-xl { height: 64px; padding: 0 24px; font-size: 19px; border-radius: 8px; }
+  .btn-l { height: 56px; padding: 0 20px; font-size: 19px; border-radius: 8px; }
+  .btn-m { height: 48px; padding: 0 16px; font-size: 17px; border-radius: 6px; }
+  .btn-s { height: 40px; padding: 0 12px; font-size: 15px; border-radius: 6px; }
+  .btn-xs { height: 32px; padding: 0 10px; font-size: 15px; border-radius: 4px; }
   .btn-primary { background: var(--krds-primary-50); color: var(--primary-foreground); }
   .btn-primary:hover { background: var(--krds-primary-60); }
   .btn-primary:active { background: var(--krds-btn-primary-active-bg); }
-  .btn-primary[disabled] { background: var(--krds-btn-disabled-bg); color: var(--krds-fg-4); cursor: not-allowed; }
-  .btn-secondary { background: var(--krds-primary-10); color: var(--krds-primary-60); border-color: var(--krds-primary-50); }
-  .btn-secondary:hover { background: var(--krds-primary-20); }
-  .btn-tertiary { background: var(--card); color: var(--krds-fg-1); border-color: var(--krds-control-border); }
-  .btn-tertiary:hover { background: var(--krds-btn-tertiary-hover-bg); border-color: var(--krds-btn-tertiary-hover-border); }
+  .btn-secondary { background: var(--krds-primary-5); color: var(--krds-primary-60); border-color: var(--krds-primary-50); }
+  .btn-secondary:hover { background: var(--krds-primary-10); }
+  .btn-secondary:active { background: var(--krds-primary-20); }
+  .btn-tertiary { background: transparent; color: var(--krds-fg-strong); border-color: var(--krds-control-border); }
+  .btn-tertiary:hover { background: var(--krds-btn-tertiary-hover-bg); }
+  .btn-tertiary:active { background: var(--krds-btn-tertiary-active-bg); }
+  .btn[disabled] { background: var(--krds-disabled-bg); color: var(--krds-disabled-fg); border-color: var(--krds-disabled-border); cursor: default; }
 
   /* === Labels inside a stage === */
   .row-label {
     font-size: 13px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     color: var(--krds-fg-3);
     margin: 0 0 16px;
     font-weight: 700;
   }
 
   /* === Typography samples === */
-  .type-body-m { font-size: 17px; line-height: 1.55; margin: 0; color: var(--krds-fg-1); }
-  .type-body-xs { font-size: 13px; line-height: 1.55; margin: 0; color: var(--krds-fg-3); }
+  .type-body-m { font-size: 17px; line-height: 1.5; margin: 0; color: var(--krds-fg-1); }
+  .type-body-xs { font-size: 13px; line-height: 1.5; margin: 0; color: var(--krds-fg-3); }
 
   /* === ServiceTile grid === */
   .tiles {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
   }
   .tile {
     background: var(--card);
     border: 1px solid var(--krds-border-default);
     border-radius: 12px;
     padding: 24px;
-    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    transition: border-color 0.4s ease-in-out, box-shadow 0.4s ease-in-out;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -581,15 +597,15 @@
   .tile-icon {
     width: 48px;
     height: 48px;
-    background: var(--krds-primary-10);
+    background: var(--krds-primary-5);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .tile-icon svg { width: 24px; height: 24px; }
-  .tile-title { font-size: 17px; font-weight: 700; line-height: 1.3; margin: 0; color: var(--krds-fg-1); }
-  .tile-desc { font-size: 13px; line-height: 1.55; color: var(--krds-fg-3); margin: 0; }
+  .tile-title { font-size: 17px; font-weight: 700; line-height: 1.5; margin: 0; color: var(--krds-fg-1); }
+  .tile-desc { font-size: 13px; line-height: 1.5; color: var(--krds-fg-3); margin: 0; }
 
   /* === NoticeList === */
   .notice-grid {
@@ -609,7 +625,6 @@
     font-weight: 700;
     margin: 0;
     color: var(--krds-fg-1);
-    letter-spacing: -0.01em;
   }
   .notice-col-head a {
     color: var(--krds-link-secondary-fg);
@@ -625,23 +640,13 @@
     padding: 16px 0;
     border-bottom: 1px solid var(--krds-divider);
   }
-  .notice-badge {
-    flex: 0 0 auto;
-    border: 1px solid var(--krds-primary-50);
-    color: var(--krds-primary-60);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 4px;
-    line-height: 1.3;
-  }
   .notice-link {
     flex: 1;
     min-width: 0;
     color: var(--krds-fg-1);
     text-decoration: none;
     font-size: 17px;
-    line-height: 1.55;
+    line-height: 1.5;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -657,7 +662,6 @@
   /* === Modal + Toast === */
   .modal-stage {
     background: var(--krds-scrim);
-    border: 1px solid var(--krds-border-default);
     border-radius: 12px;
     padding: 64px 32px;
     display: flex;
@@ -666,23 +670,24 @@
   }
   .modal {
     width: 100%;
-    max-width: 480px;
+    max-width: 560px;
     background: var(--krds-bg-raised);
+    border: 1px solid var(--krds-modal-border);
     border-radius: 12px;
     box-shadow: var(--krds-shadow-4);
-    padding: 32px;
+    padding: 56px 40px 40px;
   }
   .modal h4 {
-    font-size: 19px;
+    font-size: 24px;
     font-weight: 700;
-    line-height: 1.3;
-    margin: 0 0 12px;
-    color: var(--krds-fg-1);
+    line-height: 1.5;
+    margin: 0 0 16px;
+    color: var(--krds-fg-strong);
   }
   .modal p {
     font-size: 17px;
-    line-height: 1.55;
-    color: var(--krds-fg-2);
+    line-height: 1.5;
+    color: var(--krds-fg-strong);
     margin: 0 0 24px;
   }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
@@ -691,9 +696,10 @@
     background: var(--krds-bg-subtle);
     border: 1px solid var(--krds-border-default);
     border-radius: 12px;
-    padding: 64px 32px;
+    padding: 64px 32px 32px;
+    min-height: 180px;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
   }
   .toast {
@@ -706,7 +712,7 @@
     align-items: center;
     gap: 12px;
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   .toast-dot {
     width: 8px;
@@ -717,22 +723,22 @@
   }
 
   /* === Card states === */
-  .card-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .card-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
   .card-state {
     background: var(--card);
-    border: 1px solid var(--krds-border-default);
+    border: 1px solid var(--krds-card-border);
     border-radius: 12px;
     padding: 24px;
   }
   .card-state.elevated { }
 :where(html[data-theme="light"]) .card-state.elevated { box-shadow:  var(--krds-shadow-2); }
   .card-state.selected { border: 2px solid var(--krds-primary-50); padding: 23px; }
-  .card-state h5 { font-size: 17px; font-weight: 700; margin: 8px 0; color: var(--krds-fg-1); }
-  .card-state p { font-size: 15px; color: var(--krds-fg-3); margin: 0 0 16px; line-height: 1.55; }
+  .card-state h5 { font-size: 19px; line-height: 1.5; font-weight: 700; margin: 8px 0 0; color: var(--krds-fg-1); }
+  .card-state p { font-size: 15px; color: var(--krds-fg-2); margin: 0 0 16px; line-height: 1.5; }
   .card-state .label-meta {
     font-size: 12px;
     color: var(--krds-fg-3);
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     font-weight: 700;
     margin: 0;
   }
@@ -745,7 +751,7 @@
   }
   .footer-row {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
     gap: 48px;
     padding-bottom: 32px;
     border-bottom: 1px solid var(--krds-footer-divider);
@@ -753,23 +759,22 @@
   .footer h4 {
     font-size: 17px;
     font-weight: 700;
-    color: var(--krds-fg-on-inverse);
+    color: var(--krds-footer-fg);
     margin: 0 0 12px;
-    letter-spacing: -0.01em;
   }
-  .footer p, .footer li { font-size: 13px; line-height: 1.7; margin: 0; color: var(--krds-footer-fg); }
+  .footer p, .footer li { font-size: 15px; line-height: 1.5; margin: 0; color: var(--krds-footer-fg); }
   .footer ul { list-style: none; padding: 0; margin: 0; }
   .footer .footer-address { margin-top: 16px; }
   .footer .hotline {
     font-size: 32px;
-    font-weight: 800;
-    color: var(--krds-fg-on-inverse);
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--krds-footer-fg);
+    letter-spacing: 1px;
     margin: 0 0 4px;
   }
-  .footer-meta {
+  .footer .footer-meta {
     padding-top: 24px;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--krds-footer-meta-fg);
   }
 
@@ -781,16 +786,15 @@
   }
   .mock-screen {
     background: var(--card);
-    border: 1px solid var(--krds-control-border);
+    border: 1px solid var(--krds-card-border);
     border-radius: 8px;
     padding: 32px;
   }
-:where(html[data-theme="light"]) .mock-screen { box-shadow:  var(--krds-shadow-1); }
   .mock-crumb { margin: 0 0 16px; }
   .mock-h1 {
     font-size: 32px;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    line-height: 1.5;
+    letter-spacing: 1px;
     font-weight: 700;
     margin: 0 0 24px;
     color: var(--krds-fg-1);
@@ -799,11 +803,11 @@
   .mock-form label {
     font-size: 15px;
     font-weight: 700;
-    color: var(--krds-fg-1);
+    color: var(--krds-fg-2);
     display: block;
     margin-bottom: 6px;
   }
-  .mock-form .req { color: var(--krds-danger); margin-left: 4px; }
+  .mock-form .req { color: var(--krds-danger-60); margin-left: 4px; }
   .mock-form input, .mock-form select {
     width: 100%;
     height: 48px;
@@ -812,200 +816,213 @@
     padding: 0 16px;
     font-size: 17px;
     font-family: inherit;
-    color: var(--krds-fg-1);
+    color: var(--krds-fg-2);
     background: var(--krds-bg-canvas);
   }
-  .mock-form select, .field select { padding-right: 46px; }
-  .mock-form input::placeholder { color: var(--krds-fg-3); }
+  .mock-form select, .field .select-box select { padding-right: 46px; }
+  .mock-form input::placeholder { color: var(--krds-placeholder); }
   .mock-form input:focus, .mock-form select:focus {
     border-color: var(--krds-primary-50);
     outline: 2px solid var(--krds-primary-50);
-    outline-offset: 0;
+    outline-offset: -2px;
+    box-shadow: none;
   }
-  .mock-form .helper { font-size: 13px; color: var(--krds-fg-3); margin: 4px 0 0; }
+  .mock-form .helper { font-size: 13px; color: var(--krds-fg-2); margin: 8px 0 0; }
   .mock-actions { display: flex; gap: 8px; margin-top: 16px; }
 
   /* === Responsive === */
-  @media (max-width: 880px) {
-    .hero-grid, .notice-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-    .hero h1 { font-size: 34px; }
-    .tiles, .card-row { grid-template-columns: repeat(2, 1fr); }
-    .footer-row { grid-template-columns: 1fr; gap: 24px; }
-    .hero { padding: 40px 0; }
-    .primary-nav a { padding: 0 16px; }
-    .primary-nav a.active::after { left: 16px; right: 16px; }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .primary-nav a { padding: 0 8px; }
   }
-  @media (max-width: 640px) {
-    .hero-search input { padding: 0 12px; }
-    .hero-search button { padding: 0 16px; }
+  @media (max-width: 1023px) {
+    .container { padding: 0 16px; }
+    .hero-grid, .notice-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .hero { padding: 40px 0; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-row { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .gov-strip { padding: 0 16px; }
+    .footer { padding-left: 16px; padding-right: 16px; }
     /* 주 메뉴는 햄버거 메뉴가 된다. 열린 모습 */
     .primary-nav { height: auto; flex-direction: column; align-items: flex-start; }
-    .nav-toggle { display: flex; }
-    .primary-nav a { height: 48px; padding: 0; }
-    .primary-nav a.active::after { left: 0; right: 0; }
+    .nav-toggle, .utility-row .nav-toggle { display: flex; }
+    .utility-row { height: auto; flex-direction: column; align-items: flex-start; font-size: 17px; }
+    .utility-row a { display: flex; align-items: center; height: 48px; padding: 0 16px; border-right: 0; }
+    .utility-row a:last-child { padding-right: 16px; }
+    .primary-nav a { height: 48px; padding: 0 16px; }
+  }
+  @media (max-width: 767px) {
+    .hero h1 { font-size: 32px; }
+    .card-row { grid-template-columns: minmax(0, 1fr); }
+    .footer .hotline { font-size: 24px; }
+    .mock-h1 { font-size: 24px; }
+    .modal { padding: 52px 24px 24px; }
+    .modal h4 { font-size: 22px; }
+    .modal-stage { padding: 40px 12px; }
     .mock-frame, .mock-screen { padding: 16px; }
+    .hero-search input { padding: 0 12px; }
   }
 
   /* ===== 신규 컴포넌트군 (Form · Navigation · Data · Feedback) ===== */
   /* 테마 매핑 토큰만 사용 — light/dark 양쪽에서 동일 블록 동작 */
 
   /* Form controls */
-  .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-  .field label { display: block; font-size: 15px; font-weight: 700; color: var(--foreground); margin: 0 0 6px; }
-  .field .req { color: var(--krds-danger); margin-left: 4px; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .field label { display: block; font-size: 15px; font-weight: 700; color: var(--krds-fg-2); margin: 0 0 6px; }
+  .field .req { color: var(--krds-danger-60); margin-left: 4px; }
   .field input[type="text"], .field select, .field textarea {
-    width: 100%; height: 48px; border: 1px solid var(--border); border-radius: 6px;
-    padding: 0 14px; font-size: 17px; font-family: inherit; color: var(--foreground); background: var(--card);
+    width: 100%; height: 48px; border: 1px solid var(--krds-control-border); border-radius: 6px;
+    padding: 0 16px; font-size: 17px; font-family: inherit; color: var(--krds-fg-2); background: var(--krds-bg-canvas);
   }
-  .field textarea { height: auto; min-height: 96px; padding: 12px 14px; resize: vertical; line-height: 1.55; }
-  .field input:hover, .field textarea:hover { border-color: var(--krds-fg-3); }
-  .field input::placeholder, .field textarea::placeholder { color: var(--muted-foreground); }
+  .field textarea { height: 144px; padding: 8px 16px; resize: none; line-height: 1.5; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--krds-placeholder); }
   .field input:focus, .field select:focus, .field textarea:focus, .field input.is-focus {
-    border-color: var(--krds-primary-50); outline: 2px solid var(--krds-primary-10); outline-offset: 0;
+    border-color: var(--krds-primary-50); outline: 2px solid var(--krds-primary-50); outline-offset: -2px; box-shadow: none;
   }
-  .field.is-error input { border-color: var(--krds-danger); }
-  .field .helper { font-size: 13px; color: var(--muted-foreground); margin: 6px 0 0; }
-  .field .helper.error { color: var(--krds-danger); }
-  .field.is-disabled input, .field input:disabled { background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; }
+  .field.is-error input { border: 2px solid var(--krds-danger-50); padding: 0 15px; }
+  .field .helper { font-size: 13px; color: var(--krds-fg-2); margin: 8px 0 0; }
+  .field .helper.error { color: var(--krds-danger-60); }
+  .field.is-disabled input, .field input:disabled { background: var(--krds-disabled-bg); border-color: var(--krds-disabled-border); color: var(--krds-disabled-fg); cursor: default; }
 
   .control-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
-  .ctl { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--foreground); }
-  .ctl .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); position: relative; flex: 0 0 auto; }
+  .ctl { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; color: var(--foreground); }
+  .ctl .radio { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--krds-control-border); position: relative; flex: 0 0 auto; }
   .ctl .radio.on { border-color: var(--krds-primary-50); }
-  .ctl .radio.on::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--krds-primary-50); }
-  .ctl .check { width: 20px; height: 20px; border-radius: 4px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .ctl .radio.on::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--krds-primary-50); }
+  .ctl .check { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--krds-control-border); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
   .ctl .check.on { background: var(--krds-primary-50); border-color: var(--krds-primary-50); }
-  .ctl .toggle { width: 44px; height: 24px; border-radius: 999px; background: var(--border); position: relative; flex: 0 0 auto; transition: background-color 150ms ease-out; }
+  .ctl .toggle { width: 32px; height: 20px; border-radius: 20px; background: var(--krds-toggle-off-bg); position: relative; flex: 0 0 auto; transition: background-color 0.4s ease-in-out; }
   .ctl .toggle.on { background: var(--krds-primary-50); }
-  .ctl .toggle .knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: oklch(1 0 0); box-shadow: var(--krds-shadow-1); transition: left 150ms ease-out; }
-  .ctl .toggle.on .knob { left: 22px; }
+  .ctl .toggle .knob { position: absolute; top: 0; left: 0; width: 20px; height: 20px; border: 2px solid var(--krds-toggle-off-bg); border-radius: 50%; background: oklch(1 0 0); transition: left 0.4s ease-in-out; }
+  .ctl .toggle.on .knob { left: 12px; border-color: var(--krds-primary-50); }
   .ctl-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
   label.ctl { position: relative; cursor: pointer; }
   .ctl-input:checked + .radio { border-color: var(--krds-primary-50); }
-  .ctl-input:checked + .radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--krds-primary-50); }
+  .ctl-input:checked + .radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--krds-primary-50); }
   .ctl-input:checked + .check { background: var(--krds-primary-50); border-color: var(--krds-primary-50); }
   .ctl-input:not(:checked) + .check svg { visibility: hidden; }
   .ctl-input:checked + .toggle { background: var(--krds-primary-50); }
-  .ctl-input:checked + .toggle .knob { left: 22px; }
-  .ctl-input:focus-visible + span { outline: 2px solid var(--krds-primary-50); outline-offset: 2px; }
+  .ctl-input:checked + .toggle .knob { left: 12px; border-color: var(--krds-primary-50); }
+  .ctl:has(.ctl-input:focus-visible) { box-shadow: inset 0 0 0 2px var(--krds-primary-50); outline: 2px solid transparent; outline-offset: -2px; }
+  .ctl-input:focus-visible + span { outline: none; }
+  label.ctl { padding: 4px 6px; margin: -4px -6px; border-radius: 4px; }
+  @media (forced-colors: active) {
+    .ctl-input:focus-visible + .toggle { outline: 1px solid ButtonText; outline-offset: -1px; }
+    .ctl-input:checked:focus-visible + .toggle { outline-color: Highlight; }
+  }
 
   /* Navigation */
-  .tabs-underline { display: flex; gap: 0; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
-  .tabs-underline::-webkit-scrollbar { display: none; }
-  .tabs-underline button { flex: none; padding: 14px 20px; white-space: nowrap; border: 0; background: none; font-family: inherit; font-size: 17px; font-weight: 700; color: var(--muted-foreground); position: relative; cursor: pointer; }
-  .tabs-underline button[aria-selected="true"] { color: var(--krds-primary-60); }
-  .tabs-underline button[aria-selected="true"]::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 3px; background: var(--krds-primary-50); }
-  .tabs-underline button:focus-visible { outline-offset: -2px; }
-  .tab-count { display: inline-block; margin-left: 6px; font-size: 13px; padding: 1px 7px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); }
-  .tabs-pill { display: inline-flex; gap: 2px; padding: 4px; background: var(--muted); border-radius: 8px; }
-  .tabs-pill button { padding: 8px 16px; border: 0; background: none; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--muted-foreground); border-radius: 6px; cursor: pointer; }
-  .tabs-pill button[aria-selected="true"] { background: var(--krds-tab-active-bg); color: var(--krds-primary-60); box-shadow: var(--krds-shadow-1); }
+  .tabs-line, .tabs-fill { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .tabs-line::-webkit-scrollbar, .tabs-fill::-webkit-scrollbar { display: none; }
+  .tabs-line button, .tabs-fill button { flex: none; height: 48px; white-space: nowrap; border: 0; background: none; font-family: inherit; font-size: 17px; font-weight: 700; color: var(--krds-fg-2); cursor: pointer; transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out; }
+  .tabs-line button:hover, .tabs-fill button:hover { background: var(--krds-secondary-5); }
+  .tabs-line button:active, .tabs-fill button:active { background: var(--krds-secondary-10); }
+  .tabs-line button:focus-visible, .tabs-fill button:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--krds-primary-50); }
+  .tabs-fill button:focus-visible { outline-color: var(--krds-focus-gap); outline-offset: -4px; box-shadow: inset 0 0 0 6px var(--krds-primary-50); }
+  .tabs-line button { min-width: 64px; padding: 0 4px; position: relative; }
+  .tabs-line button[aria-selected="true"] { color: var(--krds-secondary-80); }
+  .tabs-line button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--krds-secondary-70); }
+  .tab-count { display: inline-block; margin-left: 6px; font-size: 13px; padding: 1px 7px; border-radius: 1000px; background: var(--muted); color: var(--krds-fg-2); }
+  .tabs-fill button { padding: 0 8px; border-radius: 6px; }
+  .tabs-fill button[aria-selected="true"] { background: var(--krds-secondary-70); color: var(--primary-foreground); }
 
-  .crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); flex-wrap: wrap; }
-  .crumb a { color: var(--muted-foreground); text-decoration: none; }
-  .crumb a:hover { color: var(--krds-primary-60); text-decoration: underline; }
-  .crumb-home { margin-right: 4px; vertical-align: -3px; }
-  .crumb .sep { color: var(--krds-fg-4); }
-  .crumb .cur { color: var(--foreground); font-weight: 700; }
+  .crumb { display: flex; align-items: center; gap: 4px; font-size: 15px; color: var(--krds-fg-strong); flex-wrap: wrap; }
+  .crumb a, .crumb .cur { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; border-radius: 6px; color: var(--krds-fg-strong); }
+  .crumb a { text-decoration: underline; text-underline-offset: 3px; transition: background-color 0.4s ease-in-out; }
+  .crumb a:hover { background: var(--krds-secondary-5); }
+  .crumb .sep { flex: 0 0 auto; transform: rotate(-90deg); }
+  .crumb .more { display: none; }
 
   .pager { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .pager a, .pager span { min-width: 40px; height: 40px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: var(--foreground); text-decoration: none; }
-  .pager a:hover { background: var(--muted); }
-  .pager .cur { background: var(--krds-primary-50); color: var(--primary-foreground); font-weight: 700; }
-  .pager .disabled { color: var(--muted-foreground); pointer-events: none; }
+  .pager a, .pager span { min-width: 40px; height: 40px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; color: var(--krds-fg-2); text-decoration: none; transition: background-color 0.4s ease-in-out; }
+  .pager .prev { transform: rotate(90deg); }
+  .pager .next { transform: rotate(-90deg); }
+  .pager a:hover { background: var(--krds-secondary-5); }
+  .pager .cur { background: var(--krds-secondary-70); color: var(--primary-foreground); font-weight: 700; }
+  .pager .disabled { color: var(--krds-fg-4); pointer-events: none; }
 
-  .stepper { display: flex; align-items: flex-start; }
-  .step { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; position: relative; }
-  .step .dot { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--muted-foreground); position: relative; z-index: 1; }
-  .step.done .dot { background: var(--krds-primary-50); border-color: var(--krds-primary-50); color: var(--primary-foreground); }
-  .step.current .dot { background: var(--krds-primary-10); border-color: var(--krds-primary-50); color: var(--krds-primary-60); }
-  .step .step-label { font-size: 13px; font-weight: 700; color: var(--muted-foreground); text-align: center; }
-  .step.done .step-label, .step.current .step-label { color: var(--foreground); }
-  .step::before { content: ""; position: absolute; top: 17px; right: 50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
-  .step:first-child::before { display: none; }
-  .step.done::before, .step.current::before { background: var(--krds-primary-50); }
+  .stepper { display: flex; }
+  .step { display: flex; flex: 1; flex-direction: column; position: relative; padding: 32px 16px 0 0; }
+  .step:last-child { flex: 0 0 auto; padding-right: 0; }
+  .step::after { content: ""; position: absolute; top: 9px; left: 1px; width: 100%; height: 3px; background: var(--krds-step-rest-bg); }
+  .step:last-child::after { display: none; }
+  .step.done::after { background: var(--krds-step-done-bg); }
+  .step.current::after { background: var(--krds-border-default); }
+  .step .dot { position: absolute; top: 0; left: 0; z-index: 1; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--krds-border-default); background: var(--krds-step-rest-bg); display: flex; align-items: center; justify-content: center; }
+  .step.done .dot { background: var(--krds-step-done-bg); border-color: var(--krds-step-done-bg); }
+  .step.current .dot { background: var(--krds-bg-canvas); border: 3px solid var(--krds-primary-50); }
+  .step.current .dot::after { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--krds-primary-50); }
+  .step .step-no { font-size: 13px; line-height: 1.5; color: var(--krds-fg-2); }
+  .step .step-label { font-size: 15px; line-height: 1.5; font-weight: 700; color: var(--krds-fg-strong); white-space: nowrap; }
 
   /* Data display */
   .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .krds-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 15px; }
-  .krds-table thead th { text-align: left; padding: 14px 12px; font-size: 13px; font-weight: 700; color: var(--foreground); border-bottom: 1px solid var(--krds-secondary-70); }
-  .krds-table tbody td { padding: 14px 12px; color: var(--foreground); border-bottom: 1px solid var(--border); }
-  .krds-table tbody tr:hover { background: var(--muted); }
-  .cell-badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
-  .cell-badge.prog { color: var(--krds-primary-60); border: 1px solid var(--krds-primary-50); }
-  .cell-badge.done { color: var(--krds-success); border: 1px solid var(--krds-success); }
-  .cell-badge.rej { color: var(--krds-danger); border: 1px solid var(--krds-danger); }
+  .krds-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 17px; }
+  .krds-table thead th { text-align: left; padding: 8px 16px; font-size: 15px; font-weight: 700; color: var(--foreground); background: var(--krds-secondary-5); border-bottom: 1px solid var(--krds-secondary-10); }
+  .krds-table tbody td { padding: 12px 16px; color: var(--krds-fg-2); border-bottom: 1px solid var(--border); }
 
-  .acc { border-top: 2px solid var(--foreground); }
-  .acc details { border-bottom: 1px solid var(--border); }
-  .acc summary { list-style: none; cursor: pointer; padding: 18px 0; font-size: 17px; font-weight: 700; color: var(--foreground); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .acc { padding: 4px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .acc details { margin: 4px 0; border-radius: 10px; }
+  .acc details[open] { background: var(--krds-secondary-5); }
+  .acc summary { list-style: none; cursor: pointer; padding: 24px; border-radius: 10px; font-size: 17px; font-weight: 700; color: var(--krds-fg-strong); display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out; }
   .acc summary::-webkit-details-marker { display: none; }
-  .acc summary:hover { color: var(--krds-primary-60); }
-  .acc summary .chev { flex: 0 0 auto; transition: transform 150ms ease-out; color: var(--muted-foreground); }
+  .acc summary:hover { background: var(--krds-secondary-5); }
+  .acc summary .chev { flex: 0 0 auto; height: 24px; transition: transform 0.4s ease-in-out; color: var(--krds-icon); }
+  .acc details[open] summary { color: var(--krds-secondary-80); }
   .acc details[open] summary .chev { transform: rotate(180deg); }
-  .acc .acc-body { padding: 0 0 20px; font-size: 15px; color: var(--muted-foreground); line-height: 1.7; }
+  .acc .acc-body { padding: 0 24px 24px; font-size: 17px; color: var(--krds-fg-strong); line-height: 1.5; }
 
   .badge-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .kbadge { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .kbadge { display: inline-flex; align-items: center; flex: 0 0 auto; height: 24px; padding: 0 8px; border-radius: 4px; font-size: 15px; font-weight: 400; line-height: 1; white-space: nowrap; }
   .kbadge.o-pri { color: var(--krds-primary-60); border: 1px solid var(--krds-primary-50); }
-  .kbadge.o-ter { color: var(--muted-foreground); border: 1px solid var(--border); }
+  .kbadge.o-gray { color: var(--krds-fg-2); border: 1px solid var(--krds-fg-2); }
   .kbadge.s-pri { color: var(--primary-foreground); background: var(--krds-primary-50); }
-  .kbadge.s-pas { color: var(--krds-primary-70); background: var(--krds-primary-10); }
-  /* md 토큰 아님 · 파생색 — 성공 배지 바탕은 success 를 card 에 16% 섞은 색이었고 10% 로 옅혔다(글자 대비 4.35 → 4.73).
-     success · card 값이나 섞는 비율이 바뀌면 다시 잰다. */
-  .kbadge.s-suc { color: var(--krds-success); background: var(--krds-badge-success-bg); }
-  .kbadge.s-warn { color: var(--krds-warning); background: color-mix(in oklab, var(--krds-warning) 16%, var(--card)); }
-  /* md 토큰 아님 · 파생색 — 위험 배지 바탕은 danger 를 card 에 16% 섞은 색이었고 2% 로 옅혔다(글자 대비 3.91 → 4.69).
-     danger 는 흰 바탕 위에서도 4.82 라 바탕을 거의 흰색까지 옮겨야 4.6 을 넘는다. danger · card 값이나 섞는 비율이 바뀌면 다시 잰다. */
-  .kbadge.s-dan { color: var(--krds-danger); background: var(--krds-badge-danger-bg); }
+  .kbadge.l-pri { color: var(--krds-primary-60); background: var(--krds-primary-5); }
+  .kbadge.l-suc { color: var(--krds-success-60); background: var(--krds-success-5); }
+  .kbadge.l-warn { color: var(--krds-warning-60); background: var(--krds-warning-5); }
+  .kbadge.l-dan { color: var(--krds-danger-60); background: var(--krds-danger-5); }
 
   /* Feedback */
   .alert-stack { display: grid; gap: 12px; }
   .alert { display: flex; gap: 12px; padding: 14px 16px; border-radius: 8px; border: 1px solid; align-items: flex-start; }
   .alert .a-icon { width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
   .alert .a-title { font-size: 15px; font-weight: 700; color: var(--foreground); margin: 0 0 2px; }
-  /* 결정 · 발행 토큰 교체 — 메인테이너 결정. md 의 alert 절은 본문을 13px fg-2(gray-80)로 정하는데 프리뷰는 fg-3(muted)을
-     써서 파스텔 바탕 위 미달이었다. md 대로 fg-2 로 맞췄다(3.83~3.92 → 7.49~7.67). 알림 파스텔 바탕이나 gray-80 이 바뀌면 다시 잰다. */
-  .alert .a-body { font-size: 13px; color: var(--krds-alert-body-fg); margin: 0; line-height: 1.55; }
-  .alert.info { border-color: color-mix(in oklab, var(--krds-info) 45%, var(--card)); background: color-mix(in oklab, var(--krds-info) 12%, var(--card)); }
-  .alert.info .a-icon { background: var(--krds-info); }
-  .alert.success { border-color: color-mix(in oklab, var(--krds-success) 45%, var(--card)); background: color-mix(in oklab, var(--krds-success) 12%, var(--card)); }
-  .alert.success .a-icon { background: var(--krds-success); }
-  .alert.warning { border-color: color-mix(in oklab, var(--krds-warning) 45%, var(--card)); background: color-mix(in oklab, var(--krds-warning) 12%, var(--card)); }
-  .alert.warning .a-icon { background: var(--krds-warning); }
-  .alert.danger { border-color: color-mix(in oklab, var(--krds-danger) 45%, var(--card)); background: color-mix(in oklab, var(--krds-danger) 12%, var(--card)); }
-  .alert.danger .a-icon { background: var(--krds-danger); }
+  .alert .a-body { font-size: 13px; color: var(--krds-alert-body-fg); margin: 0; line-height: 1.5; }
+  .alert.info { border-color: color-mix(in oklab, var(--krds-information-50) 45%, var(--card)); background: var(--krds-information-5); }
+  .alert.info .a-icon { background: var(--krds-information-50); }
+  .alert.success { border-color: color-mix(in oklab, var(--krds-success-50) 45%, var(--card)); background: var(--krds-success-5); }
+  .alert.success .a-icon { background: var(--krds-success-50); }
+  .alert.warning { border-color: color-mix(in oklab, var(--krds-warning-50) 45%, var(--card)); background: var(--krds-warning-5); }
+  .alert.warning .a-icon { background: var(--krds-warning-50); }
+  .alert.danger { border-color: color-mix(in oklab, var(--krds-danger-50) 45%, var(--card)); background: var(--krds-danger-5); }
+  .alert.danger .a-icon { background: var(--krds-danger-50); }
 
   .infobox { display: flex; gap: 14px; padding: 18px 20px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); align-items: flex-start; }
   .infobox .i-icon { width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; background: var(--krds-primary-50); }
   .infobox .i-title { font-size: 17px; font-weight: 700; color: var(--foreground); margin: 0 0 4px; }
-  .infobox .i-body { font-size: 15px; color: var(--muted-foreground); margin: 0; line-height: 1.55; }
+  .infobox .i-body { font-size: 15px; color: var(--muted-foreground); margin: 0; line-height: 1.5; }
 
-  .critical-alert { display: flex; gap: 16px; align-items: center; padding: 14px 24px; border-radius: 8px; background: var(--krds-danger); color: var(--primary-foreground); }
-  .critical-alert .c-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-  .critical-alert .c-title { font-size: 17px; font-weight: 700; margin: 0; }
-  /* 파생색 되돌림 · 발행값 — 본문 글자는 흰색(--primary-foreground)에 프리뷰가 투명도 .92 를 얹은 색이었고, 투명도를 걷어
-     md 「critical-alert」의 danger 배경 + 흰 텍스트로 돌렸다(4.28 → 4.82). danger 나 --primary-foreground 가 바뀌면 다시 잰다. */
-  .critical-alert .c-body { font-size: 15px; margin: 2px 0 0; }
+  .critical-alert { display: flex; gap: 16px; align-items: center; max-width: 846px; padding: 16px; border: 1px solid var(--krds-border-default); border-radius: 10px; background: var(--krds-bg-raised); box-shadow: var(--krds-shadow-2); }
+  .critical-alert .c-badge { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 0 0 auto; min-width: 78px; height: 48px; padding: 0 10px; border-radius: 6px; background: var(--krds-danger-50); color: var(--primary-foreground); font-size: 17px; font-weight: 700; }
+  .critical-alert .c-body { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--krds-fg-strong); }
 
-  @media (max-width: 880px) {
-    .field-grid { grid-template-columns: 1fr; }
-    .stepper { overflow-x: auto; gap: 4px; }
-    .step { min-width: 56px; }
-    .step-label { word-break: keep-all; line-height: 1.3; }
-    .krds-table thead th, .krds-table tbody td { padding: 10px 10px; font-size: 13px; white-space: nowrap; }
+  @media (max-width: 1023px) {
+    .field-grid { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (max-width: 640px) {
-    .pager { gap: 2px; }
-    .crumb { column-gap: 4px; }
-    /* 탭 셋이 한 줄에 들어가도록 칸 끝까지 편다 */
-    .tabs-underline { margin-inline: calc(-1 * var(--pv-cell-pad)); }
-    .tab-count { margin-left: 4px; }
-  }
-  @media (max-width: 400px) {
-    .tabs-underline { padding-inline: 13px; }
-    .tabs-underline button { padding-inline: 7px; }
-    .tabs-underline button[aria-selected="true"]::after { left: 7px; right: 7px; }
+  @media (max-width: 767px) {
+    .krds-table thead th, .krds-table tbody td { white-space: nowrap; }
+    .pager { gap: 24px 8px; }
+    /* 홈과 마지막 단계만 남기고 가운데를 접는다 */
+    .crumb .mid { display: none; }
+    .crumb .more { display: block; }
+    .step { padding: 20px 0 0; }
+    .step .step-no, .step .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .step:last-child { flex: 0 0 20px; }
+    .acc summary { padding: 16px; }
+    .acc summary .chev { height: 20px; }
+    .acc summary .chev svg { width: 20px; height: 20px; }
+    .acc .acc-body { padding: 0 16px 16px; }
+    .critical-alert { padding: 12px; }
+    .critical-alert .c-badge { min-width: 0; height: 39px; padding: 0 8px; font-size: 15px; }
   }
   /* Reduced motion — one global reset, no exceptions. */
   @media (prefers-reduced-motion: reduce) {
@@ -1014,16 +1031,17 @@
 </style>
 <style>
 /*
-   * KRDS 선명한 화면 모드 (high-contrast mode)
+   * 다크 테마. KRDS 선명한 화면 모드를 참고해 카탈로그가 만든 값이고, 공식 high-contrast 토큰과 다르다
    * - 배경에서 레이어가 쌓일수록 표면이 점차 밝아진다(KRDS 색상 페이지). 그림자를
    *   줄인 것은 이 프리뷰의 렌더 선택이다
-   * - primary 라이트니스를 한 단계 끌어올려 (50→40 base, hover는 30) 명도 대비를 보강한다
+   * - primary 라이트니스를 끌어올려 명도 대비를 보강한다
    * - 그레이 단계를 반전 후 한 단계 더 분리해 표면 위계를 만든다
    */
 [data-theme="dark"] {
-    /* === DARK / 선명한 화면 모드 토큰 === */
+    /* === DARK === */
     /* Surface ladder — near-black canvas + 3 distinguishable lift levels */
     --krds-bg-canvas:  oklch(0.13 0.005 264);   /* near-black, 메인 배경 */
+    --krds-focus-gap:  oklch(0.13 0.005 264);
     --krds-bg-subtle:  oklch(0.18 0.006 264);   /* 카드 표면 */
     --krds-bg-muted:   oklch(0.22 0.012 258);   /* hero · masthead chrome */
     --krds-bg-raised:  oklch(0.27 0.012 258);   /* 모달 · 토스트 위계 */
@@ -1039,85 +1057,84 @@
     --krds-border-strong:  oklch(0.5 0.014 246);
 
     /* Primary — lifted +5 lightness for AA contrast on dark canvas */
-    --krds-primary-10:   oklch(0.27 0.04 257);    /* selected bg, 타일 컨테이너 */
-    --krds-primary-20:   oklch(0.34 0.07 257);
-    --krds-primary-30:   oklch(0.45 0.13 257);
+    --krds-primary-5:    oklch(0.27 0.04 257);    /* selected bg, 타일 컨테이너 */
+    --krds-primary-10:   oklch(0.34 0.07 257);
+    --krds-primary-20:   oklch(0.45 0.13 257);
     --krds-primary-40:   oklch(0.62 0.17 257);
     --krds-primary-50:   oklch(0.7 0.18 256);     /* 라이트 50→다크 elevated, AA 본문 */
     --krds-primary-60:   oklch(0.78 0.16 254);    /* 본문 링크 fg, hover */
-    --krds-primary-70:   oklch(0.88 0.1 252);     /* 워드마크 inverse */
 
-    /* Secondary — desaturated cool surfaces */
-    --krds-secondary-10: oklch(0.22 0.012 258);
-    --krds-secondary-50: oklch(0.46 0.055 254);
-    --krds-secondary-70: oklch(0.65 0.04 254);
+    /* Secondary — 표면은 어둡게, 선택 표시와 글자는 밝게 */
+    --krds-secondary-5:  oklch(0.22 0.012 258);
+    --krds-secondary-10: oklch(0.32 0.03 256);
+    --krds-secondary-70: oklch(0.88 0.1 252);     /* 워드마크, 선택된 탭과 페이지 */
+    --krds-secondary-80: oklch(0.88 0.1 252);
 
-    /* Accent — warm red, lifted for visibility */
-    --krds-accent-10:    oklch(0.3 0.08 22);
-    --krds-accent-50:    oklch(0.7 0.18 24);
-    --krds-accent-60:    oklch(0.78 0.16 24);
-
-    /* Semantic — lifted */
-    --krds-info:    oklch(0.72 0.14 245);
-    --krds-success: oklch(0.7 0.13 153);
-    --krds-warning: oklch(0.78 0.12 65);
-    --krds-danger:  oklch(0.7 0.18 28);
+    /* System — lifted. 5 단계는 50 단계를 카드 표면에 옅게 섞는다 */
+    --krds-information-50: oklch(0.72 0.14 245);
+    --krds-success-50: oklch(0.7 0.13 153);
+    --krds-success-60: oklch(0.7 0.13 153);
+    --krds-warning-50: oklch(0.78 0.12 65);
+    --krds-warning-60: oklch(0.78 0.12 65);
+    --krds-danger-50:  oklch(0.7 0.18 28);
+    --krds-danger-60:  oklch(0.7 0.18 28);
+    --krds-information-5: color-mix(in oklab, var(--krds-information-50) 12%, var(--card));
+    --krds-success-5: color-mix(in oklab, var(--krds-success-50) 12%, var(--card));
+    --krds-warning-5: color-mix(in oklab, var(--krds-warning-50) 12%, var(--card));
+    --krds-danger-5: color-mix(in oklab, var(--krds-danger-50) 12%, var(--card));
 
     /* Map onto runtime token names */
     --background: var(--krds-bg-canvas);
     --foreground: var(--krds-fg-1);
     --card: var(--krds-bg-subtle);
-    --card-foreground: var(--krds-fg-1);
     --primary-foreground: oklch(0.13 0.005 264);
     --muted: var(--krds-bg-raised);
     --muted-foreground: var(--krds-fg-3);
-    --accent: var(--krds-bg-muted);
-    --accent-foreground: var(--krds-fg-1);
     --border: var(--krds-border-default);
     --rule-strong: var(--krds-border-default);
-    --ghost: var(--krds-bg-subtle);
 
-    /* Shadows — de-emphasized in 선명한 화면 모드 */
-    --krds-shadow-1: 0 1px 1px rgba(0,0,0,.30);
+    /* 다크 테마에서는 그림자를 약하게 한다 */
     --krds-shadow-2: 0 1px 2px rgba(0,0,0,.40);
     --krds-shadow-3: 0 2px 4px rgba(0,0,0,.50);
     --krds-shadow-4: 0 4px 10px rgba(0,0,0,.55);
 
     /* 라이트 :root 의 같은 이름을 다크 값으로 다시 정의한다 */
-    --krds-gov-strip-bg: oklch(0 0 0);
-    --krds-masthead-bg: var(--krds-bg-subtle);
     --krds-divider: var(--krds-border-default);
     --krds-link-secondary-fg: var(--krds-fg-2);
     --krds-fg-strong: var(--krds-fg-1);
-    --krds-btn-primary-active-bg: var(--krds-primary-40);
-    --krds-btn-disabled-bg: var(--krds-bg-raised);
+    --krds-placeholder: var(--krds-fg-3);
+    --krds-icon: var(--krds-fg-1);
+    --krds-card-border: var(--krds-border-default);
+    --krds-modal-border: var(--krds-border-strong);
     --krds-control-border: var(--krds-border-strong);
+    --krds-btn-primary-active-bg: var(--krds-primary-40);
     --krds-btn-tertiary-hover-bg: var(--krds-bg-raised);
-    --krds-btn-tertiary-hover-border: var(--krds-primary-50);
-    --krds-tab-active-bg: var(--krds-primary-20);
+    --krds-btn-tertiary-active-bg: var(--krds-border-default);
+    --krds-disabled-bg: var(--krds-bg-raised);
+    --krds-disabled-border: var(--krds-border-default);
+    --krds-disabled-fg: var(--krds-fg-4);
+    --krds-toggle-off-bg: var(--krds-border-strong);
+    --krds-step-done-bg: var(--krds-fg-3);
+    --krds-step-rest-bg: var(--krds-bg-raised);
     --krds-toast-bg: var(--krds-bg-raised);
     --krds-fg-on-inverse: var(--krds-fg-1);
     --krds-footer-bg: oklch(0.08 0.003 264);
-    --krds-footer-fg: var(--krds-fg-3);
+    --krds-footer-fg: var(--krds-fg-2);
     --krds-footer-divider: var(--krds-border-default);
-    --krds-footer-meta-fg: var(--krds-fg-4);
+    --krds-footer-meta-fg: var(--krds-fg-3);
     --krds-mock-frame-bg: var(--krds-bg-muted);
-    --krds-badge-success-bg: color-mix(in oklab, var(--krds-success) 16%, var(--card));
-    --krds-badge-danger-bg: color-mix(in oklab, var(--krds-danger) 16%, var(--card));
     --krds-alert-body-fg: var(--muted-foreground);
   }
 [data-theme="dark"] .gov-strip { border-bottom: 1px solid var(--krds-border-default); }
 [data-theme="dark"] .hero { border-bottom: 1px solid var(--krds-border-default); }
 [data-theme="dark"] .hero-search { border: 1px solid var(--krds-border-default); }
-[data-theme="dark"] .tile { transition: border-color 150ms ease-out, background-color 150ms ease-out; }
+[data-theme="dark"] .tile { transition: border-color 0.4s ease-in-out, background-color 0.4s ease-in-out; }
 [data-theme="dark"] .tile:hover { background: var(--krds-bg-muted); }
-[data-theme="dark"] .modal { border: 1px solid var(--krds-border-strong); }
 [data-theme="dark"] .toast { border: 1px solid var(--krds-border-strong); }
 [data-theme="dark"] .card-state.elevated { background: var(--krds-bg-muted); border-color: var(--krds-border-strong); }
-[data-theme="dark"] .card-state.selected { background: var(--krds-primary-10); }
+[data-theme="dark"] .card-state.selected { background: var(--krds-primary-5); }
 [data-theme="dark"] .footer { border-top: 1px solid var(--krds-border-default); }
 [data-theme="dark"] .mock-frame { border: 1px solid var(--krds-border-default); }
-[data-theme="dark"] .critical-alert .c-body { opacity: .92; }
 </style></head>
 <body>
 <div class="catalog-disclaimer" role="note"><b>ko/design.md 카탈로그 프리뷰</b> — 이 카탈로그는 어떤 브랜드와도 제휴·후원 관계가 없습니다. 이 화면은 공식 배포본이 아닌 공개 자료 기반 비공식 재현이며, 표시된 상품·가격·평점·거래·채용 정보는 레이아웃 시연용 더미 데이터입니다.</div>
@@ -1125,6 +1142,9 @@
   <defs>
     <symbol id="i-down" viewBox="0 -960 960 960"><path d="M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z"/></symbol>
     <symbol id="i-home" viewBox="0 -960 960 960"><path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Zm320-350Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 -960 960 960"><path d="M200-120v-680h343l19 86h238v370H544l-18.93-85H260v309h-60Zm300-452Zm95 168h145v-250H511l-19-86H260v251h316l19 85Z"/></symbol>
+    <symbol id="i-more" viewBox="0 -960 960 960"><path d="M207.86-432Q188-432 174-446.14t-14-34Q160-500 174.14-514t34-14Q228-528 242-513.86t14 34Q256-460 241.86-446t-34 14Zm272 0Q460-432 446-446.14t-14-34Q432-500 446.14-514t34-14Q500-528 514-513.86t14 34Q528-460 513.86-446t-34 14Zm272 0Q732-432 718-446.14t-14-34Q704-500 718.14-514t34-14Q772-528 786-513.86t14 34Q800-460 785.86-446t-34 14Z"/></symbol>
+    <symbol id="i-error" viewBox="0 -960 960 960"><path d="M503.5-289.48q9.5-9.48 9.5-23.5t-9.48-23.52q-9.48-9.5-23.5-9.5t-23.52 9.48q-9.5 9.48-9.5 23.5t9.48 23.52q9.48 9.5 23.5 9.5t23.52-9.48ZM453-433h60v-253h-60v253Zm27.27 353q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol>
   </defs>
 </svg>
 <main class="pv-page">
@@ -1133,7 +1153,7 @@
       <div class="container">
         <div class="hero-grid">
           <div>
-            <p class="hero-eyebrow"><span data-theme-text="">KRDS · 전자정부 디자인 시스템 v1.0.0</span><template data-theme-variant="dark" data-theme-op="swap"><span data-theme-text="">선명한 화면 모드 · KRDS HIGH-CONTRAST</span></template></p>
+            <p class="hero-eyebrow">KRDS · 전자정부 디자인 시스템 v1.0.0</p>
             <h1>국민에게 전하는<br>분명한 디지털 행정</h1>
             <div class="hero-cta">
               <button class="btn btn-l btn-primary" type="button">민원 신청</button>
@@ -1148,7 +1168,7 @@
                 <option>정책</option>
                 <option>민원</option>
                 <option>통계</option>
-              </select><svg viewBox="6 6 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><use href="#i-down" width="24" height="24"/></svg></span>
+              </select><svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></span>
               <span class="divider" aria-hidden="true"></span>
               <input id="hero-search-input" type="search" placeholder="정부 서비스 검색">
               <button type="button">검색</button>
@@ -1171,22 +1191,22 @@
           <div class="mock-frame">
             <div class="mock-screen">
               <nav class="crumb mock-crumb" aria-label="현재 위치">
-                <a href="#"><svg class="crumb-home" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-home"/></svg>홈</a><span class="sep" aria-hidden="true">›</span>
-                <a href="#">민원ㆍ서비스</a><span class="sep" aria-hidden="true">›</span>
-                <a href="#">주민등록</a><span class="sep" aria-hidden="true">›</span>
+                <a href="#"><svg class="crumb-home" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-home"/></svg>홈</a><svg class="sep" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg>
+                <a class="mid" href="#">민원ㆍ서비스</a><svg class="sep mid" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg>
+                <a class="mid" href="#">주민등록</a><svg class="more" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-more"/></svg><svg class="sep" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg>
                 <span class="cur" aria-current="page">등본 발급</span>
               </nav>
               <h2 class="mock-h1">주민등록 등본 발급</h2>
-              <p class="type-body-m" style="color: var(--krds-gray-80); margin-bottom: 32px;">본인 또는 세대 구성원의 주민등록 등본을 신청합니다. 발급된 문서는 정부24 마이페이지에서 다시 확인할 수 있습니다.</p><template data-theme-variant="dark" data-theme-op="swap"><p class="type-body-m" style="color: var(--krds-fg-2); margin-bottom: 32px;">본인 또는 세대 구성원의 주민등록 등본을 신청합니다. 발급된 문서는 정부24 마이페이지에서 다시 확인할 수 있습니다.</p></template>
+              <p class="type-body-m" style="color: var(--krds-fg-2); margin-bottom: 32px;">본인 또는 세대 구성원의 주민등록 등본을 신청합니다. 발급된 문서는 정부24 마이페이지에서 다시 확인할 수 있습니다.</p>
               <div class="mock-form">
                 <div>
                   <label for="m-name">신청자 성명<span class="req" aria-hidden="true">*</span></label>
-                  <input id="m-name" type="text" placeholder="홍길동" readonly="">
+                  <input id="m-name" type="text" placeholder="홍길동">
                   <p class="helper">본인 인증 시 등록된 이름이 자동 입력됩니다.</p>
                 </div>
                 <div>
                   <label for="m-copies">발급 부수<span class="req" aria-hidden="true">*</span></label>
-                  <input id="m-copies" type="text" inputmode="numeric" placeholder="1" readonly="">
+                  <input id="m-copies" type="text" inputmode="numeric" placeholder="1">
                 </div>
                 <div>
                   <label for="m-purpose">발급 용도<span class="req" aria-hidden="true">*</span></label>
@@ -1195,7 +1215,7 @@
                     <option>회사 제출</option>
                     <option>관공서 제출</option>
                     <option>기타</option>
-                  </select><svg viewBox="6 6 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><use href="#i-down" width="24" height="24"/></svg></span>
+                  </select><svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></span>
                 </div>
                 <div class="mock-actions">
                   <button class="btn btn-m btn-tertiary" type="button">취소</button>
@@ -1213,11 +1233,13 @@
     <h2 class="pv-zone-title" id="pv-buttons">버튼</h2>
     <div class="pv-cells">
       <div class="pv-cell pv-cell--wide">
-        <p class="pv-label">SIZE · L 56px / M 48px / S 40px</p>
+        <p class="pv-label">SIZE · XL 64px / L 56px / M 48px / S 40px / XS 32px</p>
         <div class="pv-stage">
+          <button class="btn btn-xl btn-primary" type="button">민원 신청</button>
           <button class="btn btn-l btn-primary" type="button">민원 신청</button>
           <button class="btn btn-m btn-primary" type="button">민원 신청</button>
           <button class="btn btn-s btn-primary" type="button">민원 신청</button>
+          <button class="btn btn-xs btn-primary" type="button">민원 신청</button>
         </div>
       </div>
       <div class="pv-cell">
@@ -1229,10 +1251,11 @@
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">STATE · default / hover / disabled</p>
+        <p class="pv-label">STATE · default / hover / pressed / disabled</p>
         <div class="pv-stage">
           <button class="btn btn-m btn-primary" type="button">기본</button>
           <button class="btn btn-m btn-primary" type="button" style="background: var(--krds-primary-60);">호버</button>
+          <button class="btn btn-m btn-primary" type="button" style="background: var(--krds-btn-primary-active-bg);">누름</button>
           <button class="btn btn-m btn-primary" type="button" disabled="">비활성</button>
         </div>
       </div>
@@ -1279,7 +1302,7 @@
                 <option>금융기관 제출</option>
                 <option>회사 제출</option>
                 <option>관공서 제출</option>
-              </select><svg viewBox="6 6 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><use href="#i-down" width="24" height="24"/></svg></span>
+              </select><svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></span>
             </div>
             <div class="field">
               <label for="fc-memo">요청 사항</label>
@@ -1324,6 +1347,7 @@
         <p class="pv-label">utility-row</p>
         <div class="pv-stage pv-stage--stack">
           <div class="utility-row">
+            <button class="nav-toggle" type="button" aria-expanded="true"><svg viewBox="0 -960 960 960" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"></path></svg>메뉴</button>
             <a href="#">로그인</a>
             <a href="#">회원가입</a>
             <a href="#">고객센터</a>
@@ -1335,9 +1359,9 @@
         <p class="pv-label">BREADCRUMB</p>
         <div class="pv-stage">
           <nav class="crumb" aria-label="브레드크럼">
-            <a href="#"><svg class="crumb-home" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-home"/></svg>홈</a><span class="sep" aria-hidden="true">›</span>
-            <a href="#">민원ㆍ서비스</a><span class="sep" aria-hidden="true">›</span>
-            <a href="#">주민등록</a><span class="sep" aria-hidden="true">›</span>
+            <a href="#"><svg class="crumb-home" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-home"/></svg>홈</a><svg class="sep" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg>
+            <a class="mid" href="#">민원ㆍ서비스</a><svg class="sep mid" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg>
+            <a class="mid" href="#">주민등록</a><svg class="more" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-more"/></svg><svg class="sep" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg>
             <span class="cur" aria-current="page">등본 발급</span>
           </nav>
         </div>
@@ -1357,10 +1381,10 @@
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">TABS · underline</p>
+        <p class="pv-label">TABS · line</p>
         <p class="catalog-dummy">탭의 건수는 레이아웃 시연용 더미 데이터이며, 실제 민원 처리 건수가 아닙니다.</p>
         <div class="pv-stage pv-stage--stack">
-          <div class="tabs-underline" role="tablist" aria-label="신청 현황 탭" data-pv-toggle="aria-selected">
+          <div class="tabs-line" role="tablist" aria-label="신청 현황 탭" data-pv-toggle="aria-selected">
             <button type="button" role="tab" data-pv-option aria-selected="true">전체<span class="tab-count">128</span></button>
             <button type="button" role="tab" data-pv-option aria-selected="false">처리중<span class="tab-count">12</span></button>
             <button type="button" role="tab" data-pv-option aria-selected="false">완료<span class="tab-count">116</span></button>
@@ -1368,9 +1392,9 @@
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">TABS · pill</p>
+        <p class="pv-label">TABS · fill</p>
         <div class="pv-stage">
-          <div class="tabs-pill" role="tablist" aria-label="인증수단 탭" data-pv-toggle="aria-selected">
+          <div class="tabs-fill" role="tablist" aria-label="인증수단 탭" data-pv-toggle="aria-selected">
             <button type="button" role="tab" data-pv-option aria-selected="true">간편인증</button>
             <button type="button" role="tab" data-pv-option aria-selected="false">공동인증서</button>
             <button type="button" role="tab" data-pv-option aria-selected="false">아이디</button>
@@ -1381,11 +1405,11 @@
         <p class="pv-label">STEP INDICATOR · 민원 신청 5단계</p>
         <div class="pv-stage pv-stage--stack">
           <div class="stepper">
-            <div class="step done"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--primary-foreground)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span><span class="step-label">본인 인증</span></div>
-            <div class="step done"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--primary-foreground)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span><span class="step-label">정보 입력</span></div>
-            <div class="step current"><span class="dot" aria-hidden="true">3</span><span class="step-label">발급 옵션</span></div>
-            <div class="step"><span class="dot" aria-hidden="true">4</span><span class="step-label">내용 확인</span></div>
-            <div class="step"><span class="dot" aria-hidden="true">5</span><span class="step-label">신청 완료</span></div>
+            <div class="step done"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--primary-foreground)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span><span class="step-no">1단계</span><span class="step-label">본인 인증</span></div>
+            <div class="step done"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--primary-foreground)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span><span class="step-no">2단계</span><span class="step-label">정보 입력</span></div>
+            <div class="step current"><span class="dot" aria-hidden="true"></span><span class="step-no">3단계</span><span class="step-label">발급 옵션</span></div>
+            <div class="step"><span class="dot" aria-hidden="true"></span><span class="step-no">4단계</span><span class="step-label">내용 확인</span></div>
+            <div class="step"><span class="dot" aria-hidden="true"></span><span class="step-no">5단계</span><span class="step-label">신청 완료</span></div>
           </div>
         </div>
       </div>
@@ -1393,13 +1417,12 @@
         <p class="pv-label">PAGINATION</p>
         <div class="pv-stage">
           <nav class="pager" aria-label="페이지 이동">
-            <span class="disabled" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+            <span class="disabled" aria-hidden="true"><svg class="prev" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></span>
             <span class="cur" aria-current="page">1</span>
             <a href="#">2</a>
             <a href="#">3</a>
             <a href="#">4</a>
-            <a href="#">5</a>
-            <a href="#" aria-label="다음 페이지"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a>
+            <a href="#" aria-label="다음 페이지"><svg class="next" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></a>
           </nav>
         </div>
       </div>
@@ -1449,9 +1472,9 @@
                 <tr><th>신청번호</th><th>민원명</th><th>신청일</th><th>상태</th></tr>
               </thead>
               <tbody>
-                <tr><td>2026-004821</td><td>주민등록 등본 발급</td><td>2026.05.28</td><td><span class="cell-badge done">완료</span></td></tr>
-                <tr><td>2026-004820</td><td>건축물대장 열람</td><td>2026.05.27</td><td><span class="cell-badge prog">진행중</span></td></tr>
-                <tr><td>2026-004815</td><td>출입국 사실증명</td><td>2026.05.26</td><td><span class="cell-badge rej">반려</span></td></tr>
+                <tr><td>2026-004821</td><td>주민등록 등본 발급</td><td>2026.05.28</td><td><span class="kbadge l-suc">완료</span></td></tr>
+                <tr><td>2026-004820</td><td>건축물대장 열람</td><td>2026.05.27</td><td><span class="kbadge l-pri">진행중</span></td></tr>
+                <tr><td>2026-004815</td><td>출입국 사실증명</td><td>2026.05.26</td><td><span class="kbadge l-dan">반려</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1473,16 +1496,16 @@
         </div>
       </div>
       <div class="pv-cell">
-        <p class="pv-label">BADGE · 6변형</p>
+        <p class="pv-label">BADGE · outline / solid / light</p>
         <div class="pv-stage">
           <div class="badge-row">
             <span class="kbadge o-pri">공지</span>
-            <span class="kbadge o-ter">일반</span>
+            <span class="kbadge o-gray">일반</span>
             <span class="kbadge s-pri">신규</span>
-            <span class="kbadge s-pas">추천</span>
-            <span class="kbadge s-suc">완료</span>
-            <span class="kbadge s-warn">주의</span>
-            <span class="kbadge s-dan">마감</span>
+            <span class="kbadge l-pri">추천</span>
+            <span class="kbadge l-suc">완료</span>
+            <span class="kbadge l-warn">주의</span>
+            <span class="kbadge l-dan">마감</span>
           </div>
         </div>
       </div>
@@ -1564,22 +1587,22 @@
               </div>
               <ul class="notice-list">
                 <li>
-                  <span class="notice-badge">공지</span>
+                  <span class="kbadge o-pri">공지</span>
                   <a class="notice-link" href="#">2026년 정부 디자인 시스템 v1.0.0 정식 배포 안내</a>
                   <span class="notice-date">2026.05.09</span>
                 </li>
                 <li>
-                  <span class="notice-badge">공지</span>
+                  <span class="kbadge o-pri">공지</span>
                   <a class="notice-link" href="#">접근성 점검 체크리스트 개정판 공개</a>
                   <span class="notice-date">2026.05.02</span>
                 </li>
                 <li>
-                  <span class="notice-badge">공지</span>
+                  <span class="kbadge o-pri">공지</span>
                   <a class="notice-link" href="#">Pretendard GOV woff2 배포 채널 변경 안내</a>
                   <span class="notice-date">2026.04.21</span>
                 </li>
                 <li>
-                  <span class="notice-badge">공지</span>
+                  <span class="kbadge o-pri">공지</span>
                   <a class="notice-link" href="#">시스템 정기 점검 — 5월 셋째 주 토요일 02시–06시</a>
                   <span class="notice-date">2026.04.15</span>
                 </li>
@@ -1592,22 +1615,22 @@
               </div>
               <ul class="notice-list">
                 <li>
-                  <span class="notice-badge">새글</span>
+                  <span class="kbadge o-pri">새글</span>
                   <a class="notice-link" href="#">민원 신청 모바일 인증 흐름이 간소화됩니다</a>
                   <span class="notice-date">2026.05.08</span>
                 </li>
                 <li>
-                  <span class="notice-badge">새글</span>
+                  <span class="kbadge o-pri">새글</span>
                   <a class="notice-link" href="#">청년 주거지원 신청 기간이 한 달 연장됩니다</a>
                   <span class="notice-date">2026.05.06</span>
                 </li>
                 <li>
-                  <span class="notice-badge">새글</span>
+                  <span class="kbadge o-pri">새글</span>
                   <a class="notice-link" href="#">선명한 화면 모드 지침 — 그림자 대체 표면 단계</a>
                   <span class="notice-date">2026.04.28</span>
                 </li>
                 <li>
-                  <span class="notice-badge">새글</span>
+                  <span class="kbadge o-pri">새글</span>
                   <a class="notice-link" href="#">SearchBar 합성 구조 — select 디바이더 미세 조정</a>
                   <span class="notice-date">2026.04.20</span>
                 </li>
@@ -1661,11 +1684,8 @@
         <p class="pv-label">CRITICAL ALERT · 긴급 배너</p>
         <div class="pv-stage pv-stage--stack">
           <div class="critical-alert" role="alert">
-            <span class="c-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--primary-foreground)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"></path><path d="M12 16h.01"></path></svg></span>
-            <div>
-              <p class="c-title">시스템 정기 점검 안내</p>
-              <p class="c-body">5월 16일(토) 02:00–06:00 민원 신청 서비스가 일시 중단됩니다.</p>
-            </div>
+            <span class="c-badge"><svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-error"/></svg>긴급</span>
+            <p class="c-body">시스템 정기 점검으로 5월 16일(토) 02:00–06:00 민원 신청 서비스가 일시 중단됩니다.</p>
           </div>
         </div>
       </div>
@@ -1706,7 +1726,7 @@
         <div class="pv-stage pv-stage--stack">
           <div class="gov-strip-block">
             <div class="gov-strip" role="region" aria-label="공식 전자정부 안내">
-              이 누리집은 대한민국 공식 전자정부 누리집입니다.
+              <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="#i-flag"/></svg>이 누리집은 대한민국 공식 전자정부 누리집입니다.
             </div>
             <p class="catalog-dummy">위 문장은 KRDS 정부 누리집 식별 배너 컴포넌트의 표시 예시이며, 이 페이지에 대한 사실 진술이 아닙니다.</p>
           </div>

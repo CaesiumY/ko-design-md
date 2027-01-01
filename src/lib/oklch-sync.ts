@@ -211,8 +211,8 @@ export interface CorrectionConflict {
 /**
  * Index corrections by their old triple, reporting any that disagree.
  *
- * Distinct tokens sharing one value is normal (krds annotates `primary-80` and
- * `secondary-70` with the same `#052B57`). When they correct to different values,
+ * Distinct tokens sharing one value is normal (a ramp step and a brand
+ * colour annotated with the same hex). When they correct to different values,
  * a plain `new Map()` keeps whichever came last and silently propagates it to every
  * alias and preview literal of the shared old value. Definition lines are fixed
  * per line and stay right; only the derived copies rot.

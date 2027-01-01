@@ -170,7 +170,7 @@ describe("validateDraft — valid draft", () => {
   })
 
   it("exempts trailing `# hex` comments after an OKLCH token value", () => {
-    // krds convention: `gray-5: oklch(0.985 0 0)  # #FAFAFA`
+    // Catalog convention: the source hex trails its OKLCH conversion.
     const raw = draftWithFrontmatterColors([
       "gray-5: oklch(0.985 0 0)          # #FAFAFA",
     ])

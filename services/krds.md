@@ -2,114 +2,145 @@
 name: KRDS
 slug: krds
 category: gov
-last_updated: "2026-12-27"
+last_updated: "2027-01-01"
 created_at: 2026-05-09
 lang: ko
 logo: https://getdesign.kr/logos/krds.svg
 colors:
-  # Gray scale (13 steps) — surface, text, divider 전반의 기반
-  gray-5: oklch(0.985 0 0)   # #FAFAFA
-  gray-10: oklch(0.965 0.002 247)   # #F4F5F6 — bg-subtle
-  gray-20: oklch(0.93 0.003 248)   # #E6E8EA — row divider
-  gray-30: oklch(0.86 0.007 248)   # #CDD1D5 — border-default (1px workhorse)
-  gray-40: oklch(0.779 0.012 240)   # #B1B8BE
-  gray-50: oklch(0.662 0.019 246)   # #8A949E — border-strong, fg-4 (disabled)
-  gray-60: oklch(0.567 0.020 246)   # #6D7882 — fg-3 (tertiary/placeholder)
-  gray-70: oklch(0.488 0.018 247)   # #58616A
-  gray-80: oklch(0.41 0.014 250)   # #464C53 — fg-2 (secondary)
-  gray-90: oklch(0.333 0.013 268)   # #33363D — 아이콘 기본 fill
-  gray-95: oklch(0.25 0.007 264)   # #1E2124
-  gray-100: oklch(0.19 0.004 264)   # #131416 — fg-1 (primary text), bg-inverse, footer/identifier strip
-  # Primary — Government blue (브랜드 앵커)
-  primary-5: oklch(0.98 0.01 256)   # #F7FAFF
-  primary-10: oklch(0.955 0.018 254)   # #ECF2FE — selected bg, 서비스 타일 아이콘 컨테이너
-  primary-20: oklch(0.92 0.036 263)   # #D8E5FD
-  primary-30: oklch(0.81 0.084 261)   # #A3C2F8
-  primary-40: oklch(0.668 0.157 261)   # #5B92F4
+  # Gray (13단계). 화면의 바탕, 글자, 구분선
+  gray-0: oklch(1 0 0)   # #FFFFFF — 흰 바탕, 색 바탕 위 글자
+  gray-5: oklch(0.97 0.002 248)   # #F4F5F6 — 공식 surface-gray-subtler, 푸터 바탕
+  gray-10: oklch(0.93 0.003 248)   # #E6E8EA — 옅은 회색 면
+  gray-20: oklch(0.859 0.007 248)   # #CDD1D5 — 비활성 바탕, 옅은 구분선과 테두리
+  gray-30: oklch(0.779 0.012 244)   # #B1B8BE — 비활성 테두리, 카드와 모달 테두리
+  gray-40: oklch(0.662 0.019 248)   # #8A949E — 공식 divider-gray, 비활성 글자와 플레이스홀더
+  gray-50: oklch(0.567 0.02 246)   # #6D7882 — 회색 바탕 위 비활성 글자
+  gray-60: oklch(0.488 0.018 248)   # #58616A — 입력란과 tertiary 버튼의 테두리
+  gray-70: oklch(0.414 0.014 252)   # #464C53 — 공식 text-subtle, 2차 텍스트
+  gray-80: oklch(0.333 0.013 267)   # #33363D — 아이콘 기본색
+  gray-90: oklch(0.246 0.007 248)   # #1E2124 — 공식 text-basic 이자 background-inverse
+  gray-95: oklch(0.191 0.004 264)   # #131416 — 공식 text-bolder
+  gray-100: oklch(0 0 0)   # #000000
+  # Primary (11단계). 정부 블루
+  primary-5: oklch(0.96 0.017 264)   # #ECF2FE — secondary 버튼 바탕, 선택 바탕
+  primary-10: oklch(0.919 0.036 263)   # #D8E5FD
+  primary-20: oklch(0.845 0.071 259)   # #B1CEFB
+  primary-30: oklch(0.754 0.116 262)   # #86AFF9
+  primary-40: oklch(0.64 0.177 262)   # #4C87F6
   primary: "{colors.primary-50}"
-  primary-50: oklch(0.575 0.214 261)   # #256EF4 — brand blue, focus outline, primary button
-  primary-60: oklch(0.475 0.21 261)   # #0B50D0 — hover/pressed, fg-link
-  primary-70: oklch(0.345 0.115 257)   # #063A74 — masthead 워드마크, seal 배경
-  primary-80: oklch(0.292 0.090 255)   # #052B57
-  primary-90: oklch(0.252 0.086 258)   # #03204A
-  primary-95: oklch(0.208 0.07 256)   # #021735
-  primary-100: oklch(0.16 0.046 255)   # #010C1F
-  # Secondary — Deep desaturated navy (헤더 chrome, 절제된 강조)
-  secondary-10: oklch(0.960 0.008 254)   # #EEF2F7 — hero 배경, bg-muted
-  secondary-20: oklch(0.902 0.019 251)   # #D6E0EB
-  secondary-30: oklch(0.737 0.043 254)   # #98ACC5
-  secondary-40: oklch(0.608 0.054 257)   # #6E84A3
-  secondary-50: oklch(0.425 0.055 254)   # #39506C
-  secondary-60: oklch(0.34 0.06 255)   # #223A58
-  secondary-70: oklch(0.292 0.090 255)   # #052B57 — masthead chrome 앵커
-  secondary-80: oklch(0.244 0.07 254)   # #032041
-  secondary-90: oklch(0.187 0.053 254)   # #02132A
-  # Accent — Warm red (공식 정의: 강조 요소로 제한적 사용 — 새 알림·중요 알림 배지 등)
-  accent-10: oklch(0.945 0.022 17)   # #FCE9E9
-  accent-30: oklch(0.774 0.105 20)   # #F19A9A
-  accent-50: oklch(0.633 0.194 25)   # #E84B4B
-  accent-60: oklch(0.543 0.192 26)   # #C72B2B
-  accent-70: oklch(0.422 0.15 27)   # #8E1A1A
-  # Semantic / status
-  info: oklch(0.563 0.154 250)   # #0B78CB
-  success: oklch(0.51 0.12 154)   # #1F7A47
-  warning: oklch(0.611 0.146 58)   # #C26900
-  danger: oklch(0.576 0.201 27)   # #D6322F
-  # Foreground & surface (default mode)
-  fg-1: oklch(0.19 0.004 264)   # gray-100, 본문 1차 텍스트
-  fg-2: oklch(0.41 0.014 250)   # gray-80, 2차 텍스트
-  fg-3: oklch(0.567 0.020 246)   # gray-60, 3차/플레이스홀더
-  fg-4: oklch(0.662 0.019 246)   # gray-50, disabled/muted
-  fg-on-primary: oklch(1 0 0)   # #FFFFFF
-  fg-link: oklch(0.475 0.21 261)   # primary-60
-  bg-canvas: oklch(1 0 0)   # #FFFFFF
-  bg-subtle: oklch(0.965 0.002 247)   # gray-10
-  bg-muted: oklch(0.960 0.008 254)   # secondary-10
-  bg-inverse: oklch(0.19 0.004 264)   # gray-100
-  border-default: oklch(0.86 0.007 248)   # gray-30, 1px 기본 디바이더
-  border-strong: oklch(0.662 0.019 246)   # gray-50
-  border-focus: oklch(0.575 0.214 261)   # primary-50
+  primary-50: oklch(0.575 0.214 261)   # #256EF4 — 브랜드 블루, 포커스 고리, primary 버튼
+  primary-60: oklch(0.481 0.207 262)   # #0B50D0 — primary 버튼 hover, 링크 hover
+  primary-70: oklch(0.375 0.155 262)   # #083891 — primary 버튼 pressed, 링크 pressed
+  primary-80: oklch(0.286 0.113 261)   # #052561
+  primary-90: oklch(0.211 0.075 260)   # #03163A
+  primary-95: oklch(0.173 0.054 258)   # #020F27
+  # Secondary (11단계). 채도를 낮춘 남색, 선택된 메뉴와 탭
+  secondary-5: oklch(0.96 0.008 254)   # #EEF2F7 — hero 바탕, 보조 동작의 hover, 표 머리
+  secondary-10: oklch(0.902 0.019 251)   # #D6E0EB — 보조 동작의 pressed
+  secondary-20: oklch(0.835 0.032 251)   # #BACBDE
+  secondary-30: oklch(0.747 0.064 252)   # #90B0D5
+  secondary-40: oklch(0.661 0.087 252)   # #6B96C7
+  secondary-50: oklch(0.535 0.122 253)   # #346FB2
+  secondary-60: oklch(0.46 0.126 254)   # #1C589C
+  secondary-70: oklch(0.353 0.112 256)   # #063A74 — 선택된 탭, 현재 페이지, 워드마크
+  secondary-80: oklch(0.292 0.09 255)   # #052B57 — 선택된 메뉴 글자
+  secondary-90: oklch(0.24 0.07 254)   # #031F3F
+  secondary-95: oklch(0.197 0.052 251)   # #02162C
+  # Point (11단계). 색상 페이지의 이름은 Accent, 토큰 이름은 point
+  point-5: oklch(0.962 0.013 12)   # #FBEFF0
+  point-10: oklch(0.903 0.035 11)   # #F5D6D9
+  point-20: oklch(0.807 0.073 13)   # #EBADB2
+  point-30: oklch(0.715 0.112 15)   # #E0858C
+  point-40: oklch(0.631 0.154 18)   # #D65C66
+  point-50: oklch(0.589 0.189 21)   # #D63D4A — 새 알림 배지
+  point-60: oklch(0.494 0.164 21)   # #AB2B36
+  point-70: oklch(0.39 0.125 21)   # #7A1F26
+  point-80: oklch(0.298 0.092 20)   # #521419
+  point-90: oklch(0.219 0.06 19)   # #310C0F
+  point-95: oklch(0.178 0.043 17)   # #21080A
+  # Graphic (5단계). 그래프, 배너, 일러스트의 보조 색
+  graphic-10: oklch(0.942 0.019 263)   # #E5ECF9
+  graphic-30: oklch(0.737 0.043 254)   # #98ACC5
+  graphic-50: oklch(0.556 0.047 255)   # #61758F
+  graphic-70: oklch(0.425 0.055 254)   # #39506C
+  graphic-90: oklch(0.344 0.061 255)   # #223A58
+  # System. 공식은 상태마다 11단계이고, 여기에는 본문의 컴포넌트가 쓰는 단계를 옮겼다
+  information-5: oklch(0.96 0.019 241)   # #E7F4FE
+  information-10: oklch(0.928 0.035 240)   # #D3EBFD
+  information-50: oklch(0.563 0.154 250)   # #0B78CB
+  information-60: oklch(0.514 0.14 249)   # #096AB3
+  success-5: oklch(0.961 0.018 151)   # #EAF6EC
+  success-10: oklch(0.928 0.033 152)   # #D8EEDD
+  success-50: oklch(0.549 0.147 147)   # #228738
+  success-60: oklch(0.493 0.119 148)   # #267337
+  warning-5: oklch(0.967 0.034 85)   # #FFF3DB
+  warning-10: oklch(0.918 0.085 84)   # #FFE0A3
+  warning-30: oklch(0.815 0.168 76)   # #FFB114 — warning 배지 바탕
+  warning-50: oklch(0.565 0.119 75)   # #9E6A00
+  warning-60: oklch(0.512 0.108 75)   # #8A5C00
+  danger-5: oklch(0.962 0.016 32)   # #FDEFEC
+  danger-10: oklch(0.926 0.033 32)   # #FCDFD9
+  danger-50: oklch(0.589 0.21 33)   # #DE3412
+  danger-60: oklch(0.524 0.185 33)   # #BD2C0F
+  # 역할 (기본 모드). 이 문서가 붙인 이름이고, 공식 역할 이름은 주석에 적었다
+  fg-1: "{colors.gray-95}"   # 공식 text-bolder, 제목과 본문 1차 텍스트
+  fg-2: "{colors.gray-70}"   # 공식 text-subtle, 2차 텍스트
+  fg-3: "{colors.gray-50}"   # 3차 텍스트. 공식 역할에서는 text-disabled-on
+  fg-4: "{colors.gray-40}"   # 공식 text-disabled, 비활성과 플레이스홀더
+  fg-on-primary: "{colors.gray-0}"   # 공식 text-inverse-static
+  fg-link: "{colors.primary-50}"   # 공식 link-default
+  bg-canvas: "{colors.gray-0}"   # 공식 background-white
+  bg-subtle: "{colors.gray-5}"   # 공식 surface-gray-subtler
+  bg-muted: "{colors.secondary-5}"   # 공식 surface-secondary-subtler
+  bg-inverse: "{colors.gray-90}"   # 공식 background-inverse
+  border-default: "{colors.gray-20}"   # 공식 border-gray-light, 1px 기본 디바이더
+  border-strong: "{colors.gray-40}"   # 공식 divider-gray
+  border-focus: "{colors.primary-50}"   # 공식 border-primary
 typography:
   display-l:
-    fontSize: 64px
-    lineHeight: 1.3
-    letterSpacing: -0.02em
+    fontSize: 60px
+    lineHeight: 1.5
+    letterSpacing: 1px
   display-m:
     fontSize: 44px
-    lineHeight: 1.3
-    letterSpacing: -0.02em
+    lineHeight: 1.5
+    letterSpacing: 1px
   display-s:
     fontSize: 36px
-    lineHeight: 1.3
-    letterSpacing: -0.02em
+    lineHeight: 1.5
+    letterSpacing: 1px
+  heading-xl:
+    fontSize: 40px
+    lineHeight: 1.5
+    letterSpacing: 1px
   heading-l:
     fontSize: 32px
-    lineHeight: 1.3
-    letterSpacing: -0.01em
+    lineHeight: 1.5
+    letterSpacing: 1px
   heading-m:
     fontSize: 24px
-    lineHeight: 1.3
+    lineHeight: 1.5
   heading-s:
     fontSize: 19px
-    lineHeight: 1.3
+    lineHeight: 1.5
   heading-xs:
     fontSize: 17px
-    lineHeight: 1.3
+    lineHeight: 1.5
   heading-xxs:
     fontSize: 15px
-    lineHeight: 1.3
+    lineHeight: 1.5
   body-l:
     fontSize: 19px
-    lineHeight: 1.55
+    lineHeight: 1.5
   body-m:
     fontSize: 17px
-    lineHeight: 1.55
+    lineHeight: 1.5
   body-s:
     fontSize: 15px
-    lineHeight: 1.55
+    lineHeight: 1.5
   body-xs:
     fontSize: 13px
-    lineHeight: 1.55
+    lineHeight: 1.5
 spacing:
   space-1: 4px
   space-2: 8px
@@ -123,17 +154,17 @@ spacing:
   space-16: 64px
   space-20: 80px
 rounded:
-  radius-xsmall: 4px   # 12-32px 컨테이너 (chip, badge, small icon button)
-  radius-small: 6px   # 40-56px (input, button, tag)
-  radius-medium: 8px   # 56-64px (large button, card)
-  radius-large: 10px   # 72-80px (panel, modal section)
-  radius-xlarge: 12px   # 96px+ (hero card, full panel)
-  radius-pill: 999px   # chip과 카운터 전용
+  radius-xsmall: 2px
+  radius-small: 4px   # badge, tooltip, 체크박스, 32px 버튼
+  radius-medium1: 6px   # 40px과 48px 버튼, 입력란, 채운 탭
+  radius-medium3: 8px   # 56px과 64px 버튼, 56px 입력란. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 이 높이에도 6px
+  radius-large: 10px   # accordion, 긴급 공지 배너
+  radius-xlarge: 12px   # 카드, 모달, 캘린더. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 카드를 10px 단계에 둠
+  radius-max: 1000px   # tag, 라디오, 단계 표시의 원. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 태그와 라디오를 4px 단계에 둠
 elevation:
-  shadow-1: 0 1px 2px oklch(0.19 0.004 264 / 0.06), 0 1px 1px oklch(0.19 0.004 264 / 0.04)
-  shadow-2: 0 2px 6px oklch(0.19 0.004 264 / 0.08), 0 1px 2px oklch(0.19 0.004 264 / 0.04)
-  shadow-3: 0 6px 16px oklch(0.19 0.004 264 / 0.10), 0 2px 4px oklch(0.19 0.004 264 / 0.05)
-  shadow-4: 0 12px 28px oklch(0.19 0.004 264 / 0.14), 0 4px 8px oklch(0.19 0.004 264 / 0.06)
+  shadow-2: 0 0 2px 0 oklch(0 0 0 / 0.05), 0 4px 8px 0 oklch(0 0 0 / 0.08)   # 드롭다운, 긴급 공지 배너. 엘리베이션 페이지의 적용 예도 shadow2, 같은 페이지의 단계 설명은 긴급 알림을 4단계로 적음
+  shadow-3: 0 0 2px 0 oklch(0 0 0 / 0.08), 0 8px 16px 0 oklch(0 0 0 / 0.12)   # 도움말 풍선, 도움 패널. 엘리베이션 페이지는 툴팁에도 shadow3, 컴포넌트 CSS의 툴팁에는 그림자 없음
+  shadow-4: 0 0 2px 0 oklch(0 0 0 / 0.08), 0 16px 24px 0 oklch(0 0 0 / 0.12)   # 모달
 fonts:
   font-sans: Pretendard GOV   # 상류 --krds-typo-font-type 값 그대로, 대체 글꼴 없이 하나만 발행. 본문 Typography 스택의 "Pretendard" 부터는 이 값에 없음
 font-sans-src: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css
@@ -155,13 +186,19 @@ KRDS는 중앙행정기관·공공기관·지방자치단체가 공유하는 단
 
 ## Colors
 
-KRDS 색 체계는 **Gray · Primary · Secondary · Accent · Graphic · System 6분류**로 구성되며, Gray는 13단계다 [src:3]. Accent는 공식 정의상 **"강조 요소로 제한적 사용 (새로운 알림, 중요 알림 배지 등)"**이고, Graphic은 "그래프나 배너, 일러스트 등 보조 요소"다 [src:3]. 아래 토큰 블록은 Graphic 계열을 따로 옮기지 않았다. (종전 판본의 "한 화면의 5% 미만"이라는 정량 상한은 공식 문서에 없는 서술이라 철회하고, 출처가 실제로 규정하는 정성 규칙으로 되돌린다.) 아래 OKLCH 값은 핸드오프 번들 CSS의 hex(KRDS 공식 색상에서 추출)를 변환한 것으로, 공식 색상 페이지(style_02)는 그 hex를 스와치 이미지로만 노출해 공개 텍스트 토큰으로는 교차검증되지 않는다.
+> **팔레트 정정(2027-01-01).** 색 이름과 값을 KRDS 토큰 파일 [src:8]에 맞췄다. 이전 판은 회색 이름이 공식보다 한 단계씩 밀려 있었고(공식 `gray-5` 를 `gray-10` 으로 적음), 다른 계열에는 공식 단계와 다른 값이 섞여 있었다. 이전 판의 이름으로 색을 옮겨 쓴 곳은 이름이 아니라 hex 로 다시 찾는다.
 
-KRDS 색상 가이드는 단계 번호 40·50·70·90을 WCAG 명도 대비 3:1·4.5:1·7:1·15:1에 대응시키는 "매직 넘버" 규약을 둔다 [src:3]. (종전 판본의 "Primary 계열의 AA 준수 단계는 통상 40–60"은 공식 색상 페이지에 근거가 없어 철회한다 — 위 매직 넘버 규약을 그대로 적용하면 4.5:1을 만족하는 단계는 50 이상이다.)
+KRDS 색 체계는 **Gray, Primary, Secondary, Accent, Graphic, System** 6분류로 구성되며, Gray는 13단계다 [src:3]. Accent는 공식 정의상 **"강조 요소로 제한적 사용 (새로운 알림, 중요 알림 배지 등)"**이고, Graphic은 "그래프나 배너, 일러스트 등 보조 요소"다 [src:3]. 토큰 파일은 Accent 를 `point` 라는 이름으로 발행하므로 아래 토큰도 `point-*` 로 적는다 [src:8].
+
+위 토큰의 hex 는 토큰 파일이 기본 모드(`--krds-color-light-*`)로 발행하는 값이고, OKLCH 는 그 hex 를 변환한 것이다 [src:8]. System 은 information, success, warning, danger 네 계열이 11단계씩 발행되며, 여기에는 컴포넌트가 쓰는 단계를 옮겼다.
+
+KRDS 색상 가이드는 단계 번호 40, 50, 70, 90을 WCAG 명도 대비 3:1, 4.5:1, 7:1, 15:1에 대응시키는 "매직 넘버" 규약을 둔다 [src:3].
+
+**동작의 색.** 버튼, 입력란, 선택 컨트롤은 Primary 를 쓰고, 메뉴, 탭, 페이지 번호, 표 머리는 Secondary 를 쓴다 [src:10]. 보조 동작의 바탕은 투명에서 hover `{colors.secondary-5}`, pressed `{colors.secondary-10}` 로 바뀐다 [src:8].
 
 ## Typography
 
-> **글꼴 주소 추가(2026-12-01).** `fonts:` 맵의 `font-sans` 는 KRDS 의 토큰 파일이 발행하는 `--krds-typo-font-type` 값 그대로다 [src:8]. 아래 스택의 `"Pretendard"` 부터는 그 값에 없는 대체 글꼴이다. `font-sans-src` 는 타이포그래피 가이드 쪽이 불러오는 jsdelivr 의 Pretendard v1.3.9 가운데 Pretendard GOV 스타일시트 주소다 [src:5].
+> **크기 정정(2027-01-01).** 크기, 줄 간격, 자간을 공식 타이포그래피 표에 맞췄다 [src:5]. 이전 판은 Display L 을 64px, 제목 줄 간격을 1.3, 본문 줄 간격을 1.55, 자간을 음수로 적었다. `fonts:` 맵의 `font-sans` 는 KRDS 의 토큰 파일이 발행하는 `--krds-typo-font-type` 값 그대로이고 [src:8], 아래 스택의 `"Pretendard"` 부터는 그 값에 없는 대체 글꼴이다. `font-sans-src` 는 타이포그래피 가이드 쪽이 불러오는 jsdelivr 의 Pretendard v1.3.9 가운데 Pretendard GOV 스타일시트 주소다 [src:5].
 
 **Family.** 단일 패밀리 — **Pretendard GOV (정부용 Pretendard)**, Pretendard을 공공 부문 접근성과 한글 가독성에 맞춰 튜닝한 정부 전용 컷을 사용한다 [src:5]. KRDS 의 토큰 파일은 `--krds-typo-font-type` 을 `Pretendard GOV` 하나로 발행한다 [src:8]. 스택은 다음과 같다:
 
@@ -174,70 +211,70 @@ Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font Licens
 
 번들 자체의 헤더 주석에 따르면 Pretendard GOV woff2 파일이 환경에 준비되지 않았을 경우 공개 자매 컷인 Pretendard 1.3.9를 가장 가까운 대체로 로드한다. 다운스트림 구현체에서도 Pretendard Variable 또는 Pretendard로 폴백할 수 있다.
 
-**Weights.** 400 / 500 / 700 — 본문 대부분은 Regular(400) 또는 Bold(700)이고, Medium·SemiBold·ExtraBold는 마스트헤드 워드마크와 일부 강조에서만 잔여로 사용된다.
+**Weights.** 토큰 파일이 발행하는 굵기는 400(regular)과 700(bold) 둘이다 [src:8]. 번들의 마스트헤드 워드마크는 800을 쓴다.
 
-**Type scale (PC).** 공식 타이포그래피 페이지가 display·heading·body 3계층 구조와 단계명·기본 17px·line-height ≥150%를 규정하며 [src:5], 아래 px 값은 그 스케일 표(이미지)에서 재구성한 것이다.
+**Type scale (PC).** 공식 타이포그래피 페이지의 표가 display, heading, body 크기를 정한다 [src:5]. 모든 단계의 줄 간격은 150%이고, 자간은 display 세 단계와 heading xlarge, large 가 1px, 나머지가 0이다 [src:5]. display 와 heading 은 700, body 는 400과 700을 쓴다 [src:5].
 
-본문 사이즈에는 `*-bold` 병행 토큰이 존재한다 (예: `body-m-bold` = 17px / 700 / 1.55). 헤딩 위계는 본문 콘텐츠에서 H1을 사용하지 않으며 H2 이하로만 운영한다.
+**제목 위계.** 공식 표는 h1부터 h5까지를 heading 크기에 짝지으므로 본문 화면의 제목은 h1에서 시작한다 [src:5].
 
-**Line height.** 토큰: `--krds-leading-tight: 1.3`, `--krds-leading-normal: 1.5`, `--krds-leading-loose: 1.7`. 본문 기본값은 1.55이며, 한글 가독성을 위해 1.5–1.55 범위를 유지한다.
-
-**Letter spacing.** 기본 0 — Pretendard이 한글에 이미 타이트하게 튜닝되어 있기 때문이다. Display는 `-0.02em`, Heading large는 `-0.01em`.
-
-**Mobile step-down.** 모바일에서는 Display large 47→34, Heading large 32→24로 축소된다. 공식 KRDS 타이포그래피 가이드는 Display L 60→44를 기록하며 body medium 17px는 PC·모바일 동일하다 [src:5].
+**Mobile step-down.** 모바일에서는 Display L 60→44, M 44→32, S 36→28, Heading XL 40→28, L 32→24, M 24→22로 줄고, Heading S 이하와 body 는 PC와 같다 [src:5].
 
 ## Spacing
 
-엄격한 4-pt 그리드를 따른다. 토큰은 `colors_and_type.css`에 정의된다.
+토큰 파일이 발행하는 간격은 2, 4, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80px 단계이고 [src:8], 위 토큰은 그 가운데 4의 배수를 옮겼다.
 
-대부분의 섹션은 8의 배수(8 / 16 / 24 / 40 / 64)로 호흡한다.
-
-**Reference layout**:
-- 콘텐츠 너비 1248px (`.container { max-width: 1248px; padding: 0 24px; }`)
-- 뷰포트 1376–1616px 기준 외곽 패딩 64px
-- 컴포넌트 내부 패딩 24px
-- 섹션 간 수직 리듬 40 / 64 / 80px (sample portal: `section.module { padding: 80px 0; }`)
+**Reference layout** [src:11]:
+- 콘텐츠 너비 1200px, 좌우 여백 24px를 더해 1248px (`--krds-contents-size`, `--krds-contents-padding-x`)
+- 1023px 이하에서 좌우 여백 16px
+- 카드 안쪽 여백 24 / 32 / 40px, 모달 안쪽 여백 40px(모바일 24px) [src:10]
+- 섹션 간 수직 리듬 40 / 64 / 80px (번들 sample portal: `section.module { padding: 80px 0; }`)
 
 ## Rounded
 
-보수적인 5단계 스케일이며 최댓값은 12px이다. 이는 "정부에 적합한 신뢰·안정·친근감을 유희적으로 흐르지 않게 전달하기 위한" 의도적 상한이다 [src:7]. 단, 아래 단계별 px 토큰은 번들 `colors_and_type.css` 기준으로, 공식 형태 페이지(style_04)가 제시하는 단계별 값(Xsmall 2px / Small 4px / Medium 6px / Large 10px / Xlarge 12px)과는 차이가 있다.
+> **단계 정정(2027-01-01).** 이전 판은 값이 공식보다 한 단계씩 밀려 있었다(공식 small 인 4px를 xsmall 로 적음). 형태 페이지 [src:7]와 토큰 파일 [src:8]에 맞췄다.
+
+보수적인 스케일이며 원과 알약을 뺀 최댓값은 12px이다. 형태 페이지는 신뢰감, 안정감, 친근함을 나타내려고 2px에서 12px까지를 쓰고, 지나치게 둥글어지지 않도록 최댓값을 둔다고 설명한다 [src:7]. 형태 페이지의 단계는 Xsmall 2px / Small 4px / Medium 6px / Large 10px / Xlarge 12px이고 [src:7], 토큰 파일은 단계마다 번호를 붙여 나눠 발행하며(`xsmall1`부터 `xsmall3` 등), 값이 갈리는 단계는 medium 이다. `medium1`, `medium2` 는 6px, `medium3`, `medium4` 는 8px이다 [src:8]. 위 토큰의 이름은 형태 페이지를 따르되, medium 은 토큰 파일의 번호를 붙여 나누고 `radius-max` 는 토큰 파일의 이름을 쓴다. `radius-max` 는 1000px이고 [src:8], 이 문서는 원과 알약 모양을 모두 이 이름으로 적는다. 컴포넌트별 쓰임은 컴포넌트 CSS를 따른다 [src:10]. 형태 페이지의 표는 높이 56px과 64px에도 6px을, 카드에는 10px을, 태그, 칩, 라디오, 스위치에는 4px을 예로 들어 [src:7] CSS와 다르다.
 
 ## Elevation & Depth
 
-4단 그림자 시스템을 사용한다. 그림자는 표면 색 단계와 1px 디바이더(`gray-30`)가 만드는 평면 위계를 보조하는 역할이다.
+> **그림자 정정(2027-01-01).** 이전 판의 네 값은 번들 CSS에서 온 것이라 공식 컴포넌트 CSS [src:10]의 값으로 바꿨다. 이름의 번호는 공식 엘리베이션 페이지의 「엘리베이션 적용」을 따른다. 그 절은 셀렉트와 긴급 공지에 shadow2, 툴팁에 shadow3, 모달에 shadow4 를 쓴다고 적는다 [src:12]. 같은 페이지의 그림자 단계 설명은 긴급 알림을 4단계, 카드와 기본 버튼을 1단계의 예로 들어 이와 다른데, 컴포넌트 CSS는 긴급 공지에 드롭다운 [src:11]과 같은 그림자를 쓰고 카드, 버튼, 툴팁에는 그림자를 쓰지 않는다 [src:10]. 1단계의 값은 글이나 CSS에서 확인하지 못해 옮기지 않았다.
 
-기본 모드에서 그림자 1–2단은 약 6–14% 검정으로 매우 절제된다. 기본 모드는 레이어가 쌓일 때 흰색 surface 와 색상 surface 를 번갈아 쓰고 border 나 shadow 를 함께 써서 고도를 표현하며, **선명한 화면 모드는 배경에서 레이어가 쌓일수록 점차 밝아지게 표현한다** [src:3]. 인너 섀도우 시스템은 정의되지 않는다.
+공식 컴포넌트가 쓰는 그림자는 세 가지다. 드롭다운과 긴급 공지 배너는 `{elevation.shadow-2}`, 도움말 풍선과 도움 패널은 `{elevation.shadow-3}`, 모달은 `{elevation.shadow-4}` 다 [src:10][src:11]. 색은 검정 5%, 8%, 12%(`--krds-light-color-alpha-shadow1`부터 `shadow3`)만 쓴다 [src:8]. 카드와 표는 그림자 없이 1px 테두리로 구분한다 [src:10].
+
+기본 모드는 레이어가 쌓일 때 흰색 surface 와 색상 surface 를 번갈아 쓰고 border 나 shadow 를 함께 써서 고도를 표현하며, **선명한 화면 모드는 배경에서 레이어가 쌓일수록 점차 밝아지게 표현한다** [src:3]. 인너 섀도우 시스템은 정의되지 않는다.
 
 ## Shapes
 
-기하학은 직각형 우위이며, 코너는 보수적으로 라운드된다(2–12px). 곡선·유기적 형태나 사선 분할 같은 표현은 사용하지 않는다. 카드와 패널은 흰 표면 위 1px `border-default` (`gray-30`) + 라운드 8–12px가 표준 어휘이며, 색상 좌측 보더 액센트는 사용하지 않는다.
+기하학은 직각형 우위이며, 코너는 보수적으로 라운드된다(2–12px). 곡선·유기적 형태나 사선 분할 같은 표현은 사용하지 않는다. 카드는 흰 표면 위 1px `{colors.gray-30}` 테두리 + 라운드 12px가 표준 어휘이며 [src:10], 색상 좌측 보더 액센트는 사용하지 않는다.
 
 장식의 부재는 의도적이다. 패턴·텍스처·반복 그래픽은 비치지 않고, 사진은 풀블리드 실사로만, 일러스트레이션은 평면 기하학으로만 운영된다. **이모지·유니코드 장식 글리프는 어디에도 등장하지 않으며**, 상태는 아이콘·색·뱃지로만 전달한다.
 
 **Iconography**:
-- 라인 아이콘 약 120종, 24×24 그리드. 사이즈 변형 12 / 16 / 20 / 32 / 40px.
-- 외곽선·단색, 약 1.5–2px 스트로크, 둥근 라인 캡과 조인.
-- 채움(fill) 변형은 상태 아이콘(`check-circle`, `system-info`, `system-warning`, `system-danger`, `system-success`)에 한정.
-- 기본 fill `oklch(0.333 0.013 268)` (`gray-90`); status info `oklch(0.563 0.154 250)`; success check-circle은 brand blue `oklch(0.575 0.214 261)`로 채워진다.
-- Format: SVG. 번들 caveat: 약 120개 중 6개(search, close, home, menu, download, exclamation)만 추출되어 있어, CDN 폴백이 필요하면 **Material Symbols Outlined** (weight 400, grade 0, optical size 24)로 대체한다.
+- 공식 아이콘 페이지의 크기는 16 / 20 / 24 / 32 / 40px이고 SVG를 쓴다. 선 두께는 24px 아이콘에서 1.6px이고 크기에 비례해 조정한다 [src:13].
+- npm 패키지 `krds-uiux` 1.1.0 은 `resources/img/component/icon` 에 컴포넌트용 SVG 아이콘을 담아 배포한다 [src:16]. 컴포넌트 CSS는 이 파일을 대부분 mask 로 불러 글자색처럼 칠하고, 선택 상자의 셰브론, 정부 누리집 안내 띠의 태극기, 긴급 공지 배지처럼 파일의 색 그대로 그리는 아이콘도 있다 [src:10].
+- 기본 아이콘 색은 `{colors.gray-80}`(공식 icon-gray), 비활성은 `{colors.gray-40}`(공식 icon-disabled)이다 [src:8].
+- 채움(fill) 변형은 번들에서 상태 아이콘(`check-circle`, `system-info`, `system-warning`, `system-danger`, `system-success`)에 한정된다.
+- KRDS 사이트의 자료는 공공누리 제1유형으로 배포되어 출처 표시가 필요하다 [src:14]. 이 카탈로그의 프리뷰는 공식 아이콘 대신 Material Symbols Outlined 를 쓴다.
 
-**Focus state.** 항상 보이는 2px 솔리드 아웃라인을 `primary-50`로 그리고 2px 오프셋을 둔다. `outline:none`은 어떤 경우에도 사용하지 않는다.
+**Focus state.** 초점은 두 겹의 고리로 그린다. 요소 바로 바깥에 2px 흰색 outline, 그 바깥에 2px `{colors.primary-50}` 고리가 온다(`outline: 2px` 흰색, `box-shadow: 0 0 0 4px`) [src:11]. 탭, 메뉴, 사이드 메뉴, 경로 링크, 라디오, 체크박스, 토글, 칩은 안쪽 2px 고리로, 입력란과 선택 상자는 고리 없이 2px 보더로 표시한다. 채운(fill) 탭은 안쪽 6px 고리 가운데에 2px 흰 선을 겹친다 [src:10][src:11]. `outline:none`으로 표시를 없애지 않는다.
 
-**Motion.** 모션은 매우 절제된다. 색·투명도 전이는 150–200ms `ease-out`. 바운스·스프링·패럴랙스는 사용하지 않는다. 모달과 시트는 240ms 슬라이드업, 콘텐츠 로딩은 스피너 대신 스켈레톤 로더로 처리한다.
+**Motion.** 공통 CSS 는 전이 변수로 속성을 정하지 않은 기본 `0.4s ease-in-out`, 접고 펴는 높이와 폭 `0.4s ease`, 투명도 `0.4s linear` 를 정의한다 [src:11]. 바운스·스프링·패럴랙스는 사용하지 않는다.
 
 ## Components
+
+> **값 정정(2027-01-01).** 컴포넌트 값을 공식 npm 패키지 `krds-uiux` 1.1.0 의 컴포넌트 CSS [src:10]와 토큰 파일 [src:8]에 맞췄다. 패키지에 짝이 없는 컴포넌트는 절에 그렇게 적었다. 그 구성과 크기는 v1.0.0 핸드오프 번들의 것이고, 색과 그림자는 공식 단계의 값으로 옮겼다. `{component.hero}` 와 `{component.service-tile}` 이 접히는 기준점은 이 카탈로그가 정했다(Collapsing Strategy).
 
 KRDS v1.0.0 번들은 컴포넌트를 두 층위로 제공한다. ① sample portal `ui_kits/krds-website/index.html`이 정부 포털 홈을 조립하고(아래 `government-identifier-strip`~`footer`), ② `preview/*.html` 38종이 각 컴포넌트를 개별 스펙 카드로 노출한다. 모든 컴포넌트는 동일한 색·타이포·라운드·포커스·모션 토큰을 공유한다.
 
 ### government-identifier-strip — 정부 표식 / 공식 배너
 
-모든 정부 페이지 최상단의 검정(`{colors.gray-100}`) `{spacing.space-10}` (40px) 바. 가운데에 "이 누리집은 대한민국 공식 전자정부 누리집입니다." 문구가 들어간다. KRDS 카탈로그는 이 요소를 **공식 배너**·**운영 기관 식별자**로 명명한다 [src:1][src:6].
+모든 정부 페이지 최상단에 두는 옅은 `{colors.secondary-5}` 띠. 최소 높이 `{spacing.space-8}` (32px), 위아래 여백 4px(1023px 이하 0), 15px `{colors.gray-90}` 글자이고, 앞에 태극기 아이콘을 두고 콘텐츠 왼쪽 끝에 맞춘다 [src:10]. "이 누리집은 대한민국 공식 전자정부 누리집입니다." 문구가 들어간다. KRDS 카탈로그는 이 요소를 **공식 배너**·**운영 기관 식별자**로 명명한다 [src:1][src:6].
 
 ```tsx
 <div
   role="region"
   aria-label="공식 전자정부 안내"
-  className="flex h-10 items-center justify-center bg-gray-100 text-fg-on-primary text-xs"
+  className="flex min-h-8 items-center bg-secondary-5 px-6 py-1 text-[15px] text-gray-90"
 >
   이 누리집은 대한민국 공식 전자정부 누리집입니다.
 </div>
@@ -245,40 +282,42 @@ KRDS v1.0.0 번들은 컴포넌트를 두 층위로 제공한다. ① sample por
 
 ### header-brand-block — 마스트헤드
 
-44×44 원형 seal(`{colors.primary-70}` 배경) + "대한민국정부" 워드마크(`{colors.primary-70}`, 22px ExtraBold) + 좌측 보더로 분리된 슬로건(`{colors.fg-3}`)으로 구성된다. 슬로건 예시: "국민이 주인인 나라 / 믿을 수 있는 정부".
+44×44 원형 seal + "대한민국정부" 워드마크(`{colors.secondary-70}`, 22px ExtraBold) + 좌측 보더로 분리된 슬로건(`{colors.fg-3}`)으로 구성된다. 슬로건 예시: "국민이 주인인 나라 / 믿을 수 있는 정부". 이 조합은 번들의 것이고, 패키지의 헤더는 로고 이미지를 넣는 자리를 둔다 [src:10].
 
 ### utility-row
 
-높이 `{spacing.space-10}` (40px), 우측 정렬 13px 링크(로그인, 회원가입, 고객센터, EN). 각 링크 사이는 1px × 14px 디바이더로 분리된다.
+우측 정렬 링크(로그인, 회원가입, 고객센터, EN). 링크 사이는 양쪽 12px 간격을 둔 1px × 16px `{colors.gray-20}` 디바이더로 분리된다 [src:10]. 번들은 높이 40px, 글자 13px로 조립한다.
 
 ### primary-nav
 
-높이 56px, 17px Bold 링크. 활성 상태는 `{colors.primary-60}` 텍스트와 3px `{colors.primary-50}` 언더라인 바를 함께 표시한다.
+높이 56px, 좌우 여백 16px(1024px부터 1279px까지는 8px), 19px Bold. 글자는 `{colors.gray-70}`, 활성 메뉴는 글자색을 그대로 두고 아래에 4px `{colors.secondary-70}` 바를 표시한다. hover 바탕은 `{colors.secondary-5}`, pressed 는 `{colors.secondary-10}` 바탕에 `{colors.gray-90}` 글자다 [src:10].
 
 ### hero
 
-`{colors.secondary-10}` 배경, 수직 패딩 `{spacing.space-16}` (64px), 1.1fr / 1fr 두 열 그리드(`{spacing.space-16}` (64px) 갭). H1 44px Bold, lede 19px.
+`{colors.secondary-5}` 배경, 수직 패딩 `{spacing.space-16}` (64px), 1.1fr / 1fr 두 열 그리드(`{spacing.space-16}` (64px) 갭). H1 44px Bold, lede 19px. 패키지에 짝이 없는 번들 구성이다.
 
 ### button
 
-KRDS Button은 3 사이즈 × 3 변형(primary / secondary / tertiary)으로 운영된다. 변형은 functional kind에 해당하므로 아래 `button-*` 엔트리로 분해한다. 사이즈는 각 변형에 공통:
+KRDS Button은 5 사이즈 × 3 변형(primary / secondary / tertiary)으로 운영되고, 이 밖에 text 와 link 변형, 아이콘 전용 버튼이 있다 [src:10]. 변형은 functional kind에 해당하므로 아래 `button-*` 엔트리로 분해한다. 사이즈는 각 변형에 공통이고 글자 굵기는 400이다:
 
-| 사이즈 | 높이 | 텍스트 | radius |
-| --- | --- | --- | --- |
-| L | 56px | 19px | `{rounded.radius-medium}` (8px) |
-| M | 48px | 17px | `{rounded.radius-small}` (6px) |
-| S | 40px | 15px | `{rounded.radius-small}` (6px) |
+| 사이즈 | 높이 | 좌우 여백 | 텍스트 | radius |
+| --- | --- | --- | --- | --- |
+| XL | 64px | 24px | 19px | `{rounded.radius-medium3}` (8px) |
+| L | 56px | 20px | 19px | `{rounded.radius-medium3}` (8px) |
+| M | 48px | 16px | 17px | `{rounded.radius-medium1}` (6px) |
+| S | 40px | 12px | 15px | `{rounded.radius-medium1}` (6px) |
+| XS | 32px | 10px | 15px | `{rounded.radius-small}` (4px) |
 
 라벨은 항상 동사 한 단어 또는 짧은 동사구로 작성한다(예: "신청", "확인", "취소", "계속").
 
 ### button-primary
 
-`{colors.primary-50}` bg, 흰 텍스트.
+`{colors.primary-50}` bg, 흰 텍스트 [src:10].
 
 ```tsx
 <button
   type="button"
-  className="h-12 rounded-md bg-primary-50 px-6 text-[17px] font-bold text-white hover:bg-primary-60"
+  className="h-12 rounded-md bg-primary-50 px-4 text-[17px] text-white hover:bg-primary-60 active:bg-primary-70"
 >
   민원 신청
 </button>
@@ -286,169 +325,175 @@ KRDS Button은 3 사이즈 × 3 변형(primary / secondary / tertiary)으로 운
 
 ### button-primary-hover
 
-`{colors.primary-60}` bg로 한 단계 어두워진다. transform·scale 없음.
+`{colors.primary-60}` bg로 한 단계 어두워진다 [src:10]. transform·scale 없음.
 
 ### button-primary-pressed
 
-`{colors.primary-60}`(hover)보다 한 단계 더 어두운 `{colors.primary-70}`로 swap한다. transform·scale은 쓰지 않는다.
+`{colors.primary-60}`(hover)보다 한 단계 더 어두운 `{colors.primary-70}`로 swap한다 [src:10]. transform·scale은 쓰지 않는다.
 
-### button-primary-selected
+### button-secondary
 
-`{colors.primary-10}` bg + `{colors.primary-60}` 텍스트로 invert된다.
+`{colors.primary-5}` bg, 1px `{colors.primary-50}` 보더, `{colors.primary-60}` 텍스트. hover 는 `{colors.primary-10}`, pressed 는 `{colors.primary-20}` bg 로 바뀐다 [src:10].
 
 ### button-tertiary
 
-흰 bg, 1px `{colors.border-default}` (`{colors.gray-30}`) 보더, `{colors.fg-1}` 텍스트. 가장 절제된 변형으로 보조 액션에 사용된다.
+바탕 없이 1px `{colors.gray-60}` 보더, `{colors.gray-90}` 텍스트. hover 는 `{colors.gray-5}`, pressed 는 `{colors.gray-10}` bg 다 [src:10]. 가장 절제된 변형으로 보조 액션에 사용된다.
 
 ### button-disabled
 
-비활성은 opacity로 흐리지 않고 평면 색 전환으로 처리한다 — `{colors.bg-subtle}` (`{colors.gray-10}`) 배경 + `{colors.fg-4}` (`{colors.gray-50}`) 텍스트, cursor `not-allowed`. opacity-only 비활성화는 지양하며(KRDS는 평면 색 전환을 선호한다), 이 규칙은 색상 변형과 독립적으로 적용된다.
+비활성은 opacity로 흐리지 않고 평면 색 전환으로 처리한다. 세 변형 모두 `{colors.gray-20}` 배경 + 1px `{colors.gray-30}` 보더 + `{colors.gray-50}` 텍스트, cursor `default` 다 [src:10].
 
 ### search-bar
 
-흰 표면, `{rounded.radius-xlarge}` (12px), `{elevation.shadow-2}`, `{spacing.space-2}` (8px) 패딩. select / divider / input / submit-button 합성 구조.
+흰 표면, `{rounded.radius-xlarge}` (12px), `{elevation.shadow-2}`, `{spacing.space-2}` (8px) 패딩. select / divider / input / submit-button 합성 구조. 이 합성은 번들의 구성이고, 패키지의 검색 입력은 입력란 안 오른쪽에 검색 아이콘을 둔다 [src:10].
 
 ### service-tile — 4-up grid
 
-흰 카드, 1px `{colors.border-default}`, `{rounded.radius-xlarge}`, `{spacing.space-6}` (24px) 패딩. 48×48 아이콘 컨테이너는 `{colors.primary-10}` 배경. Hover에서 보더가 `{colors.primary-50}`로 전환되고 `{elevation.shadow-2}`가 추가된다.
+흰 카드, 1px `{colors.border-default}`, `{rounded.radius-xlarge}`, `{spacing.space-6}` (24px) 패딩. 48×48 아이콘 컨테이너는 `{colors.primary-5}` 배경. Hover에서 보더가 `{colors.primary-50}`로 전환되고 `{elevation.shadow-2}`가 추가된다. 패키지에 짝이 없는 번들 구성이다.
 
 ### notice-list — 공지사항 / 새소식 듀얼 컬럼
 
-상단에 2px `{colors.fg-1}` 룰, 행 사이 1px `{colors.gray-20}` 디바이더. 13px Bold 뱃지는 1px `{colors.primary-50}` 보더 + `{colors.primary-60}` 텍스트 + `{rounded.radius-xsmall}` (4px). 제목 링크는 hover 시 `{colors.primary-60}` 언더라인. 날짜는 우측 정렬 tabular-numeric, `{colors.fg-3}`.
+상단에 2px `{colors.fg-1}` 룰, 행 사이 1px `{colors.gray-10}` 디바이더. 뱃지는 공식 `{component.badge}` 의 outline primary 변형. 제목 링크는 hover 시 `{colors.primary-60}` 언더라인. 날짜는 우측 정렬 tabular-numeric, `{colors.fg-3}`. 패키지에 짝이 없는 번들 구성이다.
 
 ### card-default
 
-`{colors.bg-canvas}` bg, 1px `{colors.gray-30}` (`{colors.border-default}`) 보더, 그림자 없음. 정보 카드의 표준 상태.
+`{colors.bg-canvas}` bg, 1px `{colors.gray-30}` 보더, `{rounded.radius-xlarge}` (12px), 그림자 없음. 안쪽 여백은 24 / 32 / 40px 세 크기, 제목 19px bold, 본문은 `{colors.gray-70}` 이다 [src:10]. 정보 카드의 표준 상태.
 
 ### card-elevated
 
-`{colors.bg-canvas}` bg, 1px `{colors.gray-30}` 보더, `{elevation.shadow-2}` 적용. 페이지 안에서 강조해야 하는 정보 카드에 사용한다.
+`{colors.bg-canvas}` bg, 1px `{colors.gray-30}` 보더, `{elevation.shadow-2}` 적용. 페이지 안에서 강조해야 하는 정보 카드에 사용한다. 패키지의 카드에는 그림자를 쓰는 상태가 없고, 번들의 구성이다.
 
 ### card-selected
 
-`{colors.bg-canvas}` bg, 2px `{colors.primary-50}` 보더 (포커스/선택 상태), 그림자 없음. 사용자가 선택한 카드를 표시한다.
+`{colors.bg-canvas}` bg, 2px `{colors.primary-50}` 외곽선, 그림자 없음 [src:10]. 사용자가 선택한 카드를 표시한다.
 
 카드는 색상 좌측 보더 액센트를 사용하지 않는다 — 위 세 상태가 표면 카드의 유일한 어휘다.
 
 ### modal
 
-너비 480px, 흰 표면, `{rounded.radius-xlarge}`, `{spacing.space-8}` (32px) 패딩, `{elevation.shadow-4}`. 240ms 슬라이드업, 뒤에 `oklch(0.19 0.004 264 / 0.5)` 스크림. 헤더는 행동 질문형(예: "민원 신청을 시작하시겠습니까?"), 본문은 절차형 `합니다` 정중체(예: "본인 인증이 필요한 서비스입니다. 간편인증 또는 공동인증서로 본인 확인 후 진행됩니다.").
+너비 760 / 560 / 400px 세 크기, 흰 표면, 1px `{colors.gray-30}` 보더, `{rounded.radius-xlarge}` (12px), `{spacing.space-10}` (40px) 패딩(모바일 24px)에 헤더 위쪽만 56px(모바일 52px), `{elevation.shadow-4}` [src:10]. 제목은 24px bold(모바일 22px)이고, 뒤에는 검정 75% 스크림 `oklch(0 0 0 / 0.75)` 을 깐다 [src:8][src:10]. 헤더는 행동 질문형(예: "민원 신청을 시작하시겠습니까?"), 본문은 절차형 `합니다` 정중체(예: "본인 인증이 필요한 서비스입니다. 간편인증 또는 공동인증서로 본인 확인 후 진행됩니다.").
 
 ### toast
 
-하단 중앙 배치, `{colors.gray-100}` bg, `{rounded.radius-medium}`, `{elevation.shadow-3}`. 옵션으로 `{colors.primary-50}` 상태 점, 200ms 슬라이드업, 2.4초 자동 dismiss. 본문은 상태 확인형 `합니다` 정중체(예: "본인 인증이 완료되었습니다.").
+하단 중앙 배치, `{colors.gray-95}` bg, `{rounded.radius-medium3}` (8px), `{elevation.shadow-3}`. 옵션으로 `{colors.primary-50}` 상태 점, 2.4초 자동 dismiss. 본문은 상태 확인형 `합니다` 정중체(예: "본인 인증이 완료되었습니다."). 패키지에 짝이 없는 번들 구성이다.
 
 ### footer
 
-`{colors.gray-100}` 배경, 라이트 그레이 텍스트 스케일, 1px `{colors.gray-95}` 분할선, 1588 고객센터 번호·주소·저작권 표기.
+`{colors.gray-5}` 배경, `{colors.gray-90}` 글자. 아래쪽 저작권 줄은 1px `{colors.gray-20}` 분할선으로 나누고 15px `{colors.gray-70}` 글자를 쓴다 [src:10]. 고객센터 번호·주소·저작권을 표기한다.
 
 ---
 
-위 포털 조립 컴포넌트에 더해, v1.0.0 번들은 다음 컴포넌트를 개별 프리뷰 카드로 제공한다. 모두 동일한 토큰·2px `{colors.primary-50}` 포커스 아웃라인·150–200ms `ease-out` 모션 규약을 공유한다.
+위 포털 조립 컴포넌트에 더해, v1.0.0 번들은 다음 컴포넌트를 개별 프리뷰 카드로 제공한다. 모두 같은 토큰을 쓰고, 초점은 `{colors.primary-50}` 로 표시하며(모양은 Focus state), 전이 기본값은 `0.4s ease-in-out` 이다 [src:11].
 
 ### input-text
 
-높이 48px, 패딩 0 14px, `{rounded.radius-small}` (6px), 1px `{colors.border-default}` 보더. Hover에서 보더가 `{colors.fg-3}`로 짙어지고, focus에서 `{colors.primary-50}` 보더 + 2px `{colors.primary-10}` 링으로 전환된다. 에러는 `{colors.danger}` 보더 + helper text, 비활성은 `{colors.bg-subtle}` (`{colors.gray-10}`) 배경 + `{colors.fg-4}` 텍스트로 평면 처리한다.
+높이 40 / 48 / 56px, 좌우 패딩 16px, radius 6 / 6 / 8px, 글자 15 / 17 / 19px, 1px `{colors.gray-60}` 보더이고, 이보다 큰 80px 크기(radius 10px, 24px bold 글자, 모바일 22px)도 있다 [src:10]. focus에서 `{colors.primary-50}` 2px 보더로 전환된다. 입력한 글자는 `{colors.gray-70}`, 플레이스홀더는 `{colors.gray-40}` 이다. 에러는 2px `{colors.danger-50}` 보더 + `{colors.danger-60}` helper text, 비활성과 읽기 전용은 `{colors.gray-20}` 배경 + 1px `{colors.gray-30}` 보더이고 비활성 글자는 `{colors.gray-50}`, 읽기 전용 글자는 `{colors.gray-70}` 이다. 라벨은 15px, helper text 는 13px이고 둘 다 `{colors.gray-70}` 이다 [src:10].
 
 ### textarea
 
-`{component.input-text}`와 동일한 보더·포커스·에러 어휘를 다행 입력에 적용한다. 리사이즈는 세로 방향만 허용한다.
+`{component.input-text}`와 동일한 보더·포커스·에러 어휘를 다행 입력에 적용한다. 높이 144px, 패딩 8/16px이고 [src:10], 사용자가 크기를 바꾸지 못한다(`resize: none`) [src:11].
 
 ### select
 
-높이 48px, 우측 16px에 셰브론. 열림 상태 드롭다운은 `{colors.primary-50}` 보더 + `{elevation.shadow-2}`, 선택 항목은 `{colors.primary-10}` 배경 + 체크 표시를 단다.
+높이 40 / 48 / 56px, 우측 16px에 셰브론(크기별 16 / 20 / 24px). 기본과 초점 보더, 비활성 색은 `{component.input-text}` 와 같고, 에러 보더는 2px `{colors.point-60}` 이다. 글자는 고르기 전 `{colors.gray-40}`(초점을 받으면 `{colors.gray-90}`), 고른 뒤에는 초점과 상관없이 `{colors.gray-70}` 이다 [src:10].
 
 ### date-input-calendar
 
-입력 48px(우측 캘린더 아이콘) + 320px 캘린더 패널(1px `{colors.border-default}`, `{rounded.radius-medium}` (8px), 패딩 20px). 7열 요일 그리드에서 선택일은 `{colors.primary-50}` 배경 흰 텍스트, 기간 선택 범위는 `{colors.primary-10}` 배경, 일요일은 `{colors.danger}`, 당월 외 날짜는 `{colors.fg-4}`로 표시한다.
+캘린더 패널은 `{colors.secondary-5}` 바탕, 1px `{colors.secondary-10}` 보더, `{rounded.radius-xlarge}` (12px), 표 영역 패딩 16px [src:10]. 7열 요일 그리드에서 선택일은 `{colors.secondary-70}` 원에 흰 텍스트, 휴일은 `{colors.danger-60}`, 행사일은 `{colors.information-60}`, 오늘은 `{colors.point-50}` 점, 비활성 날짜는 `{colors.gray-40}`로 표시한다 [src:10].
 
 ### form-controls — radio · checkbox · toggle
 
-라디오는 20px 원(2px `{colors.border-strong}`, 선택 시 내부 10px `{colors.primary-50}` 점). 체크박스는 20px 사각형 `{rounded.radius-xsmall}` (4px), 선택 시 `{colors.primary-50}` 채움 + 흰 체크. 토글은 44×24 pill로 off `{colors.gray-30}` / on `{colors.primary-50}`, 20px 흰 노브가 좌→우로 슬라이드한다.
+라디오는 20px 원(1px `{colors.gray-60}`, 선택 시 `{colors.primary-50}` 보더와 내부 10px `{colors.primary-50}` 점). 체크박스는 20px 사각형 `{rounded.radius-small}` (4px), 선택 시 `{colors.primary-50}` 채움 + 12px 흰 체크. 라벨은 17px이다. 토글은 32×20 pill로 off `{colors.gray-50}` / on `{colors.primary-50}` 이고 흰 노브가 좌→우로 움직인다. 큰 크기는 라디오와 체크박스 24px, 토글 40×24px이다 [src:10].
 
 ### chip-tag
 
-chip(필터)은 pill 형태, 1px `{colors.border-default}`, 패딩 6/12. 활성 시 `{colors.primary-10}` 배경 + `{colors.primary-50}` 보더 + 체크, 제거형은 우측 X 원을 단다. tag(라벨)은 `{rounded.radius-xsmall}` (4px), 13px bold, semantic 색만 사용한다.
+chip(선택)은 높이 40 / 48 / 56px, radius 6 / 6 / 8px, 1px `{colors.gray-30}` 보더에 체크 표시를 둔다. 선택하면 `{colors.primary-5}` 배경 + `{colors.primary-50}` 보더 + `{colors.primary-60}` 글자로 바뀐다 [src:10]. tag(제거하거나 누르는 라벨)는 높이 24 / 32 / 40px의 알약 모양(`{rounded.radius-max}`), 1px `{colors.gray-20}` 보더, 13 / 15 / 17px `{colors.gray-90}` 글자다 [src:10].
 
 ### file-upload
 
-1px `{colors.border-default}` 점선 드롭존(hover 시 `{colors.primary-50}`), 업로드 후 파일명·용량·삭제 버튼을 가진 첨부 행 목록으로 전환된다.
+`{colors.gray-10}` 바탕, `{rounded.radius-xlarge}` (12px) 드롭존(안쪽 여백 64/40px, 19px 글자, 활성 상태에서만 1px `{colors.gray-30}` 점선 보더)이고, 업로드 후 파일명·용량·삭제 버튼을 가진 첨부 행 목록으로 전환된다. 첨부 행은 1px `{colors.gray-20}` 보더와 `{rounded.radius-medium3}` (8px), 오류 행은 `{colors.danger-5}` 배경 + 2px `{colors.danger-50}` 보더이고 오류 안내 문구가 `{colors.danger-60}` 이다 [src:10].
 
 ### breadcrumb
 
-13px, 좌측 16px 홈 아이콘, `›` 구분자는 `{colors.fg-4}`. 링크는 hover 시 `{colors.primary-60}` 밑줄, 현재 위치는 `{colors.fg-1}` bold로 고정한다.
+15px `{colors.gray-90}` 글자. 홈 앞의 집 아이콘과 단계 사이의 꺾쇠는 모두 16px SVG 아이콘이고 `{colors.gray-90}` 이며, 항목 사이 간격은 4px이다. 링크에는 밑줄이 있고 hover 바탕은 `{colors.secondary-5}` 다. 767px 이하에서는 홈과 마지막 단계를 남기고 가운데를 줄임표 아이콘으로 접는다 [src:10].
 
 ### pagination
 
-40px 정사각 아이템 `{rounded.radius-small}`. 현재 페이지는 `{colors.primary-50}` 배경 흰 텍스트 bold, hover는 `{colors.gray-10}` 배경, 비활성(처음/끝)은 `{colors.fg-4}` + pointer 제거.
+40px 높이 아이템 `{rounded.radius-medium1}` (6px), 간격 8px, 글자 `{colors.gray-70}`. 현재 페이지는 `{colors.secondary-70}` 배경 흰 텍스트 bold, hover는 `{colors.secondary-5}` 배경, 비활성(처음/끝)은 `{colors.gray-40}` 이다 [src:10].
 
 ### tabs
 
-underline 변형은 패딩 14/20, 활성 탭에 3px `{colors.primary-50}` 언더라인 + `{colors.primary-60}` 텍스트(기본 `{colors.fg-3}`), 카운트 뱃지는 `{colors.gray-10}` pill. pill 변형은 4px 컨테이너 안에서 활성 탭을 흰 pill + `{elevation.shadow-1}`로 띄운다.
+높이 48px, 17px bold, 글자 `{colors.gray-70}`, 탭 사이 간격 8px(full 변형은 0). line 변형은 활성 탭에 4px `{colors.secondary-70}` 언더라인 + `{colors.secondary-80}` 텍스트를 준다. fill 변형은 활성 탭을 `{colors.secondary-70}` 배경 + 흰 텍스트, `{rounded.radius-medium1}` (6px)로 채운다. 폭을 다 쓰는 full 변형은 높이 56px, 글자 19px이다 [src:10].
 
 ### side-navigation
 
-240px 폭, 1px `{colors.border-default}` 우측 보더. 링크는 3px 투명 좌측 보더를 두고, 활성 시 `{colors.primary-10}` 배경 + `{colors.primary-60}` 텍스트 + 3px `{colors.primary-50}` 좌측 보더 + bold로 전환된다. 그룹은 셰브론 토글로 접힌다. 페이지 내 목차(in-page-navigation)는 동일 어휘의 앵커 목록으로, 활성 앵커를 `{colors.primary-60}`로 강조한다.
+제목 24px bold 아래에 1px `{colors.gray-40}` 선을 긋고, 항목은 17px bold, 항목 사이는 1px `{colors.gray-20}` 선으로 나눈다. 활성 항목은 `{colors.secondary-80}` 텍스트, 하위 항목의 활성 상태는 `{colors.secondary-5}` 배경 + `{rounded.radius-medium1}` (6px) + bold로 전환된다. 그룹은 토글로 접힌다. 페이지 내 목차(in-page-navigation)는 폭 160px, 15px 앵커 목록이고 활성 앵커를 `{colors.secondary-5}` 배경 + `{colors.secondary-80}` 글자로 강조한다 [src:10].
 
 ### step-indicator
 
-36px 원(2px `{colors.border-default}`)을 커넥터 2px로 잇는다. 완료 단계는 `{colors.primary-50}` 채움 + 흰 체크, 현재 단계는 `{colors.primary-10}` 배경 + `{colors.primary-50}` 보더 + `{colors.primary-60}` 텍스트, 완료 구간 커넥터는 `{colors.primary-50}`로 채워진다. 라벨은 13px bold. 다단계 민원 신청 폼의 진행 표시에 쓰인다.
+20px 원을 3px 커넥터로 잇는다. 완료 단계는 `{colors.gray-50}` 채움 + 흰 체크, 현재 단계는 흰 바탕 + 3px `{colors.primary-50}` 보더 + 12px `{colors.primary-50}` 점, 남은 단계는 `{colors.gray-10}` 채움 + 1px `{colors.gray-20}` 보더다. 완료 구간 커넥터는 `{colors.gray-50}` 이다. 원 아래에 단계 번호 13px `{colors.gray-70}` 와 제목 15px bold `{colors.gray-90}` 를 왼쪽에 맞춰 두고, 767px 이하에서는 글자를 숨기고 원과 선을 남긴다 [src:10]. 다단계 민원 신청 폼의 진행 표시에 쓰인다.
 
 ### skip-link · top-button
 
-skip-link는 평소 숨겨졌다가 키보드 포커스 시 `{colors.primary-50}` 배지로 노출되어 본문으로 건너뛴다(접근성 필수). top-button은 우하단 원형 버튼으로 페이지 최상단으로 스크롤한다.
+skip-link는 평소 숨겨졌다가 키보드 포커스 시 `{colors.gray-90}` 바탕 + 흰 15px 글자로 노출되어 본문으로 건너뛴다(접근성 필수) [src:10]. top-button은 우하단 원형 버튼으로 페이지 최상단으로 스크롤한다. top-button은 패키지에 짝이 없는 번들 구성이다.
 
 ### table
 
-헤더 셀 48px / 본문 행 40px, 셀 패딩 14/12. 헤더 하단 룰은 1px `{colors.secondary-70}` (`#052B57` ≈ `oklch(0.292 0.090 255)` — `{colors.primary-80}`와 동일 hex), 행 디바이더는 1px `{colors.gray-20}`. 상태는 좌측 컬러 보더가 아니라 인라인 뱃지로 표현한다(진행중 `{colors.primary-50}`, 완료 `{colors.success}`, 반려 `{colors.danger}`).
+머리 셀은 `{colors.secondary-5}` 바탕, 15px bold `{colors.gray-95}`, 패딩 8/16px, 아래 1px `{colors.secondary-10}` 룰. 본문 셀은 17px `{colors.gray-70}`, 패딩 12/16px, 행 디바이더는 1px `{colors.gray-20}` 이다 [src:10]. 상태는 좌측 컬러 보더가 아니라 인라인 `{component.badge}` 로 표현한다.
 
 ### structured-list · text-list
 
-structured-list는 라벨/값 2열 정의 목록으로 행마다 1px `{colors.gray-20}` 디바이더를 둔다. text-list는 bullet · ordered · check 3종이며, check 목록은 `{colors.primary-50}` 체크 아이콘을 머리표로 쓴다.
+structured-list는 `{component.card-default}` 를 쌓은 카드 목록이고 카드 사이 간격은 24px(767px 이하 16px)이다. text-list는 1단계와 2단계 17px, 3단계 15px `{colors.gray-70}` 글자의 머리표 목록이다 [src:10].
 
 ### accordion · disclosure
 
-accordion은 상단 2px `{colors.fg-1}` 룰 + 항목 하단 1px `{colors.gray-20}`, 헤더 17px bold(hover `{colors.primary-60}`), 24px 셰브론이 열림 시 180° 회전한다. disclosure는 단일 "더 보기" 토글로 본문 일부를 점진 노출한다.
+accordion 은 항목마다 `{rounded.radius-large}` (10px), 패딩 24px(767px 이하 16px), 헤더 17px bold `{colors.gray-90}` 이고, 24px 셰브론(767px 이하 20px, `{colors.gray-80}`)이 열림 시 180° 회전한다. hover 와 열림 상태의 바탕은 `{colors.secondary-5}`, 열린 헤더 글자는 `{colors.secondary-80}` 이다. line 변형은 바탕과 라운드 없이 1px `{colors.gray-20}` 선으로 나누고, 열린 항목의 선은 `{colors.gray-50}` 이다. disclosure는 17px "더 보기" 토글로 `{colors.gray-10}` 바탕, `{rounded.radius-xlarge}` (12px) 영역을 펼친다 [src:10].
 
 ### carousel
 
-가로 슬라이드 모듈. 하단 도트 인디케이터(활성 `{colors.primary-50}`)와 좌우 화살표 컨트롤을 두며, 자동 재생은 사용하지 않는다.
+가로 슬라이드 모듈. 8px 도트 인디케이터(기본 `{colors.gray-50}`, 활성은 20px 폭의 `{colors.primary-50}`)와 1px `{colors.gray-20}` 보더의 40px 원형 좌우 화살표를 둔다 [src:10].
 
 ### badge
 
-6변형 — outlined-primary(`{colors.primary-60}` 텍스트 + 1px `{colors.primary-50}`), outlined-tertiary(`{colors.fg-2}` + 1px `{colors.border-default}`), solid-primary(흰 텍스트 + `{colors.primary-50}` 배경), solid-pastel(`{colors.primary-70}` + `{colors.primary-10}` 배경), 그리고 semantic success/warning/danger. 모두 `{rounded.radius-xsmall}` (4px), 13px bold. `{component.notice-list}`의 뱃지가 outlined-primary 변형이다.
+높이 24px(큰 크기 32px), 좌우 패딩 8px, `{rounded.radius-small}` (4px), 글자 15px(큰 크기 17px), 굵기 400 [src:10]. 모양은 셋이다.
+
+- **outline**: 1px 보더와 같은 계열 글자. primary 는 `{colors.primary-50}` 보더 + `{colors.primary-60}` 글자, 나머지는 보더와 글자가 같은 색이고, gray 는 `{colors.gray-70}` 이다.
+- **solid**: 계열의 50 단계 바탕 + 흰 글자(secondary 는 `{colors.secondary-70}`). warning 은 `{colors.warning-30}` 바탕 + `{colors.gray-90}` 글자.
+- **light**: 계열의 5 단계 바탕 + 60 단계 글자. primary 는 `{colors.primary-5}` + `{colors.primary-60}`, success 는 `{colors.success-5}` + `{colors.success-60}`, warning 은 `{colors.warning-5}` + `{colors.warning-60}`, danger 는 `{colors.danger-5}` + `{colors.danger-60}`. secondary 는 `{colors.secondary-5}` + `{colors.secondary-80}`, gray 는 `{colors.gray-10}` + `{colors.gray-70}`.
+
+`{component.notice-list}`의 뱃지가 outline primary 변형이다.
 
 ### alert
 
-info / success / warning / danger 배너. 패딩 14/16, `{rounded.radius-medium}` (8px), 1px 동색 보더 + 파스텔 배경 + 24px 아이콘 원, 제목 15px bold `{colors.fg-1}`, 본문 13px `{colors.fg-2}`. 색 앵커는 `{colors.info}` · `{colors.success}` · `{colors.warning}` · `{colors.danger}`. 메시지는 원인과 다음 단계를 함께 적는다.
+info / success / warning / danger 배너. 패딩 14/16, `{rounded.radius-medium3}` (8px), 1px 동색 보더 + 파스텔 배경 + 24px 아이콘 원, 제목 15px bold `{colors.fg-1}`, 본문 13px `{colors.fg-2}`. 색 앵커는 `{colors.information-50}` · `{colors.success-50}` · `{colors.warning-50}` · `{colors.danger-50}`, 배경은 같은 계열의 5 단계. 메시지는 원인과 다음 단계를 함께 적는다. 패키지에 짝이 없는 번들 구성이고 색을 공식 단계로 옮겼다.
 
 ### critical-alert
 
-재난·긴급 공지 전용 풀폭 배너. `{colors.danger}` 배경 + 흰 텍스트, 32px 아이콘 원(반투명 오버레이), 제목 17px bold + 본문 15px. 한 화면에 하나만, 최상단 고정으로 노출한다.
+긴급 공지 배너. 흰 바탕, 1px `{colors.gray-20}` 보더, `{rounded.radius-large}` (10px), 패딩 16px(모바일 12px), `{elevation.shadow-2}`, 최대 폭 846px. 앞에 높이 48px(모바일 39px), 최소 폭 78px(모바일은 제한 없음), `{rounded.radius-medium1}` (6px) 배지를 두고 아이콘과 흰 17px 글자(모바일 15px)를 넣는다. 배지 바탕은 긴급 `{colors.danger-50}`, 안전 `{colors.success-50}`, 안내 `{colors.information-50}` 세 가지다 [src:10].
 
 ### infobox
 
-info / tips / warning 콜아웃. 패딩 18/20, `{rounded.radius-large}` (10px), 흰 배경 + 1px 보더, 32px 아이콘 원(info `{colors.info}` · tips `{colors.primary-50}` · warning `{colors.warning}`), 제목 17px bold + 본문 15px + 선택 액션 버튼. `{component.alert}`보다 한 호흡 긴 안내·도움말에 쓴다.
+info / tips / warning 콜아웃. 패딩 18/20, `{rounded.radius-large}` (10px), 흰 배경 + 1px 보더, 32px 아이콘 원(info `{colors.information-50}` · tips `{colors.primary-50}` · warning `{colors.warning-50}`), 제목 17px bold + 본문 15px + 선택 액션 버튼. `{component.alert}`보다 한 호흡 긴 안내·도움말에 쓴다. 패키지에 짝이 없는 번들 구성이다.
 
 ### bottom-sheet
 
-모바일 하단 시트. 상단 코너는 표준 스케일보다 큰 16px(시트 한정), 36×4 `{colors.gray-30}` grab handle, 항목 패딩 14px. 뒤에 `oklch(0.19 0.004 264 / 0.55)` (gray-100 55%) 스크림, 240ms 슬라이드업.
+모바일 하단 시트. 상단 코너 `{rounded.radius-xlarge}` (12px), 패딩 16px, 우측 위 닫기 버튼 [src:10]. 뒤에 `{component.modal}` 과 같은 검정 75% 스크림을 깐다.
 
 ### tooltip · contextual-help
 
-tooltip은 패딩 8/12 `{rounded.radius-small}`, `{colors.fg-1}` 배경 흰 텍스트 13px, `{elevation.shadow-2}`, CSS 삼각 화살표. contextual-help는 인라인 블록으로 `{colors.primary-10}` 배경 + 4px `{colors.primary-50}` 좌측 보더, 헤더 12px bold `{colors.primary-60}` 대문자.
+tooltip은 패딩 4/12 `{rounded.radius-small}` (4px), `{colors.gray-90}` 배경 흰 텍스트 15px, 화살표. box 변형은 흰 바탕, 1px `{colors.gray-30}` 보더, `{rounded.radius-xlarge}` (12px)다. contextual-help는 누르면 열리는 360px 풍선으로 흰 바탕, 1px `{colors.gray-30}` 보더, `{rounded.radius-xlarge}` (12px), 패딩 24px, `{elevation.shadow-3}`, 제목 17px과 본문 15px이다 [src:10].
 
 ### progress-spinner
 
-진행률은 `{colors.gray-20}` 트랙 + `{colors.primary-50}` 채움 바로 표시한다. 스피너는 확인된 백그라운드 작업에만 쓰고, 콘텐츠 로딩은 스피너 대신 스켈레톤 로더로 처리한다.
+스피너는 20px, 2px 선, `{colors.gray-20}` 트랙 + `{colors.primary-50}` 활성 선이고 한 바퀴에 900ms가 걸린다. 옆 글자는 15px `{colors.gray-70}` 이다 [src:10].
 
 ### coach-mark · user-feedback
 
-coach-mark는 온보딩 말풍선으로 대상 요소를 `{colors.primary-50}`로 강조하며 단계 이동을 제공한다. user-feedback은 페이지 하단의 만족도(별점/예·아니오) 입력 모듈이다.
+coach-mark는 온보딩 말풍선으로 최대 폭 360px, 패딩 24px, `{rounded.radius-xlarge}` (12px), 2px `{colors.primary-50}` 보더이고 단계 이동을 제공한다 [src:10]. user-feedback은 페이지 하단의 만족도(별점/예·아니오) 입력 모듈이다. user-feedback은 패키지에 짝이 없는 번들 구성이다.
 
 ### splash-screen · help-panel · masthead-language
 
-splash-screen은 앱 초기 로딩 전체 화면(seal + 워드마크). help-panel은 우측에서 슬라이드되는 튜토리얼 패널. masthead-language는 KO/EN 언어 전환으로, `{component.utility-row}` 또는 마스트헤드에 배치한다.
+splash-screen은 앱 초기 로딩 전체 화면(seal + 워드마크)이고, 패키지에 짝이 없는 번들 구성이다. help-panel은 폭 390px, 패딩 40px(1023px 이하에서는 화면 폭에서 30px을 뺀 폭, 패딩 16px), `{colors.gray-5}` 바탕의 우측 패널이고 `{elevation.shadow-3}` 를 쓴다 [src:10]. masthead-language는 KO/EN 언어 전환으로, `{component.utility-row}` 또는 마스트헤드에 배치한다. KO/EN 구성은 번들의 것이고, 패키지의 언어 변경은 최소 폭 200px 목록이 열리는 드롭다운이다 [src:10].
 
 KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS Figma 프로필을 직접 링크한다 [src:1][src:4]. Figma 원본은 위 컴포넌트 외에도 패턴 레이아웃과 다수 변형을 정의하며, 본 번들은 그중 38개 컴포넌트를 standalone 프리뷰로, 11개 흐름을 패턴 페이지로 구현했다. (Figma 파일 내부의 페이지·프레임·패턴 개수는 번들 작성 시점의 관찰값이며 공개 URL만으로는 대조할 수 없다.)
 
@@ -457,7 +502,7 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 번들의 `ui_kits/`는 컴포넌트를 실제 정부 서비스 흐름으로 조립한 11개 패턴 페이지를 제공한다. 각 페이지는 위 컴포넌트만으로 구성되며 별도의 일회성 스타일을 더하지 않는다.
 
 - **krds-website** — 정부 포털 홈(identifier strip · masthead · hero · search · service-tile · notice-list · footer).
-- **login** — 간편인증 / 공동·금융인증서 / 아이디 3-탭 로그인. pill `{component.tabs}` + 인증수단 6-그리드 + 폼 필드.
+- **login** — 간편인증 / 공동·금융인증서 / 아이디 3-탭 로그인. 활성 탭을 흰 알약 모양으로 띄우는 번들 전용 탭 + 인증수단 6-그리드 + 폼 필드.
 - **signup** — 약관 동의 → 본인인증 → 정보 입력 3-step 회원가입(`{component.step-indicator}`).
 - **civil-application-form** — 5-step 민원 신청(본인 인증 → 정보 입력 → 발급 옵션 선택 → 신청 내용 확인 → 신청 완료). 좌측 `{component.step-indicator}` + 폼 그리드 + `{component.infobox}` + 요약.
 - **application-complete** — 신청 완료 화면 + 처리 단계 타임라인.
@@ -473,11 +518,11 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 
 **Do**
 - Pretendard GOV → Pretendard → 시스템 한글 폰트 순으로 폰트 스택을 작성한다.
-- 본문 기본 사이즈는 17px / line-height 1.55 / letter-spacing 0을 유지한다.
-- 표면은 흰색·`{colors.gray-10}`·`{colors.secondary-10}` 세 단계만 운영하고, 위계는 1px `{colors.gray-30}` 보더와 `{elevation.shadow-1}`–`{elevation.shadow-2}`로 표현한다.
-- 모든 인터랙티브 요소에 2px `{colors.primary-50}` 포커스 아웃라인 + 2px 오프셋을 적용한다.
+- 본문 기본 사이즈는 17px / line-height 1.5 / letter-spacing 0을 유지한다.
+- 표면은 흰색, `{colors.gray-5}`, `{colors.secondary-5}` 를 바탕으로 쓰고, 위계는 1px `{colors.gray-30}` 보더로 먼저 표현한다. 그림자는 화면 위에 뜨는 요소에 쓴다 [src:10].
+- 모든 인터랙티브 요소에 초점을 표시한다. 기본은 2px 흰색 고리와 그 바깥 2px `{colors.primary-50}` 고리이고 [src:11], 안쪽 고리나 보더를 쓰는 컴포넌트는 Focus state 를 따른다.
 - **선명한 화면 모드**를 일반 모드와 함께 제공하고, 두 모드 모두 배경과 표면 색을 elevation 에 따라 단계적으로 조절한다 [src:3].
-- `{component.government-identifier-strip}` (공식 배너)은 모든 정부 페이지의 최상단에 검정 40px 바로 고정 배치한다 [src:1].
+- `{component.government-identifier-strip}` (공식 배너)은 모든 정부 페이지의 최상단에 배치한다 [src:1].
 - **전자정부 웹사이트 품질관리 지침**과 **W3C 웹 콘텐츠 접근성 지침(WCAG) 레벨 AA**를 함께 만족시킨다 — 공식 문서가 명시하는 두 기준이다 [src:2]. (종전 판본은 이를 KWCAG로 적었으나 공식 문서는 KWCAG를 언급하지 않는다.)
 - 영문 용어는 첫 노출에서 한글 풀이를 괄호로 병기한다(예: `Primary 색상 (primary color)`). 두 번째 등장부터는 한글만 사용한다.
 
@@ -485,12 +530,11 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 - 이모지를 사용하지 않는다 — 장식 목적이라 해도 예외 없다.
 - 유니코드 글리프로 아이콘을 대체하지 않는다 — 항상 SVG 아이콘을 사용한다.
 - 그라디언트를 장식 목적으로 사용하지 않는다 — 히어로 사진 위 가독성 보호용 스크림에 한해 허용한다.
-- 라운드 코너 12px를 초과하지 않는다(칩·카운터의 `{rounded.radius-pill}` 제외) — 유희적 인상을 주지 않기 위함이다.
-- 본문에 H1을 사용하지 않는다 — H2 이하로 위계를 운영한다.
+- 라운드 코너 12px를 초과하지 않는다(tag 와 원형 컨트롤의 `{rounded.radius-max}` 제외) — 유희적 인상을 주지 않기 위함이다.
 - 색상 좌측 보더 액센트를 사용해 카드를 구분하지 않는다 — `{component.card-default}` / `{component.card-elevated}` / `{component.card-selected}` 세 상태가 유일한 어휘다.
-- 액센트 레드(`{colors.accent-50}`)를 한 화면의 5% 이상 노출하지 않는다 — 알럿·치명 상태·단일 핵심 강조 외에는 사용하지 않는다.
+- Accent 색(`{colors.point-50}`)을 넓게 쓰지 않는다. 새로운 알림, 중요 알림 배지처럼 강조할 곳에 제한적으로 쓴다 [src:3].
 - 손그림·텍스처·반복 패턴 그래픽을 사용하지 않는다.
-- 모션에 바운스·스프링·패럴랙스를 사용하지 않으며, 콘텐츠 로딩에 스피너를 사용하지 않는다(스켈레톤 로더 사용).
+- 모션에 바운스·스프링·패럴랙스를 사용하지 않는다.
 - 마케팅 톤(과장·감탄)을 사용하지 않는다. 레퍼런스 텍스트는 `~다` 평서체, 사용자 노출 카피는 `합니다` 정중체로 분리해 작성한다.
 - "~해보세요!" 같은 챗봇 톤을 사용하지 않으며, 주어로 "여러분"·"우리"를 쓰지 않는다 — 문장의 주어는 UI 요소 자체로 둔다.
 - `outline: none`을 사용해 포커스 표시를 제거하지 않는다.
@@ -501,36 +545,40 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 
 ### Breakpoints
 
+표준형은 360 / 768 / 1024 / 1280px 네 기준점을 쓴다 [src:15]. 컴포넌트 CSS는 767px 이하와 1023px 이하에서 모바일과 태블릿 배치로 바꾼다 [src:10]. 768–1023px 의 좌우 여백은 두 공식 자료가 다르다. 레이아웃 페이지는 최소 24px 로 적고 [src:15], 패키지의 CSS 는 16px 을 쓴다 [src:11]. 표의 Medium 여백은 패키지의 값이다.
+
 | Name | Width | Key Changes |
 |---|---|---|
-| Mobile | ≤ 640px | Display L 47→34px, Heading L 32→24px; 단일 컬럼; `{component.utility-row}`는 햄버거 트레이로 이동; `{component.service-tile}` 4-up → 2-up |
-| Tablet | 641–1023px | `{component.service-tile}` 2-up, `{component.notice-list}` 듀얼 컬럼 → 단일 컬럼 stack |
-| Desktop | 1024–1375px | 기본 레이아웃; container max-width 1248px; 외곽 패딩 24px |
-| Wide | ≥ 1376px | 외곽 패딩 64px; container locked 1248px |
+| Small | 360–767px | Display L 60→44px, Heading L 32→24px; 단일 컬럼(`{component.service-tile}` 은 2열 유지); `{component.breadcrumb}` 가운데 단계 접기; `{component.step-indicator}` 글자 숨김 |
+| Medium | 768–1023px | 좌우 여백 16px [src:11]; `{component.primary-nav}` 는 햄버거 메뉴; `{component.service-tile}` 2-up, `{component.notice-list}` 단일 컬럼 stack |
+| Large | 1024–1279px | 주 메뉴를 가로로 펼침; 좌우 여백 24px |
+| XLarge | ≥ 1280px | 콘텐츠 1200px, 여백을 더해 1248px 고정 |
 
 ### Touch Targets
 
-최소 44 × 44px. 이 수치는 KRDS 공개 문서가 규정한 값이 아니라 일반적인 모바일 접근성 관행이므로, 공식 근거가 필요하면 KRDS가 준거로 삼는 전자정부 웹사이트 품질관리 지침·WCAG를 직접 확인할 것 [src:2]. Button L (56px) / Button M (48px) 모두 충족. Button S (40px)는 desktop 한정 사용 — 모바일 surface에서는 Button M 이상.
+최소 44 × 44px. 이 수치는 KRDS 공개 문서가 규정한 값이 아니라 일반적인 모바일 접근성 관행이므로, 공식 근거가 필요하면 KRDS가 준거로 삼는 전자정부 웹사이트 품질관리 지침·WCAG를 직접 확인할 것 [src:2]. `{component.button}` 의 48px 이상 크기가 이를 충족한다.
 
 ### Collapsing Strategy
 
-- `{component.government-identifier-strip}`: 모든 폭에서 유지 (40px 고정, 법적·식별 요구) [src:1].
-- `{component.utility-row}`: ≤ 640px에서 햄버거 트레이로 이동.
-- `{component.primary-nav}`: ≤ 640px에서 햄버거 메뉴; ≥ 641px에서 56px 가로 배치.
-- `{component.hero}`: ≤ 640px에서 1열 stack, 수직 패딩 64→40px.
-- `{component.service-tile}` 4-up grid: 4 → 2 → 1 (≥ 1024 / ≥ 641 / ≤ 640).
+- `{component.government-identifier-strip}`: 모든 폭에서 유지 (최소 32px, 법적·식별 요구) [src:1][src:10].
+- `{component.utility-row}` 와 `{component.primary-nav}`: ≤ 1023px에서 햄버거 메뉴로 이동, ≥ 1024px에서 가로 배치 [src:10].
+- `{component.hero}`: ≤ 1023px에서 1열 stack, 수직 패딩 64→40px.
+- `{component.service-tile}` 4-up grid: 4 → 2 (≥ 1024 / ≤ 1023).
+
+`{component.hero}` 와 `{component.service-tile}` 은 패키지에 짝이 없어 공식 접힘 기준점도 없다. 이 둘의 기준점 1023px 과 2열 유지는 번들이나 KRDS 가 정한 값이 아니라, 주 메뉴가 접히는 폭에 맞춰 이 카탈로그가 정한 것이다.
 
 ### Image Behavior
 
-마케팅 모듈의 풀블리드 사진은 모바일에서 art direction 전환 — 가로 16:9 → 세로 4:5 또는 1:1. SVG 아이콘은 사이즈 변형 12 / 16 / 20 / 24 / 32 / 40으로 유지.
+마케팅 모듈의 풀블리드 사진은 모바일에서 art direction 전환 — 가로 16:9 → 세로 4:5 또는 1:1. SVG 아이콘은 16 / 20 / 24 / 32 / 40px 단계로 유지 [src:13].
 
 ## Known Gaps
 
-- KRDS 번들은 약 120종 라인 아이콘을 정의하지만, 핸드오프 추출본에는 6종(search, close, home, menu, download, exclamation)만 포함되어 있다. CDN 폴백으로 **Material Symbols Outlined**(weight 400, grade 0, optical size 24)을 권장한다.
-- 폼 검증·에러 상태는 이제 `{component.input-text}`의 error 상태(`{colors.danger}` 보더 + helper text)로 일부 토큰화되었다. 다만 폼 전체의 인라인 검증 타이밍·에러 메시지 카탈로그는 여전히 패턴 페이지에만 부분 노출된다.
-- KRDS 표준형 스타일은 사용자 접근성을 고려해 일반 모드와 **선명한 화면 모드**(색상 대비를 높인 모드)를 제공한다 [src:3]. 본 entry의 프리뷰 다크 테마는 일반 다크 모드가 아니라 이 **선명한 화면 모드**(near-black 표면 사다리 + 리프트된 primary 명도)를 시연하며, 별도의 일반 다크 모드 변형은 KRDS 범위 밖이다.
+- 엘리베이션 1단계 그림자의 값은 확인하지 못했다. 공식 페이지는 기본 버튼과 카드를 1단계의 예로 들지만 [src:12], 컴포넌트 CSS의 버튼과 카드에는 그림자가 없고 그림자 값은 세 가지만 쓰인다 [src:10].
+- 폼 검증·에러 상태는 이제 `{component.input-text}`의 error 상태(`{colors.danger-50}` 보더 + helper text)로 일부 토큰화되었다. 다만 폼 전체의 인라인 검증 타이밍·에러 메시지 카탈로그는 여전히 패턴 페이지에만 부분 노출된다.
+- KRDS 표준형 스타일은 사용자 접근성을 고려해 일반 모드와 **선명한 화면 모드**(색상 대비를 높인 모드)를 제공한다 [src:3]. 프리뷰의 다크 테마는 선명한 화면 모드를 참고해 이 카탈로그가 만든 값이고, 토큰 파일이 `--krds-high-contrast-*` 로 발행하는 값과 다르다 [src:8].
 - `{component.service-tile}` 4-up grid의 정확한 gutter·column 토큰은 sample portal CSS 추출에 한계가 있어 24px·1248px 기준의 추정값을 사용했다.
-- 모션 토큰은 duration·easing만 surface되었으며, 컴포넌트별 transition 정의는 sample portal에 일부만 노출된다.
+- 공식 토큰 파일이 발행하는 역할 색(글자, 바탕, 테두리, 동작의 상태별 색) [src:8]은 아직 싣지 않았다([#1448](https://github.com/CaesiumY/ko-design-md/issues/1448)). `fg-*`, `bg-*`, `border-*` 는 이 문서가 지은 이름이다.
+- 모션은 전이의 기본값을 옮겼고, 컴포넌트별로 다른 전이는 옮기지 않았다.
 
 ## References
 
@@ -543,3 +591,10 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 7. https://www.krds.go.kr/html/site/style/style_04.html — 형태(Shape)·레이아웃 스타일 페이지(래디어스 표준형 5단계·2–12px 상한)
 8. https://www.krds.go.kr/resources/css/token/krds_tokens.css — KRDS 사이트가 서빙하는 토큰 CSS. 글꼴 토큰 `--krds-typo-font-type` 이 여기 있다.
 9. https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/LICENSE.txt — Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일(SIL Open Font License 1.1).
+10. https://cdn.jsdelivr.net/npm/krds-uiux@1.1.0/resources/css/component/component.css — KRDS 공식 npm 패키지 `krds-uiux` 1.1.0 의 컴포넌트 CSS(크기, 상태별 색, 그림자, 반응형 기준).
+11. https://cdn.jsdelivr.net/npm/krds-uiux@1.1.0/resources/css/common/common.css — 같은 패키지의 공통 CSS(초점 표시, 전이 기본값, 콘텐츠 폭과 여백, 드롭다운의 그림자).
+12. https://www.krds.go.kr/html/site/style/style_08.html — 엘리베이션 스타일 페이지(그림자 4단계의 용도). 그림자 값은 글로 적혀 있지 않다.
+13. https://www.krds.go.kr/html/site/style/style_06.html — 아이콘 스타일 페이지(크기 단계, 선 두께, SVG).
+14. https://www.krds.go.kr/html/site/utility/utility_06.html — 저작권 정책(공공누리 제1유형, 출처 표시).
+15. https://www.krds.go.kr/html/site/style/style_05.html — 레이아웃 스타일 페이지(표준형 기준점과 콘텐츠 폭).
+16. https://cdn.jsdelivr.net/npm/krds-uiux@1.1.0/resources/img/component/icon/ — 같은 패키지의 SVG 아이콘 폴더.

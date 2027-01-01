@@ -82,8 +82,8 @@ describe("syncOklchLiterals", () => {
   })
 
   it("reports nothing when tokens share an old value and agree on the new one", () => {
-    // The catalogue's normal case: krds annotates primary-80 and secondary-70
-    // with the same #052B57.
+    // The catalogue's normal case: a ramp step and a brand colour annotated
+    // with the same hex.
     const { byOld, conflicts } = indexCorrections([
       { old: ["0.275", "0.092", "258"], neu: ["0.292", "0.090", "255"] },
       { old: ["0.275", "0.092", "258"], neu: ["0.292", "0.090", "255"] },

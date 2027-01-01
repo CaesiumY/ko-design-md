@@ -535,10 +535,10 @@ main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 �
 | korail | dark | non-text | 24 | 31 | 2 | 5 | 7 |
 | korail | light | text | 243 | 536 | 35 | 20 | 1 |
 | korail | light | non-text | 24 | 31 | 8 | 0 | 7 |
-| krds | dark | text | 147 | 305 | 2 | 0 | 0 |
-| krds | dark | non-text | 24 | 31 | 10 | 0 | 1 |
-| krds | light | text | 145 | 297 | 7 | 31 | 0 |
-| krds | light | non-text | 23 | 27 | 7 | 0 | 1 |
+| krds | dark | text | 160 | 309 | 0 | 0 | 0 |
+| krds | dark | non-text | 25 | 32 | 6 | 0 | 3 |
+| krds | light | text | 159 | 302 | 4 | 21 | 0 |
+| krds | light | non-text | 24 | 28 | 3 | 0 | 3 |
 | kyobobook | dark | text | 93 | 164 | 0 | 0 | 0 |
 | kyobobook | dark | non-text | 13 | 13 | 6 | 0 | 0 |
 | kyobobook | light | text | 93 | 164 | 23 | 0 | 1 |
@@ -625,14 +625,14 @@ main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 �
 
 | 사유 | 건수 |
 | --- | --- |
-| pseudo-background | 123 |
+| pseudo-background | 127 |
 | gradient | 86 |
 | overlay | 60 |
 | filter | 44 |
 | inset-shadow | 4 |
 | text-fill | 2 |
 
-보류 행 수: 307
+보류 행 수: 311
 
 - `gradient` — 배경(또는 스택 중간의 어떤 층)이 그라디언트를 그리는데, 그 그라디언트가 칠할 수
   있는 색들의 판정이 갈린다(#402). 글자가 그라디언트의 어느 부분 위에 있는지는 모르므로, 어떤 색에서는
@@ -840,7 +840,7 @@ detour 였다. 비텍스트가 정확값이 아닌 **플로어**인 이유는 �
 버리게 되는** 것. 후자의 사례가 samsung 의 라이트 강조 버튼(4.51:1, 발행 `primary-dark`
 위 흰 글자)이고, 그 파일은 값을 고치지 않고 가드 주석을 달았다.
 
-분류한 `borderline` 304행을 `services/{slug}.md` frontmatter `colors:` 와 대조했다. 측정된
+분류한 `borderline` 294행을 `services/{slug}.md` frontmatter `colors:` 와 대조했다. 측정된
 색 쌍이 모든 읽기에 실리므로(`--json-out` 의 `fg`/`bg`, 리포트 표의 `색` 열) 기계로
 가를 수 있다 — `readDefinitions` 로 발행 OKLCH 를 읽고 측정 hex 를 `hexToOklab` 으로
 옮겨 `deltaE` 로 잰다. 그 절차가 `src/lib/contrast-pairs.ts` 이고, 이 절과 다음 절의 표는
@@ -952,7 +952,7 @@ gs-shop 이 "라이브 실측 · 공식 문서와 불일치"·"공식 문서에 
 `observed-pair` 칸 없이)으로 같은 아티팩트를 돌리면 옛 표가 슬러그마다 그대로 나온다 — 이 스크립트가 그
 절차를 구현한다는 근거다.
 
-**결과: `borderline` 304행 중 218행이 두 색 모두 발행 토큰인 쌍이다.**
+**결과: `borderline` 294행 중 208행이 두 색 모두 발행 토큰인 쌍이다.**
 
 **이 수에는 두 방향의 오차가 있다.** 위 합성 대조는 반투명 토큰 **하나를** 불투명 색 하나 위에 얹은 경우만
 알아본다. 반투명 층이 둘 이상 겹친 배경, 프리뷰가 `opacity` 를 얹은 표면, 아래 색이 토큰이 아닌 합성은 **모든
@@ -979,7 +979,7 @@ gs-shop 이 "라이브 실측 · 공식 문서와 불일치"·"공식 문서에 
 | kbstar | text | 2 | 0 | 0 | 0 | 2 |
 | korail | text | 20 | 0 | 0 | 0 | 20 |
 | korail | non-text | 0 | 0 | 0 | 5 | 5 |
-| krds | text | 31 | 0 | 0 | 0 | 31 |
+| krds | text | 21 | 0 | 0 | 0 | 21 |
 | kyobobook | non-text | 3 | 0 | 0 | 0 | 3 |
 | laftel | non-text | 6 | 0 | 0 | 0 | 6 |
 | lg-electronics | text | 0 | 33 | 0 | 0 | 33 |
@@ -1045,7 +1045,7 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 아래 caveat 의 합성 오차와 같은 방향이다. 그 구간의 읽기 수와 0.005 에서의 `both-published` 는 `audit:contrast:pairs` 와 `audit:contrast:rebaseline` 이
 `readings …` 줄로 낸다.
 
-**결과: `fail` 2218행 중 1781행이 두 색 모두 발행 토큰인 쌍이다.**
+**결과: `fail` 2205행 중 1776행이 두 색 모두 발행 토큰인 쌍이다.**
 
 **이 수도 위 절과 같은 두 방향의 오차를 진다.** 겹친 반투명 층·`opacity` 가 낀 표면은 입력이 모두 발행
 토큰이어도 `one-token`·`no-token` 칸에 들어가고(발행 쌍을 적게 센다), 우연히 토큰이나 합성 근처에 떨어진
@@ -1080,8 +1080,8 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 | kbstar | non-text | 4 | 0 | 2 | 0 | 6 |
 | korail | text | 33 | 0 | 2 | 0 | 35 |
 | korail | non-text | 7 | 0 | 0 | 3 | 10 |
-| krds | text | 6 | 0 | 1 | 2 | 9 |
-| krds | non-text | 6 | 0 | 3 | 8 | 17 |
+| krds | text | 4 | 0 | 0 | 0 | 4 |
+| krds | non-text | 3 | 0 | 2 | 4 | 9 |
 | kyobobook | text | 23 | 0 | 0 | 0 | 23 |
 | kyobobook | non-text | 5 | 0 | 0 | 6 | 11 |
 | laftel | text | 47 | 0 | 0 | 0 | 47 |

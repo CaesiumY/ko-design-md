@@ -1,89 +1,94 @@
 {
   "colors": [
     {
+      "name": "gray-0",
+      "value": "oklch(1 0 0)",
+      "note": "#FFFFFF — 흰 바탕, 색 바탕 위 글자"
+    },
+    {
       "name": "gray-5",
-      "value": "oklch(0.985 0 0)",
-      "note": "#FAFAFA"
+      "value": "oklch(0.97 0.002 248)",
+      "note": "#F4F5F6 — 공식 surface-gray-subtler, 푸터 바탕"
     },
     {
       "name": "gray-10",
-      "value": "oklch(0.965 0.002 247)",
-      "note": "#F4F5F6 — bg-subtle"
+      "value": "oklch(0.93 0.003 248)",
+      "note": "#E6E8EA — 옅은 회색 면"
     },
     {
       "name": "gray-20",
-      "value": "oklch(0.93 0.003 248)",
-      "note": "#E6E8EA — row divider"
+      "value": "oklch(0.859 0.007 248)",
+      "note": "#CDD1D5 — 비활성 바탕, 옅은 구분선과 테두리"
     },
     {
       "name": "gray-30",
-      "value": "oklch(0.86 0.007 248)",
-      "note": "#CDD1D5 — border-default (1px workhorse)"
+      "value": "oklch(0.779 0.012 244)",
+      "note": "#B1B8BE — 비활성 테두리, 카드와 모달 테두리"
     },
     {
       "name": "gray-40",
-      "value": "oklch(0.779 0.012 240)",
-      "note": "#B1B8BE"
+      "value": "oklch(0.662 0.019 248)",
+      "note": "#8A949E — 공식 divider-gray, 비활성 글자와 플레이스홀더"
     },
     {
       "name": "gray-50",
-      "value": "oklch(0.662 0.019 246)",
-      "note": "#8A949E — border-strong, fg-4 (disabled)"
+      "value": "oklch(0.567 0.02 246)",
+      "note": "#6D7882 — 회색 바탕 위 비활성 글자"
     },
     {
       "name": "gray-60",
-      "value": "oklch(0.567 0.020 246)",
-      "note": "#6D7882 — fg-3 (tertiary/placeholder)"
+      "value": "oklch(0.488 0.018 248)",
+      "note": "#58616A — 입력란과 tertiary 버튼의 테두리"
     },
     {
       "name": "gray-70",
-      "value": "oklch(0.488 0.018 247)",
-      "note": "#58616A"
+      "value": "oklch(0.414 0.014 252)",
+      "note": "#464C53 — 공식 text-subtle, 2차 텍스트"
     },
     {
       "name": "gray-80",
-      "value": "oklch(0.41 0.014 250)",
-      "note": "#464C53 — fg-2 (secondary)"
+      "value": "oklch(0.333 0.013 267)",
+      "note": "#33363D — 아이콘 기본색"
     },
     {
       "name": "gray-90",
-      "value": "oklch(0.333 0.013 268)",
-      "note": "#33363D — 아이콘 기본 fill"
+      "value": "oklch(0.246 0.007 248)",
+      "note": "#1E2124 — 공식 text-basic 이자 background-inverse"
     },
     {
       "name": "gray-95",
-      "value": "oklch(0.25 0.007 264)",
-      "note": "#1E2124"
+      "value": "oklch(0.191 0.004 264)",
+      "note": "#131416 — 공식 text-bolder"
     },
     {
       "name": "gray-100",
-      "value": "oklch(0.19 0.004 264)",
-      "note": "#131416 — fg-1 (primary text), bg-inverse, footer/identifier strip"
+      "value": "oklch(0 0 0)",
+      "note": "#000000"
     },
     {
       "name": "primary-5",
-      "value": "oklch(0.98 0.01 256)",
-      "note": "#F7FAFF"
+      "value": "oklch(0.96 0.017 264)",
+      "note": "#ECF2FE — secondary 버튼 바탕, 선택 바탕"
     },
     {
       "name": "primary-10",
-      "value": "oklch(0.955 0.018 254)",
-      "note": "#ECF2FE — selected bg, 서비스 타일 아이콘 컨테이너"
-    },
-    {
-      "name": "primary-20",
-      "value": "oklch(0.92 0.036 263)",
+      "value": "oklch(0.919 0.036 263)",
       "note": "#D8E5FD"
     },
     {
+      "name": "primary-20",
+      "value": "oklch(0.845 0.071 259)",
+      "note": "#B1CEFB"
+    },
+    {
       "name": "primary-30",
-      "value": "oklch(0.81 0.084 261)",
-      "note": "#A3C2F8"
+      "value": "oklch(0.754 0.116 262)",
+      "note": "#86AFF9"
     },
     {
       "name": "primary-40",
-      "value": "oklch(0.668 0.157 261)",
-      "note": "#5B92F4"
+      "value": "oklch(0.64 0.177 262)",
+      "note": "#4C87F6"
     },
     {
       "name": "primary",
@@ -93,258 +98,402 @@
     {
       "name": "primary-50",
       "value": "oklch(0.575 0.214 261)",
-      "note": "#256EF4 — brand blue, focus outline, primary button"
+      "note": "#256EF4 — 브랜드 블루, 포커스 고리, primary 버튼"
     },
     {
       "name": "primary-60",
-      "value": "oklch(0.475 0.21 261)",
-      "note": "#0B50D0 — hover/pressed, fg-link"
+      "value": "oklch(0.481 0.207 262)",
+      "note": "#0B50D0 — primary 버튼 hover, 링크 hover"
     },
     {
       "name": "primary-70",
-      "value": "oklch(0.345 0.115 257)",
-      "note": "#063A74 — masthead 워드마크, seal 배경"
+      "value": "oklch(0.375 0.155 262)",
+      "note": "#083891 — primary 버튼 pressed, 링크 pressed"
     },
     {
       "name": "primary-80",
-      "value": "oklch(0.292 0.090 255)",
-      "note": "#052B57"
+      "value": "oklch(0.286 0.113 261)",
+      "note": "#052561"
     },
     {
       "name": "primary-90",
-      "value": "oklch(0.252 0.086 258)",
-      "note": "#03204A"
+      "value": "oklch(0.211 0.075 260)",
+      "note": "#03163A"
     },
     {
       "name": "primary-95",
-      "value": "oklch(0.208 0.07 256)",
-      "note": "#021735"
+      "value": "oklch(0.173 0.054 258)",
+      "note": "#020F27"
     },
     {
-      "name": "primary-100",
-      "value": "oklch(0.16 0.046 255)",
-      "note": "#010C1F"
+      "name": "secondary-5",
+      "value": "oklch(0.96 0.008 254)",
+      "note": "#EEF2F7 — hero 바탕, 보조 동작의 hover, 표 머리"
     },
     {
       "name": "secondary-10",
-      "value": "oklch(0.960 0.008 254)",
-      "note": "#EEF2F7 — hero 배경, bg-muted"
+      "value": "oklch(0.902 0.019 251)",
+      "note": "#D6E0EB — 보조 동작의 pressed"
     },
     {
       "name": "secondary-20",
-      "value": "oklch(0.902 0.019 251)",
-      "note": "#D6E0EB"
+      "value": "oklch(0.835 0.032 251)",
+      "note": "#BACBDE"
     },
     {
       "name": "secondary-30",
+      "value": "oklch(0.747 0.064 252)",
+      "note": "#90B0D5"
+    },
+    {
+      "name": "secondary-40",
+      "value": "oklch(0.661 0.087 252)",
+      "note": "#6B96C7"
+    },
+    {
+      "name": "secondary-50",
+      "value": "oklch(0.535 0.122 253)",
+      "note": "#346FB2"
+    },
+    {
+      "name": "secondary-60",
+      "value": "oklch(0.46 0.126 254)",
+      "note": "#1C589C"
+    },
+    {
+      "name": "secondary-70",
+      "value": "oklch(0.353 0.112 256)",
+      "note": "#063A74 — 선택된 탭, 현재 페이지, 워드마크"
+    },
+    {
+      "name": "secondary-80",
+      "value": "oklch(0.292 0.09 255)",
+      "note": "#052B57 — 선택된 메뉴 글자"
+    },
+    {
+      "name": "secondary-90",
+      "value": "oklch(0.24 0.07 254)",
+      "note": "#031F3F"
+    },
+    {
+      "name": "secondary-95",
+      "value": "oklch(0.197 0.052 251)",
+      "note": "#02162C"
+    },
+    {
+      "name": "point-5",
+      "value": "oklch(0.962 0.013 12)",
+      "note": "#FBEFF0"
+    },
+    {
+      "name": "point-10",
+      "value": "oklch(0.903 0.035 11)",
+      "note": "#F5D6D9"
+    },
+    {
+      "name": "point-20",
+      "value": "oklch(0.807 0.073 13)",
+      "note": "#EBADB2"
+    },
+    {
+      "name": "point-30",
+      "value": "oklch(0.715 0.112 15)",
+      "note": "#E0858C"
+    },
+    {
+      "name": "point-40",
+      "value": "oklch(0.631 0.154 18)",
+      "note": "#D65C66"
+    },
+    {
+      "name": "point-50",
+      "value": "oklch(0.589 0.189 21)",
+      "note": "#D63D4A — 새 알림 배지"
+    },
+    {
+      "name": "point-60",
+      "value": "oklch(0.494 0.164 21)",
+      "note": "#AB2B36"
+    },
+    {
+      "name": "point-70",
+      "value": "oklch(0.39 0.125 21)",
+      "note": "#7A1F26"
+    },
+    {
+      "name": "point-80",
+      "value": "oklch(0.298 0.092 20)",
+      "note": "#521419"
+    },
+    {
+      "name": "point-90",
+      "value": "oklch(0.219 0.06 19)",
+      "note": "#310C0F"
+    },
+    {
+      "name": "point-95",
+      "value": "oklch(0.178 0.043 17)",
+      "note": "#21080A"
+    },
+    {
+      "name": "graphic-10",
+      "value": "oklch(0.942 0.019 263)",
+      "note": "#E5ECF9"
+    },
+    {
+      "name": "graphic-30",
       "value": "oklch(0.737 0.043 254)",
       "note": "#98ACC5"
     },
     {
-      "name": "secondary-40",
-      "value": "oklch(0.608 0.054 257)",
-      "note": "#6E84A3"
+      "name": "graphic-50",
+      "value": "oklch(0.556 0.047 255)",
+      "note": "#61758F"
     },
     {
-      "name": "secondary-50",
+      "name": "graphic-70",
       "value": "oklch(0.425 0.055 254)",
       "note": "#39506C"
     },
     {
-      "name": "secondary-60",
-      "value": "oklch(0.34 0.06 255)",
+      "name": "graphic-90",
+      "value": "oklch(0.344 0.061 255)",
       "note": "#223A58"
     },
     {
-      "name": "secondary-70",
-      "value": "oklch(0.292 0.090 255)",
-      "note": "#052B57 — masthead chrome 앵커"
+      "name": "information-5",
+      "value": "oklch(0.96 0.019 241)",
+      "note": "#E7F4FE"
     },
     {
-      "name": "secondary-80",
-      "value": "oklch(0.244 0.07 254)",
-      "note": "#032041"
+      "name": "information-10",
+      "value": "oklch(0.928 0.035 240)",
+      "note": "#D3EBFD"
     },
     {
-      "name": "secondary-90",
-      "value": "oklch(0.187 0.053 254)",
-      "note": "#02132A"
-    },
-    {
-      "name": "accent-10",
-      "value": "oklch(0.945 0.022 17)",
-      "note": "#FCE9E9"
-    },
-    {
-      "name": "accent-30",
-      "value": "oklch(0.774 0.105 20)",
-      "note": "#F19A9A"
-    },
-    {
-      "name": "accent-50",
-      "value": "oklch(0.633 0.194 25)",
-      "note": "#E84B4B"
-    },
-    {
-      "name": "accent-60",
-      "value": "oklch(0.543 0.192 26)",
-      "note": "#C72B2B"
-    },
-    {
-      "name": "accent-70",
-      "value": "oklch(0.422 0.15 27)",
-      "note": "#8E1A1A"
-    },
-    {
-      "name": "info",
+      "name": "information-50",
       "value": "oklch(0.563 0.154 250)",
       "note": "#0B78CB"
     },
     {
-      "name": "success",
-      "value": "oklch(0.51 0.12 154)",
-      "note": "#1F7A47"
+      "name": "information-60",
+      "value": "oklch(0.514 0.14 249)",
+      "note": "#096AB3"
     },
     {
-      "name": "warning",
-      "value": "oklch(0.611 0.146 58)",
-      "note": "#C26900"
+      "name": "success-5",
+      "value": "oklch(0.961 0.018 151)",
+      "note": "#EAF6EC"
     },
     {
-      "name": "danger",
-      "value": "oklch(0.576 0.201 27)",
-      "note": "#D6322F"
+      "name": "success-10",
+      "value": "oklch(0.928 0.033 152)",
+      "note": "#D8EEDD"
+    },
+    {
+      "name": "success-50",
+      "value": "oklch(0.549 0.147 147)",
+      "note": "#228738"
+    },
+    {
+      "name": "success-60",
+      "value": "oklch(0.493 0.119 148)",
+      "note": "#267337"
+    },
+    {
+      "name": "warning-5",
+      "value": "oklch(0.967 0.034 85)",
+      "note": "#FFF3DB"
+    },
+    {
+      "name": "warning-10",
+      "value": "oklch(0.918 0.085 84)",
+      "note": "#FFE0A3"
+    },
+    {
+      "name": "warning-30",
+      "value": "oklch(0.815 0.168 76)",
+      "note": "#FFB114 — warning 배지 바탕"
+    },
+    {
+      "name": "warning-50",
+      "value": "oklch(0.565 0.119 75)",
+      "note": "#9E6A00"
+    },
+    {
+      "name": "warning-60",
+      "value": "oklch(0.512 0.108 75)",
+      "note": "#8A5C00"
+    },
+    {
+      "name": "danger-5",
+      "value": "oklch(0.962 0.016 32)",
+      "note": "#FDEFEC"
+    },
+    {
+      "name": "danger-10",
+      "value": "oklch(0.926 0.033 32)",
+      "note": "#FCDFD9"
+    },
+    {
+      "name": "danger-50",
+      "value": "oklch(0.589 0.21 33)",
+      "note": "#DE3412"
+    },
+    {
+      "name": "danger-60",
+      "value": "oklch(0.524 0.185 33)",
+      "note": "#BD2C0F"
     },
     {
       "name": "fg-1",
-      "value": "oklch(0.19 0.004 264)",
-      "note": "gray-100, 본문 1차 텍스트"
+      "value": "oklch(0.191 0.004 264)",
+      "note": "공식 text-bolder, 제목과 본문 1차 텍스트",
+      "ref": "gray-95"
     },
     {
       "name": "fg-2",
-      "value": "oklch(0.41 0.014 250)",
-      "note": "gray-80, 2차 텍스트"
+      "value": "oklch(0.414 0.014 252)",
+      "note": "공식 text-subtle, 2차 텍스트",
+      "ref": "gray-70"
     },
     {
       "name": "fg-3",
-      "value": "oklch(0.567 0.020 246)",
-      "note": "gray-60, 3차/플레이스홀더"
+      "value": "oklch(0.567 0.02 246)",
+      "note": "3차 텍스트. 공식 역할에서는 text-disabled-on",
+      "ref": "gray-50"
     },
     {
       "name": "fg-4",
-      "value": "oklch(0.662 0.019 246)",
-      "note": "gray-50, disabled/muted"
+      "value": "oklch(0.662 0.019 248)",
+      "note": "공식 text-disabled, 비활성과 플레이스홀더",
+      "ref": "gray-40"
     },
     {
       "name": "fg-on-primary",
       "value": "oklch(1 0 0)",
-      "note": "#FFFFFF"
+      "note": "공식 text-inverse-static",
+      "ref": "gray-0"
     },
     {
       "name": "fg-link",
-      "value": "oklch(0.475 0.21 261)",
-      "note": "primary-60"
+      "value": "oklch(0.575 0.214 261)",
+      "note": "공식 link-default",
+      "ref": "primary-50"
     },
     {
       "name": "bg-canvas",
       "value": "oklch(1 0 0)",
-      "note": "#FFFFFF"
+      "note": "공식 background-white",
+      "ref": "gray-0"
     },
     {
       "name": "bg-subtle",
-      "value": "oklch(0.965 0.002 247)",
-      "note": "gray-10"
+      "value": "oklch(0.97 0.002 248)",
+      "note": "공식 surface-gray-subtler",
+      "ref": "gray-5"
     },
     {
       "name": "bg-muted",
-      "value": "oklch(0.960 0.008 254)",
-      "note": "secondary-10"
+      "value": "oklch(0.96 0.008 254)",
+      "note": "공식 surface-secondary-subtler",
+      "ref": "secondary-5"
     },
     {
       "name": "bg-inverse",
-      "value": "oklch(0.19 0.004 264)",
-      "note": "gray-100"
+      "value": "oklch(0.246 0.007 248)",
+      "note": "공식 background-inverse",
+      "ref": "gray-90"
     },
     {
       "name": "border-default",
-      "value": "oklch(0.86 0.007 248)",
-      "note": "gray-30, 1px 기본 디바이더"
+      "value": "oklch(0.859 0.007 248)",
+      "note": "공식 border-gray-light, 1px 기본 디바이더",
+      "ref": "gray-20"
     },
     {
       "name": "border-strong",
-      "value": "oklch(0.662 0.019 246)",
-      "note": "gray-50"
+      "value": "oklch(0.662 0.019 248)",
+      "note": "공식 divider-gray",
+      "ref": "gray-40"
     },
     {
       "name": "border-focus",
       "value": "oklch(0.575 0.214 261)",
-      "note": "primary-50"
+      "note": "공식 border-primary",
+      "ref": "primary-50"
     }
   ],
   "typography": [
     {
       "name": "display-l",
-      "size": "64px",
-      "lineHeight": "1.3",
-      "tracking": "-0.02em"
+      "size": "60px",
+      "lineHeight": "1.5",
+      "tracking": "1px"
     },
     {
       "name": "display-m",
       "size": "44px",
-      "lineHeight": "1.3",
-      "tracking": "-0.02em"
+      "lineHeight": "1.5",
+      "tracking": "1px"
     },
     {
       "name": "display-s",
       "size": "36px",
-      "lineHeight": "1.3",
-      "tracking": "-0.02em"
+      "lineHeight": "1.5",
+      "tracking": "1px"
+    },
+    {
+      "name": "heading-xl",
+      "size": "40px",
+      "lineHeight": "1.5",
+      "tracking": "1px"
     },
     {
       "name": "heading-l",
       "size": "32px",
-      "lineHeight": "1.3",
-      "tracking": "-0.01em"
+      "lineHeight": "1.5",
+      "tracking": "1px"
     },
     {
       "name": "heading-m",
       "size": "24px",
-      "lineHeight": "1.3"
+      "lineHeight": "1.5"
     },
     {
       "name": "heading-s",
       "size": "19px",
-      "lineHeight": "1.3"
+      "lineHeight": "1.5"
     },
     {
       "name": "heading-xs",
       "size": "17px",
-      "lineHeight": "1.3"
+      "lineHeight": "1.5"
     },
     {
       "name": "heading-xxs",
       "size": "15px",
-      "lineHeight": "1.3"
+      "lineHeight": "1.5"
     },
     {
       "name": "body-l",
       "size": "19px",
-      "lineHeight": "1.55"
+      "lineHeight": "1.5"
     },
     {
       "name": "body-m",
       "size": "17px",
-      "lineHeight": "1.55"
+      "lineHeight": "1.5"
     },
     {
       "name": "body-s",
       "size": "15px",
-      "lineHeight": "1.55"
+      "lineHeight": "1.5"
     },
     {
       "name": "body-xs",
       "size": "13px",
-      "lineHeight": "1.55"
+      "lineHeight": "1.5"
     }
   ],
   "spacing": [
@@ -407,57 +556,61 @@
   "radius": [
     {
       "name": "radius-xsmall",
-      "value": "4px",
-      "px": 4,
-      "note": "12-32px 컨테이너 (chip, badge, small icon button)"
+      "value": "2px",
+      "px": 2
     },
     {
       "name": "radius-small",
-      "value": "6px",
-      "px": 6,
-      "note": "40-56px (input, button, tag)"
+      "value": "4px",
+      "px": 4,
+      "note": "badge, tooltip, 체크박스, 32px 버튼"
     },
     {
-      "name": "radius-medium",
+      "name": "radius-medium1",
+      "value": "6px",
+      "px": 6,
+      "note": "40px과 48px 버튼, 입력란, 채운 탭"
+    },
+    {
+      "name": "radius-medium3",
       "value": "8px",
       "px": 8,
-      "note": "56-64px (large button, card)"
+      "note": "56px과 64px 버튼, 56px 입력란. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 이 높이에도 6px"
     },
     {
       "name": "radius-large",
       "value": "10px",
       "px": 10,
-      "note": "72-80px (panel, modal section)"
+      "note": "accordion, 긴급 공지 배너"
     },
     {
       "name": "radius-xlarge",
       "value": "12px",
       "px": 12,
-      "note": "96px+ (hero card, full panel)"
+      "note": "카드, 모달, 캘린더. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 카드를 10px 단계에 둠"
     },
     {
-      "name": "radius-pill",
-      "value": "999px",
-      "px": 999,
-      "note": "chip과 카운터 전용"
+      "name": "radius-max",
+      "value": "1000px",
+      "px": 1000,
+      "note": "tag, 라디오, 단계 표시의 원. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 태그와 라디오를 4px 단계에 둠"
     }
   ],
   "elevation": [
     {
-      "name": "shadow-1",
-      "value": "0 1px 2px oklch(0.19 0.004 264 / 0.06), 0 1px 1px oklch(0.19 0.004 264 / 0.04)"
-    },
-    {
       "name": "shadow-2",
-      "value": "0 2px 6px oklch(0.19 0.004 264 / 0.08), 0 1px 2px oklch(0.19 0.004 264 / 0.04)"
+      "value": "0 0 2px 0 oklch(0 0 0 / 0.05), 0 4px 8px 0 oklch(0 0 0 / 0.08)",
+      "note": "드롭다운, 긴급 공지 배너. 엘리베이션 페이지의 적용 예도 shadow2, 같은 페이지의 단계 설명은 긴급 알림을 4단계로 적음"
     },
     {
       "name": "shadow-3",
-      "value": "0 6px 16px oklch(0.19 0.004 264 / 0.10), 0 2px 4px oklch(0.19 0.004 264 / 0.05)"
+      "value": "0 0 2px 0 oklch(0 0 0 / 0.08), 0 8px 16px 0 oklch(0 0 0 / 0.12)",
+      "note": "도움말 풍선, 도움 패널. 엘리베이션 페이지는 툴팁에도 shadow3, 컴포넌트 CSS의 툴팁에는 그림자 없음"
     },
     {
       "name": "shadow-4",
-      "value": "0 12px 28px oklch(0.19 0.004 264 / 0.14), 0 4px 8px oklch(0.19 0.004 264 / 0.06)"
+      "value": "0 0 2px 0 oklch(0 0 0 / 0.08), 0 16px 24px 0 oklch(0 0 0 / 0.12)",
+      "note": "모달"
     }
   ]
 }
