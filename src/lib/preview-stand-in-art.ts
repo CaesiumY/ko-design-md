@@ -1,4 +1,4 @@
-import { parse } from "parse5"
+import { html as markup, parse } from "parse5"
 import { captured } from "./defined"
 import { DISCLAIMER_CLASS } from "./preview-marks"
 import type { DefaultTreeAdapterTypes } from "parse5"
@@ -119,7 +119,14 @@ function readPreview(html: string): {
         })
       }
     }
-    if (["style", "script", "title"].includes(node.nodeName)) return
+    if (["style", "script"].includes(node.nodeName)) return
+    // The document's title is not on the page; an SVG's is, as a tooltip.
+    if (
+      node.nodeName === "title" &&
+      "namespaceURI" in node &&
+      node.namespaceURI === markup.NS.HTML
+    )
+      return
     // A theme's variant sits in a <template>, whose markup hangs off `content`.
     const children =
       "content" in node
@@ -184,7 +191,7 @@ function commentProblem(
 }
 
 /**
- * The previews whose stand-in label is not said exactly once, as the last sentence of
+ * The previews that say the stand-in label anywhere but once, as the last sentence of
  * the disclosure strip. A preview with no label passes: whether it needs one is the
  * NOTICE list's side and review's. "대체 그림" in any other sentence counts as a label.
  */
@@ -197,7 +204,7 @@ export function standInLabelProblems(
     const said = text.match(new RegExp(LABEL, "g"))?.length ?? 0
     if (said === 0 || (said === 1 && STRIP_END.test(strip))) continue
     problems.push(
-      `public/preview/${slug}/ must say what is stand-in art once, as the last sentence of its <div class="${DISCLAIMER_CLASS}">: after "더미 데이터입니다." and a space, "아이콘은 대체 그림입니다.", "그림은 대체 그림입니다." or "아이콘과 그림은 대체 그림입니다.", with "일부 " in front when the brand's originals are among them. Take "대체 그림" out of every other place.`
+      `public/preview/${slug}/ says "대체 그림" somewhere other than once, as the last sentence of its <div class="${DISCLAIMER_CLASS}">. If it draws stand-in art, say so there only: after "더미 데이터입니다." and a space, "아이콘은 대체 그림입니다.", "그림은 대체 그림입니다." or "아이콘과 그림은 대체 그림입니다.", with "일부 " in front when the brand's originals are among them. Take "대체 그림" out of every other place, and out of the page if it draws none.`
     )
   }
   return problems

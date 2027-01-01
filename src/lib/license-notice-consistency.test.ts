@@ -815,6 +815,15 @@ describe("the place of the stand-in label", () => {
   })
 
   const label = "아이콘은 대체 그림입니다."
+  it("does not count the document's title", () => {
+    const html = page(`${fixed} ${label}`).replace(
+      "<head>",
+      "<head><title>대체 그림</title>"
+    )
+
+    expect(problemsOf(html)).toEqual([])
+  })
+
   it.each([
     ["in a cell", page(fixed, "<p>아이콘은 대체 그림</p>")],
     ["in the strip and a cell", page(`${fixed} ${label}`, `<p>${label}</p>`)],
@@ -837,6 +846,10 @@ describe("the place of the stand-in label", () => {
     [
       "for a kind the rule does not name",
       page(`${fixed} 사진은 대체 그림입니다.`),
+    ],
+    [
+      "in the strip and an SVG's title",
+      page(`${fixed} ${label}`, "<svg><title>대체 그림</title></svg>"),
     ],
     [
       "in an element that only resembles the strip",
