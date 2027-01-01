@@ -5,7 +5,10 @@ import {
   externalFontListProblems,
   externalFontUrls,
 } from "./preview-external-fonts"
-import { standInArtProblems } from "./preview-stand-in-art"
+import {
+  standInArtProblems,
+  standInLabelProblems,
+} from "./preview-stand-in-art"
 import { defined } from "./defined"
 
 const ROOT = process.cwd()
@@ -243,6 +246,7 @@ describe("license and notice consistency", () => {
     )
 
     expect(standInArtProblems(readRepoFile("NOTICE"), previews)).toEqual([])
+    expect(standInLabelProblems(previews)).toEqual([])
   })
 })
 
@@ -785,6 +789,64 @@ describe("the NOTICE list of external preview fonts", () => {
 
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain("External preview fonts")
+  })
+})
+
+describe("the place of the stand-in label", () => {
+  const fixed =
+    "<b>ko/design.md</b> — 제휴·후원 관계가 없습니다. 정보는 레이아웃 시연용 더미 데이터입니다."
+  const page = (strip: string, body = "") =>
+    `<!doctype html><html><head></head><body><div class="catalog-disclaimer" role="note">${strip}</div><main>${body}</main></body></html>`
+  const problemsOf = (html: string) =>
+    standInLabelProblems(new Map([["one", html]]))
+
+  it.each([
+    "아이콘은 대체 그림입니다.",
+    "그림은 대체 그림입니다.",
+    "아이콘과 그림은 대체 그림입니다.",
+    "일부 아이콘과 그림은 대체 그림입니다.",
+  ])("accepts %j as the strip's last sentence", (label) => {
+    expect(problemsOf(page(`${fixed} ${label}`))).toEqual([])
+    expect(problemsOf(page(`${fixed}\n  ${label}\n`))).toEqual([])
+  })
+
+  it("asks nothing of a preview with no label", () => {
+    expect(problemsOf(page(fixed, "<p>대체 그림자</p>"))).toEqual([])
+  })
+
+  const label = "아이콘은 대체 그림입니다."
+  it.each([
+    ["in a cell", page(fixed, "<p>아이콘은 대체 그림</p>")],
+    ["in the strip and a cell", page(`${fixed} ${label}`, `<p>${label}</p>`)],
+    [
+      "in the strip and a dark variant",
+      page(
+        `${fixed} ${label}`,
+        `<template data-theme-variant="dark"><p>${label}</p></template>`
+      ),
+    ],
+    [
+      "in a second strip",
+      page(fixed, `<div class="catalog-disclaimer">${fixed} ${label}</div>`),
+    ],
+    ["twice in the strip", page(`${fixed} ${label} ${label}`)],
+    ["before the fixed text", page(`${label} ${fixed}`)],
+    ["before another sentence", page(`${fixed} ${label} 끝.`)],
+    ["without a space before it", page(`${fixed}${label}`)],
+    ["in the cell's short form", page(`${fixed} 아이콘은 대체 그림`)],
+    [
+      "for a kind the rule does not name",
+      page(`${fixed} 사진은 대체 그림입니다.`),
+    ],
+    [
+      "in an element that only resembles the strip",
+      `<body><div class="page-catalog-disclaimer">${fixed} ${label}</div></body>`,
+    ],
+  ])("reports a label %s", (_, html) => {
+    const problems = problemsOf(html)
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain("public/preview/one/")
   })
 })
 

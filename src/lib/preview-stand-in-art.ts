@@ -1,15 +1,18 @@
 import { parse } from "parse5"
 import { captured } from "./defined"
+import { DISCLAIMER_CLASS } from "./preview-marks"
 import type { DefaultTreeAdapterTypes } from "parse5"
 
-// Whether NOTICE's stand-in art list and the previews say the same thing.
+// Whether NOTICE's stand-in art list and the previews say the same thing, and whether a
+// preview says it in the one place the rule gives (`standInLabelProblems`).
 //
 // Read: the list's rows, the stand-in label wherever a preview's text says it (both
 // themes), and the HTML comments of a preview. Not seen, so review looks: which set a
 // shape came from, so a copied set with neither a row nor a comment passes when the
 // preview has no label or another row; whether a row's licence is the set's real one; a
-// copyright line the row gives only the start of; and a second set named inside another
-// set's comment, since a comment speaks for the first address in it.
+// copyright line the row gives only the start of; a second set named inside another
+// set's comment, since a comment speaks for the first address in it; and a label written
+// in an attribute (`alt`, `aria-label`) or in CSS `content`, which is not the page's text.
 
 const LIST_START = "Stand-in art —"
 /** Stands in the text where an element starts or ends. No page writes it. */
@@ -18,6 +21,11 @@ const EDGE = "\uE000"
 // (shadow) is another word, and a next element that opens with "자" is not part of it.
 // "대체 그림자리" written without a space is missed with it.
 const LABEL = /대\uE000*체[\s\uE000]*그\uE000*림(?!자)/
+// What the strip ends with when the label is in its place: the fixed text's last words,
+// one space, and one of the sentences .claude/rules/preview.md lists. Whether the kinds
+// it names are the ones the preview replaced is for review.
+const STRIP_END =
+  /더미 데이터입니다\. (?:일부 )?(?:아이콘|그림|아이콘과 그림)은 대체 그림입니다\.$/
 const HAND_DRAWN = "drawn for this preview"
 const SET_ROW =
   /^([\w-]+): ((?:(?!\/\/)\S)(?:(?!\/\/).)*?) (https:\/\/[^\s,]+), (MIT|ISC|Apache-2\.0|CC0)(?:, (.*?))??(, modified)?$/
@@ -90,11 +98,14 @@ interface Comment {
 }
 
 function readPreview(html: string): {
-  labelled: boolean
+  text: string
+  /** The text of the first disclosure strip, as a reader sees it. */
+  strip: string
   notices: Array<Comment>
 } {
   const notices: Array<Comment> = []
   let text = ""
+  let strip: string | undefined
   const walk = (node: DefaultTreeAdapterTypes.Node, inHead: boolean) => {
     if (node.nodeName === "#text" && "value" in node) text += node.value
     if (node.nodeName === "#comment" && "data" in node) {
@@ -116,13 +127,20 @@ function readPreview(html: string): {
         : "childNodes" in node
           ? node.childNodes
           : []
+    const start = text.length
     text += EDGE
     for (const child of children)
       walk(child, inHead || node.nodeName === "head")
     text += EDGE
+    const classes =
+      "attrs" in node
+        ? node.attrs.find((attr) => attr.name === "class")?.value.split(/\s+/)
+        : undefined
+    if (classes?.includes(DISCLAIMER_CLASS))
+      strip ??= oneLine(text.slice(start).replaceAll(EDGE, ""))
   }
   walk(parse(html), false)
-  return { labelled: LABEL.test(text), notices }
+  return { text, strip: strip ?? "", notices }
 }
 
 interface SetRow {
@@ -163,6 +181,26 @@ function commentProblem(
   if (/\bmodified\b/.test(heading) !== row.modified)
     return `NOTICE and the comment for ${row.address} in ${file} disagree on whether the shapes were changed. Write "modified" in both or in neither.`
   return undefined
+}
+
+/**
+ * The previews whose stand-in label is not said exactly once, as the last sentence of
+ * the disclosure strip. A preview with no label passes: whether it needs one is the
+ * NOTICE list's side and review's. "대체 그림" in any other sentence counts as a label.
+ */
+export function standInLabelProblems(
+  previews: ReadonlyMap<string, string>
+): Array<string> {
+  const problems: Array<string> = []
+  for (const [slug, html] of previews) {
+    const { text, strip } = readPreview(html)
+    const said = text.match(new RegExp(LABEL, "g"))?.length ?? 0
+    if (said === 0 || (said === 1 && STRIP_END.test(strip))) continue
+    problems.push(
+      `public/preview/${slug}/ must say what is stand-in art once, as the last sentence of its <div class="${DISCLAIMER_CLASS}">: after "더미 데이터입니다." and a space, "아이콘은 대체 그림입니다.", "그림은 대체 그림입니다." or "아이콘과 그림은 대체 그림입니다.", with "일부 " in front when the brand's originals are among them. Take "대체 그림" out of every other place.`
+    )
+  }
+  return problems
 }
 
 /**
@@ -227,7 +265,8 @@ export function standInArtProblems(
   }
 
   for (const [slug, html] of previews) {
-    const { labelled, notices } = readPreview(html)
+    const { text: shown, notices } = readPreview(html)
+    const labelled = LABEL.test(shown)
     const drawn = handDrawn.get(slug)
     if (labelled && !rowSlugs.has(slug) && drawn === undefined)
       problems.push(
