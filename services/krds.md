@@ -157,13 +157,13 @@ rounded:
   radius-xsmall: 2px
   radius-small: 4px   # badge, tooltip, 체크박스, 32px 버튼
   radius-medium1: 6px   # 40px과 48px 버튼, 입력란, 채운 탭
-  radius-medium3: 8px   # 56px과 64px 버튼, 56px 입력란
+  radius-medium3: 8px   # 56px과 64px 버튼, 56px 입력란. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 이 높이에도 6px
   radius-large: 10px   # accordion, 긴급 공지 배너
-  radius-xlarge: 12px   # 카드, 모달, 캘린더
-  radius-max: 1000px   # tag, 라디오, 단계 표시의 원
+  radius-xlarge: 12px   # 카드, 모달, 캘린더. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 카드를 10px 단계에 둠
+  radius-max: 1000px   # tag, 라디오, 단계 표시의 원. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 태그와 라디오를 4px 단계에 둠
 elevation:
-  shadow-2: 0 0 2px 0 oklch(0 0 0 / 0.05), 0 4px 8px 0 oklch(0 0 0 / 0.08)   # 드롭다운, 긴급 공지 배너
-  shadow-3: 0 0 2px 0 oklch(0 0 0 / 0.08), 0 8px 16px 0 oklch(0 0 0 / 0.12)   # 도움말 풍선, 도움 패널
+  shadow-2: 0 0 2px 0 oklch(0 0 0 / 0.05), 0 4px 8px 0 oklch(0 0 0 / 0.08)   # 드롭다운, 긴급 공지 배너. 엘리베이션 페이지의 적용 예도 shadow2, 같은 페이지의 단계 설명은 긴급 알림을 4단계로 적음
+  shadow-3: 0 0 2px 0 oklch(0 0 0 / 0.08), 0 8px 16px 0 oklch(0 0 0 / 0.12)   # 도움말 풍선, 도움 패널. 엘리베이션 페이지는 툴팁에도 shadow3, 컴포넌트 CSS의 툴팁에는 그림자 없음
   shadow-4: 0 0 2px 0 oklch(0 0 0 / 0.08), 0 16px 24px 0 oklch(0 0 0 / 0.12)   # 모달
 fonts:
   font-sans: Pretendard GOV   # 상류 --krds-typo-font-type 값 그대로, 대체 글꼴 없이 하나만 발행. 본문 Typography 스택의 "Pretendard" 부터는 이 값에 없음
@@ -233,13 +233,13 @@ Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font Licens
 
 > **단계 정정(2027-01-01).** 이전 판은 값이 공식보다 한 단계씩 밀려 있었다(공식 small 인 4px를 xsmall 로 적음). 형태 페이지 [src:7]와 토큰 파일 [src:8]에 맞췄다.
 
-보수적인 스케일이며 원과 알약을 뺀 최댓값은 12px이다. 이는 "정부에 적합한 신뢰·안정·친근감을 유희적으로 흐르지 않게 전달하기 위한" 의도적 상한이다 [src:7]. 형태 페이지의 단계는 Xsmall 2px / Small 4px / Medium 6px / Large 10px / Xlarge 12px이고 [src:7], 토큰 파일은 단계마다 번호를 붙여 나눠 발행하며(`xsmall1`부터 `xsmall3` 등), 값이 갈리는 단계는 medium 이다. `medium1`, `medium2` 는 6px, `medium3`, `medium4` 는 8px이다 [src:8]. 위 토큰의 이름은 형태 페이지를 따르되, medium 은 토큰 파일의 번호를 붙여 나누고 `radius-max` 는 토큰 파일의 이름을 쓴다. 원과 알약 모양은 `radius-max` 1000px를 쓴다 [src:8].
+보수적인 스케일이며 원과 알약을 뺀 최댓값은 12px이다. 형태 페이지는 신뢰감, 안정감, 친근함을 나타내려고 2px에서 12px까지를 쓰고, 지나치게 둥글어지지 않도록 최댓값을 둔다고 설명한다 [src:7]. 형태 페이지의 단계는 Xsmall 2px / Small 4px / Medium 6px / Large 10px / Xlarge 12px이고 [src:7], 토큰 파일은 단계마다 번호를 붙여 나눠 발행하며(`xsmall1`부터 `xsmall3` 등), 값이 갈리는 단계는 medium 이다. `medium1`, `medium2` 는 6px, `medium3`, `medium4` 는 8px이다 [src:8]. 위 토큰의 이름은 형태 페이지를 따르되, medium 은 토큰 파일의 번호를 붙여 나누고 `radius-max` 는 토큰 파일의 이름을 쓴다. `radius-max` 는 1000px이고 [src:8], 이 문서는 원과 알약 모양을 모두 이 이름으로 적는다. 컴포넌트별 쓰임은 컴포넌트 CSS를 따른다 [src:10]. 형태 페이지의 표는 높이 56px과 64px에도 6px을, 카드에는 10px을, 태그, 칩, 라디오, 스위치에는 4px을 예로 들어 [src:7] CSS와 다르다.
 
 ## Elevation & Depth
 
-> **그림자 정정(2027-01-01).** 이전 판의 네 값은 번들 CSS에서 온 것이라 공식 컴포넌트 CSS [src:10]의 값으로 바꿨다. 공식 엘리베이션 페이지는 그림자를 4단계로 설명하지만 [src:12], 1단계의 값은 글이나 CSS에서 확인하지 못해 옮기지 않았다.
+> **그림자 정정(2027-01-01).** 이전 판의 네 값은 번들 CSS에서 온 것이라 공식 컴포넌트 CSS [src:10]의 값으로 바꿨다. 이름의 번호는 공식 엘리베이션 페이지의 「엘리베이션 적용」을 따른다. 그 절은 셀렉트와 긴급 공지에 shadow2, 툴팁에 shadow3, 모달에 shadow4 를 쓴다고 적는다 [src:12]. 같은 페이지의 그림자 단계 설명은 긴급 알림을 4단계, 카드와 기본 버튼을 1단계의 예로 들어 이와 다른데, 컴포넌트 CSS는 긴급 공지에 드롭다운 [src:11]과 같은 그림자를 쓰고 카드, 버튼, 툴팁에는 그림자를 쓰지 않는다 [src:10]. 1단계의 값은 글이나 CSS에서 확인하지 못해 옮기지 않았다.
 
-공식 컴포넌트가 쓰는 그림자는 세 가지다. 드롭다운과 긴급 공지 배너는 `{elevation.shadow-2}`, 도움말 풍선과 도움 패널은 `{elevation.shadow-3}`, 모달은 `{elevation.shadow-4}` 다 [src:10]. 색은 검정 5%, 8%, 12%(`--krds-light-color-alpha-shadow1`부터 `shadow3`)만 쓴다 [src:8]. 카드와 표는 그림자 없이 1px 테두리로 구분한다 [src:10].
+공식 컴포넌트가 쓰는 그림자는 세 가지다. 드롭다운과 긴급 공지 배너는 `{elevation.shadow-2}`, 도움말 풍선과 도움 패널은 `{elevation.shadow-3}`, 모달은 `{elevation.shadow-4}` 다 [src:10][src:11]. 색은 검정 5%, 8%, 12%(`--krds-light-color-alpha-shadow1`부터 `shadow3`)만 쓴다 [src:8]. 카드와 표는 그림자 없이 1px 테두리로 구분한다 [src:10].
 
 기본 모드는 레이어가 쌓일 때 흰색 surface 와 색상 surface 를 번갈아 쓰고 border 나 shadow 를 함께 써서 고도를 표현하며, **선명한 화면 모드는 배경에서 레이어가 쌓일수록 점차 밝아지게 표현한다** [src:3]. 인너 섀도우 시스템은 정의되지 않는다.
 
@@ -250,7 +250,7 @@ Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font Licens
 장식의 부재는 의도적이다. 패턴·텍스처·반복 그래픽은 비치지 않고, 사진은 풀블리드 실사로만, 일러스트레이션은 평면 기하학으로만 운영된다. **이모지·유니코드 장식 글리프는 어디에도 등장하지 않으며**, 상태는 아이콘·색·뱃지로만 전달한다.
 
 **Iconography**:
-- 공식 아이콘 페이지의 크기는 16 / 20 / 24 / 32 / 40px, 선 두께는 1.6px이고 SVG를 쓴다 [src:13].
+- 공식 아이콘 페이지의 크기는 16 / 20 / 24 / 32 / 40px이고 SVG를 쓴다. 선 두께는 24px 아이콘에서 1.6px이고 크기에 비례해 조정한다 [src:13].
 - npm 패키지 `krds-uiux` 1.1.0 은 `resources/img/component/icon` 에 컴포넌트용 SVG 아이콘을 담아 배포한다 [src:16]. 컴포넌트 CSS는 이 파일을 대부분 mask 로 불러 글자색처럼 칠하고, 선택 상자의 셰브론, 정부 누리집 안내 띠의 태극기, 긴급 공지 배지처럼 파일의 색 그대로 그리는 아이콘도 있다 [src:10].
 - 기본 아이콘 색은 `{colors.gray-80}`(공식 icon-gray), 비활성은 `{colors.gray-40}`(공식 icon-disabled)이다 [src:8].
 - 채움(fill) 변형은 번들에서 상태 아이콘(`check-circle`, `system-info`, `system-warning`, `system-danger`, `system-success`)에 한정된다.
@@ -573,7 +573,7 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 
 ## Known Gaps
 
-- 엘리베이션 1단계 그림자의 값은 확인하지 못했다. 공식 페이지는 4단계를 설명하지만 [src:12], 컴포넌트 CSS에는 세 가지 값이 쓰인다 [src:10].
+- 엘리베이션 1단계 그림자의 값은 확인하지 못했다. 공식 페이지는 기본 버튼과 카드를 1단계의 예로 들지만 [src:12], 컴포넌트 CSS의 버튼과 카드에는 그림자가 없고 그림자 값은 세 가지만 쓰인다 [src:10].
 - 폼 검증·에러 상태는 이제 `{component.input-text}`의 error 상태(`{colors.danger-50}` 보더 + helper text)로 일부 토큰화되었다. 다만 폼 전체의 인라인 검증 타이밍·에러 메시지 카탈로그는 여전히 패턴 페이지에만 부분 노출된다.
 - KRDS 표준형 스타일은 사용자 접근성을 고려해 일반 모드와 **선명한 화면 모드**(색상 대비를 높인 모드)를 제공한다 [src:3]. 프리뷰의 다크 테마는 선명한 화면 모드를 참고해 이 카탈로그가 만든 값이고, 토큰 파일이 `--krds-high-contrast-*` 로 발행하는 값과 다르다 [src:8].
 - `{component.service-tile}` 4-up grid의 정확한 gutter·column 토큰은 sample portal CSS 추출에 한계가 있어 24px·1248px 기준의 추정값을 사용했다.
@@ -592,7 +592,7 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 8. https://www.krds.go.kr/resources/css/token/krds_tokens.css — KRDS 사이트가 서빙하는 토큰 CSS. 글꼴 토큰 `--krds-typo-font-type` 이 여기 있다.
 9. https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/LICENSE.txt — Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일(SIL Open Font License 1.1).
 10. https://cdn.jsdelivr.net/npm/krds-uiux@1.1.0/resources/css/component/component.css — KRDS 공식 npm 패키지 `krds-uiux` 1.1.0 의 컴포넌트 CSS(크기, 상태별 색, 그림자, 반응형 기준).
-11. https://cdn.jsdelivr.net/npm/krds-uiux@1.1.0/resources/css/common/common.css — 같은 패키지의 공통 CSS(초점 표시, 전이 기본값, 콘텐츠 폭과 여백).
+11. https://cdn.jsdelivr.net/npm/krds-uiux@1.1.0/resources/css/common/common.css — 같은 패키지의 공통 CSS(초점 표시, 전이 기본값, 콘텐츠 폭과 여백, 드롭다운의 그림자).
 12. https://www.krds.go.kr/html/site/style/style_08.html — 엘리베이션 스타일 페이지(그림자 4단계의 용도). 그림자 값은 글로 적혀 있지 않다.
 13. https://www.krds.go.kr/html/site/style/style_06.html — 아이콘 스타일 페이지(크기 단계, 선 두께, SVG).
 14. https://www.krds.go.kr/html/site/utility/utility_06.html — 저작권 정책(공공누리 제1유형, 출처 표시).

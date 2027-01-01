@@ -575,7 +575,7 @@
       "name": "radius-medium3",
       "value": "8px",
       "px": 8,
-      "note": "56px과 64px 버튼, 56px 입력란"
+      "note": "56px과 64px 버튼, 56px 입력란. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 이 높이에도 6px"
     },
     {
       "name": "radius-large",
@@ -587,25 +587,25 @@
       "name": "radius-xlarge",
       "value": "12px",
       "px": 12,
-      "note": "카드, 모달, 캘린더"
+      "note": "카드, 모달, 캘린더. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 카드를 10px 단계에 둠"
     },
     {
       "name": "radius-max",
       "value": "1000px",
       "px": 1000,
-      "note": "tag, 라디오, 단계 표시의 원"
+      "note": "tag, 라디오, 단계 표시의 원. 컴포넌트 CSS 기준이고, 형태 페이지의 표는 태그와 라디오를 4px 단계에 둠"
     }
   ],
   "elevation": [
     {
       "name": "shadow-2",
       "value": "0 0 2px 0 oklch(0 0 0 / 0.05), 0 4px 8px 0 oklch(0 0 0 / 0.08)",
-      "note": "드롭다운, 긴급 공지 배너"
+      "note": "드롭다운, 긴급 공지 배너. 엘리베이션 페이지의 적용 예도 shadow2, 같은 페이지의 단계 설명은 긴급 알림을 4단계로 적음"
     },
     {
       "name": "shadow-3",
       "value": "0 0 2px 0 oklch(0 0 0 / 0.08), 0 8px 16px 0 oklch(0 0 0 / 0.12)",
-      "note": "도움말 풍선, 도움 패널"
+      "note": "도움말 풍선, 도움 패널. 엘리베이션 페이지는 툴팁에도 shadow3, 컴포넌트 CSS의 툴팁에는 그림자 없음"
     },
     {
       "name": "shadow-4",
