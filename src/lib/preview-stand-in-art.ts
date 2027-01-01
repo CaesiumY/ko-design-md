@@ -15,8 +15,9 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // start of; a second set named inside another set's comment, since a comment speaks for
 // the first address in it; a label written in an attribute (`alt`, `aria-label`) or in
 // CSS `content`, which is not the page's text, or run into the next word as `LABEL`
-// says; and whether a label is shown, since text in a hidden element counts like any
-// other.
+// says; whether a label is shown, since text in a hidden element counts like any other;
+// whether the kinds a label names are the ones replaced; and a preview with a set's row
+// and no label.
 
 const LIST_START = "Stand-in art —"
 /** Stands in the text where an element starts or ends. No page writes it. */
@@ -199,9 +200,10 @@ function commentProblem(
 }
 
 /**
- * The previews that say the stand-in label anywhere but once, as the last sentence of
- * the disclosure strip. A preview with no label passes: whether it needs one is the
- * NOTICE list's side and review's. "대체 그림" in any other sentence counts as a label.
+ * The previews that say the stand-in label in any way but one: once, in the wording of
+ * `STRIP_END`, at the end of the first disclosure strip. A preview with no label passes:
+ * whether it needs one is the NOTICE list's side and review's. "대체 그림" in any other
+ * sentence counts as a label.
  */
 export function standInLabelProblems(
   previews: ReadonlyMap<string, string>
@@ -212,7 +214,7 @@ export function standInLabelProblems(
     const said = text.match(new RegExp(LABEL, "g"))?.length ?? 0
     if (said === 0 || (said === 1 && STRIP_END.test(strip))) continue
     problems.push(
-      `public/preview/${slug}/ says "대체 그림" somewhere other than once, as the last sentence of its <div class="${DISCLAIMER_CLASS}">. If it draws stand-in art, say so there only: after "더미 데이터입니다." and a space, "아이콘은 대체 그림입니다.", "그림은 대체 그림입니다." or "아이콘과 그림은 대체 그림입니다.", with "일부 " in front when the brand's originals are among them. Take "대체 그림" out of every other place, and out of the page if it draws none.`
+      `public/preview/${slug}/ says "대체 그림" in some way other than the one allowed: once on the page, in a set wording, at the end of its first <div class="${DISCLAIMER_CLASS}">. If it draws stand-in art, say so there only: after "더미 데이터입니다." and a space, "아이콘은 대체 그림입니다.", "그림은 대체 그림입니다." or "아이콘과 그림은 대체 그림입니다.", with "일부 " in front when the brand's originals are among them. Take "대체 그림" out of every other place, and out of the page if it draws none.`
     )
   }
   return problems
