@@ -545,12 +545,12 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 
 ### Breakpoints
 
-표준형은 360 / 768 / 1024 / 1280px 네 기준점을 쓴다 [src:15]. 컴포넌트 CSS는 767px 이하와 1023px 이하에서 모바일과 태블릿 배치로 바꾼다 [src:10].
+표준형은 360 / 768 / 1024 / 1280px 네 기준점을 쓴다 [src:15]. 컴포넌트 CSS는 767px 이하와 1023px 이하에서 모바일과 태블릿 배치로 바꾼다 [src:10]. 768–1023px 의 좌우 여백은 두 공식 자료가 다르다. 레이아웃 페이지는 최소 24px 로 적고 [src:15], 패키지의 CSS 는 16px 을 쓴다 [src:11]. 표의 Medium 여백은 패키지의 값이다.
 
 | Name | Width | Key Changes |
 |---|---|---|
 | Small | 360–767px | Display L 60→44px, Heading L 32→24px; 단일 컬럼(`{component.service-tile}` 은 2열 유지); `{component.breadcrumb}` 가운데 단계 접기; `{component.step-indicator}` 글자 숨김 |
-| Medium | 768–1023px | 좌우 여백 16px; `{component.primary-nav}` 는 햄버거 메뉴; `{component.service-tile}` 2-up, `{component.notice-list}` 단일 컬럼 stack |
+| Medium | 768–1023px | 좌우 여백 16px [src:11]; `{component.primary-nav}` 는 햄버거 메뉴; `{component.service-tile}` 2-up, `{component.notice-list}` 단일 컬럼 stack |
 | Large | 1024–1279px | 주 메뉴를 가로로 펼침; 좌우 여백 24px |
 | XLarge | ≥ 1280px | 콘텐츠 1200px, 여백을 더해 1248px 고정 |
 
