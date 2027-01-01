@@ -81,7 +81,10 @@ export interface LocalReview {
 const PAGE = 100
 
 /** Every item of a list endpoint; throws when a response is not a list. */
-function readAll<T>(path: string, get: (path: string) => ApiJson): Array<T> {
+export function readAll<T>(
+  path: string,
+  get: (path: string) => ApiJson
+): Array<T> {
   const all: Array<T> = []
   for (let page = 1; ; page++) {
     const items = get(`${path}?per_page=${PAGE}&page=${page}`)

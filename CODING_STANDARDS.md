@@ -9,6 +9,7 @@ diff 를 판정하는 리뷰어(로컬 리뷰의 저장소 규칙 축, CI 의 cl
 [mattpocock/skills](https://github.com/mattpocock/skills) 의 `/code-review` 가 이 형태(Standards × Spec)이고,
 그 도구가 없는 환경에서는 같은 두 질문을 따로 맡기면 된다.
 서브에이전트로 맡길 때는 `.claude/agents/local-reviewer.md` 의 유형을 쓰고, 목록에 없으면 범용 유형에게 그 파일을 먼저 읽고 따르게 한다(모델과 도구는 되는 만큼 맞춘다).
+부르는 쪽은 회차마다 `pnpm review:bundle` 로 자료를 새로 받아 묶인 `index.md` 의 경로를 준다. 수정 커밋을 다시 볼 때는 `--since <앞서 리뷰한 커밋>` 도 준다(옵션은 `scripts/review-bundle.ts` 머리 주석). 이 PR 을 만들며 등록한 이슈는 PR 본문에 `Refs #N` 으로 적혀 있어야 함께 묶인다.
 부르는 쪽은 늘 그 파일의 「받는 것」대로 지시문을 쓰고, 보고의 「확인하지 못함」을 마저 확인하고, 테스트나 검사를 더하거나 고친 diff 면 지키려는 것을 망가뜨려 실패하는지 본다(판정 함수면 「수정 커밋」대로 맡기기 전에).
 
 이 파일은 구현 중에는 읽지 않아도 되고, 에이전트는 push 하거나 PR 본문을 올리거나 고치기 전의 대조와 로컬 리뷰 때 읽는다 — 프로젝트 정책은 `CLAUDE.md` 와 `.claude/rules/` 가, 기계로 잡을 수 있는 것은 게이트가 맡는다.

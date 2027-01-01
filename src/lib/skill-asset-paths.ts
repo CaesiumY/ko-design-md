@@ -347,6 +347,7 @@ export const USE_DESIGN_MD_EVALS = "evals/use-design-md"
 export const USE_DESIGN_MD_SKILL_DIR = ".claude/skills/use-design-md"
 
 export const RESEARCH_COLLECTOR_AGENT = ".claude/agents/research-collector.md"
+export const LOCAL_REVIEWER_AGENT = ".claude/agents/local-reviewer.md"
 export const DESIGN_MD_AUTHOR_AGENT = ".claude/agents/design-md-author.md"
 export const DESIGN_MD_REVIEWER_AGENT = ".claude/agents/design-md-reviewer.md"
 export const PREVIEW_HTML_AUTHOR_AGENT = ".claude/agents/preview-html-author.md"
