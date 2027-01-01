@@ -251,14 +251,14 @@ Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font Licens
 
 **Iconography**:
 - 공식 아이콘 페이지의 크기는 16 / 20 / 24 / 32 / 40px, 선 두께는 1.6px이고 SVG를 쓴다 [src:13].
-- npm 패키지 `krds-uiux` 1.1.0 은 `resources/img/component/icon` 에 컴포넌트용 SVG 아이콘을 담아 배포한다 [src:16]. 컴포넌트 CSS는 이 파일을 mask 로 불러 글자색처럼 칠한다 [src:10].
+- npm 패키지 `krds-uiux` 1.1.0 은 `resources/img/component/icon` 에 컴포넌트용 SVG 아이콘을 담아 배포한다 [src:16]. 컴포넌트 CSS는 이 파일을 대부분 mask 로 불러 글자색처럼 칠하고, 선택 상자의 셰브론, 정부 누리집 안내 띠의 태극기, 긴급 공지 배지처럼 파일의 색 그대로 그리는 아이콘도 있다 [src:10].
 - 기본 아이콘 색은 `{colors.gray-80}`(공식 icon-gray), 비활성은 `{colors.gray-40}`(공식 icon-disabled)이다 [src:8].
 - 채움(fill) 변형은 번들에서 상태 아이콘(`check-circle`, `system-info`, `system-warning`, `system-danger`, `system-success`)에 한정된다.
 - KRDS 사이트의 자료는 공공누리 제1유형으로 배포되어 출처 표시가 필요하다 [src:14]. 이 카탈로그의 프리뷰는 공식 아이콘 대신 Material Symbols Outlined 를 쓴다.
 
-**Focus state.** 초점은 두 겹의 고리로 그린다. 요소 바로 바깥에 2px 흰색 outline, 그 바깥에 2px `{colors.primary-50}` 고리가 온다(`outline: 2px` 흰색, `box-shadow: 0 0 0 4px`) [src:11]. 탭, 메뉴, 사이드 메뉴, 경로 링크, 라디오, 체크박스, 토글, 칩은 안쪽 2px 고리로, 입력란과 선택 상자는 고리 없이 2px 보더로 표시한다 [src:10]. `outline:none`으로 표시를 없애지 않는다.
+**Focus state.** 초점은 두 겹의 고리로 그린다. 요소 바로 바깥에 2px 흰색 outline, 그 바깥에 2px `{colors.primary-50}` 고리가 온다(`outline: 2px` 흰색, `box-shadow: 0 0 0 4px`) [src:11]. 탭, 메뉴, 사이드 메뉴, 경로 링크, 라디오, 체크박스, 토글, 칩은 안쪽 2px 고리로, 입력란과 선택 상자는 고리 없이 2px 보더로 표시한다. 채운(fill) 탭의 안쪽 고리는 6px이다 [src:10]. `outline:none`으로 표시를 없애지 않는다.
 
-**Motion.** 색과 크기 전이의 기본값은 `0.4s ease-in-out`, 투명도 전이는 `0.4s linear` 다 [src:11]. 바운스·스프링·패럴랙스는 사용하지 않는다.
+**Motion.** 공통 CSS 는 전이 변수로 속성을 정하지 않은 기본 `0.4s ease-in-out`, 접고 펴는 높이와 폭 `0.4s ease`, 투명도 `0.4s linear` 를 정의한다 [src:11]. 바운스·스프링·패럴랙스는 사용하지 않는다.
 
 ## Components
 
@@ -290,7 +290,7 @@ KRDS v1.0.0 번들은 컴포넌트를 두 층위로 제공한다. ① sample por
 
 ### primary-nav
 
-높이 56px, 좌우 여백 16px, 19px Bold. 글자는 `{colors.gray-70}`, 활성 메뉴는 글자색을 그대로 두고 아래에 4px `{colors.secondary-70}` 바를 표시한다. hover 바탕은 `{colors.secondary-5}`, pressed 는 `{colors.secondary-10}` 바탕에 `{colors.gray-90}` 글자다 [src:10].
+높이 56px, 좌우 여백 16px(1024px부터 1279px까지는 8px), 19px Bold. 글자는 `{colors.gray-70}`, 활성 메뉴는 글자색을 그대로 두고 아래에 4px `{colors.secondary-70}` 바를 표시한다. hover 바탕은 `{colors.secondary-5}`, pressed 는 `{colors.secondary-10}` 바탕에 `{colors.gray-90}` 글자다 [src:10].
 
 ### hero
 
@@ -298,7 +298,7 @@ KRDS v1.0.0 번들은 컴포넌트를 두 층위로 제공한다. ① sample por
 
 ### button
 
-KRDS Button은 5 사이즈 × 3 변형(primary / secondary / tertiary)으로 운영된다 [src:10]. 변형은 functional kind에 해당하므로 아래 `button-*` 엔트리로 분해한다. 사이즈는 각 변형에 공통이고 글자 굵기는 400이다:
+KRDS Button은 5 사이즈 × 3 변형(primary / secondary / tertiary)으로 운영되고, 이 밖에 text 와 link 변형, 아이콘 전용 버튼이 있다 [src:10]. 변형은 functional kind에 해당하므로 아래 `button-*` 엔트리로 분해한다. 사이즈는 각 변형에 공통이고 글자 굵기는 400이다:
 
 | 사이즈 | 높이 | 좌우 여백 | 텍스트 | radius |
 | --- | --- | --- | --- | --- |
@@ -387,15 +387,15 @@ KRDS Button은 5 사이즈 × 3 변형(primary / secondary / tertiary)으로 운
 
 ### input-text
 
-높이 40 / 48 / 56px, 좌우 패딩 16px, radius 6 / 6 / 8px, 글자 15 / 17 / 19px, 1px `{colors.gray-60}` 보더 [src:10]. focus에서 `{colors.primary-50}` 2px 보더로 전환된다. 입력한 글자는 `{colors.gray-70}`(입력 중 `{colors.gray-90}`), 플레이스홀더는 `{colors.gray-40}` 이다. 에러는 2px `{colors.danger-50}` 보더 + `{colors.danger-60}` helper text, 비활성과 읽기 전용은 `{colors.gray-20}` 배경 + 1px `{colors.gray-30}` 보더이고 비활성 글자는 `{colors.gray-50}`, 읽기 전용 글자는 `{colors.gray-70}` 이다. 라벨은 15px, helper text 는 13px이고 둘 다 `{colors.gray-70}` 이다 [src:10].
+높이 40 / 48 / 56px, 좌우 패딩 16px, radius 6 / 6 / 8px, 글자 15 / 17 / 19px, 1px `{colors.gray-60}` 보더이고, 이보다 큰 80px 크기(radius 10px, 24px bold 글자, 모바일 22px)도 있다 [src:10]. focus에서 `{colors.primary-50}` 2px 보더로 전환된다. 입력한 글자는 `{colors.gray-70}`, 플레이스홀더는 `{colors.gray-40}` 이다. 에러는 2px `{colors.danger-50}` 보더 + `{colors.danger-60}` helper text, 비활성과 읽기 전용은 `{colors.gray-20}` 배경 + 1px `{colors.gray-30}` 보더이고 비활성 글자는 `{colors.gray-50}`, 읽기 전용 글자는 `{colors.gray-70}` 이다. 라벨은 15px, helper text 는 13px이고 둘 다 `{colors.gray-70}` 이다 [src:10].
 
 ### textarea
 
-`{component.input-text}`와 동일한 보더·포커스·에러 어휘를 다행 입력에 적용한다. 높이 144px, 패딩 8/16px이고 사용자가 크기를 바꾸지 못한다(`resize: none`) [src:10].
+`{component.input-text}`와 동일한 보더·포커스·에러 어휘를 다행 입력에 적용한다. 높이 144px, 패딩 8/16px이고 [src:10], 사용자가 크기를 바꾸지 못한다(`resize: none`) [src:11].
 
 ### select
 
-높이 40 / 48 / 56px, 우측 16px에 셰브론(크기별 16 / 20 / 24px, `{colors.gray-80}`). 보더와 비활성 색은 `{component.input-text}` 와 같다 [src:10].
+높이 40 / 48 / 56px, 우측 16px에 셰브론(크기별 16 / 20 / 24px). 기본과 초점 보더, 비활성 색은 `{component.input-text}` 와 같고, 에러 보더는 2px `{colors.point-60}` 이다. 글자는 고르기 전 `{colors.gray-40}`, 초점에서 `{colors.gray-90}`, 고른 뒤 `{colors.gray-70}` 이다 [src:10].
 
 ### date-input-calendar
 
@@ -411,7 +411,7 @@ chip(선택)은 높이 40 / 48 / 56px, radius 6 / 6 / 8px, 1px `{colors.gray-30}
 
 ### file-upload
 
-`{colors.gray-10}` 바탕, 1px `{colors.gray-30}` 보더, `{rounded.radius-xlarge}` (12px) 드롭존(안쪽 여백 64/40px, 19px 글자)이고, 업로드 후 파일명·용량·삭제 버튼을 가진 첨부 행 목록으로 전환된다. 첨부 행은 1px `{colors.gray-20}` 보더와 `{rounded.radius-medium3}` (8px), 오류 행은 `{colors.danger-5}` 배경 + `{colors.danger-50}` 보더 + `{colors.danger-60}` 글자다 [src:10].
+`{colors.gray-10}` 바탕, `{rounded.radius-xlarge}` (12px) 드롭존(안쪽 여백 64/40px, 19px 글자, 활성 상태에서만 1px `{colors.gray-30}` 점선 보더)이고, 업로드 후 파일명·용량·삭제 버튼을 가진 첨부 행 목록으로 전환된다. 첨부 행은 1px `{colors.gray-20}` 보더와 `{rounded.radius-medium3}` (8px), 오류 행은 `{colors.danger-5}` 배경 + 2px `{colors.danger-50}` 보더이고 오류 안내 문구가 `{colors.danger-60}` 이다 [src:10].
 
 ### breadcrumb
 
@@ -423,7 +423,7 @@ chip(선택)은 높이 40 / 48 / 56px, radius 6 / 6 / 8px, 1px `{colors.gray-30}
 
 ### tabs
 
-높이 48px, 17px bold, 글자 `{colors.gray-70}`, 탭 사이 간격 8px. line 변형은 활성 탭에 4px `{colors.secondary-70}` 언더라인 + `{colors.secondary-80}` 텍스트를 준다. fill 변형은 활성 탭을 `{colors.secondary-70}` 배경 + 흰 텍스트, `{rounded.radius-medium1}` (6px)로 채운다. 폭을 다 쓰는 full 변형은 높이 56px, 글자 19px이다 [src:10].
+높이 48px, 17px bold, 글자 `{colors.gray-70}`, 탭 사이 간격 8px(full 변형은 0). line 변형은 활성 탭에 4px `{colors.secondary-70}` 언더라인 + `{colors.secondary-80}` 텍스트를 준다. fill 변형은 활성 탭을 `{colors.secondary-70}` 배경 + 흰 텍스트, `{rounded.radius-medium1}` (6px)로 채운다. 폭을 다 쓰는 full 변형은 높이 56px, 글자 19px이다 [src:10].
 
 ### side-navigation
 
@@ -443,11 +443,11 @@ skip-link는 평소 숨겨졌다가 키보드 포커스 시 `{colors.gray-90}` �
 
 ### structured-list · text-list
 
-structured-list는 `{component.card-default}` 를 쌓은 카드 목록이고 카드 사이 간격은 16px이다. text-list는 1단계와 2단계 17px, 3단계 15px `{colors.gray-70}` 글자의 머리표 목록이다 [src:10].
+structured-list는 `{component.card-default}` 를 쌓은 카드 목록이고 카드 사이 간격은 24px(767px 이하 16px)이다. text-list는 1단계와 2단계 17px, 3단계 15px `{colors.gray-70}` 글자의 머리표 목록이다 [src:10].
 
 ### accordion · disclosure
 
-accordion 은 항목마다 `{rounded.radius-large}` (10px), 패딩 24px, 헤더 17px bold `{colors.gray-90}` 이고, 24px 셰브론(`{colors.gray-80}`)이 열림 시 180° 회전한다. hover 와 열림 상태의 바탕은 `{colors.secondary-5}`, 열린 헤더 글자는 `{colors.secondary-80}` 이다. line 변형은 바탕과 라운드 없이 1px `{colors.gray-20}` 선으로 나누고, 열린 항목의 선은 `{colors.gray-50}` 이다. disclosure는 17px "더 보기" 토글로 `{colors.gray-10}` 바탕, `{rounded.radius-xlarge}` (12px) 영역을 펼친다 [src:10].
+accordion 은 항목마다 `{rounded.radius-large}` (10px), 패딩 24px(767px 이하 16px), 헤더 17px bold `{colors.gray-90}` 이고, 24px 셰브론(767px 이하 20px, `{colors.gray-80}`)이 열림 시 180° 회전한다. hover 와 열림 상태의 바탕은 `{colors.secondary-5}`, 열린 헤더 글자는 `{colors.secondary-80}` 이다. line 변형은 바탕과 라운드 없이 1px `{colors.gray-20}` 선으로 나누고, 열린 항목의 선은 `{colors.gray-50}` 이다. disclosure는 17px "더 보기" 토글로 `{colors.gray-10}` 바탕, `{rounded.radius-xlarge}` (12px) 영역을 펼친다 [src:10].
 
 ### carousel
 
@@ -469,7 +469,7 @@ info / success / warning / danger 배너. 패딩 14/16, `{rounded.radius-medium3
 
 ### critical-alert
 
-긴급 공지 배너. 흰 바탕, 1px `{colors.gray-20}` 보더, `{rounded.radius-large}` (10px), 패딩 16px(모바일 12px), `{elevation.shadow-2}`, 최대 폭 846px. 앞에 높이 48px(모바일 39px), 최소 폭 78px, `{rounded.radius-medium1}` (6px) 배지를 두고 아이콘과 흰 17px 글자(모바일 15px)를 넣는다. 배지 바탕은 긴급 `{colors.danger-50}`, 안전 `{colors.success-50}`, 안내 `{colors.information-50}` 세 가지다 [src:10].
+긴급 공지 배너. 흰 바탕, 1px `{colors.gray-20}` 보더, `{rounded.radius-large}` (10px), 패딩 16px(모바일 12px), `{elevation.shadow-2}`, 최대 폭 846px. 앞에 높이 48px(모바일 39px), 최소 폭 78px(모바일은 제한 없음), `{rounded.radius-medium1}` (6px) 배지를 두고 아이콘과 흰 17px 글자(모바일 15px)를 넣는다. 배지 바탕은 긴급 `{colors.danger-50}`, 안전 `{colors.success-50}`, 안내 `{colors.information-50}` 세 가지다 [src:10].
 
 ### infobox
 
@@ -489,11 +489,11 @@ tooltip은 패딩 4/12 `{rounded.radius-small}` (4px), `{colors.gray-90}` 배경
 
 ### coach-mark · user-feedback
 
-coach-mark는 온보딩 말풍선으로 최대 폭 360px, 패딩 24px, `{rounded.radius-xlarge}` (12px), 1px `{colors.primary-50}` 보더이고 단계 이동을 제공한다 [src:10]. user-feedback은 페이지 하단의 만족도(별점/예·아니오) 입력 모듈이다.
+coach-mark는 온보딩 말풍선으로 최대 폭 360px, 패딩 24px, `{rounded.radius-xlarge}` (12px), 2px `{colors.primary-50}` 보더이고 단계 이동을 제공한다 [src:10]. user-feedback은 페이지 하단의 만족도(별점/예·아니오) 입력 모듈이다.
 
 ### splash-screen · help-panel · masthead-language
 
-splash-screen은 앱 초기 로딩 전체 화면(seal + 워드마크). help-panel은 폭 390px, 패딩 40px, `{colors.gray-5}` 바탕의 우측 패널이고 `{elevation.shadow-3}` 를 쓴다 [src:10]. masthead-language는 KO/EN 언어 전환으로, `{component.utility-row}` 또는 마스트헤드에 배치한다.
+splash-screen은 앱 초기 로딩 전체 화면(seal + 워드마크). help-panel은 폭 390px, 패딩 40px(1023px 이하에서는 화면 폭에서 30px을 뺀 폭, 패딩 16px), `{colors.gray-5}` 바탕의 우측 패널이고 `{elevation.shadow-3}` 를 쓴다 [src:10]. masthead-language는 KO/EN 언어 전환으로, `{component.utility-row}` 또는 마스트헤드에 배치한다.
 
 KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS Figma 프로필을 직접 링크한다 [src:1][src:4]. Figma 원본은 위 컴포넌트 외에도 패턴 레이아웃과 다수 변형을 정의하며, 본 번들은 그중 38개 컴포넌트를 standalone 프리뷰로, 11개 흐름을 패턴 페이지로 구현했다. (Figma 파일 내부의 페이지·프레임·패턴 개수는 번들 작성 시점의 관찰값이며 공개 URL만으로는 대조할 수 없다.)
 
@@ -502,7 +502,7 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 번들의 `ui_kits/`는 컴포넌트를 실제 정부 서비스 흐름으로 조립한 11개 패턴 페이지를 제공한다. 각 페이지는 위 컴포넌트만으로 구성되며 별도의 일회성 스타일을 더하지 않는다.
 
 - **krds-website** — 정부 포털 홈(identifier strip · masthead · hero · search · service-tile · notice-list · footer).
-- **login** — 간편인증 / 공동·금융인증서 / 아이디 3-탭 로그인. pill `{component.tabs}` + 인증수단 6-그리드 + 폼 필드.
+- **login** — 간편인증 / 공동·금융인증서 / 아이디 3-탭 로그인. 활성 탭을 흰 알약 모양으로 띄우는 번들 전용 탭 + 인증수단 6-그리드 + 폼 필드.
 - **signup** — 약관 동의 → 본인인증 → 정보 입력 3-step 회원가입(`{component.step-indicator}`).
 - **civil-application-form** — 5-step 민원 신청(본인 인증 → 정보 입력 → 발급 옵션 선택 → 신청 내용 확인 → 신청 완료). 좌측 `{component.step-indicator}` + 폼 그리드 + `{component.infobox}` + 요약.
 - **application-complete** — 신청 완료 화면 + 처리 단계 타임라인.

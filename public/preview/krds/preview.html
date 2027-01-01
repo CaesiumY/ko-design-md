@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KRDS preview</title>
-<!-- Material Symbols Outlined (https://github.com/google/material-design-icons), modified. 옮긴 것은 경로의 홈 아이콘과 줄임표, 주 메뉴의 메뉴 아이콘, 긴급 공지의 느낌표 아이콘, 정부 누리집 안내 띠의 깃발 아이콘, 선택 상자와 아코디언의 아래 화살표, 그것을 돌려 쓴 경로의 꺾쇠
+<!-- Material Symbols Outlined (https://github.com/google/material-design-icons), modified. 옮긴 것은 경로의 홈 아이콘과 줄임표, 주 메뉴의 메뉴 아이콘, 긴급 공지의 느낌표 아이콘, 정부 누리집 안내 띠의 깃발 아이콘, 선택 상자와 아코디언의 아래 화살표, 그것을 돌려 쓴 경로와 페이지 이동의 꺾쇠
 
                                  Apache License
                            Version 2.0, January 2004
@@ -354,6 +354,7 @@
     line-height: 16px;
   }
   .utility-row a:last-child { border-right: 0; padding-right: 0; }
+  .utility-row .nav-toggle { display: none; }
   .utility-row a:hover { color: var(--krds-primary-60); text-decoration: underline; }
 
   .header-brand-block {
@@ -406,7 +407,7 @@
     color: var(--krds-fg-2);
     text-decoration: none;
     position: relative;
-    transition: background-color 0.4s ease-in-out;
+    transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out;
   }
   .primary-nav a.active::after {
     content: "";
@@ -416,7 +417,7 @@
     background: var(--krds-secondary-70);
   }
   .primary-nav a:hover { background: var(--krds-secondary-5); }
-  .primary-nav a:focus-visible, .crumb a:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--krds-primary-50); }
+  .primary-nav a:focus-visible, .nav-toggle:focus-visible, .utility-row a:focus-visible, .crumb a:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--krds-primary-50); }
   .primary-nav a:active { background: var(--krds-secondary-10); color: var(--krds-fg-strong); }
   .nav-toggle {
     display: none;
@@ -448,7 +449,7 @@
     color: var(--krds-primary-60);
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     margin: 0 0 16px;
   }
   .hero h1 {
@@ -515,6 +516,7 @@
     color: var(--krds-fg-1);
     font-family: inherit;
   }
+  .hero-search select:focus, .hero-search input:focus { outline: 2px solid var(--krds-primary-50); outline-offset: -2px; box-shadow: none; }
   .hero-search input::placeholder { color: var(--krds-placeholder); }
   .hero-search button {
     border: 0;
@@ -527,8 +529,10 @@
     border-radius: 6px;
     cursor: pointer;
     font-family: inherit;
+    transition: background-color 0.4s ease-in-out;
   }
   .hero-search button:hover { background: var(--krds-primary-60); }
+  .hero-search button:active { background: var(--krds-btn-primary-active-bg); }
 
   /* === Buttons (general) === */
   .btn {
@@ -560,7 +564,7 @@
   /* === Labels inside a stage === */
   .row-label {
     font-size: 13px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     color: var(--krds-fg-3);
     margin: 0 0 16px;
     font-weight: 700;
@@ -574,7 +578,7 @@
   .tiles {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 24px;
   }
   .tile {
     background: var(--card);
@@ -692,9 +696,10 @@
     background: var(--krds-bg-subtle);
     border: 1px solid var(--krds-border-default);
     border-radius: 12px;
-    padding: 64px 32px;
+    padding: 64px 32px 32px;
+    min-height: 180px;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
   }
   .toast {
@@ -733,7 +738,7 @@
   .card-state .label-meta {
     font-size: 12px;
     color: var(--krds-fg-3);
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     font-weight: 700;
     margin: 0;
   }
@@ -814,19 +819,22 @@
     color: var(--krds-fg-2);
     background: var(--krds-bg-canvas);
   }
-  .mock-form select, .field select { padding-right: 46px; }
+  .mock-form select, .field .select-box select { padding-right: 46px; }
   .mock-form input::placeholder { color: var(--krds-placeholder); }
   .mock-form input:focus, .mock-form select:focus {
     border-color: var(--krds-primary-50);
-    color: var(--krds-fg-strong);
     outline: 2px solid var(--krds-primary-50);
     outline-offset: -2px;
     box-shadow: none;
   }
+  .mock-form select:focus, .field select:focus { color: var(--krds-fg-strong); }
   .mock-form .helper { font-size: 13px; color: var(--krds-fg-2); margin: 8px 0 0; }
   .mock-actions { display: flex; gap: 8px; margin-top: 16px; }
 
   /* === Responsive === */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .primary-nav a { padding: 0 8px; }
+  }
   @media (max-width: 1023px) {
     .container { padding: 0 16px; }
     .hero-grid, .notice-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -834,14 +842,19 @@
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-row { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     .gov-strip { padding: 0 16px; }
+    .footer { padding-left: 16px; padding-right: 16px; }
     /* 주 메뉴는 햄버거 메뉴가 된다. 열린 모습 */
     .primary-nav { height: auto; flex-direction: column; align-items: flex-start; }
-    .nav-toggle { display: flex; }
+    .nav-toggle, .utility-row .nav-toggle { display: flex; }
+    .utility-row { height: auto; flex-direction: column; align-items: flex-start; font-size: 17px; }
+    .utility-row a { display: flex; align-items: center; height: 48px; padding: 0 16px; border-right: 0; }
+    .utility-row a:last-child { padding-right: 16px; }
     .primary-nav a { height: 48px; padding: 0 16px; }
   }
   @media (max-width: 767px) {
     .hero h1 { font-size: 32px; }
-    .card-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-row { grid-template-columns: minmax(0, 1fr); }
+    .footer .hotline { font-size: 24px; }
     .mock-h1 { font-size: 24px; }
     .modal { padding: 52px 24px 24px; }
     .modal h4 { font-size: 22px; }
@@ -864,7 +877,7 @@
   .field textarea { height: 144px; padding: 8px 16px; resize: none; line-height: 1.5; }
   .field input::placeholder, .field textarea::placeholder { color: var(--krds-placeholder); }
   .field input:focus, .field select:focus, .field textarea:focus, .field input.is-focus {
-    border-color: var(--krds-primary-50); color: var(--krds-fg-strong); outline: 2px solid var(--krds-primary-50); outline-offset: -2px; box-shadow: none;
+    border-color: var(--krds-primary-50); outline: 2px solid var(--krds-primary-50); outline-offset: -2px; box-shadow: none;
   }
   .field.is-error input { border: 2px solid var(--krds-danger-50); padding: 0 15px; }
   .field .helper { font-size: 13px; color: var(--krds-fg-2); margin: 8px 0 0; }
@@ -901,7 +914,7 @@
   /* Navigation */
   .tabs-line, .tabs-fill { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .tabs-line::-webkit-scrollbar, .tabs-fill::-webkit-scrollbar { display: none; }
-  .tabs-line button, .tabs-fill button { flex: none; height: 48px; white-space: nowrap; border: 0; background: none; font-family: inherit; font-size: 17px; font-weight: 700; color: var(--krds-fg-2); cursor: pointer; transition: background-color 0.4s ease-in-out; }
+  .tabs-line button, .tabs-fill button { flex: none; height: 48px; white-space: nowrap; border: 0; background: none; font-family: inherit; font-size: 17px; font-weight: 700; color: var(--krds-fg-2); cursor: pointer; transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out; }
   .tabs-line button:hover, .tabs-fill button:hover { background: var(--krds-secondary-5); }
   .tabs-line button:active, .tabs-fill button:active { background: var(--krds-secondary-10); }
   .tabs-line button:focus-visible, .tabs-fill button:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--krds-primary-50); }
@@ -914,13 +927,15 @@
 
   .crumb { display: flex; align-items: center; gap: 4px; font-size: 15px; color: var(--krds-fg-strong); flex-wrap: wrap; }
   .crumb a, .crumb .cur { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; border-radius: 6px; color: var(--krds-fg-strong); }
-  .crumb a { text-decoration: underline; text-underline-offset: 3px; }
+  .crumb a { text-decoration: underline; text-underline-offset: 3px; transition: background-color 0.4s ease-in-out; }
   .crumb a:hover { background: var(--krds-secondary-5); }
   .crumb .sep { flex: 0 0 auto; transform: rotate(-90deg); }
   .crumb .more { display: none; }
 
   .pager { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .pager a, .pager span { min-width: 40px; height: 40px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; color: var(--krds-fg-2); text-decoration: none; }
+  .pager a, .pager span { min-width: 40px; height: 40px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; color: var(--krds-fg-2); text-decoration: none; transition: background-color 0.4s ease-in-out; }
+  .pager .prev { transform: rotate(90deg); }
+  .pager .next { transform: rotate(-90deg); }
   .pager a:hover { background: var(--krds-secondary-5); }
   .pager .cur { background: var(--krds-secondary-70); color: var(--primary-foreground); font-weight: 700; }
   .pager .disabled { color: var(--krds-fg-4); pointer-events: none; }
@@ -948,7 +963,7 @@
   .acc { padding: 4px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .acc details { margin: 4px 0; border-radius: 10px; }
   .acc details[open] { background: var(--krds-secondary-5); }
-  .acc summary { list-style: none; cursor: pointer; padding: 24px; border-radius: 10px; font-size: 17px; font-weight: 700; color: var(--krds-fg-strong); display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: background-color 0.4s ease-in-out; }
+  .acc summary { list-style: none; cursor: pointer; padding: 24px; border-radius: 10px; font-size: 17px; font-weight: 700; color: var(--krds-fg-strong); display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out; }
   .acc summary::-webkit-details-marker { display: none; }
   .acc summary:hover { background: var(--krds-secondary-5); }
   .acc summary .chev { flex: 0 0 auto; height: 24px; transition: transform 0.4s ease-in-out; color: var(--krds-icon); }
@@ -995,13 +1010,17 @@
   }
   @media (max-width: 767px) {
     .krds-table thead th, .krds-table tbody td { white-space: nowrap; }
-    .pager { gap: 2px; }
+    .pager { gap: 24px 8px; }
     /* 홈과 마지막 단계만 남기고 가운데를 접는다 */
     .crumb .mid { display: none; }
     .crumb .more { display: block; }
     .step { padding: 20px 0 0; }
     .step .step-no, .step .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .step:last-child { flex: 0 0 20px; }
+    .acc summary { padding: 16px; }
+    .acc summary .chev { height: 20px; }
+    .acc summary .chev svg { width: 20px; height: 20px; }
+    .acc .acc-body { padding: 0 16px 16px; }
     .critical-alert { padding: 12px; }
     .critical-alert .c-badge { min-width: 0; height: 39px; padding: 0 8px; font-size: 15px; }
   }
@@ -1149,7 +1168,7 @@
                 <option>정책</option>
                 <option>민원</option>
                 <option>통계</option>
-              </select><svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></span>
+              </select><svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></span>
               <span class="divider" aria-hidden="true"></span>
               <input id="hero-search-input" type="search" placeholder="정부 서비스 검색">
               <button type="button">검색</button>
@@ -1328,6 +1347,7 @@
         <p class="pv-label">utility-row</p>
         <div class="pv-stage pv-stage--stack">
           <div class="utility-row">
+            <button class="nav-toggle" type="button" aria-expanded="true"><svg viewBox="0 -960 960 960" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"></path></svg>메뉴</button>
             <a href="#">로그인</a>
             <a href="#">회원가입</a>
             <a href="#">고객센터</a>
@@ -1397,13 +1417,13 @@
         <p class="pv-label">PAGINATION</p>
         <div class="pv-stage">
           <nav class="pager" aria-label="페이지 이동">
-            <span class="disabled" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+            <span class="disabled" aria-hidden="true"><svg class="prev" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></span>
             <span class="cur" aria-current="page">1</span>
             <a href="#">2</a>
             <a href="#">3</a>
             <a href="#">4</a>
             <a href="#">5</a>
-            <a href="#" aria-label="다음 페이지"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a>
+            <a href="#" aria-label="다음 페이지"><svg class="next" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#i-down"/></svg></a>
           </nav>
         </div>
       </div>
