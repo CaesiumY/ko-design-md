@@ -535,9 +535,9 @@ main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 �
 | korail | dark | non-text | 24 | 31 | 2 | 5 | 7 |
 | korail | light | text | 243 | 536 | 35 | 20 | 1 |
 | korail | light | non-text | 24 | 31 | 8 | 0 | 7 |
-| krds | dark | text | 159 | 310 | 0 | 0 | 0 |
+| krds | dark | text | 160 | 309 | 0 | 0 | 0 |
 | krds | dark | non-text | 25 | 32 | 6 | 0 | 3 |
-| krds | light | text | 158 | 303 | 4 | 21 | 0 |
+| krds | light | text | 159 | 302 | 4 | 21 | 0 |
 | krds | light | non-text | 24 | 28 | 3 | 0 | 3 |
 | kyobobook | dark | text | 93 | 164 | 0 | 0 | 0 |
 | kyobobook | dark | non-text | 13 | 13 | 6 | 0 | 0 |
