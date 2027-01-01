@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs"
 import { posix } from "node:path"
 import { describe, expect, it } from "vitest"
 import { parse } from "yaml"
+import { splitFrontmatter } from "./frontmatter-fence"
 import { repoFiles } from "./repo-files"
 import {
   CATALOG_RULES,
@@ -44,11 +45,15 @@ import {
 // unrelated file. Its matcher cannot be called from here;
 // `posix.matchesGlob` stands in for it.
 
-function globsOf(rules: string): Array<string> {
-  const frontmatter = readRepoFile(rules).split(/^---$/m)[1] ?? ""
-  // A rule file may leave `paths:` out; Claude Code then loads it in every session.
-  return (parse(frontmatter) as { paths?: Array<string> } | null)?.paths ?? []
+// Claude Code loads a rule file without `paths:` in every session, so having
+// none is no fault. A lone string stands for a list of one.
+function globsIn(text: string): Array<string> {
+  const { frontmatter = "" } = splitFrontmatter(text) ?? {}
+  const parsed = parse(frontmatter) as { paths?: string | Array<string> } | null
+  return [parsed?.paths ?? []].flat()
 }
+
+const globsOf = (rules: string) => globsIn(readRepoFile(rules))
 
 const reads = (rules: string, file: string) =>
   globsOf(rules).some((glob) => posix.matchesGlob(file, glob))
@@ -56,10 +61,12 @@ const reads = (rules: string, file: string) =>
 // Takes the glob as written: an ignored folder takes in any path below it.
 function ignoredByGit(glob: string): boolean {
   const args = ["check-ignore", "-q", "--", glob]
-  const { status, stderr } = spawnSync("git", args, { encoding: "utf8" })
+  const { status, stderr, error } = spawnSync("git", args, { encoding: "utf8" })
   // Git answers 0 or 1; any other status is a failure to answer.
   if (status !== 0 && status !== 1) {
-    throw new Error(`git ${args.join(" ")} failed: ${stderr}`)
+    throw new Error(`git ${args.join(" ")} failed: ${stderr}`, {
+      cause: error,
+    })
   }
   return status === 0
 }
@@ -80,26 +87,34 @@ function deadGlobs(globs: Array<string>, files: Array<string>): Array<string> {
 }
 
 describe("a `paths:` line", () => {
+  it("is read from the frontmatter, and from nowhere else", () => {
+    expect(
+      globsIn('---\npaths:\n  - "a/**"\n  - b.ts\n---\n# Rules\n')
+    ).toEqual(["a/**", "b.ts"])
+    expect(globsIn('---\npaths: "a/**"\n---\n')).toEqual(["a/**"])
+    expect(globsIn("# Rules\n\n---\n\n- **a**: b\n\n---\n")).toEqual([])
+  })
+
   it("is dead when it matches no file, except where git ignores", () => {
-    const script = `${DESIGN_MD_SKILL_DIR}/scripts/kept.ts`
-    const leftBehind = `${DESIGN_MD_SKILL_DIR}/scripts/renamed.test.ts`
-    const files = ["src/lib/kept.ts", "src/lib/a.test.ts", script, leftBehind]
+    const files = ["src/lib/kept.ts", "src/lib/a.test.ts"]
     const alive = [
       "src/lib/kept*",
       "src/lib/a.test.ts",
-      `${DESIGN_MD_SKILL_DIR}/scripts/kept*`,
       ".claude/cache/design-md/**",
     ]
-    const dead = [
-      "src/lib/gone.ts",
-      "src/lib/gone*",
-      "src/gone/**",
-      `${DESIGN_MD_SKILL_DIR}/scripts/renamed*`,
-    ]
+    const dead = ["src/lib/gone.ts", "src/lib/gone*", "src/gone/**"]
     expect(deadGlobs([...alive, ...dead], files)).toEqual(dead)
   })
 
-  // A renamed file would otherwise drop out of its rules without a sound.
+  it("is dead in the onboarding skill when only a test is left to match", () => {
+    const scripts = `${DESIGN_MD_SKILL_DIR}/scripts`
+    const files = [`${scripts}/kept.ts`, `${scripts}/renamed.test.ts`]
+    const dead = [`${scripts}/renamed*`]
+    expect(deadGlobs([`${scripts}/kept*`, ...dead], files)).toEqual(dead)
+  })
+
+  // When the last file a line matches is renamed, the file would otherwise drop
+  // out of its rules without a sound.
   it("names a file that is there, in every rule file", () => {
     const ruleFiles = repoFiles([`${RULES_DIR}/*.md`])
     expect(ruleFiles).toEqual(
