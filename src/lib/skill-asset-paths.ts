@@ -329,6 +329,8 @@ export const USE_DESIGN_MD_SKILL = ".claude/skills/use-design-md/SKILL.md"
 export const USE_DESIGN_MD_APPLY_GUIDE =
   ".claude/skills/use-design-md/references/apply-guide.md"
 
+// Every rule file, read for the lines of their `paths:` by `rule-paths.test.ts`.
+export const RULES_DIR = ".claude/rules"
 // A rule file that restates a preview prompt's rule (the closed list of text a
 // preview may carry) and the browser install command, read by the tagline and
 // board prep contract tests.
@@ -474,6 +476,7 @@ export const ALL_SKILL_ASSET_PATHS = [
   PREVIEW_PROSE_AUDIT_SKILL,
   USE_DESIGN_MD_SKILL,
   USE_DESIGN_MD_APPLY_GUIDE,
+  RULES_DIR,
   PREVIEW_RULES,
   CATALOG_RULES,
   USE_DESIGN_MD_SKILL_DIR,

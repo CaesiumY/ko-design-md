@@ -1,7 +1,10 @@
+import { spawnSync } from "node:child_process"
 import { readdirSync } from "node:fs"
 import { posix } from "node:path"
 import { describe, expect, it } from "vitest"
 import { parse } from "yaml"
+import { splitFrontmatter } from "./frontmatter-fence"
+import { repoFiles } from "./repo-files"
 import {
   CATALOG_RULES,
   DESIGN_MD_AFTER_RESEARCH_SCRIPT,
@@ -33,42 +36,104 @@ import {
   DESIGN_MD_SKILL,
   DESIGN_MD_SKILL_DIR,
   PREVIEW_RULES,
+  RULES_DIR,
   readRepoFile,
 } from "./skill-asset-paths"
 
 // Claude Code loads a rule file whole when a file matching its `paths:` is
 // opened, so a glob wider than the rules costs every session that opens an
 // unrelated file. Its matcher cannot be called from here;
-// `posix.matchesGlob` stands in for it.
+// `posix.matchesGlob` stands in for it. A line can fail here though Claude Code
+// finds a file for it, and then takes another form: a comma-separated string is
+// written as a list, `*.ts` for every folder as `**/*.ts`, and `/src/a.ts` as
+// `src/a.ts`.
 
-function globsOf(rules: string): Array<string> {
-  const frontmatter = readRepoFile(rules).split(/^---$/m)[1] ?? ""
-  return (parse(frontmatter) as { paths: Array<string> }).paths
+// Claude Code loads a rule file without `paths:` in every session, so having
+// none is no fault.
+function globsIn(text: string): Array<string> {
+  const { frontmatter = "" } = splitFrontmatter(text) ?? {}
+  const parsed = parse(frontmatter) as { paths?: string | Array<string> } | null
+  return [parsed?.paths ?? []].flat()
 }
+
+const globsOf = (rules: string) => globsIn(readRepoFile(rules))
 
 const reads = (rules: string, file: string) =>
   globsOf(rules).some((glob) => posix.matchesGlob(file, glob))
 
+// Takes the glob as written: an ignored folder takes in any path below it.
+function ignoredByGit(glob: string): boolean {
+  const args = ["check-ignore", "-q", "--", glob]
+  const { status, stderr, error } = spawnSync("git", args, { encoding: "utf8" })
+  // Git answers 0 or 1; any other status is a failure to answer.
+  if (status !== 0 && status !== 1) {
+    throw new Error(`git ${args.join(" ")} failed: ${stderr}`, {
+      cause: error,
+    })
+  }
+  return status === 0
+}
+
+// `files` comes from git, which lists nothing in a place it ignores, such as a
+// cache folder, so a line for one is right to match no file.
+function deadGlobs(globs: Array<string>, files: Array<string>): Array<string> {
+  return globs.filter((glob) => {
+    // In the onboarding skill, a test left behind under a renamed script's old
+    // name does not count. Elsewhere it does: some lines name a test itself.
+    const inSkill = glob.startsWith(`${DESIGN_MD_SKILL_DIR}/`)
+    const matched = files.some(
+      (file) =>
+        posix.matchesGlob(file, glob) && !(inSkill && file.endsWith(".test.ts"))
+    )
+    return !matched && !ignoredByGit(glob)
+  })
+}
+
+describe("a `paths:` line", () => {
+  it("is read from the frontmatter, and from nowhere else", () => {
+    expect(
+      globsIn('---\npaths:\n  - "a/**"\n  - b.ts\n---\n# Rules\n')
+    ).toEqual(["a/**", "b.ts"])
+    expect(globsIn('---\npaths: "a/**"\n---\n')).toEqual(["a/**"])
+    expect(globsIn("# Rules\n\n---\n\n- **a**: b\n\n---\n")).toEqual([])
+  })
+
+  it("is dead when it matches no file, except where git ignores", () => {
+    const files = ["src/lib/kept.ts", "src/lib/a.test.ts"]
+    const alive = [
+      "src/lib/kept*",
+      "src/lib/a.test.ts",
+      ".claude/cache/design-md/**",
+    ]
+    const dead = ["src/lib/gone.ts", "src/lib/gone*", "src/gone/**"]
+    expect(deadGlobs([...alive, ...dead], files)).toEqual(dead)
+  })
+
+  it("is dead in the onboarding skill when only a test is left to match", () => {
+    const scripts = `${DESIGN_MD_SKILL_DIR}/scripts`
+    const files = [`${scripts}/kept.ts`, `${scripts}/renamed.test.ts`]
+    const dead = [`${scripts}/renamed*`]
+    expect(deadGlobs([`${scripts}/kept*`, ...dead], files)).toEqual(dead)
+  })
+
+  // When the last file a line matches is renamed, the file would otherwise drop
+  // out of its rules without a sound.
+  it("names a file that is there, in every rule file", () => {
+    const ruleFiles = repoFiles([`${RULES_DIR}/*.md`])
+    expect(ruleFiles).toEqual(
+      expect.arrayContaining([PREVIEW_RULES, CATALOG_RULES])
+    )
+    const files = repoFiles([])
+    const dead = ruleFiles.flatMap((rules) =>
+      deadGlobs(globsOf(rules), files).map((glob) => `${rules}: ${glob}`)
+    )
+    expect(dead).toEqual([])
+  }, 60_000)
+})
+
 describe.each([PREVIEW_RULES, CATALOG_RULES])("paths of %s", (rules) => {
   it("leaves out a board prep script the rules do not cover", () => {
     expect(reads(rules, DESIGN_MD_INVENTORY_TEST)).toBe(false)
-  })
-
-  // A renamed script would otherwise drop out of the rules without a sound. A
-  // test left behind under the old name does not keep its glob alive.
-  it("names no onboarding skill path that matches nothing", () => {
-    const files = readdirSync(DESIGN_MD_SKILL_DIR, {
-      recursive: true,
-      withFileTypes: true,
-    })
-      .filter((entry) => entry.isFile() && !entry.name.endsWith(".test.ts"))
-      .map((entry) =>
-        posix.join(entry.parentPath.replaceAll("\\", "/"), entry.name)
-      )
-    const dead = globsOf(rules)
-      .filter((glob) => glob.startsWith(`${DESIGN_MD_SKILL_DIR}/`))
-      .filter((glob) => !files.some((file) => posix.matchesGlob(file, glob)))
-    expect(dead).toEqual([])
   })
 
   it("takes in the onboarding skill's body and references", () => {
