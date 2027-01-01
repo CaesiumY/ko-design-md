@@ -85,7 +85,8 @@ function readSince(ref: string, base: string, head: string) {
   if (
     commit === undefined ||
     commit === head ||
-    gitOrNull("merge-base", "--is-ancestor", commit, head) === null
+    gitOrNull("merge-base", "--is-ancestor", commit, head) === null ||
+    gitOrNull("merge-base", "--is-ancestor", commit, base) !== null
   ) {
     throw new Error(
       `--since ${ref} 는 HEAD 보다 앞선 이 브랜치의 커밋이 아니다. ` +

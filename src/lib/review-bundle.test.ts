@@ -444,13 +444,16 @@ describe("buildBundle", () => {
   })
 })
 
-describe("the comments changed since the last bundle", () => {
+describe("the posts changed since the last bundle", () => {
   const OLD = "2027-01-01T00:00:00Z"
-  const read = (comments: Array<object>, seen: Seen) =>
+  const read = (comments: Array<object>, seen: Seen, over: object = {}) =>
     buildBundle(
       input(),
       seen,
-      github({ [`${ISSUES}/1`]: issue(1), [`${ISSUES}/1/comments`]: comments })
+      github({
+        [`${ISSUES}/1`]: issue(1, over),
+        [`${ISSUES}/1/comments`]: comments,
+      })
     )
 
   it("are the added and the edited ones, by link, printed and listed", () => {
@@ -468,6 +471,17 @@ describe("the comments changed since the last bundle", () => {
     expect(files[0]?.text).toContain(`- ${report[1]}\n- ${report[2]}`)
   })
 
+  it("are an edited issue body and a deleted comment too", () => {
+    const { seen } = read([comment(5), comment(6)], {}, { updated_at: OLD })
+    // A new comment or label moves the issue's own updated_at.
+    expect(read([comment(5), comment(6)], seen).report).toEqual([])
+    const { report } = read([comment(6)], seen, { body: "고친 글" })
+    expect(report.slice(1)).toEqual([
+      `고친 본문: ${issueUrl(1)}`,
+      "지운 댓글: https://github.com/o/r/issues/1#issuecomment-5",
+    ])
+  })
+
   it("are found past the first page of comments", () => {
     const many = Array.from({ length: 200 }, (_, i) => comment(i + 1))
     const { seen } = read(many, {})
@@ -478,7 +492,10 @@ describe("the comments changed since the last bundle", () => {
     const other = { [issueUrl(2)]: { "9": OLD } }
     const { report, seen } = read([comment(5)], other)
     expect(report.slice(1)).toEqual([`처음 묶는 이슈: ${issueUrl(1)}`])
-    expect(seen).toEqual({ ...other, [issueUrl(1)]: { "5": CREATED } })
+    expect(seen).toEqual({
+      ...other,
+      [issueUrl(1)]: { "5": CREATED, body: expect.any(String) },
+    })
   })
 })
 

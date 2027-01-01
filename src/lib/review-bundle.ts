@@ -98,11 +98,15 @@ const COORDINATES =
  * hash stands for the rest, so two lists that differ stay different.
  */
 export function shortenCoordinates(diff: string): string {
-  return diff.replace(COORDINATES, (list) => {
-    const hash = createHash("sha256").update(list).digest("hex").slice(0, 8)
-    return `${list.slice(0, KEPT)}${SHORTENED} ${list.length}자, ${hash}]`
-  })
+  return diff.replace(
+    COORDINATES,
+    (list) =>
+      `${list.slice(0, KEPT)}${SHORTENED} ${list.length}자, ${hashOf(list)}]`
+  )
 }
+
+const hashOf = (text: string): string =>
+  createHash("sha256").update(text).digest("hex").slice(0, 8)
 
 interface Comment {
   id: number
@@ -121,7 +125,11 @@ interface Issue extends Omit<Comment, "id"> {
   comments: Array<Comment>
 }
 
-/** When each comment of an issue was last edited, by issue address and comment id. */
+/**
+ * By issue address: when each comment was last edited, by its id, and under
+ * `body` a hash of the issue's own text. An issue's `updated_at` moves with
+ * every comment and label, so it does not tell an edited body.
+ */
 export type Seen = Record<string, Record<string, string>>
 
 type Fields = Partial<Record<string, ApiJson>>
@@ -293,19 +301,28 @@ const SPAWNED_ROLE =
 const fileName = (role: string, issue: Issue): string =>
   `${role}-${issue.name.replace("/", "~").replace("#", "-").replace(/^-/, "")}.md`
 
-/** What an earlier bundle did not hold: comments, or an issue it had none of. */
-function changedComments(
-  issues: ReadonlyArray<Issue>,
-  seen: Seen
-): Array<string> {
+const seenOf = (issue: Issue): Seen[string] => ({
+  body: hashOf(issue.body),
+  ...Object.fromEntries(issue.comments.map((c) => [c.id, c.updated])),
+})
+
+/** What differs from the last bundle that held each issue, by link. */
+function changedPosts(issues: ReadonlyArray<Issue>, seen: Seen): Array<string> {
   return issues.flatMap((issue) => {
     const before = seen[issue.url]
     if (before === undefined) return [`처음 묶는 이슈: ${issue.url}`]
-    return issue.comments.flatMap(({ id, updated, url }) => {
-      const last = before[id]
-      if (last === updated) return []
-      return [`${last === undefined ? "새 댓글" : "고친 댓글"}: ${url}`]
-    })
+    const now = seenOf(issue)
+    return [
+      ...(before.body === now.body ? [] : [`고친 본문: ${issue.url}`]),
+      ...issue.comments.flatMap(({ id, updated, url }) => {
+        const last = before[id]
+        if (last === updated) return []
+        return [`${last === undefined ? "새 댓글" : "고친 댓글"}: ${url}`]
+      }),
+      ...Object.keys(before)
+        .filter((id) => now[id] === undefined)
+        .map((id) => `지운 댓글: ${issue.url}#issuecomment-${id}`),
+    ]
   })
 }
 
@@ -376,7 +393,7 @@ export function buildBundle(
     (issue) => !closes.includes(issue) && !spawned.includes(issue)
   )
   const issues = [...closes, ...spawned]
-  const changed = changedComments(issues, seen)
+  const changed = changedPosts(issues, seen)
 
   const parts = [
     ...diffFiles("diff", "base 와 HEAD 사이의 diff 전문", input.diff),
@@ -439,7 +456,7 @@ export function buildBundle(
       ],
       "없다."
     ),
-    "## 앞서 묶은 자료와 달라진 댓글",
+    "## 앞서 묶은 자료와 달라진 글",
     list(changed, "없다."),
     "## 옮긴 도형의 원본",
     list(input.originals, "받지 않았다."),
@@ -452,15 +469,10 @@ export function buildBundle(
     ],
     seen: {
       ...seen,
-      ...Object.fromEntries(
-        issues.map((issue) => [
-          issue.url,
-          Object.fromEntries(issue.comments.map((c) => [c.id, c.updated])),
-        ])
-      ),
+      ...Object.fromEntries(issues.map((issue) => [issue.url, seenOf(issue)])),
     },
     report:
-      changed.length === 0 ? [] : ["앞서 묶은 자료와 달라진 댓글:", ...changed],
+      changed.length === 0 ? [] : ["앞서 묶은 자료와 달라진 글:", ...changed],
   }
 }
 
@@ -470,14 +482,14 @@ function readSeen(file: string): Seen {
     return JSON.parse(readFileSync(file, "utf8")) as Seen
   } catch {
     throw new Error(
-      `${file} 을 읽지 못했다. 지우고 다시 돌린다(바뀐 댓글은 그다음부터 찍힌다).`
+      `${file} 을 읽지 못했다. 지우고 다시 돌린다(바뀐 글은 그다음부터 찍힌다).`
     )
   }
 }
 
 /**
- * Replaces the bundle in `dir` with what `build` makes of the comments seen so
- * far. The old one goes first, so a failed run leaves no bundle to review by.
+ * Replaces the bundle in `dir` with what `build` makes of the posts seen so far.
+ * The old one goes first, so a failed run leaves no bundle to review by.
  * `seenFile` stays outside `dir` to outlive that.
  */
 export function replaceBundle(
