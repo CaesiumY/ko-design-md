@@ -43,10 +43,13 @@ import {
 // Claude Code loads a rule file whole when a file matching its `paths:` is
 // opened, so a glob wider than the rules costs every session that opens an
 // unrelated file. Its matcher cannot be called from here;
-// `posix.matchesGlob` stands in for it.
+// `posix.matchesGlob` stands in for it. Three forms Claude Code takes fail here
+// though a file is there, so a rule file writes them another way: several globs
+// in one comma-separated string as a list, `*.md` for every folder as
+// `**/*.md`, and `/src/a.ts` without its leading slash.
 
 // Claude Code loads a rule file without `paths:` in every session, so having
-// none is no fault. A lone string stands for a list of one.
+// none is no fault.
 function globsIn(text: string): Array<string> {
   const { frontmatter = "" } = splitFrontmatter(text) ?? {}
   const parsed = parse(frontmatter) as { paths?: string | Array<string> } | null
