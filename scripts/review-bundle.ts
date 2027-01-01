@@ -9,10 +9,10 @@
 //   pnpm review:bundle --originals <folder>   # lists the files shapes were copied from
 //
 // The reviewer is given the path of its index.md. Anything that cannot be read
-// fails the run and leaves no bundle, the earlier one included. GitHub is read
-// over REST only, and origin is fetched first. Uncommitted changes are not in
-// the diff. An issue registered while making this PR is
-// gathered only when the PR body names it after `Refs`.
+// fails the run and leaves no bundle, the earlier one included. The base is
+// fetched first, and GitHub is read over REST only. Uncommitted changes are not
+// in the diff. An issue registered while making this PR is gathered only when
+// the PR body names it after `Refs`.
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { parseArgs } from "node:util"
@@ -39,6 +39,16 @@ function readArgs() {
       originals: { type: "string" },
     },
   }).values
+}
+
+/**
+ * Fetches the branch `origin/<branch>` names by itself, because a clone may be
+ * set up to fetch main alone.
+ */
+function fetchBase(base: string) {
+  const branch = /^origin\/(.+)$/.exec(base)?.[1]
+  const spec = `+refs/heads/${branch}:refs/remotes/origin/${branch}`
+  git("fetch", "-q", "origin", ...(branch === undefined ? [] : [spec]))
 }
 
 function readPull(args: ReturnType<typeof readArgs>) {
@@ -100,7 +110,7 @@ function readOriginals(folder: string): Array<string> {
 try {
   const bundle = replaceBundle(DIR, SEEN, (seen) => {
     const args = readArgs()
-    git("fetch", "-q", "origin")
+    fetchBase(args.base)
     const head = git("rev-parse", "HEAD").trim()
     const base = git("merge-base", baseCommit(args.base), head).trim()
     const authored = lines(git("log", "--format=%aI", `${base}..${head}`))

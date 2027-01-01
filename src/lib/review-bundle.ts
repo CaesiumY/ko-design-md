@@ -26,21 +26,21 @@ export interface IssueRef {
 }
 
 // A bare `#` before a zero or six digits is a colour (`#000`, `#767676`), and
-// one after a letter or `/` is part of an address (`/docs/page#3`).
+// one after a letter, a `.` or a `/` is part of an address (`x.com/page#3`).
 const REF = new RegExp(
-  "(?<![A-Za-z0-9/])" +
-    "(?:https://github\\.com/(?<linked>[\\w-]+/[\\w.-]+)/issues/" +
-    "|(?<repo>[\\w-]+/[\\w.-]+)#|#(?!0|\\d{6})|GH-)" +
-    "(?<number>\\d+)(?![A-Za-z0-9])",
+  "(?<![a-z0-9/.])" +
+    "(?:https://github\\.com/(?<linked>[a-z0-9-]+/[\\w.-]+)/issues/" +
+    "|(?<repo>[a-z0-9-]+/[\\w.-]+)#|#(?!0|\\d{6})|GH-)" +
+    "(?<number>\\d+)(?![a-z0-9])",
   "gi"
 )
 
-// Emphasis and a link's `[` may stand around the keyword and the reference, and
-// one line break between them. One keyword closes one issue: GitHub leaves the
-// second of `Closes #1, #2` open.
+// Emphasis, a link's `[` or an address's `<` may stand around the keyword and
+// the reference, and one line break between them. One keyword closes one issue:
+// GitHub leaves the second of `Closes #1, #2` open.
 const CLOSING = new RegExp(
-  "(?<![A-Za-z0-9])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)[*_:]*" +
-    `(?!\\s*\\n\\s*\\n)\\s+[*_[]*${REF.source}`,
+  "(?<![a-z0-9])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)[*_:]*" +
+    `(?!\\s*\\n\\s*\\n)\\s+[*_[<]*${REF.source}`,
   "gi"
 )
 
@@ -56,41 +56,38 @@ export function closingRefs(text: string): Array<IssueRef> {
   return refsIn(text, CLOSING)
 }
 
-const REFS = /(?<![A-Za-z0-9])refs?(?![A-Za-z0-9])(.*)$/i
-const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s/
+const REFS = /(?<![a-z0-9])refs?(?![a-z0-9])[^]*/i
+const LIST = /^[\s>]*(?:[-*+]|\d+[.)])\s/
 
 /**
- * The issues `text` names after `Refs`: all to the end of its line, those on
- * the next line when that one ends in a comma, and those in the list below when
- * the line names none (`Refs:`, `## Refs`). It reads too much rather than too
- * little, because `buildBundle` leaves out what is older than the branch.
+ * The issues `text` names after `Refs`, to the end of its block. The next block
+ * is read too when none was named yet (`## Refs`), and every list that follows.
+ * It reads too much rather than too little: what is older than the branch or no
+ * issue at all is left out by `buildBundle`.
  */
 export function mentionedRefs(text: string): Array<IssueRef> {
   const found: Array<IssueRef> = []
-  let goesOn: "comma" | "list" | null = null
-  for (const line of text.split("\n")) {
-    if (goesOn === "list" && line.trim() === "") continue
-    const after = REFS.exec(line)?.[1]
-    const reads =
-      after ??
-      (goesOn === "comma" || (goesOn === "list" && LIST_ITEM.test(line))
-        ? line
-        : null)
-    if (reads === null) {
-      goesOn = null
-      continue
+  let after: "none" | "some" | null = null
+  for (const block of text.split(/\n\s*\n/)) {
+    const named = REFS.exec(block)?.[0]
+    if (named === undefined && after !== "none") {
+      if (after === null || !LIST.test(block)) {
+        after = null
+        continue
+      }
     }
-    const refs = refsIn(reads, REF)
+    const refs = refsIn(named ?? block, REF)
     found.push(...refs)
-    if (/,[ \t]*$/.test(reads)) goesOn = "comma"
-    else if (after !== undefined) goesOn = refs.length === 0 ? "list" : null
-    else if (goesOn === "comma") goesOn = null
+    if (refs.length > 0) after = "some"
+    else after = named === undefined ? null : "none"
   }
   return found
 }
 
-// A span may run over a line's end but not past its paragraph.
-const CODE_SPAN = /(?<!`)(`+)(?!`)(?:(?!\n\s*\n)[^])*?[^`]\1(?!`)/g
+// A span may run over a line's end, but not past a blank line or into the next
+// list item, heading, quote or table row.
+const CODE_SPAN =
+  /(?<!`)(`+)(?!`)(?:(?!\n\s*(?:[\n>|]|(?:#+|[*+-]|\d+[.)])\s))[^])*?[^`]\1(?!`)/g
 
 /**
  * A PR body without the code and comments in which GitHub reads no keyword. A
@@ -181,12 +178,15 @@ function readIssue(ref: IssueRef, get: GetJson): Issue {
 }
 
 /** Each issue once, however many ways the texts name it. */
-function readIssues(refs: ReadonlyArray<IssueRef>, get: GetJson) {
+function readIssues(
+  refs: ReadonlyArray<IssueRef>,
+  read: (ref: IssueRef) => Issue | null
+) {
   const named = new Map(refs.map((ref) => [nameOf(ref), ref]))
   const issues = new Map<string, Issue>()
   for (const ref of named.values()) {
-    const issue = readIssue(ref, get)
-    if (!issues.has(issue.url)) issues.set(issue.url, issue)
+    const issue = read(ref)
+    if (issue !== null && !issues.has(issue.url)) issues.set(issue.url, issue)
   }
   return issues
 }
@@ -292,6 +292,11 @@ const issueText = (issue: Issue, role: string): string =>
     ...issue.comments.map((c, i) => postText(`댓글 ${i + 1}`, c)),
   ].join("\n\n") + "\n"
 
+// What gh prints for a number that is no issue, or a deleted one. Only `Refs`
+// may name such: its block can hold numbers that are not issues. In other words
+// from gh the run fails, as on any read that did.
+const NOT_THERE = /\(HTTP (?:404|410)\)/
+
 const CLOSES_ROLE =
   "닫는 이슈다. 본문과, `OWNER`, `MEMBER`, `COLLABORATOR` 가 쓴 댓글의 기준이 이 PR 의 수용 기준이다."
 const SPAWNED_ROLE =
@@ -361,11 +366,20 @@ export function buildBundle(
   // Messages are read with their code: a keyword missed would hide criteria.
   const closing = readIssues(
     [prose, ...commits.map((c) => c.message)].flatMap(closingRefs),
-    get
+    (ref) => readIssue(ref, get)
   )
-  const mentioned = [...readIssues(mentionedRefs(prose), get).values()].filter(
-    (issue) => !closing.has(issue.url)
-  )
+  const absent: Array<string> = []
+  const mentioned = [
+    ...readIssues(mentionedRefs(prose), (ref) => {
+      try {
+        return readIssue(ref, get)
+      } catch (error) {
+        if (!NOT_THERE.test((error as Error).message)) throw error
+        absent.push(nameOf(ref))
+        return null
+      }
+    }).values(),
+  ].filter((issue) => !closing.has(issue.url))
   const firstCommit = Math.min(...commits.map((c) => time(c.authored)))
   const closes = [...closing.values()].filter((issue) => !issue.isPull)
   const spawned = mentioned.filter(
@@ -429,10 +443,13 @@ export function buildBundle(
     ),
     "## 넣지 않은 이슈와 PR",
     list(
-      leftOut.map(
-        ({ name, isPull }) =>
-          `${name}: ${isPull ? "PR 이다" : "이 브랜치의 첫 커밋보다 먼저 만들어졌고 닫지 않는다"}`
-      ),
+      [
+        ...leftOut.map(
+          ({ name, isPull }) =>
+            `${name}: ${isPull ? "PR 이다" : "이 브랜치의 첫 커밋보다 먼저 만들어졌고 닫지 않는다"}`
+        ),
+        ...absent.map((name) => `${name}: GitHub 이 없다고 답했다`),
+      ],
       "없다."
     ),
     "## 앞서 묶은 자료와 달라진 댓글",

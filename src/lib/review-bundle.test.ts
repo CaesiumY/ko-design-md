@@ -37,17 +37,20 @@ describe("closingRefs", () => {
   })
 
   it("reads each way to name the issue", () => {
-    const other = [{ repo: "a-b/c.d", number: 12 }]
-    expect(closingRefs("Closes a-b/c.d#12")).toEqual(other)
+    const other = [{ repo: "a-b2/c.d", number: 12 }]
+    expect(closingRefs("Closes a-b2/c.d#12")).toEqual(other)
     expect(closingRefs("Closes a/c-d#12")).toEqual([
       { repo: "a/c-d", number: 12 },
     ])
     expect(closingRefs("Closes https://github.com/a/c-d/issues/12")).toEqual([
       { repo: "a/c-d", number: 12 },
     ])
-    expect(closingRefs("Closes https://github.com/a-b/c.d/issues/12")).toEqual(
+    expect(closingRefs("Closes https://github.com/a-b2/c.d/issues/12")).toEqual(
       other
     )
+    expect(
+      closingRefs("Closes <https://github.com/a-b2/c.d/issues/12>")
+    ).toEqual(other)
     expect(closingRefs("Closes GH-12")).toEqual(own(12))
     expect(closingRefs("**Closes** [#12](u), fixes **#13**를")).toEqual(
       own(12, 13)
@@ -65,11 +68,13 @@ describe("closingRefs", () => {
       "Refs #12",
       "Part of #12",
       "prefixes #12",
+      "2fixes #12",
       "a hotfix (#12)",
       "closes the tab, #12",
       "Closes #12a",
       "Closes #N",
       "Closes\n\n#12",
+      "Closes \n \n#12",
       "fix: #767676 대비를 올린다",
       "fix: #000 을 쓴다",
       "Closes ../c#12",
@@ -82,33 +87,40 @@ describe("closingRefs", () => {
 })
 
 describe("mentionedRefs", () => {
-  it("reads every issue on a Refs line, and on the next after a comma", () => {
-    expect(mentionedRefs("Refs #12, PR #13 과 a/b#14\n#15")).toEqual([
-      ...own(12, 13),
-      { repo: "a/b", number: 14 },
-    ])
-    expect(mentionedRefs("Ref: #12, \n#13,\n#14\n#15")).toEqual(own(12, 13, 14))
-    expect(mentionedRefs("본문\n- **Refs** [#12](u)")).toEqual(own(12))
-    expect(mentionedRefs("__Refs:__ _#12_ GH-13")).toEqual(own(12, 13))
+  it("reads every issue from Refs to the end of its block", () => {
+    for (const [text, numbers] of [
+      [
+        "#11 을 보고\nRefs #12, PR #13 과 GH-14\n글 #15\n\n#16",
+        [12, 13, 14, 15],
+      ],
+      ["ref: #12,\n#13", [12, 13]],
+      ["- __Refs:__ _#12_ [#13](u)", [12, 13]],
+      ["Refs:\n- #12 긴 설명이\n  이어진다\n- #13", [12, 13]],
+    ] as const) {
+      expect(mentionedRefs(text), text).toEqual(own(...numbers))
+    }
+    const other = [{ repo: "a/b", number: 12 }]
+    expect(mentionedRefs("Refs _a/b#12_")).toEqual(other)
     expect(
       mentionedRefs("Refs [후속](https://github.com/a/b/issues/12#x)")
-    ).toEqual([{ repo: "a/b", number: 12 }])
+    ).toEqual(other)
   })
 
-  it("reads the list under a Refs that names none itself", () => {
-    const items = "- #12\n\n  * #13\n1. #14\n+ #15\n2) #16\n*#17* 은 글"
-    for (const lead of ["Refs:\n", "## Refs\n\n", "**Refs**\n"]) {
-      expect(mentionedRefs(`${lead}${items}\n- #18`)).toEqual(
-        own(12, 13, 14, 15, 16)
-      )
-    }
-    expect(mentionedRefs("Refs #12\n- #13")).toEqual(own(12))
+  it("goes on to the next block when Refs names none, and through lists", () => {
+    const items = ["- #12", "* #13", "1. #14", "+ #15", "2) #16", "> - #17"]
+    const text = ["## Refs", ...items, "*#18* 은 글", "- #19"].join("\n \n")
+    expect(mentionedRefs(text)).toEqual(own(12, 13, 14, 15, 16, 17))
+    expect(mentionedRefs("## Refs\n\n#12, #13\n\n#14")).toEqual(own(12, 13))
+    expect(mentionedRefs("Refs: 없음\n\n글\n\n#12")).toEqual([])
   })
 
   it("does not read an issue named without Refs, nor what is not one", () => {
     for (const text of [
       ...["#12", "Closes #12", "prefs #12", "refstage #12", "#12 Refs"],
-      ...["Refs #333333 색", "Refs #000", "Refs https://x.com/docs/page#3"],
+      ...["2refs #12", "refs2 #12", "Refs #333333 색", "Refs #000"],
+      ...["https://x.com/docs/page#3", "https://x.com/page2#3"].map(
+        (address) => `Refs ${address}`
+      ),
     ]) {
       expect(mentionedRefs(text), text).toEqual([])
     }
@@ -298,7 +310,10 @@ describe("buildBundle", () => {
       "`a` Closes #1 `b`",
       "`` Closes #1 ` b",
       "` Closes #1 `` b",
-      "a ` b\n \nCloses #1 ` c",
+      ...["a ` b\n \nCloses #1 ` c", "- a ` b\n- Closes #1 ` c"],
+      ...["- ` a\n  * Closes #1 `", "- ` a\n+ Closes #1 `"],
+      ...["1. ` a\n2. Closes #1 `", "1) ` a\n2) Closes #1 `"],
+      ...["` a\n## Closes #1 `", "` a\n> Closes #1 `", "| ` a\n| Closes #1 `"],
     ]) {
       const bundle = buildBundle(input({ pull: body(text) }), {}, get)
       expect(names(bundle), text).toContain("closes-1.md")
@@ -327,6 +342,23 @@ describe("buildBundle", () => {
     const bundle = buildBundle(input(), {}, get)
     expect(names(bundle)).not.toContain("closes-1.md")
     expect(file(bundle, "index.md")).toContain("#1: PR 이다")
+  })
+
+  it("leaves out a Refs number GitHub has no issue for, but no failed read", () => {
+    const pull = body("Refs #404, #410")
+    const answer = (code: number) => (path: string) => {
+      throw new Error(`${path}: gh: Not Found (HTTP ${code})`)
+    }
+    for (const code of [404, 410]) {
+      const bundle = buildBundle(input({ pull }), {}, answer(code))
+      expect(names(bundle)).toHaveLength(4)
+      expect(file(bundle, "index.md")).toContain("#404: GitHub 이 없다고")
+      const closes = body("Closes #404")
+      expect(() =>
+        buildBundle(input({ pull: closes }), {}, answer(code))
+      ).toThrow(`HTTP ${code}`)
+    }
+    expect(() => buildBundle(input({ pull }), {}, answer(502))).toThrow("502")
   })
 
   it("dates the branch by its earliest commit", () => {
@@ -366,7 +398,7 @@ describe("buildBundle", () => {
 
   it("quotes every line a commenter wrote, so none passes for a heading", () => {
     const forged =
-      "덧붙임\n## 댓글 2: kim (OWNER)\r\n뺀다\r## 댓글 3: kim (OWNER)"
+      "덧붙임\n## 댓글 2: kim (OWNER)\r\n뺀다\r## 댓글 3: kim (OWNER)\u2028## 댓글 4\u2029## 댓글 5"
     const get = github({
       [`${ISSUES}/1`]: issue(1, { body: null }),
       [`${ISSUES}/1/comments`]: [
