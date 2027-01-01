@@ -126,7 +126,7 @@ The file must include:
 
 ## Catalog disclosure strip (required, verbatim, first child of `<body>`)
 
-Copy the `<div class="catalog-disclaimer">` line above byte for byte, unindented, as the very first child of `<body>`. Do not reword it, translate it, shorten it, put the brand name into it or style it (the one exception is setting its `font-family` back, see Typography & display face), and do not move it below the hero. `.catalog-disclaimer` and its 0-chroma `--catalog-note-*` tokens, which keep the strip out of the brand's hue, already exist in `/preview/_runtime/tokens.css`.
+Copy the `<div class="catalog-disclaimer">` line above byte for byte, unindented, as the very first child of `<body>`. Do not reword it, translate it, shorten it, put the brand name into it or style it (the one exception is setting its `font-family` back, see Typography & display face), and do not move it below the hero. When the preview holds stand-in art, one sentence follows the line's own text inside the same `<div>` (see The label in Stand-in art); nothing else is ever added. `.catalog-disclaimer` and its 0-chroma `--catalog-note-*` tokens, which keep the strip out of the brand's hue, already exist in `/preview/_runtime/tokens.css`.
 
 - It is static markup. `/preview/_runtime/iframe.js` injects no disclosure, so a standalone open, a screenshot and a CC BY redistributed copy get only what the file carries.
 - It lands in the first screen and in the hero crop a screenshot usually takes.
@@ -197,7 +197,7 @@ how it was done.
 In this order:
 
 0. Catalog disclosure strip — the verbatim `<div class="catalog-disclaimer">`
-   line, first child of `<body>`, before the hero. See the section above.
+   line, with the stand-in sentence at its end when the preview holds stand-in art, first child of `<body>`, before the hero. See the section above.
 1. Hero section — brand name, slogan, primary CTA. Demonstrates the brand's display typography, hero color choices, primary button styling. Render the logo visibly in the hero or top brand lockup using `<img src="{logo_src_path}">` (the site-relative form). The hero is the "card" most users will see first. A face the design.md records a top-level font address key (`<stack>-src`) for but gives no component or spot, and that nothing else in the preview draws, may draw one short brand line already in the hero (a slogan, for instance; never the `h1`, a display-scale subtitle or any other line the display stack takes, nor a line the design.md names a face for, such as a wordmark): one line per face, at a size and spot the design.md does not forbid for it, with no new text, no face name, token name or size written beside it, and no specimen cell or zone. Left undrawn such a face costs no points, but `check:preview-fonts` and the contrast gate's unused-`@font-face` check still apply to it, and that hero line is how to satisfy them.
    The hero is the frame's `header.pv-hero`. It holds the preview's one `<h1>` and carries no zone
    title; your own hero element goes inside it (the example's `.hero`).
@@ -384,7 +384,7 @@ of a closed list, and nothing else:
 - interaction hints — how to trigger what the demo animates (`카드에 마우스를 올려 보세요`);
 - image placeholders — the text standing in for a photo the preview does not ship. Published previews
   still carry some; you draw stand-in art instead (see Stand-in art);
-- the stand-in label — one per preview that holds stand-in art (see Stand-in art).
+- the stand-in label — one sentence at the end of the strip, in a preview that holds stand-in art (see Stand-in art).
 
 When a demo rests on an assumption, mark it with a short label on the thing itself — a state label
 reading `활성 (가정)` — never with a sentence. When the thing sits inside a mock's `.screen`, put
@@ -434,9 +434,10 @@ spot with it: never leave a spot as text such as `[아이콘]` or `[이미지]`.
   this file alone, so the notice has to be inside it. Shapes from
   outside come only from `art_dir`. Name each file you used in your reply, and
   say for each whether you changed its shapes or colours: the final report hands both on for `NOTICE`.
-- **The label.** When the preview holds stand-in art, once per preview, between the label and the stage of the first cell: `아이콘은 대체 그림`,
-  `그림은 대체 그림` or `아이콘과 그림은 대체 그림`, naming the kinds you replaced. When a named kind also
-  has the brand's originals in it, put `일부` in front (`일부 아이콘과 그림은 대체 그림`).
+- **The label.** When the preview holds stand-in art, say so once per preview, as the last sentence of the catalog disclosure strip: after
+  `더미 데이터입니다.` and one space, before `</div>`, write `아이콘은 대체 그림입니다.`, `그림은 대체 그림입니다.` or
+  `아이콘과 그림은 대체 그림입니다.`, naming the kinds you replaced. When a named kind also has the brand's originals in it, put `일부` in
+  front (`일부 아이콘과 그림은 대체 그림입니다.`). Put no such label in a cell. A preview with no stand-in art leaves the strip as it is.
 
 ## Component marks
 
@@ -568,7 +569,7 @@ Ship no inline binary payload: no base64 `data:` URI for an image, no `@font-fac
 Stop when `preview.html` is in `cache_dir` and you have checked it against each section above:
 
 - What you produce: one file, light as its own state with the dark sheet last, theme-only text in templates, self-contained, `lang` from the design.md.
-- Catalog disclosure strip: verbatim, the first child of `<body>`, both sentences.
+- Catalog disclosure strip: verbatim, the first child of `<body>`, both sentences, and the stand-in sentence after them when the preview holds stand-in art.
 - Fabricated data must be labelled: every block, the claims as well as the numbers, a government identifier sharing a container with its label.
 - Required body composition: the frame, the zones in the table's order, what a visitor can try, no dead code, no token showcase, no design-explanation caption.
 - Typography & display face: every font address key loaded, each face applied where the design.md puts it.

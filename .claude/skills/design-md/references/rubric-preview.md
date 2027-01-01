@@ -22,7 +22,7 @@ The HTML file exists and conforms:
 - No external JS frameworks (no React, no jQuery — these are static HTML pages).
 - Transfer size within budget. The gate measures **brotli** bytes, not raw — Vercel serves these files with `content-encoding: br`, so raw size was never the transfer cost. Repetitive markup compresses to nearly nothing; inline binary payloads (base64 `data:` images, embedded fonts) do not compress and cost their full size. The hard caps are **40 KiB brotli** and, as a safety net against generated markup that has run away, **256 KiB raw**. A separate **24 KiB brotli budget is advisory** — the gate emits a `warn` for it, and a warn never costs this item's 2 points; only a block does. The unit is the file a browser downloads — one `preview.html` carrying both themes, not either theme on its own. Without a machine report you cannot compute brotli, so judge the payload instead: a file that inlines no `data:` asset and stays under roughly 180 KiB of source is inside both hard caps.
 - Every entry carries a logo, so `preview.html` must contain a `<img src="{expected_logo_src_path}">` rendered in a visible brand/hero position. The required form is **site-relative** (e.g. `/logos/toss.webp`) — NOT the absolute URL (`https://getdesign.kr/logos/toss.webp`) that design.md frontmatter stores. Preview HTML lives inside the catalog site's iframe, so site-relative is correct; the absolute URL exists only in frontmatter so that copied design.md files stay meaningful outside the site.
-- The file carries the catalog disclosure strip — `<div class="catalog-disclaimer" role="note">` as the **first child of `<body>`**, verbatim, carrying both `제휴·후원 관계가 없습니다` and `더미 데이터`. It cannot be injected at runtime (`iframe.js` injects no disclosure, and its height reporting returns early when `window.parent === window`), so a standalone open or a redistributed copy sees only what is in the file. Position counts: the strip has to land in the first screen and in the hero crop a screenshot takes.
+- The file carries the catalog disclosure strip — `<div class="catalog-disclaimer" role="note">` as the **first child of `<body>`**, verbatim, carrying both `제휴·후원 관계가 없습니다` and `더미 데이터`. In a preview that holds stand-in art the stand-in label follows that text as the strip's last sentence, and that is not a rewording; the Stand-in art section judges the label. It cannot be injected at runtime (`iframe.js` injects no disclosure, and its height reporting returns early when `window.parent === window`), so a standalone open or a redistributed copy sees only what is in the file. Position counts: the strip has to land in the first screen and in the hero crop a screenshot takes.
 
 **Pass**: 2 pts if all checks pass. 0 pts if any structural element missing or wrong path. No partial credit.
 
@@ -256,9 +256,9 @@ matches, emit nothing for them rather than guess:
   its whole licence text (compare with `licenses/{set}.txt` in `art_dir`);
 - a `<style>` left inside a copied SVG instead of `fill` and `stroke` attributes on its elements, one id on two elements of one theme's screen,
   or a `url(#…)`, or an `href` inside the SVG, that names an id that screen does not have;
-- in a preview that holds stand-in art, the label missing, repeated, somewhere other than between the label and the stage of the first cell,
-  not one of the wordings below, or naming a kind the preview has no spot for. It reads `아이콘은 대체 그림`, `그림은 대체 그림` or
-  `아이콘과 그림은 대체 그림`, with `일부` in front when a named kind also has the brand's originals in it;
+- in a preview that holds stand-in art, the label missing, repeated, somewhere other than the last sentence of the `catalog-disclaimer` strip,
+  not one of the wordings below, or naming a kind the preview has no spot for. It reads `아이콘은 대체 그림입니다.`, `그림은 대체 그림입니다.` or
+  `아이콘과 그림은 대체 그림입니다.`, with `일부` in front when a named kind also has the brand's originals in it;
 - *(needs the index)* that label naming a kind whose spots hold only the brand's originals, or leaving out `일부` when a named kind
   also has the brand's originals in it.
 
@@ -280,7 +280,7 @@ other text on the screen is one of a closed list, and these are out of scope:
 - interaction hints — how to trigger what the demo animates; without one nobody finds the animation;
 - image placeholders — the text standing in for a photo the preview does not ship (allowed as text;
   in a new preview the Stand-in art section asks for a drawing instead);
-- the stand-in label (the Stand-in art section).
+- the stand-in label at the end of the strip (the Stand-in art section).
 
 Every other explanatory element — a hero lede about the system, a description under a zone title, a note or
 caption under a demo, a dark-only note in a `<template>` — is a design-explanation caption. Flag it
