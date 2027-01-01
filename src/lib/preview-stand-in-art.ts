@@ -6,14 +6,16 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // Whether NOTICE's stand-in art list and the previews say the same thing, and whether a
 // preview says it in the one place the rule gives (`standInLabelProblems`).
 //
-// Read: the list's rows, the stand-in label wherever a preview's text says it (both
-// themes), and the HTML comments of a preview. Not seen, so review looks: which set a
-// shape came from, so a copied set with neither a row nor a comment passes when the
-// preview has no label or another row; whether a row's licence is the set's real one; a
-// copyright line the row gives only the start of; a second set named inside another
-// set's comment, since a comment speaks for the first address in it; a label written in
-// an attribute (`alt`, `aria-label`) or in CSS `content`, which is not the page's text;
-// and whether a label is shown, since text in a hidden element counts like any other.
+// Read: the list's rows; the stand-in label wherever a preview's text says it, in both
+// themes and in an SVG's `<title>`, but not in the document's own; how the text of the
+// first element with the disclosure strip's class ends; and the HTML comments of a
+// preview. Not seen, so review looks: which set a shape came from, so a copied set with
+// neither a row nor a comment passes when the preview has no label or another row;
+// whether a row's licence is the set's real one; a copyright line the row gives only the
+// start of; a second set named inside another set's comment, since a comment speaks for
+// the first address in it; a label written in an attribute (`alt`, `aria-label`) or in
+// CSS `content`, which is not the page's text; and whether a label is shown, since text
+// in a hidden element counts like any other.
 
 const LIST_START = "Stand-in art —"
 /** Stands in the text where an element starts or ends. No page writes it. */
