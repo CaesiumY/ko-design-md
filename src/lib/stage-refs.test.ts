@@ -104,6 +104,51 @@ describe("stepRefs", () => {
       { text: "steps 1, 2, and 4", steps: [1, 2, 4] },
     ],
     [
+      "a list that goes on after a comma",
+      "steps 1, 2 and 4 run",
+      { text: "steps 1, 2 and 4", steps: [1, 2, 4] },
+    ],
+    [
+      "a list of commas alone, before a word",
+      "steps 1, 2, 4 run",
+      { text: "steps 1, 2, 4", steps: [1, 2, 4] },
+    ],
+    [
+      "a pair of commas alone, before a word",
+      "alongside steps 4, 5 before",
+      { text: "steps 4, 5", steps: [4, 5] },
+    ],
+    [
+      "a list of commas alone, right before a symbol",
+      "steps 1, 2→ next",
+      { text: "steps 1, 2", steps: [1, 2] },
+    ],
+    [
+      "a range inside a list",
+      "steps 1, 3 to 5, and 7",
+      { text: "steps 1, 3 to 5, and 7", steps: [1, 3, 4, 5, 7] },
+    ],
+    [
+      "a list that opens with a range",
+      "steps 1 to 3, 5, 7 run",
+      { text: "steps 1 to 3, 5, 7", steps: [1, 2, 3, 5, 7] },
+    ],
+    [
+      "a list that opens with a range, up to its `and`",
+      "steps 1 to 3, 5 and 7 run",
+      { text: "steps 1 to 3, 5 and 7", steps: [1, 2, 3, 5, 7] },
+    ],
+    [
+      "a list that goes on after its `and`",
+      "steps 1, 2 and 4, 6.",
+      { text: "steps 1, 2 and 4, 6", steps: [1, 2, 4, 6] },
+    ],
+    [
+      "a range after a range",
+      "steps 1 to 3, 5 to 7.",
+      { text: "steps 1 to 3, 5 to 7", steps: [1, 2, 3, 5, 6, 7] },
+    ],
+    [
       "a stage's step",
       "the Stage 8 step 4 command",
       { text: "Stage 8 step 4", stage: "8", steps: [4] },
@@ -116,6 +161,114 @@ describe("stepRefs", () => {
     ["the start of a sentence", "Step 2 runs", { text: "Step 2", steps: [2] }],
   ])("reads %s", (_what, text, want) => {
     expect(stepRefs(text)).toEqual([{ ...want, at: text.indexOf(want.text) }])
+  })
+
+  it.each([
+    ["a count", "rerun Stage 8 steps 1 to 3, 30 seconds later"],
+    ["a range of a count", "Stage 8 steps 1 to 3, 2 to 4 times"],
+    ["a count that may be more", "Stage 8 steps 1 to 3, 30 or more times"],
+    [
+      "a count split by a line break",
+      "Stage 8 steps 1 to 3, 30\nseconds later",
+    ],
+    ["a count of a word in emphasis", "Stage 8 steps 1 to 3, 30 **full** runs"],
+    ["a count of a code name", "Stage 8 steps 1 to 3, 30 `curl` calls"],
+    ["a count next to Korean", "Stage 8 steps 1 to 3, 30초 뒤"],
+    ["a rate", "Stage 8 steps 1 to 3, 30/min"],
+    ["a number with a symbol", "Stage 8 steps 1 to 3, 30+ times"],
+    ["a dash range of a count", "Stage 8 steps 1 to 3, 30–40 times"],
+    ["a time", "Stage 8 steps 1 to 3, 0:30 later"],
+    ["a decimal", "Stage 8 steps 1 to 3, 1.5 seconds later"],
+    ["a number of four digits", "Stage 8 steps 1 to 3, 1,000 times"],
+    ["a percentage", "Stage 8 steps 1 to 3, 30% faster"],
+    ["a number with a unit", "Stage 8 steps 1 to 3, 30-second waits"],
+  ])("does not read %s as a step after a range and a comma", (_what, text) => {
+    expect(stepRefs(text)).toEqual([
+      {
+        text: "Stage 8 steps 1 to 3",
+        at: text.indexOf("Stage"),
+        stage: "8",
+        steps: [1, 2, 3],
+      },
+    ])
+  })
+
+  it("does not read a count after a list with its `and` and a comma as a step", () => {
+    expect(stepRefs("steps 1, 2 and 4, 30 seconds later")).toEqual([
+      { text: "steps 1, 2 and 4", at: 0, steps: [1, 2, 4] },
+    ])
+  })
+
+  it.each([
+    ["a punctuation mark", "."],
+    ["the end", ""],
+    ["a blank line", "\n\nThen"],
+    ["a bullet", "\n- Next"],
+    ["a numbered step", "\n10. Next"],
+    ["a heading", "\n## Next"],
+    ["a code block", "\n```bash\nrun\n```"],
+    ["a symbol after a space", " → next"],
+    ["the end of its emphasis", "** run"],
+    ["a closing bracket", "」 run"],
+    ["a closing quote", "” run"],
+    ["a parenthesis", " (3 images)"],
+    ["`or` and a number", " or 7"],
+    ["`or` and a number in emphasis", " or **7**"],
+    ["`or` and a number on the next line", " or\n7"],
+    ["`and` on the next line", "\nand 7"],
+  ])("reads a step after a range and a comma, up to %s", (_what, after) => {
+    expect(stepRefs(`steps 1 to 3, 5${after}`)).toEqual([
+      { text: "steps 1 to 3, 5", at: 0, steps: [1, 2, 3, 5] },
+    ])
+  })
+
+  // Written out so a caller knows them: each reads less than the text says, or
+  // a count the words alone do not tell from a step.
+  it.each([
+    [
+      "leaves out a step after a range and a comma, before a word",
+      "steps 1 to 3, 5 run",
+      [1, 2, 3],
+    ],
+    [
+      "leaves out a step after a range and a comma, right before a symbol",
+      "steps 1 to 3, 5→ next",
+      [1, 2, 3],
+    ],
+    [
+      "leaves out a range after a range and a comma, before a word",
+      "steps 1 to 3, 5 to 7 run",
+      [1, 2, 3],
+    ],
+    [
+      "leaves out a step after `and` and a comma, before a word",
+      "steps 1, 2 and 4, 6 run",
+      [1, 2, 4],
+    ],
+    ["leaves out what follows `or`", "steps 1, 2 or 3", [1, 2]],
+    ["reads a count in an open list", "steps 1, 2, 30 seconds", [1, 2, 30]],
+    [
+      "reads the counts around `and`",
+      "steps 1 to 3, 30 and 40 seconds",
+      [1, 2, 3, 30, 40],
+    ],
+    [
+      "reads a count before `or` and another",
+      "steps 1 to 3, 30 or 40 seconds",
+      [1, 2, 3, 30],
+    ],
+    [
+      "reads the counts around a punctuation mark",
+      "steps 1 to 3, 30, 40 seconds",
+      [1, 2, 3, 30, 40],
+    ],
+    [
+      "reads a count before a symbol after a space",
+      "steps 1 to 3, 30 × 40 px",
+      [1, 2, 3, 30],
+    ],
+  ])("%s", (_what, text, want) => {
+    expect(stepRefs(text).map((r) => r.steps)).toEqual([want])
   })
 
   it.each([
@@ -147,6 +300,30 @@ describe("numberedSteps", () => {
       [2, "2. Two\n"],
       [10, "10. Ten\nend"],
     ])
+  })
+
+  it.each([
+    ["a paragraph", "after it"],
+    ["a list", "- after it"],
+    ["a code block", "```bash\nafter it\n```"],
+  ])("ends the last step before %s that is not indented", (_what, after) => {
+    const last = "2. Two\n\n   more\n\n   - inner\n     1. deep\n\n"
+    expect([...numberedSteps(`1. One\n${last}${after}\n\n   x\n`)]).toEqual([
+      [1, "1. One\n"],
+      [2, last],
+    ])
+  })
+
+  it("ends the last step at the same place when lines end in CRLF", () => {
+    expect(numberedSteps("1. One\r\n\r\n   more\r\n\r\nafter").get(1)).toBe(
+      "1. One\r\n\r\n   more\r\n\r\n"
+    )
+  })
+
+  it("keeps a paragraph that is not indented in a step another one follows", () => {
+    expect(numberedSteps("1. One\n\nbetween\n\n2. Two").get(1)).toBe(
+      "1. One\n\nbetween\n\n"
+    )
   })
 
   it.each([
