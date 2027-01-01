@@ -9,10 +9,12 @@
 //   pnpm review:bundle --originals <folder>   # lists the files shapes were copied from
 //
 // The reviewer is given the path of its index.md. Anything that cannot be read
-// fails the run and leaves no bundle, the earlier one included. The base is
-// fetched first, and GitHub is read over REST only. Uncommitted changes are not
-// in the diff. An issue registered while making this PR is gathered only when
-// the PR body names it after `Refs`.
+// fails the run and leaves no bundle, the earlier one included; only a number
+// after `Refs` that GitHub does not have is listed in index.md instead.
+// `origin/<branch>` is fetched first, any other base is used as this clone has
+// it, and GitHub is read over REST only. Uncommitted changes are not in the
+// diff. An issue registered while making this PR is gathered only when the PR
+// body names it after `Refs`.
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { parseArgs } from "node:util"

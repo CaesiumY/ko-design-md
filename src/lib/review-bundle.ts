@@ -26,7 +26,8 @@ export interface IssueRef {
 }
 
 // A bare `#` before a zero or six digits is a colour (`#000`, `#767676`), and
-// one after a letter, a `.` or a `/` is part of an address (`x.com/page#3`).
+// one after a letter, a digit, a `.` or a `/` is part of an address
+// (`x.com/page#3`), which also leaves out the second of `#12/#13`.
 const REF = new RegExp(
   "(?<![a-z0-9/.])" +
     "(?:https://github\\.com/(?<linked>[a-z0-9-]+/[\\w.-]+)/issues/" +
@@ -56,32 +57,15 @@ export function closingRefs(text: string): Array<IssueRef> {
   return refsIn(text, CLOSING)
 }
 
-const REFS = /(?<![a-z0-9])refs?(?![a-z0-9])[^]*/i
-const LIST = /^[\s>]*(?:[-*+]|\d+[.)])\s/
+const REFS = /(?<![a-z0-9])refs?(?![a-z0-9])[^]*?(?=\n {0,3}#{1,6}\s|(?![^]))/gi
 
 /**
- * The issues `text` names after `Refs`, to the end of its block. The next block
- * is read too when none was named yet (`## Refs`), and every list that follows.
- * It reads too much rather than too little: what is older than the branch or no
- * issue at all is left out by `buildBundle`.
+ * The issues `text` names from `Refs` to the next heading. It reads too much
+ * rather than too little: what is older than the branch or no issue at all is
+ * left out by `buildBundle`. A subheading under `Refs` ends it too.
  */
 export function mentionedRefs(text: string): Array<IssueRef> {
-  const found: Array<IssueRef> = []
-  let after: "none" | "some" | null = null
-  for (const block of text.split(/\n\s*\n/)) {
-    const named = REFS.exec(block)?.[0]
-    if (named === undefined && after !== "none") {
-      if (after === null || !LIST.test(block)) {
-        after = null
-        continue
-      }
-    }
-    const refs = refsIn(named ?? block, REF)
-    found.push(...refs)
-    if (refs.length > 0) after = "some"
-    else after = named === undefined ? null : "none"
-  }
-  return found
+  return [...text.matchAll(REFS)].flatMap(([section]) => refsIn(section, REF))
 }
 
 // A span may run over a line's end, but not past a blank line or into the next
@@ -91,7 +75,7 @@ const CODE_SPAN =
 
 /**
  * A PR body without the code and comments in which GitHub reads no keyword. A
- * mark stays where code was, so the words around it do not meet.
+ * mark stays where a code span was, so the words around it do not meet.
  */
 function bodyProse(body: string): string {
   return visibleLines(body).join("\n").replace(CODE_SPAN, "``")
@@ -292,9 +276,9 @@ const issueText = (issue: Issue, role: string): string =>
     ...issue.comments.map((c, i) => postText(`댓글 ${i + 1}`, c)),
   ].join("\n\n") + "\n"
 
-// What gh prints for a number that is no issue, or a deleted one. Only `Refs`
-// may name such: its block can hold numbers that are not issues. In other words
-// from gh the run fails, as on any read that did.
+// What gh prints for a number that is no issue, a deleted one, or one this
+// account may not see. Only `Refs` may name such, because the text after it can
+// hold numbers that are not issues. If gh words it otherwise, the run fails.
 const NOT_THERE = /\(HTTP (?:404|410)\)/
 
 const CLOSES_ROLE =
@@ -354,7 +338,8 @@ function diffFiles(name: string, what: string, diff: string) {
 /**
  * Everything a reviewer is given, with the issues read through `get`. Throws
  * when a read fails or a text that cannot be empty is, so a bundle is whole or
- * not there.
+ * not there. Only a number after `Refs` that GitHub does not have is passed
+ * over, and listed in index.md.
  */
 export function buildBundle(
   input: BundleInput,
@@ -448,7 +433,7 @@ export function buildBundle(
           ({ name, isPull }) =>
             `${name}: ${isPull ? "PR 이다" : "이 브랜치의 첫 커밋보다 먼저 만들어졌고 닫지 않는다"}`
         ),
-        ...absent.map((name) => `${name}: GitHub 이 없다고 답했다`),
+        ...absent.map((name) => `${name}: GitHub 에 없거나 볼 수 없다`),
       ],
       "없다."
     ),

@@ -87,15 +87,15 @@ describe("closingRefs", () => {
 })
 
 describe("mentionedRefs", () => {
-  it("reads every issue from Refs to the end of its block", () => {
+  it("reads every issue from Refs to the next heading", () => {
     for (const [text, numbers] of [
-      [
-        "#11 을 보고\nRefs #12, PR #13 과 GH-14\n글 #15\n\n#16",
-        [12, 13, 14, 15],
-      ],
-      ["ref: #12,\n#13", [12, 13]],
+      ["#11 을 보고\nRefs #12, PR #13 과 GH-14\n글 #15", [12, 13, 14, 15]],
+      ["ref: #12\n\n#13", [12, 13]],
       ["- __Refs:__ _#12_ [#13](u)", [12, 13]],
-      ["Refs:\n- #12 긴 설명이\n  이어진다\n- #13", [12, 13]],
+      ["## Refs\n\n등록했다.\n\n- #12 긴\n  설명\n\n  문단\n\n- #13", [12, 13]],
+      ["Refs #12\n## 다음\n#13\nRefs #14\n #15", [12, 14, 15]],
+      ["Refs #12\n   ###### 다음\n#13", [12]],
+      ["Refs #12\n    # 코드\n####### 글\n#13", [12, 13]],
     ] as const) {
       expect(mentionedRefs(text), text).toEqual(own(...numbers))
     }
@@ -104,14 +104,6 @@ describe("mentionedRefs", () => {
     expect(
       mentionedRefs("Refs [후속](https://github.com/a/b/issues/12#x)")
     ).toEqual(other)
-  })
-
-  it("goes on to the next block when Refs names none, and through lists", () => {
-    const items = ["- #12", "* #13", "1. #14", "+ #15", "2) #16", "> - #17"]
-    const text = ["## Refs", ...items, "*#18* 은 글", "- #19"].join("\n \n")
-    expect(mentionedRefs(text)).toEqual(own(12, 13, 14, 15, 16, 17))
-    expect(mentionedRefs("## Refs\n\n#12, #13\n\n#14")).toEqual(own(12, 13))
-    expect(mentionedRefs("Refs: 없음\n\n글\n\n#12")).toEqual([])
   })
 
   it("does not read an issue named without Refs, nor what is not one", () => {
@@ -352,7 +344,7 @@ describe("buildBundle", () => {
     for (const code of [404, 410]) {
       const bundle = buildBundle(input({ pull }), {}, answer(code))
       expect(names(bundle)).toHaveLength(4)
-      expect(file(bundle, "index.md")).toContain("#404: GitHub 이 없다고")
+      expect(file(bundle, "index.md")).toContain("#404: GitHub 에 없거나")
       const closes = body("Closes #404")
       expect(() =>
         buildBundle(input({ pull: closes }), {}, answer(code))
