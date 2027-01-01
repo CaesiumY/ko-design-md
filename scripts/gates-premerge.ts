@@ -18,6 +18,7 @@ import {
 } from "../src/lib/gates-premerge"
 import { packagesOutside } from "../src/lib/linked-packages"
 import { readLocalReview } from "../src/lib/local-review"
+import { ghApi } from "./gh-api"
 
 const premerge = parsePremergeArgs(process.argv.slice(2))
 if (premerge === null) {
@@ -48,18 +49,6 @@ function gitShown(...args: Array<string>): boolean {
 const lines = (out: string | null): Array<string> =>
   (out ?? "").split(/\r?\n/).filter((line) => line.trim() !== "")
 
-/** The parsed answer of `gh api` for a path under this clone's repository. */
-function github(path: string): unknown {
-  const run = spawnSync("gh", ["api", `repos/{owner}/{repo}/${path}`], {
-    encoding: "utf8",
-    maxBuffer: 64 << 20,
-  })
-  if (run.status !== 0) {
-    throw new Error(run.error?.message ?? run.stderr.trim())
-  }
-  return JSON.parse(run.stdout)
-}
-
 // One command string through a shell: `pnpm` is `pnpm.cmd` on Windows, which
 // only a shell resolves. The variable pieces are a commit id `git rev-parse`
 // printed, the flag parsePremergeArgs admitted and runPremerge's own arguments.
@@ -81,7 +70,10 @@ const code = runPremerge(
     mergeHead: () => commit("MERGE_HEAD"),
     fetch: () => gitShown("fetch", "origin"),
     resolve: commit,
-    localReview: (head, branch) => readLocalReview(head, branch, github),
+    localReview: (head, branch) =>
+      readLocalReview(head, branch, (path) =>
+        ghApi(`repos/{owner}/{repo}/${path}`)
+      ),
     commitsSince: (since, head) =>
       gitOutput("merge-base", "--is-ancestor", since, head) === null
         ? null
