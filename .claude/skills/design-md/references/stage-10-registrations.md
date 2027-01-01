@@ -39,7 +39,7 @@ rg -qU '<body>(\s|<!--[\s\S]*?-->)*<div class="catalog-disclaimer"' "$F" || echo
 
 The two phrase sentinels are literal (`-F`) for the same reason: the non-affiliation sentence is shared verbatim with `src/components/site/footer.tsx` and pinned by `src/lib/license-notice-consistency.test.ts`.
 
-If any `DISCLAIMER_*` sentinel prints, do not proceed to Stage 12. Re-run Stage 9a with a blocking prior-preview issue quoting the verbatim strip from `.claude/agents/preview-html-author.md` and stating it must be the first child of `<body>` — in the shared markup, not inside a theme variant. The rewritten file comes back here through 9a2 and 9a3, as for the hero logo above.
+If any `DISCLAIMER_*` sentinel prints, do not proceed to Stage 12. Re-run Stage 9a with a blocking prior-preview issue quoting the verbatim strip from `.claude/agents/preview-html-author.md`, saying to keep the stand-in sentence at its end when the preview holds stand-in art, and stating the strip must be the first child of `<body>` — in the shared markup, not inside a theme variant. The rewritten file comes back here through 9a2 and 9a3, as for the hero logo above.
 
 ### Preview token alias registration
 
