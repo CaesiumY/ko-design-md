@@ -27,7 +27,8 @@ export interface IssueRef {
 
 // A bare `#` before a zero or six digits is a colour (`#000`, `#767676`), and
 // one after a letter, a digit, a `.` or a `/` is part of an address
-// (`x.com/page#3`), which also leaves out the second of `#12/#13`.
+// (`x.com/page#3`), which also leaves out the second of `#12/#13`. A range
+// (`#12~#14`) names its two ends.
 const REF = new RegExp(
   "(?<![a-z0-9/.])" +
     "(?:https://github\\.com/(?<linked>[a-z0-9-]+/[\\w.-]+)/issues/" +
@@ -74,8 +75,9 @@ const CODE_SPAN =
   /(?<!`)(`+)(?!`)(?:(?!\n\s*(?:[\n>|]|(?:#+|[*+-]|\d+[.)])\s))[^])*?[^`]\1(?!`)/g
 
 /**
- * A PR body without the code and comments in which GitHub reads no keyword. A
- * mark stays where a code span was, so the words around it do not meet.
+ * A PR body without the code spans, fences and comments in which GitHub reads no
+ * keyword. A mark stays where a code span was, so the words around it do not
+ * meet.
  */
 function bodyProse(body: string): string {
   return visibleLines(body).join("\n").replace(CODE_SPAN, "``")
@@ -338,8 +340,8 @@ function diffFiles(name: string, what: string, diff: string) {
 /**
  * Everything a reviewer is given, with the issues read through `get`. Throws
  * when a read fails or a text that cannot be empty is, so a bundle is whole or
- * not there. Only a number after `Refs` that GitHub does not have is passed
- * over, and listed in index.md.
+ * not there. A number after `Refs` that GitHub does not have, or does not show
+ * this account, is the exception: index.md lists it.
  */
 export function buildBundle(
   input: BundleInput,
