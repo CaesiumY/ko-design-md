@@ -262,7 +262,7 @@ Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font Licens
 
 ## Components
 
-> **값 정정(2027-01-01).** 컴포넌트 값을 공식 npm 패키지 `krds-uiux` 1.1.0 의 컴포넌트 CSS [src:10]와 토큰 파일 [src:8]에 맞췄다. 패키지에 짝이 없는 컴포넌트는 절에 그렇게 적었고, 그 값은 v1.0.0 핸드오프 번들의 것이다.
+> **값 정정(2027-01-01).** 컴포넌트 값을 공식 npm 패키지 `krds-uiux` 1.1.0 의 컴포넌트 CSS [src:10]와 토큰 파일 [src:8]에 맞췄다. 패키지에 짝이 없는 컴포넌트는 절에 그렇게 적었다. 그 구성과 크기는 v1.0.0 핸드오프 번들의 것이고, 색과 그림자는 공식 단계의 값으로 옮겼다. `{component.hero}` 와 `{component.service-tile}` 이 접히는 기준점은 이 카탈로그가 정했다(Collapsing Strategy).
 
 KRDS v1.0.0 번들은 컴포넌트를 두 층위로 제공한다. ① sample portal `ui_kits/krds-website/index.html`이 정부 포털 홈을 조립하고(아래 `government-identifier-strip`~`footer`), ② `preview/*.html` 38종이 각 컴포넌트를 개별 스펙 카드로 노출한다. 모든 컴포넌트는 동일한 색·타이포·라운드·포커스·모션 토큰을 공유한다.
 
@@ -345,7 +345,7 @@ KRDS Button은 5 사이즈 × 3 변형(primary / secondary / tertiary)으로 운
 
 ### search-bar
 
-흰 표면, `{rounded.radius-xlarge}` (12px), `{elevation.shadow-2}`, `{spacing.space-2}` (8px) 패딩. select / divider / input / submit-button 합성 구조. 패키지에 짝이 없는 번들 구성이다.
+흰 표면, `{rounded.radius-xlarge}` (12px), `{elevation.shadow-2}`, `{spacing.space-2}` (8px) 패딩. select / divider / input / submit-button 합성 구조. 이 합성은 번들의 구성이고, 패키지의 검색 입력은 입력란 안 오른쪽에 검색 아이콘을 둔다 [src:10].
 
 ### service-tile — 4-up grid
 
@@ -353,7 +353,7 @@ KRDS Button은 5 사이즈 × 3 변형(primary / secondary / tertiary)으로 운
 
 ### notice-list — 공지사항 / 새소식 듀얼 컬럼
 
-상단에 2px `{colors.fg-1}` 룰, 행 사이 1px `{colors.gray-10}` 디바이더. 뱃지는 `{component.badge}` 의 outline primary 변형. 제목 링크는 hover 시 `{colors.primary-60}` 언더라인. 날짜는 우측 정렬 tabular-numeric, `{colors.fg-3}`. 패키지에 짝이 없는 번들 구성이다.
+상단에 2px `{colors.fg-1}` 룰, 행 사이 1px `{colors.gray-10}` 디바이더. 뱃지는 공식 `{component.badge}` 의 outline primary 변형. 제목 링크는 hover 시 `{colors.primary-60}` 언더라인. 날짜는 우측 정렬 tabular-numeric, `{colors.fg-3}`. 패키지에 짝이 없는 번들 구성이다.
 
 ### card-default
 
@@ -435,7 +435,7 @@ chip(선택)은 높이 40 / 48 / 56px, radius 6 / 6 / 8px, 1px `{colors.gray-30}
 
 ### skip-link · top-button
 
-skip-link는 평소 숨겨졌다가 키보드 포커스 시 `{colors.gray-90}` 바탕 + 흰 15px 글자로 노출되어 본문으로 건너뛴다(접근성 필수) [src:10]. top-button은 우하단 원형 버튼으로 페이지 최상단으로 스크롤한다.
+skip-link는 평소 숨겨졌다가 키보드 포커스 시 `{colors.gray-90}` 바탕 + 흰 15px 글자로 노출되어 본문으로 건너뛴다(접근성 필수) [src:10]. top-button은 우하단 원형 버튼으로 페이지 최상단으로 스크롤한다. top-button은 패키지에 짝이 없는 번들 구성이다.
 
 ### table
 
@@ -489,11 +489,11 @@ tooltip은 패딩 4/12 `{rounded.radius-small}` (4px), `{colors.gray-90}` 배경
 
 ### coach-mark · user-feedback
 
-coach-mark는 온보딩 말풍선으로 최대 폭 360px, 패딩 24px, `{rounded.radius-xlarge}` (12px), 2px `{colors.primary-50}` 보더이고 단계 이동을 제공한다 [src:10]. user-feedback은 페이지 하단의 만족도(별점/예·아니오) 입력 모듈이다.
+coach-mark는 온보딩 말풍선으로 최대 폭 360px, 패딩 24px, `{rounded.radius-xlarge}` (12px), 2px `{colors.primary-50}` 보더이고 단계 이동을 제공한다 [src:10]. user-feedback은 페이지 하단의 만족도(별점/예·아니오) 입력 모듈이다. user-feedback은 패키지에 짝이 없는 번들 구성이다.
 
 ### splash-screen · help-panel · masthead-language
 
-splash-screen은 앱 초기 로딩 전체 화면(seal + 워드마크). help-panel은 폭 390px, 패딩 40px(1023px 이하에서는 화면 폭에서 30px을 뺀 폭, 패딩 16px), `{colors.gray-5}` 바탕의 우측 패널이고 `{elevation.shadow-3}` 를 쓴다 [src:10]. masthead-language는 KO/EN 언어 전환으로, `{component.utility-row}` 또는 마스트헤드에 배치한다.
+splash-screen은 앱 초기 로딩 전체 화면(seal + 워드마크)이고, 패키지에 짝이 없는 번들 구성이다. help-panel은 폭 390px, 패딩 40px(1023px 이하에서는 화면 폭에서 30px을 뺀 폭, 패딩 16px), `{colors.gray-5}` 바탕의 우측 패널이고 `{elevation.shadow-3}` 를 쓴다 [src:10]. masthead-language는 KO/EN 언어 전환으로, `{component.utility-row}` 또는 마스트헤드에 배치한다. KO/EN 구성은 번들의 것이고, 패키지의 언어 변경은 최소 폭 200px 목록이 열리는 드롭다운이다 [src:10].
 
 KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS Figma 프로필을 직접 링크한다 [src:1][src:4]. Figma 원본은 위 컴포넌트 외에도 패턴 레이아웃과 다수 변형을 정의하며, 본 번들은 그중 38개 컴포넌트를 standalone 프리뷰로, 11개 흐름을 패턴 페이지로 구현했다. (Figma 파일 내부의 페이지·프레임·패턴 개수는 번들 작성 시점의 관찰값이며 공개 URL만으로는 대조할 수 없다.)
 
@@ -549,7 +549,7 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 
 | Name | Width | Key Changes |
 |---|---|---|
-| Small | 360–767px | Display L 60→44px, Heading L 32→24px; 단일 컬럼; `{component.breadcrumb}` 가운데 단계 접기; `{component.step-indicator}` 글자 숨김 |
+| Small | 360–767px | Display L 60→44px, Heading L 32→24px; 단일 컬럼(`{component.service-tile}` 은 2열 유지); `{component.breadcrumb}` 가운데 단계 접기; `{component.step-indicator}` 글자 숨김 |
 | Medium | 768–1023px | 좌우 여백 16px; `{component.primary-nav}` 는 햄버거 메뉴; `{component.service-tile}` 2-up, `{component.notice-list}` 단일 컬럼 stack |
 | Large | 1024–1279px | 주 메뉴를 가로로 펼침; 좌우 여백 24px |
 | XLarge | ≥ 1280px | 콘텐츠 1200px, 여백을 더해 1248px 고정 |
@@ -564,6 +564,8 @@ KRDS는 Figma UI 킷을 공식 배포 채널로 두며, 공식 사이트가 KRDS
 - `{component.utility-row}` 와 `{component.primary-nav}`: ≤ 1023px에서 햄버거 메뉴로 이동, ≥ 1024px에서 가로 배치 [src:10].
 - `{component.hero}`: ≤ 1023px에서 1열 stack, 수직 패딩 64→40px.
 - `{component.service-tile}` 4-up grid: 4 → 2 (≥ 1024 / ≤ 1023).
+
+`{component.hero}` 와 `{component.service-tile}` 은 패키지에 짝이 없어 공식 접힘 기준점도 없다. 이 둘의 기준점 1023px 과 2열 유지는 번들이나 KRDS 가 정한 값이 아니라, 주 메뉴가 접히는 폭에 맞춰 이 카탈로그가 정한 것이다.
 
 ### Image Behavior
 
