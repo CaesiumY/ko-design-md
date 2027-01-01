@@ -824,6 +824,12 @@ describe("the place of the stand-in label", () => {
     expect(problemsOf(html)).toEqual([])
   })
 
+  it("reads the outer of two nested strips", () => {
+    const inner = '<span class="catalog-disclaimer">안내</span>'
+
+    expect(problemsOf(page(`${inner} ${fixed} ${label}`))).toEqual([])
+  })
+
   it.each([
     ["in a cell", page(fixed, "<p>아이콘은 대체 그림</p>")],
     ["in the strip and a cell", page(`${fixed} ${label}`, `<p>${label}</p>`)],
@@ -837,6 +843,10 @@ describe("the place of the stand-in label", () => {
     [
       "in a second strip",
       page(fixed, `<div class="catalog-disclaimer">${fixed} ${label}</div>`),
+    ],
+    [
+      "in a strip inside a strip that goes on",
+      page(`<span class="catalog-disclaimer">${fixed} ${label}</span> 끝.`),
     ],
     ["twice in the strip", page(`${fixed} ${label} ${label}`)],
     ["before the fixed text", page(`${label} ${fixed}`)],

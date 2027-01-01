@@ -14,8 +14,9 @@ import type { DefaultTreeAdapterTypes } from "parse5"
 // whether a row's licence is the set's real one; a copyright line the row gives only the
 // start of; a second set named inside another set's comment, since a comment speaks for
 // the first address in it; a label written in an attribute (`alt`, `aria-label`) or in
-// CSS `content`, which is not the page's text; and whether a label is shown, since text
-// in a hidden element counts like any other.
+// CSS `content`, which is not the page's text, or run into the next word as `LABEL`
+// says; and whether a label is shown, since text in a hidden element counts like any
+// other.
 
 const LIST_START = "Stand-in art —"
 /** Stands in the text where an element starts or ends. No page writes it. */
@@ -102,13 +103,14 @@ interface Comment {
 
 function readPreview(html: string): {
   text: string
-  /** The text of the first disclosure strip, as a reader sees it. */
+  /** The text of the first disclosure strip, without the edges. */
   strip: string
   notices: Array<Comment>
 } {
   const notices: Array<Comment> = []
   let text = ""
-  let strip: string | undefined
+  let strip = ""
+  let stripMet = false
   const walk = (node: DefaultTreeAdapterTypes.Node, inHead: boolean) => {
     if (node.nodeName === "#text" && "value" in node) text += node.value
     if (node.nodeName === "#comment" && "data" in node) {
@@ -137,20 +139,23 @@ function readPreview(html: string): {
         : "childNodes" in node
           ? node.childNodes
           : []
+    const classes =
+      "attrs" in node
+        ? node.attrs.find((attr) => attr.name === "class")?.value.split(/\s+/)
+        : undefined
+    // Settled before the children, so a strip inside the first one is not taken for it.
+    const isFirstStrip =
+      !stripMet && classes?.includes(DISCLAIMER_CLASS) === true
+    stripMet ||= isFirstStrip
     const start = text.length
     text += EDGE
     for (const child of children)
       walk(child, inHead || node.nodeName === "head")
     text += EDGE
-    const classes =
-      "attrs" in node
-        ? node.attrs.find((attr) => attr.name === "class")?.value.split(/\s+/)
-        : undefined
-    if (classes?.includes(DISCLAIMER_CLASS))
-      strip ??= oneLine(text.slice(start).replaceAll(EDGE, ""))
+    if (isFirstStrip) strip = oneLine(text.slice(start).replaceAll(EDGE, ""))
   }
   walk(parse(html), false)
-  return { text, strip: strip ?? "", notices }
+  return { text, strip, notices }
 }
 
 interface SetRow {
