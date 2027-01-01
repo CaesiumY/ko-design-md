@@ -256,7 +256,7 @@ Pretendard v1.3.9 의 Pretendard GOV 라이선스 파일은 SIL Open Font Licens
 - 채움(fill) 변형은 번들에서 상태 아이콘(`check-circle`, `system-info`, `system-warning`, `system-danger`, `system-success`)에 한정된다.
 - KRDS 사이트의 자료는 공공누리 제1유형으로 배포되어 출처 표시가 필요하다 [src:14]. 이 카탈로그의 프리뷰는 공식 아이콘 대신 Material Symbols Outlined 를 쓴다.
 
-**Focus state.** 초점은 두 겹의 고리로 그린다. 요소 바로 바깥에 2px 흰색 outline, 그 바깥에 2px `{colors.primary-50}` 고리가 온다(`outline: 2px` 흰색, `box-shadow: 0 0 0 4px`) [src:11]. 탭, 메뉴, 사이드 메뉴, 경로 링크, 라디오, 체크박스, 토글, 칩은 안쪽 2px 고리로, 입력란과 선택 상자는 고리 없이 2px 보더로 표시한다. 채운(fill) 탭의 안쪽 고리는 6px이다 [src:10]. `outline:none`으로 표시를 없애지 않는다.
+**Focus state.** 초점은 두 겹의 고리로 그린다. 요소 바로 바깥에 2px 흰색 outline, 그 바깥에 2px `{colors.primary-50}` 고리가 온다(`outline: 2px` 흰색, `box-shadow: 0 0 0 4px`) [src:11]. 탭, 메뉴, 사이드 메뉴, 경로 링크, 라디오, 체크박스, 토글, 칩은 안쪽 2px 고리로, 입력란과 선택 상자는 고리 없이 2px 보더로 표시한다. 채운(fill) 탭은 안쪽 6px 고리 가운데에 2px 흰 선을 겹친다 [src:10][src:11]. `outline:none`으로 표시를 없애지 않는다.
 
 **Motion.** 공통 CSS 는 전이 변수로 속성을 정하지 않은 기본 `0.4s ease-in-out`, 접고 펴는 높이와 폭 `0.4s ease`, 투명도 `0.4s linear` 를 정의한다 [src:11]. 바운스·스프링·패럴랙스는 사용하지 않는다.
 
@@ -395,7 +395,7 @@ KRDS Button은 5 사이즈 × 3 변형(primary / secondary / tertiary)으로 운
 
 ### select
 
-높이 40 / 48 / 56px, 우측 16px에 셰브론(크기별 16 / 20 / 24px). 기본과 초점 보더, 비활성 색은 `{component.input-text}` 와 같고, 에러 보더는 2px `{colors.point-60}` 이다. 글자는 고르기 전 `{colors.gray-40}`, 초점에서 `{colors.gray-90}`, 고른 뒤 `{colors.gray-70}` 이다 [src:10].
+높이 40 / 48 / 56px, 우측 16px에 셰브론(크기별 16 / 20 / 24px). 기본과 초점 보더, 비활성 색은 `{component.input-text}` 와 같고, 에러 보더는 2px `{colors.point-60}` 이다. 글자는 고르기 전 `{colors.gray-40}`(초점을 받으면 `{colors.gray-90}`), 고른 뒤에는 초점과 상관없이 `{colors.gray-70}` 이다 [src:10].
 
 ### date-input-calendar
 
