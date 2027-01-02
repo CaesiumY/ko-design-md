@@ -3,425 +3,3482 @@
     {
       "name": "gray-0",
       "value": "oklch(1 0 0)",
-      "note": "#FFFFFF — 흰 바탕, 색 바탕 위 글자"
+      "note": "#FFFFFF — 흰 바탕, 색 바탕 위 글자",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-5",
       "value": "oklch(0.97 0.002 248)",
-      "note": "#F4F5F6 — 공식 surface-gray-subtler, 푸터 바탕"
+      "note": "#F4F5F6 — 공식 surface-gray-subtler, 푸터 바탕",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-10",
       "value": "oklch(0.93 0.003 248)",
-      "note": "#E6E8EA — 옅은 회색 면"
+      "note": "#E6E8EA — 옅은 회색 면",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-20",
       "value": "oklch(0.859 0.007 248)",
-      "note": "#CDD1D5 — 비활성 바탕, 옅은 구분선과 테두리"
+      "note": "#CDD1D5 — 비활성 바탕, 옅은 구분선과 테두리",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-30",
       "value": "oklch(0.779 0.012 244)",
-      "note": "#B1B8BE — 비활성 테두리, 카드와 모달 테두리"
+      "note": "#B1B8BE — 비활성 테두리, 카드와 모달 테두리",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-40",
       "value": "oklch(0.662 0.019 248)",
-      "note": "#8A949E — 공식 divider-gray, 비활성 글자와 플레이스홀더"
+      "note": "#8A949E — 공식 divider-gray, 비활성 글자와 플레이스홀더",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-50",
       "value": "oklch(0.567 0.02 246)",
-      "note": "#6D7882 — 회색 바탕 위 비활성 글자"
+      "note": "#6D7882 — 회색 바탕 위 비활성 글자",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-60",
       "value": "oklch(0.488 0.018 248)",
-      "note": "#58616A — 입력란과 tertiary 버튼의 테두리"
+      "note": "#58616A — 입력란과 tertiary 버튼의 테두리",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-70",
       "value": "oklch(0.414 0.014 252)",
-      "note": "#464C53 — 공식 text-subtle, 2차 텍스트"
+      "note": "#464C53 — 공식 text-subtle, 2차 텍스트",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-80",
       "value": "oklch(0.333 0.013 267)",
-      "note": "#33363D — 아이콘 기본색"
+      "note": "#33363D — 아이콘 기본색",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-90",
       "value": "oklch(0.246 0.007 248)",
-      "note": "#1E2124 — 공식 text-basic 이자 background-inverse"
+      "note": "#1E2124 — 공식 text-basic 이자 background-inverse",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-95",
       "value": "oklch(0.191 0.004 264)",
-      "note": "#131416 — 공식 text-bolder"
+      "note": "#131416 — 공식 text-bolder",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "gray-100",
       "value": "oklch(0 0 0)",
-      "note": "#000000"
+      "note": "#000000",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-5",
       "value": "oklch(0.96 0.017 264)",
-      "note": "#ECF2FE — secondary 버튼 바탕, 선택 바탕"
+      "note": "#ECF2FE — secondary 버튼 바탕, 선택 바탕",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-10",
       "value": "oklch(0.919 0.036 263)",
-      "note": "#D8E5FD"
+      "note": "#D8E5FD",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-20",
       "value": "oklch(0.845 0.071 259)",
-      "note": "#B1CEFB"
+      "note": "#B1CEFB",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-30",
       "value": "oklch(0.754 0.116 262)",
-      "note": "#86AFF9"
+      "note": "#86AFF9",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-40",
       "value": "oklch(0.64 0.177 262)",
-      "note": "#4C87F6"
+      "note": "#4C87F6",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary",
       "value": "oklch(0.575 0.214 261)",
+      "group": "단계 색 (일반 모드)",
       "ref": "primary-50"
     },
     {
       "name": "primary-50",
       "value": "oklch(0.575 0.214 261)",
-      "note": "#256EF4 — 브랜드 블루, 포커스 고리, primary 버튼"
+      "note": "#256EF4 — 브랜드 블루, 포커스 고리, primary 버튼",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-60",
       "value": "oklch(0.481 0.207 262)",
-      "note": "#0B50D0 — primary 버튼 hover, 링크 hover"
+      "note": "#0B50D0 — primary 버튼 hover, 링크 hover",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-70",
       "value": "oklch(0.375 0.155 262)",
-      "note": "#083891 — primary 버튼 pressed, 링크 pressed"
+      "note": "#083891 — primary 버튼 pressed, 링크 pressed",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-80",
       "value": "oklch(0.286 0.113 261)",
-      "note": "#052561"
+      "note": "#052561",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-90",
       "value": "oklch(0.211 0.075 260)",
-      "note": "#03163A"
+      "note": "#03163A",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "primary-95",
       "value": "oklch(0.173 0.054 258)",
-      "note": "#020F27"
+      "note": "#020F27",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-5",
       "value": "oklch(0.96 0.008 254)",
-      "note": "#EEF2F7 — hero 바탕, 보조 동작의 hover, 표 머리"
+      "note": "#EEF2F7 — hero 바탕, 보조 동작의 hover, 표 머리",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-10",
       "value": "oklch(0.902 0.019 251)",
-      "note": "#D6E0EB — 보조 동작의 pressed"
+      "note": "#D6E0EB — 보조 동작의 pressed",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-20",
       "value": "oklch(0.835 0.032 251)",
-      "note": "#BACBDE"
+      "note": "#BACBDE",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-30",
       "value": "oklch(0.747 0.064 252)",
-      "note": "#90B0D5"
+      "note": "#90B0D5",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-40",
       "value": "oklch(0.661 0.087 252)",
-      "note": "#6B96C7"
+      "note": "#6B96C7",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-50",
       "value": "oklch(0.535 0.122 253)",
-      "note": "#346FB2"
+      "note": "#346FB2",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-60",
       "value": "oklch(0.46 0.126 254)",
-      "note": "#1C589C"
+      "note": "#1C589C",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-70",
       "value": "oklch(0.353 0.112 256)",
-      "note": "#063A74 — 선택된 탭, 현재 페이지, 워드마크"
+      "note": "#063A74 — 선택된 탭, 현재 페이지, 워드마크",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-80",
       "value": "oklch(0.292 0.09 255)",
-      "note": "#052B57 — 선택된 메뉴 글자"
+      "note": "#052B57 — 선택된 메뉴 글자",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-90",
       "value": "oklch(0.24 0.07 254)",
-      "note": "#031F3F"
+      "note": "#031F3F",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "secondary-95",
       "value": "oklch(0.197 0.052 251)",
-      "note": "#02162C"
+      "note": "#02162C",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-5",
       "value": "oklch(0.962 0.013 12)",
-      "note": "#FBEFF0"
+      "note": "#FBEFF0",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-10",
       "value": "oklch(0.903 0.035 11)",
-      "note": "#F5D6D9"
+      "note": "#F5D6D9",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-20",
       "value": "oklch(0.807 0.073 13)",
-      "note": "#EBADB2"
+      "note": "#EBADB2",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-30",
       "value": "oklch(0.715 0.112 15)",
-      "note": "#E0858C"
+      "note": "#E0858C",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-40",
       "value": "oklch(0.631 0.154 18)",
-      "note": "#D65C66"
+      "note": "#D65C66",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-50",
       "value": "oklch(0.589 0.189 21)",
-      "note": "#D63D4A — 새 알림 배지"
+      "note": "#D63D4A — 새 알림 배지",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-60",
       "value": "oklch(0.494 0.164 21)",
-      "note": "#AB2B36"
+      "note": "#AB2B36",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-70",
       "value": "oklch(0.39 0.125 21)",
-      "note": "#7A1F26"
+      "note": "#7A1F26",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-80",
       "value": "oklch(0.298 0.092 20)",
-      "note": "#521419"
+      "note": "#521419",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-90",
       "value": "oklch(0.219 0.06 19)",
-      "note": "#310C0F"
+      "note": "#310C0F",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "point-95",
       "value": "oklch(0.178 0.043 17)",
-      "note": "#21080A"
+      "note": "#21080A",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "graphic-10",
       "value": "oklch(0.942 0.019 263)",
-      "note": "#E5ECF9"
+      "note": "#E5ECF9",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "graphic-30",
       "value": "oklch(0.737 0.043 254)",
-      "note": "#98ACC5"
+      "note": "#98ACC5",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "graphic-50",
       "value": "oklch(0.556 0.047 255)",
-      "note": "#61758F"
+      "note": "#61758F",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "graphic-70",
       "value": "oklch(0.425 0.055 254)",
-      "note": "#39506C"
+      "note": "#39506C",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "graphic-90",
       "value": "oklch(0.344 0.061 255)",
-      "note": "#223A58"
+      "note": "#223A58",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "information-5",
       "value": "oklch(0.96 0.019 241)",
-      "note": "#E7F4FE"
+      "note": "#E7F4FE",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "information-10",
       "value": "oklch(0.928 0.035 240)",
-      "note": "#D3EBFD"
+      "note": "#D3EBFD",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "information-20",
+      "value": "oklch(0.842 0.078 242)",
+      "note": "#9ED2FA",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "information-30",
+      "value": "oklch(0.747 0.127 244)",
+      "note": "#5FB5F7",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "information-40",
+      "value": "oklch(0.662 0.167 248)",
+      "note": "#2098F3",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "information-50",
       "value": "oklch(0.563 0.154 250)",
-      "note": "#0B78CB"
+      "note": "#0B78CB",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "information-60",
       "value": "oklch(0.514 0.14 249)",
-      "note": "#096AB3"
+      "note": "#096AB3",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "information-70",
+      "value": "oklch(0.444 0.118 249)",
+      "note": "#085691",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "information-80",
+      "value": "oklch(0.336 0.087 248)",
+      "note": "#053961",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "information-90",
+      "value": "oklch(0.256 0.062 246)",
+      "note": "#03253F",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "information-95",
+      "value": "oklch(0.21 0.047 244)",
+      "note": "#021A2C",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "success-5",
       "value": "oklch(0.961 0.018 151)",
-      "note": "#EAF6EC"
+      "note": "#EAF6EC",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "success-10",
       "value": "oklch(0.928 0.033 152)",
-      "note": "#D8EEDD"
+      "note": "#D8EEDD",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "success-20",
+      "value": "oklch(0.844 0.073 151)",
+      "note": "#A9DAB4",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "success-30",
+      "value": "oklch(0.769 0.111 150)",
+      "note": "#7EC88E",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "success-40",
+      "value": "oklch(0.646 0.152 148)",
+      "note": "#3FA654",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "success-50",
       "value": "oklch(0.549 0.147 147)",
-      "note": "#228738"
+      "note": "#228738",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "success-60",
       "value": "oklch(0.493 0.119 148)",
-      "note": "#267337"
+      "note": "#267337",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "success-70",
+      "value": "oklch(0.43 0.089 148)",
+      "note": "#285D33",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "success-80",
+      "value": "oklch(0.359 0.071 148)",
+      "note": "#1F4727",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "success-90",
+      "value": "oklch(0.263 0.047 150)",
+      "note": "#122B18",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "success-95",
+      "value": "oklch(0.223 0.036 150)",
+      "note": "#0E2012",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "warning-5",
       "value": "oklch(0.967 0.034 85)",
-      "note": "#FFF3DB"
+      "note": "#FFF3DB",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "warning-10",
       "value": "oklch(0.918 0.085 84)",
-      "note": "#FFE0A3"
+      "note": "#FFE0A3",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "warning-20",
+      "value": "oklch(0.864 0.139 83)",
+      "note": "#FFC95C",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "warning-30",
       "value": "oklch(0.815 0.168 76)",
-      "note": "#FFB114 — warning 배지 바탕"
+      "note": "#FFB114 — warning 배지 바탕",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "warning-40",
+      "value": "oklch(0.668 0.141 74)",
+      "note": "#C78500",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "warning-50",
       "value": "oklch(0.565 0.119 75)",
-      "note": "#9E6A00"
+      "note": "#9E6A00",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "warning-60",
       "value": "oklch(0.512 0.108 75)",
-      "note": "#8A5C00"
+      "note": "#8A5C00",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "warning-70",
+      "value": "oklch(0.402 0.084 77)",
+      "note": "#614100",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "warning-80",
+      "value": "oklch(0.311 0.065 79)",
+      "note": "#422C00",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "warning-90",
+      "value": "oklch(0.251 0.052 82)",
+      "note": "#2E1F00",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "warning-95",
+      "value": "oklch(0.218 0.045 84)",
+      "note": "#241800",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "danger-5",
       "value": "oklch(0.962 0.016 32)",
-      "note": "#FDEFEC"
+      "note": "#FDEFEC",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "danger-10",
       "value": "oklch(0.926 0.033 32)",
-      "note": "#FCDFD9"
+      "note": "#FCDFD9",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "danger-20",
+      "value": "oklch(0.819 0.087 31)",
+      "note": "#F7AFA1",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "danger-30",
+      "value": "oklch(0.738 0.138 33)",
+      "note": "#F48771",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "danger-40",
+      "value": "oklch(0.668 0.185 33)",
+      "note": "#F05F42",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "danger-50",
       "value": "oklch(0.589 0.21 33)",
-      "note": "#DE3412"
+      "note": "#DE3412",
+      "group": "단계 색 (일반 모드)"
     },
     {
       "name": "danger-60",
       "value": "oklch(0.524 0.185 33)",
-      "note": "#BD2C0F"
+      "note": "#BD2C0F",
+      "group": "단계 색 (일반 모드)"
     },
     {
-      "name": "fg-1",
-      "value": "oklch(0.191 0.004 264)",
-      "note": "공식 text-bolder, 제목과 본문 1차 텍스트",
-      "ref": "gray-95"
+      "name": "danger-70",
+      "value": "oklch(0.422 0.141 33)",
+      "note": "#8A240F",
+      "group": "단계 색 (일반 모드)"
     },
     {
-      "name": "fg-2",
-      "value": "oklch(0.414 0.014 252)",
-      "note": "공식 text-subtle, 2차 텍스트",
-      "ref": "gray-70"
+      "name": "danger-80",
+      "value": "oklch(0.321 0.102 33)",
+      "note": "#5C180A",
+      "group": "단계 색 (일반 모드)"
     },
     {
-      "name": "fg-3",
-      "value": "oklch(0.567 0.02 246)",
-      "note": "3차 텍스트. 공식 역할에서는 text-disabled-on",
-      "ref": "gray-50"
+      "name": "danger-90",
+      "value": "oklch(0.235 0.072 33)",
+      "note": "#390D05",
+      "group": "단계 색 (일반 모드)"
     },
     {
-      "name": "fg-4",
-      "value": "oklch(0.662 0.019 248)",
-      "note": "공식 text-disabled, 비활성과 플레이스홀더",
-      "ref": "gray-40"
+      "name": "danger-95",
+      "value": "oklch(0.189 0.052 37)",
+      "note": "#260903",
+      "group": "단계 색 (일반 모드)"
     },
     {
-      "name": "fg-on-primary",
+      "name": "alpha-black0",
+      "value": "oklch(0 0 0 / 0)",
+      "note": "#00000000",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-black10",
+      "value": "oklch(0 0 0 / 0.1)",
+      "note": "#0000001A",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-black25",
+      "value": "oklch(0 0 0 / 0.25)",
+      "note": "#00000040",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-black50",
+      "value": "oklch(0 0 0 / 0.5)",
+      "note": "#00000080",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-black75",
+      "value": "oklch(0 0 0 / 0.75)",
+      "note": "#000000BF",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-black100",
+      "value": "oklch(0 0 0)",
+      "note": "#000000",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-white0",
+      "value": "oklch(1 0 0 / 0)",
+      "note": "#FFFFFF00",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-white10",
+      "value": "oklch(1 0 0 / 0.1)",
+      "note": "#FFFFFF1A",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-white25",
+      "value": "oklch(1 0 0 / 0.25)",
+      "note": "#FFFFFF40",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-white50",
+      "value": "oklch(1 0 0 / 0.5)",
+      "note": "#FFFFFF80",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-white75",
+      "value": "oklch(1 0 0 / 0.75)",
+      "note": "#FFFFFFBF",
+      "group": "단계 색 (일반 모드)"
+    },
+    {
+      "name": "alpha-white100",
       "value": "oklch(1 0 0)",
-      "note": "공식 text-inverse-static",
-      "ref": "gray-0"
+      "note": "#FFFFFF",
+      "group": "단계 색 (일반 모드)"
     },
     {
-      "name": "fg-link",
-      "value": "oklch(0.575 0.214 261)",
-      "note": "공식 link-default",
-      "ref": "primary-50"
-    },
-    {
-      "name": "bg-canvas",
+      "name": "dark-gray-0",
       "value": "oklch(1 0 0)",
-      "note": "공식 background-white",
-      "ref": "gray-0"
+      "note": "#FFFFFF",
+      "group": "단계 색 (선명한 화면 모드)"
     },
     {
-      "name": "bg-subtle",
+      "name": "dark-gray-5",
       "value": "oklch(0.97 0.002 248)",
-      "note": "공식 surface-gray-subtler",
+      "note": "#F4F5F6",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-10",
+      "value": "oklch(0.93 0.003 248)",
+      "note": "#E6E8EA",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-20",
+      "value": "oklch(0.859 0.007 248)",
+      "note": "#CDD1D5",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-30",
+      "value": "oklch(0.779 0.012 244)",
+      "note": "#B1B8BE",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-40",
+      "value": "oklch(0.662 0.019 248)",
+      "note": "#8A949E",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-50",
+      "value": "oklch(0.567 0.02 246)",
+      "note": "#6D7882",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-60",
+      "value": "oklch(0.488 0.018 248)",
+      "note": "#58616A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-70",
+      "value": "oklch(0.414 0.014 252)",
+      "note": "#464C53",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-80",
+      "value": "oklch(0.333 0.013 267)",
+      "note": "#33363D",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-90",
+      "value": "oklch(0.246 0.007 248)",
+      "note": "#1E2124",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-95",
+      "value": "oklch(0.191 0.004 264)",
+      "note": "#131416",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-gray-100",
+      "value": "oklch(0 0 0)",
+      "note": "#000000",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-5",
+      "value": "oklch(0.96 0.017 264)",
+      "note": "#ECF2FE",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-10",
+      "value": "oklch(0.919 0.036 263)",
+      "note": "#D8E5FD",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-20",
+      "value": "oklch(0.845 0.071 259)",
+      "note": "#B1CEFB",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-30",
+      "value": "oklch(0.754 0.116 262)",
+      "note": "#86AFF9",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-40",
+      "value": "oklch(0.64 0.177 262)",
+      "note": "#4C87F6",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-50",
+      "value": "oklch(0.575 0.214 261)",
+      "note": "#256EF4",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-60",
+      "value": "oklch(0.481 0.207 262)",
+      "note": "#0B50D0",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-70",
+      "value": "oklch(0.375 0.155 262)",
+      "note": "#083891",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-80",
+      "value": "oklch(0.286 0.113 261)",
+      "note": "#052561",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-90",
+      "value": "oklch(0.211 0.075 260)",
+      "note": "#03163A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-primary-95",
+      "value": "oklch(0.173 0.054 258)",
+      "note": "#020F27",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-5",
+      "value": "oklch(0.967 0.01 213)",
+      "note": "#EDF6F8",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-10",
+      "value": "oklch(0.926 0.025 216)",
+      "note": "#D5EBF1",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-20",
+      "value": "oklch(0.854 0.049 214)",
+      "note": "#ABD8E3",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-30",
+      "value": "oklch(0.765 0.078 214)",
+      "note": "#75C0D1",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-40",
+      "value": "oklch(0.656 0.097 218)",
+      "note": "#3D9FB8",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-50",
+      "value": "oklch(0.558 0.089 219)",
+      "note": "#268097",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-60",
+      "value": "oklch(0.481 0.075 218)",
+      "note": "#1F687A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-70",
+      "value": "oklch(0.401 0.062 218)",
+      "note": "#17505E",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-80",
+      "value": "oklch(0.328 0.049 217)",
+      "note": "#113B45",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-90",
+      "value": "oklch(0.292 0.042 216)",
+      "note": "#0E3139",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-secondary-95",
+      "value": "oklch(0.225 0.03 218)",
+      "note": "#091F25",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-5",
+      "value": "oklch(0.962 0.013 12)",
+      "note": "#FBEFF0",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-10",
+      "value": "oklch(0.903 0.035 11)",
+      "note": "#F5D6D9",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-20",
+      "value": "oklch(0.807 0.073 13)",
+      "note": "#EBADB2",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-30",
+      "value": "oklch(0.715 0.112 15)",
+      "note": "#E0858C",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-40",
+      "value": "oklch(0.631 0.154 18)",
+      "note": "#D65C66",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-50",
+      "value": "oklch(0.589 0.189 21)",
+      "note": "#D63D4A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-60",
+      "value": "oklch(0.494 0.164 21)",
+      "note": "#AB2B36",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-70",
+      "value": "oklch(0.39 0.125 21)",
+      "note": "#7A1F26",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-80",
+      "value": "oklch(0.298 0.092 20)",
+      "note": "#521419",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-90",
+      "value": "oklch(0.219 0.06 19)",
+      "note": "#310C0F",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-point-95",
+      "value": "oklch(0.178 0.043 17)",
+      "note": "#21080A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-graphic-10",
+      "value": "oklch(0.942 0.019 263)",
+      "note": "#E5ECF9",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-graphic-30",
+      "value": "oklch(0.737 0.043 254)",
+      "note": "#98ACC5",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-graphic-50",
+      "value": "oklch(0.556 0.047 255)",
+      "note": "#61758F",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-graphic-70",
+      "value": "oklch(0.425 0.055 254)",
+      "note": "#39506C",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-graphic-90",
+      "value": "oklch(0.344 0.061 255)",
+      "note": "#223A58",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-5",
+      "value": "oklch(0.96 0.019 241)",
+      "note": "#E7F4FE",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-10",
+      "value": "oklch(0.928 0.035 240)",
+      "note": "#D3EBFD",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-20",
+      "value": "oklch(0.842 0.078 242)",
+      "note": "#9ED2FA",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-30",
+      "value": "oklch(0.747 0.127 244)",
+      "note": "#5FB5F7",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-40",
+      "value": "oklch(0.662 0.167 248)",
+      "note": "#2098F3",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-50",
+      "value": "oklch(0.563 0.154 250)",
+      "note": "#0B78CB",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-60",
+      "value": "oklch(0.514 0.14 249)",
+      "note": "#096AB3",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-70",
+      "value": "oklch(0.444 0.118 249)",
+      "note": "#085691",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-80",
+      "value": "oklch(0.336 0.087 248)",
+      "note": "#053961",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-90",
+      "value": "oklch(0.256 0.062 246)",
+      "note": "#03253F",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-information-95",
+      "value": "oklch(0.21 0.047 244)",
+      "note": "#021A2C",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-5",
+      "value": "oklch(0.961 0.018 151)",
+      "note": "#EAF6EC",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-10",
+      "value": "oklch(0.928 0.033 152)",
+      "note": "#D8EEDD",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-20",
+      "value": "oklch(0.844 0.073 151)",
+      "note": "#A9DAB4",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-30",
+      "value": "oklch(0.769 0.111 150)",
+      "note": "#7EC88E",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-40",
+      "value": "oklch(0.646 0.152 148)",
+      "note": "#3FA654",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-50",
+      "value": "oklch(0.549 0.147 147)",
+      "note": "#228738",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-60",
+      "value": "oklch(0.493 0.119 148)",
+      "note": "#267337",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-70",
+      "value": "oklch(0.43 0.089 148)",
+      "note": "#285D33",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-80",
+      "value": "oklch(0.359 0.071 148)",
+      "note": "#1F4727",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-90",
+      "value": "oklch(0.263 0.047 150)",
+      "note": "#122B18",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-success-95",
+      "value": "oklch(0.223 0.036 150)",
+      "note": "#0E2012",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-5",
+      "value": "oklch(0.967 0.034 85)",
+      "note": "#FFF3DB",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-10",
+      "value": "oklch(0.918 0.085 84)",
+      "note": "#FFE0A3",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-20",
+      "value": "oklch(0.864 0.139 83)",
+      "note": "#FFC95C",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-30",
+      "value": "oklch(0.815 0.168 76)",
+      "note": "#FFB114",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-40",
+      "value": "oklch(0.668 0.141 74)",
+      "note": "#C78500",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-50",
+      "value": "oklch(0.565 0.119 75)",
+      "note": "#9E6A00",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-60",
+      "value": "oklch(0.512 0.108 75)",
+      "note": "#8A5C00",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-70",
+      "value": "oklch(0.402 0.084 77)",
+      "note": "#614100",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-80",
+      "value": "oklch(0.311 0.065 79)",
+      "note": "#422C00",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-90",
+      "value": "oklch(0.251 0.052 82)",
+      "note": "#2E1F00",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-warning-95",
+      "value": "oklch(0.218 0.045 84)",
+      "note": "#241800",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-5",
+      "value": "oklch(0.962 0.016 32)",
+      "note": "#FDEFEC",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-10",
+      "value": "oklch(0.926 0.033 32)",
+      "note": "#FCDFD9",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-20",
+      "value": "oklch(0.819 0.087 31)",
+      "note": "#F7AFA1",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-30",
+      "value": "oklch(0.738 0.138 33)",
+      "note": "#F48771",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-40",
+      "value": "oklch(0.668 0.185 33)",
+      "note": "#F05F42",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-50",
+      "value": "oklch(0.589 0.21 33)",
+      "note": "#DE3412",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-60",
+      "value": "oklch(0.524 0.185 33)",
+      "note": "#BD2C0F",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-70",
+      "value": "oklch(0.422 0.141 33)",
+      "note": "#8A240F",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-80",
+      "value": "oklch(0.321 0.102 33)",
+      "note": "#5C180A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-90",
+      "value": "oklch(0.235 0.072 33)",
+      "note": "#390D05",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-danger-95",
+      "value": "oklch(0.189 0.052 37)",
+      "note": "#260903",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-black0",
+      "value": "oklch(0 0 0 / 0)",
+      "note": "#00000000",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-black10",
+      "value": "oklch(0 0 0 / 0.1)",
+      "note": "#0000001A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-black25",
+      "value": "oklch(0 0 0 / 0.25)",
+      "note": "#00000040",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-black50",
+      "value": "oklch(0 0 0 / 0.5)",
+      "note": "#00000080",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-black75",
+      "value": "oklch(0 0 0 / 0.75)",
+      "note": "#000000BF",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-black100",
+      "value": "oklch(0 0 0)",
+      "note": "#000000",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-white0",
+      "value": "oklch(1 0 0 / 0)",
+      "note": "#FFFFFF00",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-white10",
+      "value": "oklch(1 0 0 / 0.1)",
+      "note": "#FFFFFF1A",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-white25",
+      "value": "oklch(1 0 0 / 0.25)",
+      "note": "#FFFFFF40",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-white50",
+      "value": "oklch(1 0 0 / 0.5)",
+      "note": "#FFFFFF80",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-white75",
+      "value": "oklch(1 0 0 / 0.75)",
+      "note": "#FFFFFFBF",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "dark-alpha-white100",
+      "value": "oklch(1 0 0)",
+      "note": "#FFFFFF",
+      "group": "단계 색 (선명한 화면 모드)"
+    },
+    {
+      "name": "surface-gray-subtler",
+      "value": "oklch(0.97 0.002 248)",
+      "group": "역할 표면 (surface-*)",
       "ref": "gray-5"
     },
     {
-      "name": "bg-muted",
-      "value": "oklch(0.96 0.008 254)",
-      "note": "공식 surface-secondary-subtler",
-      "ref": "secondary-5"
+      "name": "surface-gray-subtle",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "gray-10"
     },
     {
-      "name": "bg-inverse",
-      "value": "oklch(0.246 0.007 248)",
-      "note": "공식 background-inverse",
-      "ref": "gray-90"
-    },
-    {
-      "name": "border-default",
+      "name": "surface-disabled",
       "value": "oklch(0.859 0.007 248)",
-      "note": "공식 border-gray-light, 1px 기본 디바이더",
+      "group": "역할 표면 (surface-*)",
       "ref": "gray-20"
     },
     {
-      "name": "border-strong",
+      "name": "surface-primary-subtler",
+      "value": "oklch(0.96 0.017 264)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "primary-5"
+    },
+    {
+      "name": "surface-secondary-subtler",
+      "value": "oklch(0.96 0.008 254)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "secondary-5"
+    },
+    {
+      "name": "surface-danger-subtler",
+      "value": "oklch(0.962 0.016 32)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "danger-5"
+    },
+    {
+      "name": "surface-warning-subtler",
+      "value": "oklch(0.967 0.034 85)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "warning-5"
+    },
+    {
+      "name": "surface-success-subtler",
+      "value": "oklch(0.961 0.018 151)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "success-5"
+    },
+    {
+      "name": "surface-information-subtler",
+      "value": "oklch(0.96 0.019 241)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "information-5"
+    },
+    {
+      "name": "surface-point-subtler",
+      "value": "oklch(0.962 0.013 12)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "point-5"
+    },
+    {
+      "name": "surface-white",
+      "value": "oklch(1 0 0)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "surface-inverse",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "gray-90"
+    },
+    {
+      "name": "surface-white-static",
+      "value": "oklch(1 0 0)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "surface-inverse-static",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "gray-90"
+    },
+    {
+      "name": "surface-white-subtle",
+      "value": "oklch(1 0 0)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "surface-white-subtler",
+      "value": "oklch(1 0 0)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "dark-surface-gray-subtler",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-surface-gray-subtle",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "dark-surface-disabled",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "dark-surface-primary-subtler",
+      "value": "oklch(0.173 0.054 258)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-primary-95"
+    },
+    {
+      "name": "dark-surface-secondary-subtler",
+      "value": "oklch(0.225 0.03 218)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-secondary-95"
+    },
+    {
+      "name": "dark-surface-danger-subtler",
+      "value": "oklch(0.189 0.052 37)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-danger-95"
+    },
+    {
+      "name": "dark-surface-warning-subtler",
+      "value": "oklch(0.218 0.045 84)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-warning-95"
+    },
+    {
+      "name": "dark-surface-success-subtler",
+      "value": "oklch(0.223 0.036 150)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-success-95"
+    },
+    {
+      "name": "dark-surface-information-subtler",
+      "value": "oklch(0.21 0.047 244)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-information-95"
+    },
+    {
+      "name": "dark-surface-point-subtler",
+      "value": "oklch(0.178 0.043 17)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-point-95"
+    },
+    {
+      "name": "dark-surface-white",
+      "value": "oklch(0 0 0)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-100"
+    },
+    {
+      "name": "dark-surface-inverse",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-10"
+    },
+    {
+      "name": "dark-surface-white-static",
+      "value": "oklch(1 0 0)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-0"
+    },
+    {
+      "name": "dark-surface-inverse-static",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "dark-surface-white-subtle",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-surface-white-subtler",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 표면 (surface-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "border-gray-light",
+      "value": "oklch(0.859 0.007 248)",
+      "note": "1px 기본 디바이더",
+      "group": "역할 테두리 (border-*)",
+      "ref": "gray-20"
+    },
+    {
+      "name": "border-gray",
+      "value": "oklch(0.779 0.012 244)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "gray-30"
+    },
+    {
+      "name": "border-secondary-light",
+      "value": "oklch(0.902 0.019 251)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "secondary-10"
+    },
+    {
+      "name": "border-danger-light",
+      "value": "oklch(0.926 0.033 32)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "danger-10"
+    },
+    {
+      "name": "border-danger",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "danger-50"
+    },
+    {
+      "name": "border-warning-light",
+      "value": "oklch(0.918 0.085 84)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "warning-10"
+    },
+    {
+      "name": "border-warning",
+      "value": "oklch(0.565 0.119 75)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "warning-50"
+    },
+    {
+      "name": "border-success-light",
+      "value": "oklch(0.928 0.033 152)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "success-10"
+    },
+    {
+      "name": "border-success",
+      "value": "oklch(0.549 0.147 147)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "success-50"
+    },
+    {
+      "name": "border-information-light",
+      "value": "oklch(0.928 0.035 240)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "information-10"
+    },
+    {
+      "name": "border-information",
+      "value": "oklch(0.563 0.154 250)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "information-50"
+    },
+    {
+      "name": "border-gray-dark",
+      "value": "oklch(0.488 0.018 248)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "gray-60"
+    },
+    {
+      "name": "border-primary",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "border-disabled",
+      "value": "oklch(0.779 0.012 244)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "gray-30"
+    },
+    {
+      "name": "border-gray-darker",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "gray-90"
+    },
+    {
+      "name": "border-secondary",
+      "value": "oklch(0.353 0.112 256)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "secondary-70"
+    },
+    {
+      "name": "border-inverse",
+      "value": "oklch(1 0 0)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "border-transparency",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "alpha-black0"
+    },
+    {
+      "name": "border-primary-light",
+      "value": "oklch(0.919 0.036 263)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "primary-10"
+    },
+    {
+      "name": "border-point",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "point-50"
+    },
+    {
+      "name": "border-point-light",
+      "value": "oklch(0.903 0.035 11)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "point-10"
+    },
+    {
+      "name": "dark-border-gray-light",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-gray-80"
+    },
+    {
+      "name": "dark-border-gray",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "dark-border-secondary-light",
+      "value": "oklch(0.292 0.042 216)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-secondary-90"
+    },
+    {
+      "name": "dark-border-danger-light",
+      "value": "oklch(0.235 0.072 33)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-danger-90"
+    },
+    {
+      "name": "dark-border-danger",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-danger-50"
+    },
+    {
+      "name": "dark-border-warning-light",
+      "value": "oklch(0.251 0.052 82)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-warning-90"
+    },
+    {
+      "name": "dark-border-warning",
+      "value": "oklch(0.565 0.119 75)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-warning-50"
+    },
+    {
+      "name": "dark-border-success-light",
+      "value": "oklch(0.263 0.047 150)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-success-90"
+    },
+    {
+      "name": "dark-border-success",
+      "value": "oklch(0.549 0.147 147)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-success-50"
+    },
+    {
+      "name": "dark-border-information-light",
+      "value": "oklch(0.256 0.062 246)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-information-90"
+    },
+    {
+      "name": "dark-border-information",
+      "value": "oklch(0.563 0.154 250)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-information-50"
+    },
+    {
+      "name": "dark-border-gray-dark",
       "value": "oklch(0.662 0.019 248)",
-      "note": "공식 divider-gray",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-gray-40"
+    },
+    {
+      "name": "dark-border-primary",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-border-disabled",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "dark-border-gray-darker",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-gray-10"
+    },
+    {
+      "name": "dark-border-secondary",
+      "value": "oklch(0.481 0.075 218)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-secondary-60"
+    },
+    {
+      "name": "dark-border-inverse",
+      "value": "oklch(0 0 0)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-gray-100"
+    },
+    {
+      "name": "dark-border-transparency",
+      "value": "oklch(1 0 0 / 0.25)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-alpha-white25"
+    },
+    {
+      "name": "dark-border-primary-light",
+      "value": "oklch(0.211 0.075 260)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-primary-90"
+    },
+    {
+      "name": "dark-border-point",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-point-50"
+    },
+    {
+      "name": "dark-border-point-light",
+      "value": "oklch(0.219 0.06 19)",
+      "group": "역할 테두리 (border-*)",
+      "ref": "dark-point-90"
+    },
+    {
+      "name": "divider-gray-light",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "gray-20"
+    },
+    {
+      "name": "divider-gray",
+      "value": "oklch(0.662 0.019 248)",
+      "group": "역할 구분선 (divider-*)",
       "ref": "gray-40"
     },
     {
-      "name": "border-focus",
+      "name": "divider-gray-dark",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "gray-50"
+    },
+    {
+      "name": "divider-primary",
       "value": "oklch(0.575 0.214 261)",
-      "note": "공식 border-primary",
+      "group": "역할 구분선 (divider-*)",
       "ref": "primary-50"
+    },
+    {
+      "name": "divider-secondary-light",
+      "value": "oklch(0.902 0.019 251)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "secondary-10"
+    },
+    {
+      "name": "divider-secondary",
+      "value": "oklch(0.353 0.112 256)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "secondary-70"
+    },
+    {
+      "name": "divider-error",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "danger-50"
+    },
+    {
+      "name": "divider-primary-light",
+      "value": "oklch(0.919 0.036 263)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "primary-10"
+    },
+    {
+      "name": "divider-inverse",
+      "value": "oklch(1 0 0)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "divider-gray-darker",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "gray-90"
+    },
+    {
+      "name": "divider-point",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "point-50"
+    },
+    {
+      "name": "dark-divider-gray-light",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-gray-80"
+    },
+    {
+      "name": "dark-divider-gray",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "dark-divider-gray-dark",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-gray-50"
+    },
+    {
+      "name": "dark-divider-primary",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-divider-secondary-light",
+      "value": "oklch(0.292 0.042 216)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-secondary-90"
+    },
+    {
+      "name": "dark-divider-secondary",
+      "value": "oklch(0.481 0.075 218)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-secondary-60"
+    },
+    {
+      "name": "dark-divider-error",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-danger-50"
+    },
+    {
+      "name": "dark-divider-primary-light",
+      "value": "oklch(0.211 0.075 260)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-primary-90"
+    },
+    {
+      "name": "dark-divider-inverse",
+      "value": "oklch(0 0 0)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-gray-100"
+    },
+    {
+      "name": "dark-divider-gray-darker",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-gray-10"
+    },
+    {
+      "name": "dark-divider-point",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 구분선 (divider-*)",
+      "ref": "dark-point-50"
+    },
+    {
+      "name": "text-bolder",
+      "value": "oklch(0.191 0.004 264)",
+      "note": "제목과 본문 1차 텍스트",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-95"
+    },
+    {
+      "name": "text-subtle",
+      "value": "oklch(0.414 0.014 252)",
+      "note": "2차 텍스트",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-70"
+    },
+    {
+      "name": "text-disabled",
+      "value": "oklch(0.662 0.019 248)",
+      "note": "비활성과 플레이스홀더",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-40"
+    },
+    {
+      "name": "text-disabled-on",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-50"
+    },
+    {
+      "name": "text-primary",
+      "value": "oklch(0.481 0.207 262)",
+      "group": "역할 글자 (text-*)",
+      "ref": "primary-60"
+    },
+    {
+      "name": "text-secondary",
+      "value": "oklch(0.292 0.09 255)",
+      "group": "역할 글자 (text-*)",
+      "ref": "secondary-80"
+    },
+    {
+      "name": "text-danger",
+      "value": "oklch(0.524 0.185 33)",
+      "group": "역할 글자 (text-*)",
+      "ref": "danger-60"
+    },
+    {
+      "name": "text-warning",
+      "value": "oklch(0.512 0.108 75)",
+      "group": "역할 글자 (text-*)",
+      "ref": "warning-60"
+    },
+    {
+      "name": "text-success",
+      "value": "oklch(0.493 0.119 148)",
+      "group": "역할 글자 (text-*)",
+      "ref": "success-60"
+    },
+    {
+      "name": "text-information",
+      "value": "oklch(0.514 0.14 249)",
+      "group": "역할 글자 (text-*)",
+      "ref": "information-60"
+    },
+    {
+      "name": "text-basic",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-90"
+    },
+    {
+      "name": "text-point",
+      "value": "oklch(0.494 0.164 21)",
+      "group": "역할 글자 (text-*)",
+      "ref": "point-60"
+    },
+    {
+      "name": "text-bolder-inverse",
+      "value": "oklch(1 0 0)",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "text-basic-inverse",
+      "value": "oklch(1 0 0)",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "text-subtle-inverse",
+      "value": "oklch(0.779 0.012 244)",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-30"
+    },
+    {
+      "name": "text-inverse-static",
+      "value": "oklch(1 0 0)",
+      "note": "색 바탕 위 글자",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "text-static",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "gray-90"
+    },
+    {
+      "name": "dark-text-bolder",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-10"
+    },
+    {
+      "name": "dark-text-subtle",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-20"
+    },
+    {
+      "name": "dark-text-disabled",
+      "value": "oklch(0.488 0.018 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-60"
+    },
+    {
+      "name": "dark-text-disabled-on",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-50"
+    },
+    {
+      "name": "dark-text-primary",
+      "value": "oklch(0.845 0.071 259)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-primary-20"
+    },
+    {
+      "name": "dark-text-secondary",
+      "value": "oklch(0.854 0.049 214)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-secondary-20"
+    },
+    {
+      "name": "dark-text-danger",
+      "value": "oklch(0.819 0.087 31)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-danger-20"
+    },
+    {
+      "name": "dark-text-warning",
+      "value": "oklch(0.864 0.139 83)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-warning-20"
+    },
+    {
+      "name": "dark-text-success",
+      "value": "oklch(0.844 0.073 151)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-success-20"
+    },
+    {
+      "name": "dark-text-information",
+      "value": "oklch(0.842 0.078 242)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-information-20"
+    },
+    {
+      "name": "dark-text-basic",
+      "value": "oklch(0.97 0.002 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-5"
+    },
+    {
+      "name": "dark-text-point",
+      "value": "oklch(0.807 0.073 13)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-point-20"
+    },
+    {
+      "name": "dark-text-bolder-inverse",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-text-basic-inverse",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "dark-text-subtle-inverse",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "dark-text-inverse-static",
+      "value": "oklch(1 0 0)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-0"
+    },
+    {
+      "name": "dark-text-static",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 글자 (text-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "icon-gray",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-80"
+    },
+    {
+      "name": "icon-gray-fill",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-20"
+    },
+    {
+      "name": "icon-inverse",
+      "value": "oklch(1 0 0)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "icon-primary",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "icon-secondary",
+      "value": "oklch(0.292 0.09 255)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "secondary-80"
+    },
+    {
+      "name": "icon-point",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "point-50"
+    },
+    {
+      "name": "icon-danger",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "danger-50"
+    },
+    {
+      "name": "icon-warning",
+      "value": "oklch(0.565 0.119 75)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "warning-50"
+    },
+    {
+      "name": "icon-success",
+      "value": "oklch(0.549 0.147 147)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "success-50"
+    },
+    {
+      "name": "icon-information",
+      "value": "oklch(0.563 0.154 250)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "information-50"
+    },
+    {
+      "name": "icon-gray-light",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-70"
+    },
+    {
+      "name": "icon-disabled",
+      "value": "oklch(0.662 0.019 248)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-40"
+    },
+    {
+      "name": "icon-disabled-on",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-50"
+    },
+    {
+      "name": "icon-inverse-static",
+      "value": "oklch(1 0 0)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "icon-primary-static",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "icon-secondary-static",
+      "value": "oklch(0.292 0.09 255)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "secondary-80"
+    },
+    {
+      "name": "icon-point-static",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "point-50"
+    },
+    {
+      "name": "icon-danger-static",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "danger-50"
+    },
+    {
+      "name": "icon-warning-static",
+      "value": "oklch(0.565 0.119 75)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "warning-50"
+    },
+    {
+      "name": "icon-success-static",
+      "value": "oklch(0.549 0.147 147)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "success-50"
+    },
+    {
+      "name": "icon-information-static",
+      "value": "oklch(0.563 0.154 250)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "information-50"
+    },
+    {
+      "name": "icon-gray-static",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "gray-80"
+    },
+    {
+      "name": "dark-icon-gray",
+      "value": "oklch(0.97 0.002 248)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-5"
+    },
+    {
+      "name": "dark-icon-gray-fill",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "dark-icon-inverse",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "dark-icon-primary",
+      "value": "oklch(0.845 0.071 259)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-primary-20"
+    },
+    {
+      "name": "dark-icon-secondary",
+      "value": "oklch(0.854 0.049 214)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-secondary-20"
+    },
+    {
+      "name": "dark-icon-point",
+      "value": "oklch(0.807 0.073 13)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-point-20"
+    },
+    {
+      "name": "dark-icon-danger",
+      "value": "oklch(0.819 0.087 31)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-danger-20"
+    },
+    {
+      "name": "dark-icon-warning",
+      "value": "oklch(0.864 0.139 83)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-warning-20"
+    },
+    {
+      "name": "dark-icon-success",
+      "value": "oklch(0.844 0.073 151)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-success-20"
+    },
+    {
+      "name": "dark-icon-information",
+      "value": "oklch(0.842 0.078 242)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-information-20"
+    },
+    {
+      "name": "dark-icon-gray-light",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-20"
+    },
+    {
+      "name": "dark-icon-disabled",
+      "value": "oklch(0.488 0.018 248)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-60"
+    },
+    {
+      "name": "dark-icon-disabled-on",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-50"
+    },
+    {
+      "name": "dark-icon-inverse-static",
+      "value": "oklch(1 0 0)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-0"
+    },
+    {
+      "name": "dark-icon-primary-static",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-icon-secondary-static",
+      "value": "oklch(0.328 0.049 217)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-secondary-80"
+    },
+    {
+      "name": "dark-icon-point-static",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-point-50"
+    },
+    {
+      "name": "dark-icon-danger-static",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-danger-50"
+    },
+    {
+      "name": "dark-icon-warning-static",
+      "value": "oklch(0.565 0.119 75)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-warning-50"
+    },
+    {
+      "name": "dark-icon-success-static",
+      "value": "oklch(0.549 0.147 147)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-success-50"
+    },
+    {
+      "name": "dark-icon-information-static",
+      "value": "oklch(0.563 0.154 250)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-information-50"
+    },
+    {
+      "name": "dark-icon-gray-static",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 아이콘 (icon-*)",
+      "ref": "dark-gray-80"
+    },
+    {
+      "name": "link-default",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 링크 (link-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "link-hover",
+      "value": "oklch(0.481 0.207 262)",
+      "group": "역할 링크 (link-*)",
+      "ref": "primary-60"
+    },
+    {
+      "name": "link-pressed",
+      "value": "oklch(0.375 0.155 262)",
+      "group": "역할 링크 (link-*)",
+      "ref": "primary-70"
+    },
+    {
+      "name": "dark-link-default",
+      "value": "oklch(0.754 0.116 262)",
+      "group": "역할 링크 (link-*)",
+      "ref": "dark-primary-30"
+    },
+    {
+      "name": "dark-link-hover",
+      "value": "oklch(0.845 0.071 259)",
+      "group": "역할 링크 (link-*)",
+      "ref": "dark-primary-20"
+    },
+    {
+      "name": "dark-link-pressed",
+      "value": "oklch(0.919 0.036 263)",
+      "group": "역할 링크 (link-*)",
+      "ref": "dark-primary-10"
+    },
+    {
+      "name": "button-primary-fill",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "button-primary-fill-hover",
+      "value": "oklch(0.481 0.207 262)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "primary-60"
+    },
+    {
+      "name": "button-primary-fill-pressed",
+      "value": "oklch(0.375 0.155 262)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "primary-70"
+    },
+    {
+      "name": "button-secondary-fill",
+      "value": "oklch(0.96 0.017 264)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "primary-5"
+    },
+    {
+      "name": "button-secondary-fill-hover",
+      "value": "oklch(0.919 0.036 263)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "primary-10"
+    },
+    {
+      "name": "button-secondary-fill-pressed",
+      "value": "oklch(0.845 0.071 259)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "primary-20"
+    },
+    {
+      "name": "button-secondary-border",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "button-tertiary-fill",
+      "value": "oklch(1 0 0 / 0)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "alpha-white0"
+    },
+    {
+      "name": "button-tertiary-fill-hover",
+      "value": "oklch(0.97 0.002 248)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "gray-5"
+    },
+    {
+      "name": "button-tertiary-fill-pressed",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "gray-10"
+    },
+    {
+      "name": "button-tertiary-border",
+      "value": "oklch(0.488 0.018 248)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "gray-60"
+    },
+    {
+      "name": "button-disabled-fill",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "gray-20"
+    },
+    {
+      "name": "button-text-fill-hover",
+      "value": "oklch(0.96 0.008 254)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "secondary-5"
+    },
+    {
+      "name": "button-text-fill-pressed",
+      "value": "oklch(0.902 0.019 251)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "secondary-10"
+    },
+    {
+      "name": "button-text-fill",
+      "value": "oklch(1 0 0 / 0)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "alpha-white0"
+    },
+    {
+      "name": "button-text-border",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "alpha-black0"
+    },
+    {
+      "name": "button-disabled-border",
+      "value": "oklch(0.779 0.012 244)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "gray-30"
+    },
+    {
+      "name": "dark-button-primary-fill",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-button-primary-fill-hover",
+      "value": "oklch(0.481 0.207 262)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-primary-60"
+    },
+    {
+      "name": "dark-button-primary-fill-pressed",
+      "value": "oklch(0.375 0.155 262)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-primary-70"
+    },
+    {
+      "name": "dark-button-secondary-fill",
+      "value": "oklch(0.173 0.054 258)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-primary-95"
+    },
+    {
+      "name": "dark-button-secondary-fill-hover",
+      "value": "oklch(0.211 0.075 260)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-primary-90"
+    },
+    {
+      "name": "dark-button-secondary-fill-pressed",
+      "value": "oklch(0.286 0.113 261)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-primary-80"
+    },
+    {
+      "name": "dark-button-secondary-border",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-button-tertiary-fill",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-alpha-black0"
+    },
+    {
+      "name": "dark-button-tertiary-fill-hover",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-button-tertiary-fill-pressed",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-gray-80"
+    },
+    {
+      "name": "dark-button-tertiary-border",
+      "value": "oklch(0.662 0.019 248)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-gray-40"
+    },
+    {
+      "name": "dark-button-disabled-fill",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-gray-80"
+    },
+    {
+      "name": "dark-button-text-fill-hover",
+      "value": "oklch(0.225 0.03 218)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-secondary-95"
+    },
+    {
+      "name": "dark-button-text-fill-pressed",
+      "value": "oklch(0.292 0.042 216)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-secondary-90"
+    },
+    {
+      "name": "dark-button-text-fill",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-alpha-black0"
+    },
+    {
+      "name": "dark-button-text-border",
+      "value": "oklch(1 0 0 / 0.5)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-alpha-white50"
+    },
+    {
+      "name": "dark-button-disabled-border",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 버튼 (button-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "background-white",
+      "value": "oklch(1 0 0)",
+      "note": "페이지 바탕",
+      "group": "역할 바탕 (background-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "background-inverse",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "gray-90"
+    },
+    {
+      "name": "background-gray-subtler",
+      "value": "oklch(0.97 0.002 248)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "gray-5"
+    },
+    {
+      "name": "background-gray-subtle",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "gray-10"
+    },
+    {
+      "name": "background-dim",
+      "value": "oklch(0 0 0 / 0.75)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "alpha-black75"
+    },
+    {
+      "name": "dark-background-white",
+      "value": "oklch(0 0 0)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "dark-gray-100"
+    },
+    {
+      "name": "dark-background-inverse",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "dark-gray-10"
+    },
+    {
+      "name": "dark-background-gray-subtler",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-background-gray-subtle",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "dark-background-dim",
+      "value": "oklch(0 0 0 / 0.75)",
+      "group": "역할 바탕 (background-*)",
+      "ref": "dark-alpha-black75"
+    },
+    {
+      "name": "element-disabled-light",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-20"
+    },
+    {
+      "name": "element-disabled-dark",
+      "value": "oklch(0.662 0.019 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-40"
+    },
+    {
+      "name": "element-gray-lighter",
+      "value": "oklch(0.97 0.002 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-5"
+    },
+    {
+      "name": "element-gray-light",
+      "value": "oklch(0.93 0.003 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-10"
+    },
+    {
+      "name": "element-gray",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-50"
+    },
+    {
+      "name": "element-primary-lighter",
+      "value": "oklch(0.96 0.017 264)",
+      "group": "역할 요소 (element-*)",
+      "ref": "primary-5"
+    },
+    {
+      "name": "element-primary-light",
+      "value": "oklch(0.919 0.036 263)",
+      "group": "역할 요소 (element-*)",
+      "ref": "primary-10"
+    },
+    {
+      "name": "element-primary",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 요소 (element-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "element-secondary-lighter",
+      "value": "oklch(0.96 0.008 254)",
+      "group": "역할 요소 (element-*)",
+      "ref": "secondary-5"
+    },
+    {
+      "name": "element-secondary-light",
+      "value": "oklch(0.902 0.019 251)",
+      "group": "역할 요소 (element-*)",
+      "ref": "secondary-10"
+    },
+    {
+      "name": "element-secondary",
+      "value": "oklch(0.353 0.112 256)",
+      "group": "역할 요소 (element-*)",
+      "ref": "secondary-70"
+    },
+    {
+      "name": "element-point-lighter",
+      "value": "oklch(0.962 0.013 12)",
+      "group": "역할 요소 (element-*)",
+      "ref": "point-5"
+    },
+    {
+      "name": "element-point-light",
+      "value": "oklch(0.903 0.035 11)",
+      "group": "역할 요소 (element-*)",
+      "ref": "point-10"
+    },
+    {
+      "name": "element-point",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 요소 (element-*)",
+      "ref": "point-50"
+    },
+    {
+      "name": "element-danger-lighter",
+      "value": "oklch(0.962 0.016 32)",
+      "group": "역할 요소 (element-*)",
+      "ref": "danger-5"
+    },
+    {
+      "name": "element-danger",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 요소 (element-*)",
+      "ref": "danger-50"
+    },
+    {
+      "name": "element-warning-lighter",
+      "value": "oklch(0.967 0.034 85)",
+      "group": "역할 요소 (element-*)",
+      "ref": "warning-5"
+    },
+    {
+      "name": "element-warning",
+      "value": "oklch(0.815 0.168 76)",
+      "group": "역할 요소 (element-*)",
+      "ref": "warning-30"
+    },
+    {
+      "name": "element-success-lighter",
+      "value": "oklch(0.961 0.018 151)",
+      "group": "역할 요소 (element-*)",
+      "ref": "success-5"
+    },
+    {
+      "name": "element-success",
+      "value": "oklch(0.549 0.147 147)",
+      "group": "역할 요소 (element-*)",
+      "ref": "success-50"
+    },
+    {
+      "name": "element-information-lighter",
+      "value": "oklch(0.96 0.019 241)",
+      "group": "역할 요소 (element-*)",
+      "ref": "information-5"
+    },
+    {
+      "name": "element-information",
+      "value": "oklch(0.563 0.154 250)",
+      "group": "역할 요소 (element-*)",
+      "ref": "information-50"
+    },
+    {
+      "name": "element-inverse",
+      "value": "oklch(1 0 0)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "element-gray-dark",
+      "value": "oklch(0.488 0.018 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-60"
+    },
+    {
+      "name": "element-inverse-static",
+      "value": "oklch(1 0 0)",
+      "group": "역할 요소 (element-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "dark-element-disabled-light",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-80"
+    },
+    {
+      "name": "dark-element-disabled-dark",
+      "value": "oklch(0.488 0.018 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-60"
+    },
+    {
+      "name": "dark-element-gray-lighter",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-element-gray-light",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "dark-element-gray",
+      "value": "oklch(0.567 0.02 246)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-50"
+    },
+    {
+      "name": "dark-element-primary-lighter",
+      "value": "oklch(0.173 0.054 258)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-primary-95"
+    },
+    {
+      "name": "dark-element-primary-light",
+      "value": "oklch(0.211 0.075 260)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-primary-90"
+    },
+    {
+      "name": "dark-element-primary",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-element-secondary-lighter",
+      "value": "oklch(0.225 0.03 218)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-secondary-95"
+    },
+    {
+      "name": "dark-element-secondary-light",
+      "value": "oklch(0.292 0.042 216)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-secondary-90"
+    },
+    {
+      "name": "dark-element-secondary",
+      "value": "oklch(0.481 0.075 218)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-secondary-60"
+    },
+    {
+      "name": "dark-element-point-lighter",
+      "value": "oklch(0.178 0.043 17)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-point-95"
+    },
+    {
+      "name": "dark-element-point-light",
+      "value": "oklch(0.219 0.06 19)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-point-90"
+    },
+    {
+      "name": "dark-element-point",
+      "value": "oklch(0.589 0.189 21)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-point-50"
+    },
+    {
+      "name": "dark-element-danger-lighter",
+      "value": "oklch(0.189 0.052 37)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-danger-95"
+    },
+    {
+      "name": "dark-element-danger",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-danger-50"
+    },
+    {
+      "name": "dark-element-warning-lighter",
+      "value": "oklch(0.218 0.045 84)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-warning-95"
+    },
+    {
+      "name": "dark-element-warning",
+      "value": "oklch(0.815 0.168 76)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-warning-30"
+    },
+    {
+      "name": "dark-element-success-lighter",
+      "value": "oklch(0.223 0.036 150)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-success-95"
+    },
+    {
+      "name": "dark-element-success",
+      "value": "oklch(0.549 0.147 147)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-success-50"
+    },
+    {
+      "name": "dark-element-information-lighter",
+      "value": "oklch(0.21 0.047 244)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-information-95"
+    },
+    {
+      "name": "dark-element-information",
+      "value": "oklch(0.563 0.154 250)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-information-50"
+    },
+    {
+      "name": "dark-element-inverse",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-element-gray-dark",
+      "value": "oklch(0.662 0.019 248)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-40"
+    },
+    {
+      "name": "dark-element-inverse-static",
+      "value": "oklch(1 0 0)",
+      "group": "역할 요소 (element-*)",
+      "ref": "dark-gray-0"
+    },
+    {
+      "name": "action-white",
+      "value": "oklch(1 0 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "action-primary",
+      "value": "oklch(1 0 0 / 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "alpha-white0"
+    },
+    {
+      "name": "action-primary-hover",
+      "value": "oklch(0.96 0.017 264)",
+      "group": "역할 동작 (action-*)",
+      "ref": "primary-5"
+    },
+    {
+      "name": "action-primary-pressed",
+      "value": "oklch(0.919 0.036 263)",
+      "group": "역할 동작 (action-*)",
+      "ref": "primary-10"
+    },
+    {
+      "name": "action-secondary",
+      "value": "oklch(1 0 0 / 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "alpha-white0"
+    },
+    {
+      "name": "action-secondary-hover",
+      "value": "oklch(0.96 0.008 254)",
+      "group": "역할 동작 (action-*)",
+      "ref": "secondary-5"
+    },
+    {
+      "name": "action-secondary-pressed",
+      "value": "oklch(0.902 0.019 251)",
+      "group": "역할 동작 (action-*)",
+      "ref": "secondary-10"
+    },
+    {
+      "name": "action-secondary-selected",
+      "value": "oklch(0.96 0.008 254)",
+      "group": "역할 동작 (action-*)",
+      "ref": "secondary-5"
+    },
+    {
+      "name": "action-secondary-on",
+      "value": "oklch(1 0 0 / 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "alpha-white0"
+    },
+    {
+      "name": "action-secondary-on-hover",
+      "value": "oklch(1 0 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "action-secondary-on-pressed",
+      "value": "oklch(0.902 0.019 251)",
+      "group": "역할 동작 (action-*)",
+      "ref": "secondary-10"
+    },
+    {
+      "name": "action-secondary-on-selected",
+      "value": "oklch(1 0 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "action-secondary-active",
+      "value": "oklch(0.353 0.112 256)",
+      "group": "역할 동작 (action-*)",
+      "ref": "secondary-70"
+    },
+    {
+      "name": "action-primary-active",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 동작 (action-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "action-disabled",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 동작 (action-*)",
+      "ref": "gray-20"
+    },
+    {
+      "name": "action-primary-selected",
+      "value": "oklch(0.96 0.017 264)",
+      "group": "역할 동작 (action-*)",
+      "ref": "primary-5"
+    },
+    {
+      "name": "dark-action-white",
+      "value": "oklch(0 0 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "gray-100"
+    },
+    {
+      "name": "dark-action-primary",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-alpha-black0"
+    },
+    {
+      "name": "dark-action-primary-hover",
+      "value": "oklch(0.173 0.054 258)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-primary-95"
+    },
+    {
+      "name": "dark-action-primary-pressed",
+      "value": "oklch(0.211 0.075 260)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-primary-90"
+    },
+    {
+      "name": "dark-action-secondary",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "alpha-black0"
+    },
+    {
+      "name": "dark-action-secondary-hover",
+      "value": "oklch(0.225 0.03 218)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-secondary-95"
+    },
+    {
+      "name": "dark-action-secondary-pressed",
+      "value": "oklch(0.292 0.042 216)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-secondary-90"
+    },
+    {
+      "name": "dark-action-secondary-selected",
+      "value": "oklch(0.225 0.03 218)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-secondary-95"
+    },
+    {
+      "name": "dark-action-secondary-on",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-alpha-black0"
+    },
+    {
+      "name": "dark-action-secondary-on-hover",
+      "value": "oklch(0 0 0)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-gray-100"
+    },
+    {
+      "name": "dark-action-secondary-on-pressed",
+      "value": "oklch(0.292 0.042 216)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-secondary-90"
+    },
+    {
+      "name": "dark-action-secondary-on-selected",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "dark-action-secondary-active",
+      "value": "oklch(0.481 0.075 218)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-secondary-60"
+    },
+    {
+      "name": "dark-action-primary-active",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-action-disabled",
+      "value": "oklch(0.333 0.013 267)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-gray-80"
+    },
+    {
+      "name": "dark-action-primary-selected",
+      "value": "oklch(0.173 0.054 258)",
+      "group": "역할 동작 (action-*)",
+      "ref": "dark-primary-95"
+    },
+    {
+      "name": "input-border",
+      "value": "oklch(0.488 0.018 248)",
+      "group": "역할 입력 (input-*)",
+      "ref": "gray-60"
+    },
+    {
+      "name": "input-border-disabled",
+      "value": "oklch(0.779 0.012 244)",
+      "group": "역할 입력 (input-*)",
+      "ref": "gray-30"
+    },
+    {
+      "name": "input-border-active",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 입력 (input-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "input-border-error",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 입력 (input-*)",
+      "ref": "danger-50"
+    },
+    {
+      "name": "input-surface",
+      "value": "oklch(1 0 0)",
+      "group": "역할 입력 (input-*)",
+      "ref": "gray-0"
+    },
+    {
+      "name": "input-surface-disabled",
+      "value": "oklch(0.859 0.007 248)",
+      "group": "역할 입력 (input-*)",
+      "ref": "gray-20"
+    },
+    {
+      "name": "dark-input-border",
+      "value": "oklch(0.662 0.019 248)",
+      "group": "역할 입력 (input-*)",
+      "ref": "dark-gray-40"
+    },
+    {
+      "name": "dark-input-border-disabled",
+      "value": "oklch(0.414 0.014 252)",
+      "group": "역할 입력 (input-*)",
+      "ref": "dark-gray-70"
+    },
+    {
+      "name": "dark-input-border-active",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 입력 (input-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "dark-input-border-error",
+      "value": "oklch(0.589 0.21 33)",
+      "group": "역할 입력 (input-*)",
+      "ref": "dark-danger-50"
+    },
+    {
+      "name": "dark-input-surface",
+      "value": "oklch(0.246 0.007 248)",
+      "group": "역할 입력 (input-*)",
+      "ref": "dark-gray-90"
+    },
+    {
+      "name": "dark-input-surface-disabled",
+      "value": "oklch(0.191 0.004 264)",
+      "group": "역할 입력 (input-*)",
+      "ref": "dark-gray-95"
+    },
+    {
+      "name": "graphic-blue-subtler",
+      "value": "oklch(0.942 0.019 263)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "graphic-10"
+    },
+    {
+      "name": "graphic-blue-subtle",
+      "value": "oklch(0.737 0.043 254)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "graphic-30"
+    },
+    {
+      "name": "graphic-blue",
+      "value": "oklch(0.556 0.047 255)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "graphic-50"
+    },
+    {
+      "name": "graphic-blue-dark",
+      "value": "oklch(0.425 0.055 254)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "graphic-70"
+    },
+    {
+      "name": "graphic-blue-darker",
+      "value": "oklch(0.344 0.061 255)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "graphic-90"
+    },
+    {
+      "name": "graphic-red-subtler",
+      "value": "oklch(0.962 0.013 12)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "point-5"
+    },
+    {
+      "name": "graphic-red-subtle",
+      "value": "oklch(0.903 0.035 11)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "point-10"
+    },
+    {
+      "name": "graphic-red",
+      "value": "oklch(0.807 0.073 13)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-20"
+    },
+    {
+      "name": "graphic-red-dark",
+      "value": "oklch(0.631 0.154 18)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-40"
+    },
+    {
+      "name": "graphic-red-darker",
+      "value": "oklch(0.39 0.125 21)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-70"
+    },
+    {
+      "name": "graphic-brand",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "primary-50"
+    },
+    {
+      "name": "dark-graphic-blue-subtler",
+      "value": "oklch(0.942 0.019 263)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-graphic-10"
+    },
+    {
+      "name": "dark-graphic-blue-subtle",
+      "value": "oklch(0.737 0.043 254)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-graphic-30"
+    },
+    {
+      "name": "dark-graphic-blue",
+      "value": "oklch(0.556 0.047 255)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-graphic-50"
+    },
+    {
+      "name": "dark-graphic-blue-dark",
+      "value": "oklch(0.425 0.055 254)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-graphic-70"
+    },
+    {
+      "name": "dark-graphic-blue-darker",
+      "value": "oklch(0.344 0.061 255)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-graphic-90"
+    },
+    {
+      "name": "dark-graphic-red-subtler",
+      "value": "oklch(0.962 0.013 12)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-5"
+    },
+    {
+      "name": "dark-graphic-red-subtle",
+      "value": "oklch(0.903 0.035 11)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-10"
+    },
+    {
+      "name": "dark-graphic-red",
+      "value": "oklch(0.807 0.073 13)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-20"
+    },
+    {
+      "name": "dark-graphic-red-dark",
+      "value": "oklch(0.631 0.154 18)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-40"
+    },
+    {
+      "name": "dark-graphic-red-darker",
+      "value": "oklch(0.39 0.125 21)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-point-70"
+    },
+    {
+      "name": "dark-graphic-brand",
+      "value": "oklch(0.575 0.214 261)",
+      "group": "역할 그래픽 (graphic-*)",
+      "ref": "dark-primary-50"
+    },
+    {
+      "name": "alpha-base100",
+      "value": "oklch(1 0 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-white100"
+    },
+    {
+      "name": "alpha-base50",
+      "value": "oklch(1 0 0 / 0.5)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-white50"
+    },
+    {
+      "name": "alpha-base25",
+      "value": "oklch(1 0 0 / 0.25)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-white25"
+    },
+    {
+      "name": "alpha-base0",
+      "value": "oklch(1 0 0 / 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-white0"
+    },
+    {
+      "name": "alpha-inverse100",
+      "value": "oklch(0 0 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-black100"
+    },
+    {
+      "name": "alpha-inverse50",
+      "value": "oklch(0 0 0 / 0.5)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-black50"
+    },
+    {
+      "name": "alpha-inverse25",
+      "value": "oklch(0 0 0 / 0.25)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-black25"
+    },
+    {
+      "name": "alpha-inverse0",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-black0"
+    },
+    {
+      "name": "alpha-base75",
+      "value": "oklch(1 0 0 / 0.75)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-white75"
+    },
+    {
+      "name": "alpha-inverse75",
+      "value": "oklch(0 0 0 / 0.75)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-black75"
+    },
+    {
+      "name": "alpha-inverse10",
+      "value": "oklch(0 0 0 / 0.1)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-black10"
+    },
+    {
+      "name": "alpha-base10",
+      "value": "oklch(1 0 0 / 0.1)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-white10"
+    },
+    {
+      "name": "dark-alpha-base100",
+      "value": "oklch(0 0 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-black100"
+    },
+    {
+      "name": "dark-alpha-base50",
+      "value": "oklch(0 0 0 / 0.5)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-black50"
+    },
+    {
+      "name": "dark-alpha-base25",
+      "value": "oklch(0 0 0 / 0.25)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-black25"
+    },
+    {
+      "name": "dark-alpha-base0",
+      "value": "oklch(0 0 0 / 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "alpha-black0"
+    },
+    {
+      "name": "dark-alpha-inverse100",
+      "value": "oklch(1 0 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-white100"
+    },
+    {
+      "name": "dark-alpha-inverse50",
+      "value": "oklch(1 0 0 / 0.5)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-white50"
+    },
+    {
+      "name": "dark-alpha-inverse25",
+      "value": "oklch(1 0 0 / 0.25)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-white25"
+    },
+    {
+      "name": "dark-alpha-inverse0",
+      "value": "oklch(1 0 0 / 0)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-white0"
+    },
+    {
+      "name": "dark-alpha-base75",
+      "value": "oklch(0 0 0 / 0.75)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-black75"
+    },
+    {
+      "name": "dark-alpha-inverse75",
+      "value": "oklch(1 0 0 / 0.75)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-white75"
+    },
+    {
+      "name": "dark-alpha-inverse10",
+      "value": "oklch(0 0 0 / 0.25)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-black25"
+    },
+    {
+      "name": "dark-alpha-base10",
+      "value": "oklch(0 0 0 / 0.1)",
+      "group": "역할 투명도와 그림자 (alpha-*)",
+      "ref": "dark-alpha-black10"
     }
   ],
   "typography": [

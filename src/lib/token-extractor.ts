@@ -289,7 +289,7 @@ function clean<T extends Record<string, string | number | undefined>>(
  *  field, `%` handling, alias skipping).
  *
  *  The reader tells group from comment: a `## Brand` line restores the sidecar's `group`, a
- *  single `# …` is commentary (krds has such comments and no groups at all). */
+ *  single `# …` is commentary (krds has both). */
 function frontmatterRows(
   keys: Array<FrontmatterKey>,
   mapKey: string

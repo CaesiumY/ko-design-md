@@ -201,6 +201,34 @@ function expectRowsToMatch(
   expect(Object.fromEntries(roleRows), slug).toEqual(Object.fromEntries(owed))
 }
 
+// ΔE always. Alpha always too: an 8-digit hex below `ff` needs the OKLCH to
+// carry that alpha, so a dropped `/ 0.30` fails.
+function oklchMatchesHex(oklch: string, hex: string): boolean {
+  const want = hexToOklab(hex)
+  const wrote = parseOklch(oklch)
+  if (!want || !wrote) return false
+  const alphaGap = Math.abs((want.alpha ?? 1) - (wrote.alpha ?? 1))
+  return (
+    deltaE(wrote.lab, want.lab) <= DELTA_E_TOLERANCE &&
+    alphaGap <= ALPHA_TOLERANCE
+  )
+}
+
+describe("oklchMatchesHex", () => {
+  it.each([
+    ["the same colour", "oklch(1 0 0)", "#ffffff", true],
+    ["the same alpha", "oklch(0 0 0 / 0.2)", "#00000033", true],
+    ["another lightness", "oklch(0.9 0 0)", "#ffffff", false],
+    ["a dropped alpha", "oklch(0 0 0)", "#00000033", false],
+    ["an alpha the hex does not have", "oklch(0 0 0 / 0.2)", "#000000", false],
+    ["an alpha that is no number", "oklch(0 0 0 / 0..2)", "#00000033", false],
+    ["an unreadable OKLCH", "", "#ffffff", false],
+    ["an unreadable hex", "oklch(1 0 0)", "", false],
+  ])("%s", (_, oklch, hex, want) => {
+    expect(oklchMatchesHex(oklch, hex)).toBe(want)
+  })
+})
+
 // One comparison per entry that publishes its role table twice. Register an entry
 // and write its comparison in the same edit: the guard at the end checks detected
 // entries against these keys, so an entry cannot be listed without using the form,
@@ -517,16 +545,7 @@ const CASES: Record<string, { title: string; check: () => void }> = {
           uncarried,
         }
       })
-      // ΔE always. Alpha always too: an 8-digit hex below `ff` needs the
-      // OKLCH to carry that alpha, so a dropped `/ 0.30` fails.
-      const off = pairs.filter(({ hex, oklch }) => {
-        const want = hexToOklab(hex)
-        const wrote = parseOklch(oklch)
-        if (!want || !wrote) return true
-        const alphaOff =
-          Math.abs((want.alpha ?? 1) - (wrote.alpha ?? 1)) > ALPHA_TOLERANCE
-        return deltaE(wrote.lab, want.lab) > DELTA_E_TOLERANCE || alphaOff
-      })
+      const off = pairs.filter(({ hex, oklch }) => !oklchMatchesHex(oklch, hex))
       expect(
         off.map(({ cell }) => cell),
         "bezier: table OKLCH must match its upstream hex"
@@ -794,6 +813,56 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         if (STEP.test(dark)) expected.set(`dark-${name}`, `dark-${dark}`)
       }
       expectRowsToMatch("codeit", expected, refs, literals, tableRows)
+    },
+  },
+  krds: {
+    title:
+      "every published role, each side on its own mode's palette but for the named crossings",
+    check: () => {
+      const { literals, refs, tableRows } = load("krds")
+      const expected = singleReferenceRoles(tableRows)
+      expectRowsToMatch("krds", expected, refs, literals, tableRows)
+      // The upstream file itself points these roles at a step of the other mode.
+      const crossed = [...expected]
+        .filter(
+          ([key, to]) => key.startsWith("dark-") !== to.startsWith("dark-")
+        )
+        .map(([key, to]) => `${key} → ${to}`)
+        .sort()
+      expect(crossed, "krds: roles on the other mode's palette").toEqual([
+        "alpha-base10 → dark-alpha-white10",
+        "alpha-base25 → dark-alpha-white25",
+        "dark-action-secondary → alpha-black0",
+        "dark-action-white → gray-100",
+        "dark-alpha-base0 → alpha-black0",
+        "graphic-red → dark-point-20",
+        "graphic-red-dark → dark-point-40",
+        "graphic-red-darker → dark-point-70",
+      ])
+      const names = tableRows.map(([cell]) => spans(cell)[0] ?? "")
+      expect(new Set(names).size, "krds: roles the prose counts").toBe(186)
+      expect(names.length, "krds: a role is listed twice").toBe(186)
+      const LITERAL_CELL =
+        /^(#[0-9a-f]{6}(?:[0-9a-f]{2})?) ≈ `(oklch\([^)`]*\))`$/
+      const literalRows = tableRows.filter(([, ...cells]) =>
+        cells.some((cell) => single(cell) === undefined)
+      )
+      expect(
+        literalRows.map(([cell]) => spans(cell)[0]),
+        "krds: roles whose value the upstream writes out"
+      ).toEqual([
+        "link-visited",
+        "alpha-shadow1",
+        "alpha-shadow2",
+        "alpha-shadow3",
+      ])
+      const off = literalRows
+        .flatMap(([, light = "", dark = ""]) => [light, dark])
+        .filter((cell) => {
+          const [, hex = "", oklch = ""] = LITERAL_CELL.exec(cell) ?? []
+          return !oklchMatchesHex(oklch, hex)
+        })
+      expect(off, "krds: table OKLCH must match its upstream hex").toEqual([])
     },
   },
   likelion: {
