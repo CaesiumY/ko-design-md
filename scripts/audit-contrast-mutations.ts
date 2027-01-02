@@ -11,7 +11,6 @@
 // `expect` is the anchors the entry guards, not every line that fails: a break
 // that also fails other anchors is still caught, and the table counts those.
 
-// 임시: 이 PR 에서 돌연변이 단계를 돌리려고 더한 줄. 재고 나서 지운다.
 import type { ContrastMutation } from "../src/lib/contrast-mutations"
 
 const PSEUDO = "src/lib/contrast-pseudo.ts"
