@@ -243,7 +243,7 @@ SOFTWARE.
   .days { width: min(100%, 447px); margin: 0 0 16px; }
   .day { width: 45px; height: 45px; border-radius: 9999px; background: var(--day-off); color: var(--day-off-ink); display: grid; place-items: center; font-size: 18px; line-height: 27px; font-weight: 700; flex: 0 0 auto; }
   .days .day, .ph-days .day { flex: 0 1 auto; min-width: 0; height: auto; aspect-ratio: 1; }
-  .day.is-on, .day[aria-pressed="true"] { background: var(--accent); color: var(--primary-foreground); }
+  .day.is-on, .day[aria-selected="true"] { background: var(--accent); color: var(--primary-foreground); }
   .pgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.3333em; }
   .pcard { min-width: 0; }
   .poster { position: relative; border-radius: 0.25em; background: var(--raise); aspect-ratio: 1 / 0.557; font-size: 1em; overflow: hidden; }
@@ -699,11 +699,11 @@ SOFTWARE.
         <p class="pv-label">요일 탭</p>
         <div class="pv-stage pv-stage--stack">
           <div class="states">
-            <div class="state"><span class="state-label">활성</span><button class="day" type="button" aria-pressed="true">월</button></div>
-            <div class="state"><span class="state-label">기본 (면, 글자색 가정)</span><button class="day" type="button" aria-pressed="false">화</button></div>
-            <div class="state"><span class="state-label">focus (가정)</span><button class="day is-focus" type="button" aria-pressed="false">수</button></div>
+            <div class="state"><span class="state-label">활성</span><span class="day is-on">월</span></div>
+            <div class="state"><span class="state-label">기본 (면, 글자색 가정)</span><span class="day">화</span></div>
+            <div class="state"><span class="state-label">focus (가정)</span><span class="day is-focus">수</span></div>
           </div>
-          <div class="state"><span class="state-label">직접 선택</span><div class="days" role="group" aria-label="요일 탭 시연" data-pv-toggle="aria-pressed"><button class="day" type="button" data-pv-option aria-pressed="true">월</button><button class="day" type="button" data-pv-option aria-pressed="false">화</button><button class="day" type="button" data-pv-option aria-pressed="false">수</button><button class="day" type="button" data-pv-option aria-pressed="false">목</button><button class="day" type="button" data-pv-option aria-pressed="false">금</button><button class="day" type="button" data-pv-option aria-pressed="false">토</button><button class="day" type="button" data-pv-option aria-pressed="false">일</button></div></div>
+          <div class="state"><span class="state-label">직접 선택</span><div class="days" role="tablist" aria-label="요일 탭 시연" data-pv-toggle="aria-selected"><button class="day" type="button" role="tab" data-pv-option aria-selected="true">월</button><button class="day" type="button" role="tab" data-pv-option aria-selected="false">화</button><button class="day" type="button" role="tab" data-pv-option aria-selected="false">수</button><button class="day" type="button" role="tab" data-pv-option aria-selected="false">목</button><button class="day" type="button" role="tab" data-pv-option aria-selected="false">금</button><button class="day" type="button" role="tab" data-pv-option aria-selected="false">토</button><button class="day" type="button" role="tab" data-pv-option aria-selected="false">일</button></div></div>
           <div class="specs">
             <span class="spec">요일 원형 45, 활성 point 위 흰 글자</span>
             <span class="spec">요일 크기, 글자, 간격 (가정)</span>
