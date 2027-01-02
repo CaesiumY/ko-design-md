@@ -71,7 +71,7 @@ describe("compare:og", () => {
     () => {
       const r = run("--base", emptyCommit())
       expect(r.status, r.out).toBe(1)
-      expect(r.out).toContain("FAIL no comparison was made")
+      expect(r.out).toContain("FAIL no whole comparison was made")
       expect(r.out).toContain("pnpm install")
       expect(
         readdirSync(temp).filter((f) => f.startsWith("compare-og"))

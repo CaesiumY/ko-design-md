@@ -8,11 +8,12 @@
 // are drawn in a temporary folder with the packages of its own lockfile, which
 // pnpm may have to download; the working tree's with the packages installed here.
 //
-// Each changed card goes to .claude/cache/compare-og/, emptied first: before,
-// now, and where they differ. Nothing is written to public/og/.
+// Each changed card goes to .claude/cache/compare-og/, emptied once both sides
+// are drawn: before, now, and where they differ. Nothing is written to
+// public/og/.
 //
 // Exit 0 whether or not cards changed: whether a changed card looks right is for
-// a person to say. Exit 1: a side could not be drawn. Exit 2: a bad call.
+// a person to say. Exit 1: no whole comparison was made. Exit 2: a bad call.
 
 import { spawnSync } from "node:child_process"
 import {
@@ -31,8 +32,6 @@ import {
   compareCards,
   parseCompareOgArgs,
 } from "../src/lib/og-compare"
-import { collectOgJobs } from "../src/og/jobs"
-import { renderOgPng } from "../src/og/render"
 import { sideBySide, sizedPicture } from "./compare-preview-images"
 import { comparedCommit, unpackCommit } from "./compared-commit"
 import type { Cards, ChangedCard } from "../src/lib/og-compare"
@@ -53,39 +52,40 @@ function readCommit(): string {
   return found.commit
 }
 
-/** Runs `command` through a shell, which `pnpm.cmd` needs on Windows. */
-function runIn(dir: string, command: string): void {
-  const r = spawnSync(command, {
+/** Runs `command` in `dir`; its warnings are shown, its output when it fails. */
+function runIn(
+  dir: string,
+  command: string,
+  args: Array<string>,
+  { shell = false } = {}
+): void {
+  const r = spawnSync(command, args, {
     cwd: dir,
-    shell: true,
+    shell,
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["ignore", "pipe", "inherit"],
     maxBuffer: 64 << 20,
   })
   if (r.status === 0) return
+  const why = r.error?.message ?? r.stdout
   throw new Error(
-    `\`${command}\` failed at that commit:\n${r.stdout}${r.stderr}${r.error?.message ?? ""}`
+    `\`${[command, ...args].join(" ")}\` failed in ${dir}:\n${why}`
   )
 }
 
-function drawCommit(commit: string, dir: string): Cards {
-  unpackCommit(ROOT, commit, dir)
-  runIn(dir, "pnpm install --frozen-lockfile --ignore-scripts")
-  runIn(dir, "node --import tsx scripts/build-og.ts")
-  const drawn = join(dir, "public/og")
+/** Draws the cards of the tree at `root` with the packages installed there. */
+function drawCards(root: string, drawn: string, args: Array<string>): Cards {
+  runIn(root, process.execPath, [
+    "--import",
+    "tsx",
+    "scripts/build-og.ts",
+    ...args,
+  ])
   return new Map(
     readdirSync(drawn)
       .filter((file) => file.endsWith(".png"))
       .map((file) => [file, readFileSync(join(drawn, file))])
   )
-}
-
-async function drawWorkingTree(): Promise<Cards> {
-  const cards = new Map<string, Buffer>()
-  for (const { outputName, ...card } of collectOgJobs()) {
-    cards.set(outputName, await renderOgPng(card))
-  }
-  return cards
 }
 
 /** The version installed under `dir`, whatever its lockfile says. */
@@ -111,24 +111,33 @@ async function savePicture(card: ChangedCard, commit: string): Promise<string> {
 async function main(): Promise<number> {
   const commit = readCommit()
   const short = commit.slice(0, 8)
-  rmSync(OUT, { recursive: true, force: true })
-  const dir = mkdtempSync(join(tmpdir(), "compare-og-"))
-  // On exit rather than in a finally, so that a signal leaves nothing either.
-  process.on("exit", () => rmSync(dir, { recursive: true, force: true }))
+  const temp = mkdtempSync(join(tmpdir(), "compare-og-"))
+  const base = join(temp, "base")
+  const now = join(temp, "now")
+  // On exit rather than in a finally, so that a signal leaves nothing either. A
+  // signal to this process alone waits for the command that is running.
+  process.on("exit", () => rmSync(temp, { recursive: true, force: true }))
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
     process.on(signal, () => process.exit(130))
   }
   try {
     console.log(`Installing the packages of ${short} and drawing its cards…`)
-    const before = drawCommit(commit, dir)
-    const after = await drawWorkingTree()
+    unpackCommit(ROOT, commit, base)
+    // `pnpm` is `pnpm.cmd` on Windows, which only a shell resolves.
+    runIn(base, "pnpm install --frozen-lockfile --ignore-scripts", [], {
+      shell: true,
+    })
+    // No folder is named to the commit's script, which may not take one yet.
+    const before = drawCards(base, join(base, "public/og"), [])
+    const after = drawCards(ROOT, now, [now])
     console.log(
-      `before: ${short}, satori ${satoriIn(dir)}\nnow: the working tree, satori ${satoriIn(ROOT)}`
+      `before: ${short}, satori ${satoriIn(base)}\nnow: the working tree, satori ${satoriIn(ROOT)}`
     )
     const found = await compareCards(before, after)
     console.log(
       `\n${found.same.length} the same, ${found.changed.length} changed`
     )
+    rmSync(OUT, { recursive: true, force: true })
     if (found.changed.length > 0) mkdirSync(OUT, { recursive: true })
     for (const card of found.changed) {
       console.log(`  ${card.name}: ${await savePicture(card, short)}`)
@@ -138,7 +147,7 @@ async function main(): Promise<number> {
     return 0
   } catch (e) {
     console.error(
-      `FAIL no comparison was made: ${e instanceof Error ? e.message : String(e)}`
+      `FAIL no whole comparison was made: ${e instanceof Error ? e.message : String(e)}`
     )
     return 1
   }

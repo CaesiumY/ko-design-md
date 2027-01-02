@@ -4,7 +4,8 @@ import { collectOgJobs } from "../src/og/jobs"
 import { renderOgPng } from "../src/og/render"
 
 const cwd = process.cwd()
-const OUTPUT_DIR = path.resolve(cwd, "public/og")
+// `scripts/compare-og.ts` names a folder of its own here.
+const OUTPUT_DIR = path.resolve(cwd, process.argv[2] ?? "public/og")
 
 async function main() {
   const jobs = collectOgJobs()
