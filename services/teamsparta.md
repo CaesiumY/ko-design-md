@@ -538,7 +538,7 @@ Ghost는 패키지에 없는 번들 변형이다. background 없이 번들 파�
 
 ### button-ghost-hover
 
-Ghost는 hover에서 발행 단계 `{colors.deep-blue-10}` [src:5] 표면을 깐다.
+Ghost는 hover에서 발행 단계 `{colors.deep-blue-10}` [src:5] 표면을 깐다. 여기에 이 색을 쓰는 것은 카탈로그의 선택이다.
 
 ### Switch
 
@@ -572,7 +572,7 @@ Topbar는 번들 스펙의 56px sticky header이며 shadow 없이 하단 border�
 
 ### search
 
-Search box는 발행 역할 `{colors.background-subtle}` [src:5] 바탕의 pill field다. 번들 스펙대로 radius는 `{rounded.radius-md}`이고, width는 desktop에서 280px를 기준으로 한다.
+Search box는 발행 역할 `{colors.background-subtle}` [src:5] 바탕의 pill field다. 여기에 이 색을 쓰는 것은 카탈로그의 선택이다. 번들 스펙대로 radius는 `{rounded.radius-md}`이고, width는 desktop에서 280px를 기준으로 한다.
 
 ### Card
 

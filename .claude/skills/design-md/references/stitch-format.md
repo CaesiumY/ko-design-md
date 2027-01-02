@@ -229,7 +229,7 @@ Every new entry carries its components in the spec's `components:` map as well a
 
 The map's component count owes a `COMPONENT_COUNTS` row (Stage 10's registry list; the test file is outside this skill's write scope, so the operator adds it). Once an entry carries a component, the linter wakes two advisory rules: `orphaned-tokens` warns on every colour no component references — expected, since the catalog records the whole palette, and `pnpm validate:spec` prints it as a count — and `contrast-ratio` warns on a component's background/text pair below 4.5:1, which follows the brand's published values and is not a reason to change them.
 
-`services/teamsparta.md`'s map is not yet a full example of these rules. Some values the map admits are still only in its body (the card's background, radius and padding, the sidebar's width and background, the form input's radius, the pills' shared radius, the search box's desktop width). Follow the rules above, not that map's shape.
+`services/teamsparta.md`'s map is not yet a full example of these rules. Some values the map admits are still only in its body (for example the card's background, radius and padding, the sidebar's width and background, the form input's radius, the pills' shared radius, the search box's desktop width). Follow the rules above, not that map's shape.
 
 ### Dimension values carry a unit — including zero
 
