@@ -3,7 +3,7 @@ name: 쏘카
 design_system_name: SOCAR Frame 2.0
 slug: socar
 category: mobility
-last_updated: "2026-12-12"
+last_updated: "2027-01-02"
 created_at: "2026-05-22"
 lang: ko
 logo: https://getdesign.kr/logos/socar.webp
@@ -81,7 +81,7 @@ colors:
   status-negative-weak: "{colors.red-50}"
   status-negative-regular: "{colors.red-500}"
   status-negative-strong: "{colors.red-600}"
-  notification-red: "{colors.red-500}"   # badge / notification dot
+  notification-red: "{colors.red-500}"   # notification mark · Badge 는 status-negative-regular 를 쓴다
   # Semantic — accent (one representative step per hue)
   accent-red: "{colors.red-500}"
   accent-orange: "{colors.orange-500}"
@@ -295,7 +295,7 @@ SOCAR Frame 2.0은 공식 Colors 페이지에 전체 토큰 세트를 게시하�
 | `status-negative-weak` | `{colors.red-50}` | 오류 틴트 표면 |
 | `status-negative-regular` | `{colors.red-500}` | 오류 아이콘 · 텍스트 |
 | `status-negative-strong` | `{colors.red-600}` | 오류 강조 |
-| `notification-red` | `{colors.red-500}` | 배지 · 알림 점 |
+| `notification-red` | `{colors.red-500}` | 알림 표시. `badge`는 `{colors.status-negative-regular}`를 쓴다 [src:41] |
 | `accent-red` | `{colors.red-500}` | 범주 태깅 |
 | `accent-orange` | `{colors.orange-500}` | 범주 태깅 |
 | `accent-green` | `{colors.green-500}` | 범주 태깅 |
@@ -435,10 +435,21 @@ ActionButton의 눌림 상태는 별도 시각 상태로 다룬다 — 시그니
 
 ### badge
 
-`content`(숫자/텍스트 pill)와 `dot` 두 variant를 가지며, 기본 배경은 `{colors.notification-red}`, 옵션으로 1px 흰 보더(`hasBorder`)를 둔다 [src:1][src:4]. content는 높이 20px·min-width 20px·radius 17px pill에 `{typography.caption1}` 흰 텍스트, dot은 6×6px이며, 대상 위 우상단에 absolute로 오프셋된다 [src:4]. 색은 `backgroundColor`/`textColor`/`borderColor` prop으로 커스텀한다 [src:4].
+> **값 정정(2027-01-02).** 공식 Badge 페이지 [src:41]를 렌더해 이 절을 다시 맞췄다. 이전 판은 알림 점을 6×6px, 숫자 배지를 높이 20px에 radius 17px, 글자를 `{typography.caption1}`로 적었고, 지금 페이지에 없는 variant `content`와 prop `hasBorder`, `backgroundColor`, `textColor`, `borderColor`를 실었다.
+
+알림과 상태를 표시하는 배지이며 `standard`(숫자나 텍스트)와 `dot` 두 variant를 가진다 [src:41]. 두 variant 모두 1px 흰 테두리를 두르고, 기본 색 프리셋 `error`의 배경은 `{colors.status-negative-regular}`다 [src:41]. `{colors.notification-red}`도 같은 `{colors.red-500}`을 가리키지만 [src:38] 공식 Badge는 이 이름을 쓰지 않는다 [src:41].
+
+| variant | 크기(테두리 포함) | 모서리 | 안쪽 여백 | 글자 |
+| --- | --- | --- | --- | --- |
+| `standard` | 높이 22px, 최소 높이와 최소 너비 20px | 40px | `{spacing.spacing-50}` `{spacing.spacing-150}`(2px 6px) | `{typography.caption3}` 흰색 |
+| `dot` | 10×10px(테두리를 빼면 8×8px) | `{rounded.radius-circle}` | 없음 | 없음 |
+
+표의 값은 모두 공식 페이지가 그리는 배지에서 읽었다 [src:41]. 한 글자나 한 자리 숫자를 원형으로 보일 때는 `className`으로 20×20px에 안쪽 여백 0으로 고정한다 [src:41]. 99를 넘는 숫자는 `99+`로 줄여 적는다 [src:41].
+
+`children`을 감싸면 배지의 중심이 대상의 우상단 모서리에 놓이고, `offsetX`와 `offsetY`로 자리를 옮긴다 [src:41]. 색은 `color` 프리셋(`error`, `primary`, `success`, `warning`, `info`, `white`)으로 고르고, 그 밖의 색은 `className`으로 지정한다 [src:41].
 
 ```tsx
-<Badge variant="content" size="medium">9+</Badge>
+<Badge variant="standard" color="error" content={100} />
 <Badge variant="dot" />
 ```
 
@@ -740,3 +751,4 @@ const ok = await Alert.open({ variant: "dialog", title: "예약을 취소할까�
 38. https://socarframe.socar.kr/assets/js/common.d1ee1bdb.js — 공식 사이트가 싣는 Tailwind 프리셋 번들. 시맨틱 역할 → 팔레트 단계 정의(`"text-strong": v["gray-1000"]` 꼴)와 오버레이 유틸리티(`.bg-dimmed-regular` 등 rgba 리터럴)가 여기 있다. 파일 이름이 빌드 해시라 사이트를 다시 배포하면 이 경로는 사라질 수 있다 — 그때는 [src:4] 페이지가 불러오는 `common.*.js` 를 찾는다.
 39. https://socarframe.socar.kr/assets/js/9746.d6ce0de6.js — 공식 사이트의 컴포넌트 번들(ActionButton · TextButton · IconButton 소스). 파일 이름이 빌드 해시라 재배포되면 사라질 수 있다 — 그때는 [src:14] 페이지가 불러오는 청크에서 찾는다.
 40. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.
+41. https://socarframe.socar.kr/development/components/Badge — 공식 Badge 문서. 브라우저로 렌더해야 읽힌다. 크기, 모서리, 여백, 테두리, 글자 값은 글로 적혀 있지 않고 페이지가 그리는 배지의 스타일에서 읽는다.

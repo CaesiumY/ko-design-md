@@ -788,21 +788,23 @@ SOFTWARE.
 
     .sf-badge-content {
       position: absolute;
-      top: -6px;
-      right: -6px;
+      top: -8px;
+      right: -8px;
       display: inline-grid;
       place-items: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border: 1.5px solid var(--sf-white);
-      border-radius: 9999px;
-      background: var(--sf-notification-red);
+      min-width: 20px;
+      min-height: 20px;
+      padding: 2px 6px;
+      border: 1px solid var(--sf-white);
+      border-radius: 40px;
+      background: var(--sf-status-negative-regular);
       color: var(--sf-white);
       font-size: 10px;
       font-weight: 600;
-      line-height: 1;
+      line-height: 16px;
     }
+
+    .sf-badge-content[data-circle] { top: -7px; width: 20px; height: 20px; padding: 0; }
 
     .sf-badge-dot {
       position: absolute;
@@ -810,9 +812,9 @@ SOFTWARE.
       right: -2px;
       width: 10px;
       height: 10px;
-      border: 1.5px solid var(--sf-white);
+      border: 1px solid var(--sf-white);
       border-radius: 9999px;
-      background: var(--sf-notification-red);
+      background: var(--sf-status-negative-regular);
     }
 
     /* Tab demo */
@@ -2143,7 +2145,7 @@ SOFTWARE.
     <h2 class="pv-zone-title" id="pv-content">콘텐츠</h2>
     <div class="pv-cells">
       <div class="pv-cell">
-        <p class="pv-label">Badge — content / dot</p>
+        <p class="pv-label">Badge — standard / dot</p>
         <div class="pv-stage">
           <div class="demo-row" style="gap:14px;">
             <span class="badge-host">
@@ -2152,7 +2154,7 @@ SOFTWARE.
             </span>
             <span class="badge-host">
               <span class="host-box" role="img" aria-label="메일"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span>
-              <span class="sf-badge-content">3</span>
+              <span class="sf-badge-content" data-circle>3</span>
             </span>
             <span class="badge-host">
               <span class="host-box" role="img" aria-label="깃발"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg></span>
