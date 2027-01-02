@@ -14,6 +14,7 @@
 //
 // Exit 0 whether or not cards changed: whether a changed card looks right is for
 // a person to say. Exit 1: no whole comparison was made. Exit 2: a bad call.
+// Exit 130: stopped by a signal, whichever it was.
 
 import { spawnSync } from "node:child_process"
 import {
