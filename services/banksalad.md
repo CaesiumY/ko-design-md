@@ -2,7 +2,7 @@
 name: 뱅크샐러드
 slug: banksalad
 category: finance
-last_updated: "2026-12-27"
+last_updated: "2027-01-02"
 created_at: "2026-10-26"
 lang: ko
 logo: https://getdesign.kr/logos/banksalad.webp
@@ -888,7 +888,7 @@ prefers-reduced-motion 규칙 0건
 반경  12 (임의값 rounded-[12px] · rounded-small 값만 같음)   패딩  12 16   높이 ≈ 48
 ```
 
-`{colors.green-weak}` 바탕에 `{colors.green-strong}` 글자로 대비 약 4.57:1 이다 [src:1]. 건강보험의 「건강정보 연결하고 확인하기」가 이 버튼이다 [src:4].
+`{colors.green-weak}` 바탕에 `{colors.green-strong}` 글자로 대비 약 4.57:1 이다 [src:1]. 타입은 `{typography.b16}` [src:1] 클래스에 `font-bold` 를 더한다(렌더 DOM 관찰). 건강보험의 「건강정보 연결하고 확인하기」가 이 버튼이다 [src:4].
 
 ### button-text
 
@@ -899,7 +899,7 @@ prefers-reduced-motion 규칙 0건
 테두리  1px line-strong · 바깥 그림자로 그림 (shadow-[0_0_0_1px] shadow-line-strong)
 ```
 
-`{colors.gray-strong}` 글자(`text-gray-strong`)의 투명 버튼으로, 카드 이벤트 목록의 「전체 보기 ∨」 자리다 [src:5]. 테두리는 `border` 가 아니라 `{colors.line-strong}` 의 1px `box-shadow` 라, 버튼 크기에 더해지지 않는다(렌더 DOM 관찰).
+`{colors.gray-strong}` 글자(`text-gray-strong`)의 투명 버튼으로, 카드 이벤트 목록의 「전체 보기 ∨」 자리다 [src:5]. 타입은 `{typography.b16}` [src:1] 클래스에 `font-bold` 를 더한다(렌더 DOM 관찰). 테두리는 `border` 가 아니라 `{colors.line-strong}` 의 1px `box-shadow` 라, 버튼 크기에 더해지지 않는다(렌더 DOM 관찰).
 
 ### tab-segment
 
@@ -948,7 +948,7 @@ weak 바탕 + strong 글자 규칙의 빨강 판이다 — `{colors.red-weak}` /
 타입  12 / 16 · 700 (text-c12 + font-bold)   반경  999   패딩  2 6
 ```
 
-같은 규칙의 파랑 판이다 — `{colors.light-blue-weak}` / `{colors.light-blue-strong}`, 대비 약 5.23:1 [src:1]. 보장분석의 「200만원 이득」 자리다 [src:4]. 같은 화면의 「충분」은 알약이 아니라 초록 글자다.
+같은 규칙의 파랑 판이다 — `{colors.light-blue-weak}` / `{colors.light-blue-strong}`, 대비 약 5.23:1 [src:1]. 타입은 `{typography.c12}` [src:1] 클래스에 `font-bold` 를 더한다(렌더 DOM 관찰). 보장분석의 「200만원 이득」 자리다 [src:4]. 같은 화면의 「충분」은 알약이 아니라 초록 글자다.
 
 ### number-chip
 
