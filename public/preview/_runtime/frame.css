@@ -46,7 +46,11 @@
  * ordinary colours does not take it back. The edge is an outline: a border
  * would take room and push the knob or the dot off centre. Focus draws its own
  * outline in place of it. A tick drawn as an svg is hidden while off: this mode
- * shows one that a transparent colour hid. The colour of the marked element
+ * shows one that a transparent colour hid. What stands inside a switch or a
+ * radio is filled while on as well, since browsers differ on the colour they
+ * leave there. Inside any other checkbox it is not: a tick drawn by two borders
+ * would turn into a filled box. One that holds a dot and not a tick says so, as
+ * data-pv-mark="dot". The colour of the marked element
  * itself stays the page's text colour, which the focus ring around it needs.
  * What this does not reach, the entry draws itself.
  *
@@ -155,6 +159,16 @@
   input:checked + [data-pv-mark] > * {
     border-color: HighlightText !important;
     color: HighlightText !important;
+  }
+  input:checked:is([role="switch"], [type="radio"]) + [data-pv-mark]::before,
+  input:checked:is([role="switch"], [type="radio"]) + [data-pv-mark]::after,
+  input:checked:is([role="switch"], [type="radio"])
+    + [data-pv-mark]
+    > :not(svg),
+  input:checked + [data-pv-mark="dot"]::before,
+  input:checked + [data-pv-mark="dot"]::after,
+  input:checked + [data-pv-mark="dot"] > :not(svg) {
+    background: HighlightText !important;
   }
   input:checked + [data-pv-mark] > svg,
   input:checked + [data-pv-mark] > svg [stroke] {

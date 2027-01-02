@@ -332,7 +332,11 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   its own the same 1px outline yourself in this mode. The one tick the frame hides while off is an svg directly inside that
   element. It takes the element's `::before`, `::after` and any other child for a knob and paints
   them while off, so a tick drawn by one of those you hide yourself while off by `display`,
-  `opacity` or `visibility`, or make only once on. What the frame cannot reach or finish (a real
+  `opacity` or `visibility`, or make only once on. While on, it fills their background
+  (`HighlightText`) only in a switch, a radio and an element marked `data-pv-mark="dot"`, since in any other checkbox a
+  tick drawn by two borders would turn into a filled box. So when a checkbox that is no switch shows
+  a dot filled by a background, give the attribute that value, and draw a tick inside a switch or a
+  radio as an svg directly inside that element. What the frame cannot reach or finish (a real
   input styled with `appearance: none`, a whole tile or card, a mark reached by
   `for`, a tick drawn as text, which this mode backs with the page's colour) you draw yourself
   to the same result, inside `@media (forced-colors: active)` and nowhere else, in system colour

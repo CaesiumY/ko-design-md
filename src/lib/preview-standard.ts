@@ -235,6 +235,13 @@ const namesTabOrSegment = (el: El): boolean =>
  */
 export const FOCUS_MARK_ATTR = "data-pv-mark"
 
+/**
+ * The value an entry gives that attribute when a checkbox that is no switch is
+ * drawn as a filled dot. Under forced colours the frame fills the background of
+ * a dot and not of a tick, and the input's kind alone says tick there.
+ */
+const FOCUS_MARK_DOT = "dot"
+
 /** The frame's selector for that ring. `preview-frame.test.ts` holds it. */
 export const FOCUS_MARK_SELECTOR = `:where(input:focus-visible + [${FOCUS_MARK_ATTR}])`
 
@@ -1251,12 +1258,14 @@ export const FORCED_COLOURS_BLOCK =
  *
  * Narrower than that on purpose, so some spellings of the same element are
  * stopped too, such as an attribute on the input (`input[type="radio"] + …`), a state
- * on the mark itself (`[data-pv-mark]:hover`), and a `+` or `~` inside the
- * mark (`> i + i`, `:nth-child(2n+1)`). Write the rule with the input's own
- * states, or draw it in the entry's own CSS.
+ * on the mark itself (`[data-pv-mark]:hover`), a value of the mark's attribute
+ * other than `FOCUS_MARK_DOT`, and a `+` or `~` inside the mark (`> i + i`,
+ * `:nth-child(2n+1)`). Write the rule with the input's own states, name its
+ * kind inside `:is()` (`input:is([type="radio"]) + …`), or draw it in the
+ * entry's own CSS.
  */
 export const MARK_SELECTOR = new RegExp(
-  `^input(?::[\\w-]+(?:\\([^()+~]*\\))?)* \\+ \\[${FOCUS_MARK_ATTR}\\](?:::[\\w-]+| [^+~]+)?$`
+  `^input(?::[\\w-]+(?:\\([^()+~]*\\))?)*\\s+\\+ \\[${FOCUS_MARK_ATTR}(?:="${FOCUS_MARK_DOT}")?\\](?:::[\\w-]+|\\s[^+~]+)?$`
 )
 
 /**

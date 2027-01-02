@@ -149,8 +149,19 @@ describe("the frame's stylesheet — what the check stops", () => {
     ).toEqual([])
   })
 
+  it("leaves alone a system colour inside a mark the input's kind or the mark's own value tells apart", () => {
+    expect(
+      frameSheetProblems(
+        sheet(
+          '@media (forced-colors: active) { input:checked:is([role="switch"], [type="radio"])\n    + [data-pv-mark]\n    > :not(svg), input:checked + [data-pv-mark="dot"]::after { background: HighlightText; } }'
+        )
+      )
+    ).toEqual([])
+  })
+
   it.each([
     'input[type="radio"] + [data-pv-mark]',
+    'input + [data-pv-mark="tick"]',
     "input + [data-pv-mark]:hover",
     "input + [data-pv-mark] > i + i",
   ])(
