@@ -701,7 +701,7 @@ s98: 0.98
 
 ## Components
 
-> **공식 값 대조(2027-01-02).** Action Button과 Notification Badge의 글자색을 배포 CSS와 [src:77] 대조했다. 종전 판본은 브랜드 CTA의 글자를 `fg-neutral-inverted`로 적었으나, 이 역할은 다크에서 어두운 색이 되고 배포 CSS는 두 테마에서 모두 `static-white`를 쓰므로 고쳤다. 이 절의 다른 서술은 이번에 대조하지 않았다.
+> **공식 값 대조(2027-01-02).** Action Button의 브랜드 색 버튼과 위험 색 버튼, Notification Badge의 글자색을 배포 CSS와 [src:77] 대조했다. 종전 판본은 브랜드 CTA의 글자를 `fg-neutral-inverted`로 적었으나, 이 역할은 다크에서 어두운 색이 되고 배포 CSS는 두 테마에서 모두 `static-white`를 쓰므로 고쳤다. 이 절의 다른 서술은 이번에 대조하지 않았다.
 
 공식 컴포넌트 카탈로그는 47개의 활성 컴포넌트와 9개의 Deprecated 항목으로 구성되며, 각 문서는 Anatomy · Properties · Guidelines · Specification 구조를 따른다 [src:22]. 대부분의 컴포넌트가 Figma · React · iOS · Android 네 플랫폼에 걸쳐 제공된다 [src:22].
 
@@ -934,7 +934,7 @@ s98: 0.98
 
 ## Do's and Don'ts
 
-**Do** 색은 팔레트가 아니라 역할로 호출한다. 브랜드 색 버튼은 `{colors.bg-brand-solid}` 바탕에 글자를 얹되, 글자는 테마를 따라 뒤집히지 않도록 `{colors.static-white}`로 고정하고 [src:77], 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4].
+**Do** 색은 팔레트가 아니라 역할로 호출한다. 브랜드 색 버튼은 `{colors.bg-brand-solid}` 바탕에 두 테마에서 모두 흰색인 `{colors.static-white}` 글자를 얹고 [src:77], 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4].
 
 **Do** 테마 전환은 역할 토큰이 아니라 팔레트를 뒤집어 구현한다. 역할 별칭은 대체로 두 테마에서 같은 램프 단계를 가리키므로, 다크 모드 대응은 별칭을 바꾸는 게 아니라 팔레트 값을 교체하는 일이다 [src:7].
 
