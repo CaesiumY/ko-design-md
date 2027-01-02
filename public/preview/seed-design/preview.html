@@ -249,12 +249,8 @@ Copyright 2025 주식회사 당근마켓
       --fg-muted: oklch(0.636 0.015 262);
       --fg-soft: oklch(0.766 0.010 267);
       --brand: oklch(0.696 0.204 43);
-      /* fg-neutral-inverted — text on a brand or critical SOLID surface.
-         Its own value, not var(--canvas): the two coincide today but are
-         different roles. */
-      --on-brand: oklch(1.000 0.000 0);
-      /* static-white — theme-invariant. The snackbar surface is dark in BOTH
-         themes, so its text must not flip with --on-brand. */
+      /* static-white — theme-invariant. Text on a brand or critical SOLID
+         surface, and on the snackbar, whose surface is dark in BOTH themes. */
       --static-white: oklch(1.000 0.000 0);
       --brand-strong: oklch(0.618 0.195 40);
       --brand-text: oklch(0.618 0.195 40);
@@ -664,7 +660,7 @@ Copyright 2025 주식회사 당근마켓
     }
 
     .seed-action.brandSolid {
-      color: var(--on-brand);
+      color: var(--static-white);
       background: var(--brand);
     }
 
@@ -691,7 +687,7 @@ Copyright 2025 주식회사 당근마켓
     }
 
     .seed-action.criticalSolid {
-      color: var(--on-brand);
+      color: var(--static-white);
       background: var(--red);
     }
 
@@ -877,7 +873,7 @@ Copyright 2025 주식회사 당근마켓
       width: 42px;
       height: 42px;
       border-radius: 14px;
-      color: var(--on-brand);
+      color: var(--static-white);
       background: var(--brand);
     }
 
@@ -1061,7 +1057,7 @@ Copyright 2025 주식회사 당근마켓
       width: 22px;
       height: 22px;
       border: 2px solid var(--brand);
-      color: var(--on-brand);
+      color: var(--static-white);
       background: var(--brand);
       font-size: 13px;
       font-weight: 900;
@@ -1316,7 +1312,7 @@ Copyright 2025 주식회사 당근마켓
       width: 48px;
       height: 48px;
       border-radius: 9999px;
-      color: var(--on-brand);
+      color: var(--static-white);
       background: var(--brand);
       box-shadow: 0 12px 30px oklch(0.226 0.008 264 / .18);
     }
@@ -1389,7 +1385,7 @@ Copyright 2025 주식회사 당근마켓
     }
 
     .dialog-actions .primary {
-      color: var(--on-brand);
+      color: var(--static-white);
       background: var(--brand);
     }
 
@@ -1631,7 +1627,7 @@ Copyright 2025 주식회사 당근마켓
       position: absolute;
       box-sizing: border-box;
       background: var(--brand);
-      color: var(--on-brand);
+      color: var(--static-white);
       border-radius: 9999px;
       font-style: normal;
       translate: 100% -100%;
@@ -1840,7 +1836,7 @@ Copyright 2025 주식회사 당근마켓
     }
     .sd-btn.solid {
       background: var(--brand);
-      color: var(--on-brand);
+      color: var(--static-white);
       padding: 0 20px;
     }
     .sd-btn.ghost {
@@ -1916,13 +1912,6 @@ Copyright 2025 주식회사 당근마켓
       --fg-muted: oklch(0.766 0.010 267);
       --fg-soft: oklch(0.636 0.015 262);
       --brand: oklch(0.696 0.204 43);
-      /* fg-neutral-inverted — text on a brand or critical SOLID surface.
-         Its own value, not var(--canvas): the two coincide today but are
-         different roles. */
-      --on-brand: oklch(0.205 0.008 275);
-      /* static-white — theme-invariant. The snackbar surface is dark in BOTH
-         themes, so its text must not flip with --on-brand. */
-      --static-white: oklch(1.000 0.000 0);
       --brand-strong: oklch(0.787 0.137 50);
       --brand-text: oklch(0.970 0.016 47);
       --brand-weak: oklch(0.274 0.022 42);
