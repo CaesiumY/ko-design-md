@@ -158,7 +158,7 @@
     {
       "name": "bg-overlay",
       "value": "oklch(0 0 0 / 0.5)",
-      "note": "rgba(0,0,0,.5) — 시트와 다이얼로그 뒤 스크림. 안내에 글로 적힌 값은 없고 Overflow Menu 그림의 스크림이 흰 바탕 위 검정 50%와 같은 회색이다 [src:21]. rgba 표기라 audit:oklch는 판정하지 않는다"
+      "note": "rgba(0,0,0,.5) — 시트와 다이얼로그 뒤 스크림. 안내에 글로 적힌 값은 없고 Overflow Menu 그림의 스크림이 흰 바탕 위 검정 50%와 같은 회색이다 [src:21]. Dialog 그림의 배경은 더 짙어 검정 70%에 해당한다 [src:17]. rgba 표기라 audit:oklch는 판정하지 않는다"
     },
     {
       "name": "bg-toast",
