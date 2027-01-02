@@ -3,7 +3,7 @@ name: 쏘카
 design_system_name: SOCAR Frame 2.0
 slug: socar
 category: mobility
-last_updated: "2026-12-12"
+last_updated: "2027-01-02"
 created_at: "2026-05-22"
 lang: ko
 logo: https://getdesign.kr/logos/socar.webp
@@ -81,7 +81,7 @@ colors:
   status-negative-weak: "{colors.red-50}"
   status-negative-regular: "{colors.red-500}"
   status-negative-strong: "{colors.red-600}"
-  notification-red: "{colors.red-500}"   # badge / notification dot
+  notification-red: "{colors.red-500}"   # 공식 Colors 문서는 용도를 적지 않는다 · Badge 는 status-negative-regular 를 쓴다
   # Semantic — accent (one representative step per hue)
   accent-red: "{colors.red-500}"
   accent-orange: "{colors.orange-500}"
@@ -238,31 +238,33 @@ elevation:
 
 # SOCAR Frame 2.0 — design.md
 
-쏘카는 카셰어링 서비스이고 [src:2], 옅은 회색 바탕 위에 브랜드 블루와 푸른 기가 도는 회색 램프를 얹는다 [src:4].
+쏘카는 카셰어링 서비스이고 [src:2], 화면의 가장 중요한 행동을 브랜드 블루 배경에 흰 글자를 얹은 버튼으로 보인다 [src:14].
 
 ## Brand & Style
 
 SOCAR Frame 2.0(쏘카프레임 2.0)는 쏘카의 디자인 시스템이며, 브랜드명(쏘카 / SOCAR)과 디자인 시스템명은 별개의 이름이다 [src:9][src:5]. 색 토큰에는 서비스별 색 `{colors.service-socar}` 와 `{colors.service-business}` 가 따로 있다 [src:4].
 
-시스템의 핵심 가치는 "가장 쏘카다운, 가장 효율적인"이며, UX 원칙은 "복잡함을 덜어내고 본질에 집중합니다 — 더 뺄 것이 없을 때까지 덜어냅니다"로 요약된다 [src:9][src:11]. 디자인 원칙 문서는 점진적 개선을 표방해(Legacy & Consistency) 시각 언어를 절제된 방향으로 고정한다 [src:9]. 시각 톤은 차갑고 차분하며 신뢰 지향적이다 — 채도 높은 파랑(`{colors.primary-regular}`)과 푸른 기가 도는 회색 램프가 밝은 표면 위에 놓이는 구조이며, 장식보다 정보 위계가 앞선다 [src:1][src:4].
+시스템의 핵심 가치는 "가장 쏘카다운, 가장 효율적인"이며, UX 원칙은 "복잡함을 덜어내고 본질에 집중합니다 — 더 뺄 것이 없을 때까지 덜어냅니다"로 요약된다 [src:9][src:11]. 디자인 원칙 문서는 점진적 개선을 표방해(Legacy & Consistency) 시각 언어를 절제된 방향으로 고정한다 [src:9]. 채도 높은 파랑(`{colors.primary-regular}`)과 푸른 기가 도는 회색 램프가 팔레트에 함께 있고 [src:4], 이 카탈로그는 이 둘이 이루는 시각 톤을 차갑고 차분하며 신뢰 지향적이라고 읽는다. 장식보다 정보 위계가 앞선다 [src:1].
 
-브랜드 단서는 두 픽셀로 압축된다 — 흰 배경 위의 단일 브랜드 블루(`{colors.primary-regular}`)와 옅게 푸른 회색 워시다 [src:4]. 그라데이션·텍스처·손그림·반복 패턴은 어디에도 없고, 표면은 전부 플랫 필이다 [src:5][src:9]. 위계는 색이 아니라 크기와 굵기로 만든다 — Heading 700 / Title 600 / Body 400이며, 숫자는 bold로, 그 단위 라벨은 regular로 렌더한다(예: **11,900** 원 /시간), 이 규칙이 화면을 한눈에 읽히게 하는 핵심이다 [src:8][src:5]. 아이콘은 이모지가 아니라 커스텀 `icon-*-fill` / `icon-*-line` 폰트(약 150 글리프, 2 weight)에서 가져오며, 코드화된 "이모지 금지" 규칙이 문서·예시 전반에 일관되게 적용된다 [src:7].
+이 카탈로그가 보는 브랜드 단서는 두 픽셀로 압축된다 — 흰 배경 위의 단일 브랜드 블루(`{colors.primary-regular}`)와 옅게 푸른 회색 워시(`{colors.background-regular}`)다. 두 색의 이름과 값은 공식 Colors 문서에 있다 [src:4]. 그라데이션·텍스처·손그림·반복 패턴은 어디에도 없고, 표면은 전부 플랫 필이다 [src:5][src:9]. 위계는 색이 아니라 크기와 굵기로 만든다 — Heading 700 / Title 600 / Body 400이며, 숫자는 bold로, 그 단위 라벨은 regular로 렌더한다(예: **11,900** 원 /시간), 이 규칙이 화면을 한눈에 읽히게 하는 핵심이다 [src:8][src:5]. 아이콘은 이모지가 아니라 커스텀 `icon-*-fill` / `icon-*-line` 폰트(약 150 글리프, 2 weight)에서 가져오며, 코드화된 "이모지 금지" 규칙이 문서·예시 전반에 일관되게 적용된다 [src:7].
 
 주 사용자는 스마트폰 앱으로 가까운 쏘카존에서 차를 빌리는 한국 이용자이며, 야외·한 손 조작 환경에 노출된다 [src:10][src:11]. 릴리스 체크리스트가 "한 손 조작이 가능합니까?", "야외 환경에서도 핵심 정보가 식별됩니까?"를 게이트로 둘 만큼, 이 시스템은 화면 UI가 아니라 이동 경험 전체를 설계 대상으로 본다("Move Better, Design Better") [src:10][src:11]. 원칙 간 트레이드오프 우선순위도 명시되어 있다 — Safety > Essentials > Confidence > Quality > Consistency > Innovation이며, "Wow Moment"는 깜짝 연출이 아니라 차분한 확신과 무마찰로 정의된다 [src:11][src:12].
 
-**SOCAR Frame 2.0은 라이트 모드 전용이다.** 공개된 다크 팔레트가 없으며, 모든 표면 토큰은 밝은 배경(`background-regular`, 본문 흰색)을 전제로 한다 [src:1][src:4]. 다운스트림에서 다크 테마가 필요하다면 별도 제품 근거 위에서 정의해야 하며, 이 문서는 다크 토큰을 추정하지 않는다.
+**SOCAR Frame 2.0은 라이트 모드 전용이다.** 공개된 다크 팔레트가 없고, 배경 토큰 `background-regular`의 값도 밝은 회색 하나다 [src:4]. 다운스트림에서 다크 테마가 필요하다면 별도 제품 근거 위에서 정의해야 하며, 이 문서는 다크 토큰을 추정하지 않는다.
 
 ## Colors
 
-> **역할 대조(2026-11-01).** 역할 → 팔레트 대응을 배포 코드와 다시 맞췄다. 공식 사이트가 싣는 Tailwind 프리셋 번들 [src:38]은 시맨틱 역할 40개를 모두 팔레트 단계 하나로 정의한다(`"text-strong": v["gray-1000"]` 꼴). 이 문서가 싣던 역할 39개와 대조해 **값 불일치는 0개**였고, 어긋난 것은 세 가지였다 — 상태 역할 12개가 발행 접두 없이 실려 있었고(`information-weak` → 발행명 `status-information-weak`), 발행 역할 `service-socar`(→ `blue-500`)가 빠져 있었고, `pressed-dark-regular` 의 값이 발행값(`gray-100` 의 66%)이 아니라 검정 8%였다. 셋 다 발행대로 고쳤다. 역할은 이제 아래 표와 frontmatter 참조 행 두 벌로 실리며, 역할이 가리키는 팔레트 단계 20개를 frontmatter 에 더했다 — 값은 [src:4] 의 hex 를 변환해 역할 줄에 있던 값 그대로다.
+> **대조 결과(2027-01-02).** 공식 Colors 문서 [src:4]와 사이트가 싣는 Tailwind 프리셋 번들 [src:38]을 다시 읽어 맞댔다. 번들은 시맨틱 역할을 모두 팔레트 단계 하나로 정의하며(`"text-strong": w["gray-1000"]` 꼴), 아래 표와 frontmatter 참조 행의 역할 이름과 단계가 그 정의와 같다(frontmatter 의 `primary`는 이 카탈로그가 더한 별칭이다). frontmatter 팔레트에 적은 hex 도 Colors 문서의 값과 같다.
+>
+> **쓰임은 발행되지 않는다.** Colors 문서는 토큰의 이름과 값만 싣고 쓰임은 적지 않는다 [src:4]. 아래 글과 표의 쓰임 칸은 따로 출처를 달지 않았으면 이 카탈로그가 정리한 것이다. `notification-red`는 이름만 보면 알림용 같지만 공식 Badge 는 `status-negative-regular`를 쓴다 [src:41].
 >
 > **오버레이는 역할 계층이 아니다.** 아래 표의 마지막 세 행은 참조 행 없이 표에만 두는 행이다. 같은 번들은 팔레트를 가리키지 않는 rgba 리터럴 유틸리티 6개(`.bg-dimmed-regular` 등)를 따로 발행하며, 이것들은 Colors 표 [src:4]에 없다. 그래서 참조 행을 싣지 않는다. 이 문서는 컴포넌트 서술이 쓰는 셋(`dimmed-regular`·`pressed-regular`·`pressed-dark-regular`)만 아래 표에 알파 값으로 적고 frontmatter 에 리터럴로 둔다. 나머지 셋(`cameradimmed-regular` gray-1000 의 74% · `pressed-light-regular` 불투명 gray-100 · `pressed-dark-weak` gray-1000 의 6%)은 확인한 버튼 컴포넌트 번들 [src:39]이 쓰지 않고 이 문서의 컴포넌트도 부르지 않아 싣지 않았다.
 >
-> **검증 방법.** `socarframe.socar.kr` 은 어떤 경로든 평범한 GET 에 같은 166자 셸을 돌려주므로 [src:4] 의 이름과 hex 는 페이지를 렌더해야 읽힌다. 역할이 어느 팔레트 단계를 가리키는지는 렌더된 표에도 없고 [src:38] 번들에만 있다. 프리셋을 담은 패키지 `@socar-inc/socar-frame-foundation` 은 공개 npm 레지스트리에 없다(E404).
+> **검증 방법.** 평범한 GET 으로 받은 [src:4] 의 HTML 에는 토큰의 이름과 hex 가 없어 페이지를 렌더해야 읽힌다. 역할이 어느 팔레트 단계를 가리키는지는 렌더된 표에도 없고 [src:38] 번들에만 있다. 프리셋을 담은 패키지 `@socar-inc/socar-frame-foundation` 은 공개 npm 레지스트리에 없다(E404).
 
 SOCAR Frame 2.0은 공식 Colors 페이지에 전체 토큰 세트를 게시하며, 색상 클래스는 `tw-{bg|text|border|fill}-{name}-{step}` 패턴을 따른다 [src:4][src:1]. 팔레트 값은 공개된 hex 토큰을 ko-design-md 표준에 맞게 OKLCH로 변환한 것이며, **라이트 모드 전용으로 다크 변형은 존재하지 않는다** [src:4][src:1]. 시맨틱 토큰은 값을 따로 갖지 않고 팔레트 단계 하나를 가리키는 역할 계층이다 [src:38].
 
-색상 축은 채도 높은 파랑(`{colors.primary-regular}`)이며, 동일 hue를 strong/heavy로 단계화해 눌림 상태를 표현한다 [src:4]. `{colors.primary-regular}`(blue-500)는 유일한 브랜드 색이고, strong/heavy는 press·강한 CTA 용도일 뿐 장식에 쓰지 않는다 [src:4][src:9]. 회색 램프는 순수 회색이 아니라 푸른 기가 옅게 도는 톤이라 전체 온도가 차갑게 읽힌다 [src:1][src:4]. 상태색은 information / positive / caution / negative를 각각 weak·regular·strong 3단계로 분리하며 — weak는 틴트 표면, regular는 아이콘/텍스트 — 배지·알림 점에는 `{colors.notification-red}`를 사용한다 [src:4][src:1]. accent는 10개의 범주형 램프로 차종·위치·상태를 태깅하는 용도이며, 한 화면에 두 개의 accent가 동시에 나오는 일은 드물다 [src:4]. 모빌리티 도메인 토큰으로 픽업 마커 `{colors.location-rental}`와 반납 마커 `{colors.location-return}`가 별도로 정의되어, 쏘카존 기반 지도 UI를 색으로 구분한다 [src:4][src:2].
+채도 높은 파랑 `{colors.primary-regular}`는 동일 hue의 strong/heavy 단계와 함께 발행된다 [src:4]. 이 카탈로그는 `{colors.primary-regular}`(blue-500)를 유일한 브랜드 색으로 다루고, strong/heavy는 눌림과 강한 CTA에만 쓰며 장식에는 쓰지 않는다. 회색 램프는 순수 회색이 아니라 푸른 기가 옅게 돌고 [src:4], 그래서 전체 온도가 차갑게 읽힌다. 상태색은 information / positive / caution / negative를 각각 weak·regular·strong 3단계로 분리한다 [src:4]. `badge`의 기본 배경은 `{colors.status-negative-regular}`다 [src:41]. 같은 빨강을 가리키는 `{colors.notification-red}`도 따로 발행되지만, 공식 Colors 문서는 이름과 값만 싣고 용도를 적지 않는다 [src:4]. accent는 색상마다 하나씩 10개가 발행된다 [src:4]. 이 카탈로그는 차종·위치·상태를 태깅하는 데 쓰고, 한 화면에 두 개를 함께 쓰지 않는 것을 권한다. 모빌리티 도메인 토큰으로 `{colors.location-rental}`와 `{colors.location-return}`가 별도로 정의되어 있고 [src:4], 이 카탈로그는 이름을 따라 지도의 픽업 마커와 반납 마커에 쓴다.
 
 참조 행 40개는 역할 이름과 가리키는 팔레트 단계가 [src:38] 의 프리셋 정의 그대로이고, 값은 [src:4] 의 hex 와 같다. 마지막 오버레이 세 행은 참조 행이 없는 표 전용 행으로, 값은 [src:38] 의 rgba 리터럴이다.
 
@@ -295,7 +297,7 @@ SOCAR Frame 2.0은 공식 Colors 페이지에 전체 토큰 세트를 게시하�
 | `status-negative-weak` | `{colors.red-50}` | 오류 틴트 표면 |
 | `status-negative-regular` | `{colors.red-500}` | 오류 아이콘 · 텍스트 |
 | `status-negative-strong` | `{colors.red-600}` | 오류 강조 |
-| `notification-red` | `{colors.red-500}` | 배지 · 알림 점 |
+| `notification-red` | `{colors.red-500}` | 공식 Colors 문서에 용도가 없다 [src:4]. `badge`는 `{colors.status-negative-regular}`를 쓴다 [src:41] |
 | `accent-red` | `{colors.red-500}` | 범주 태깅 |
 | `accent-orange` | `{colors.orange-500}` | 범주 태깅 |
 | `accent-green` | `{colors.green-500}` | 범주 태깅 |
@@ -320,7 +322,7 @@ SOCAR Frame 2.0은 **Pretendard Variable** 단일 패밀리로 일원화한다 �
 
 Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [src:40], `font-sans-src` 에는 v1.3.9 로 고정한 가변 빌드 https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css 를 적었다. 이 시트가 선언하는 글꼴 이름은 목록에 처음 나오는 `Pretendard Variable` 과 같다.
 
-위계 패턴은 명확하다 — Display·Heading은 bold(700), Title은 semibold(600), Body는 regular(400), Caption은 600/500/400을 섞는다 [src:8][src:5]. 본문 기본 텍스트 색은 `{colors.text-primary}`이며, 산문성 제목 맥락에서는 `{colors.text-strong}`을 쓴다 [src:4]. letter-spacing은 display2(−0.6px)를 제외하면 전부 0이다 [src:4][src:8]. 줄 높이는 1.22–1.6배로 잡혀 작동하는 앱처럼 빽빽하되 한글 렌더링을 수용한다 [src:8][src:5]. 가격·시간·거리 등 숫자는 title1/title2(semibold)로, 그 단위 라벨은 body weight로 분리하는 컨벤션이 반복된다 [src:5][src:8].
+위계 패턴은 명확하다 — Display·Heading은 bold(700), Title은 semibold(600), Body는 regular(400), Caption은 600/500/400을 섞는다 [src:8][src:5]. 이 카탈로그는 본문 기본 텍스트 색으로 `{colors.text-primary}`를, 산문성 제목 맥락에서는 `{colors.text-strong}`을 쓴다. letter-spacing은 display2(−0.6px)를 제외하면 전부 0이다 [src:4][src:8]. 줄 높이는 1.22–1.6배로 잡혀 작동하는 앱처럼 빽빽하되 한글 렌더링을 수용한다 [src:8][src:5]. 가격·시간·거리 등 숫자는 title1/title2(semibold)로, 그 단위 라벨은 body weight로 분리하는 컨벤션이 반복된다 [src:5][src:8].
 
 굵기는 네 단계로 발행된다:
 
@@ -343,7 +345,7 @@ Pretendard Variable 은 SIL Open Font License 1.1 로 공개된 서체이고 [sr
 
 ## Elevation & Depth
 
-SOCAR Frame 2.0의 깊이 언어는 절제되어 있다 — 표면 분리는 드롭섀도가 아니라 1px 디바이더(`{colors.divider-regular}`)와 `{colors.background-regular}` 배경 워시가 담당하며, 흰 카드가 밝은 회색 필드 위에 간격과 헤어라인으로 구분된다 [src:1][src:4][src:screenshot:home.jpg]. 그림자는 사실상 두 레시피로 희소하다 — 카드는 그림자 대신 디바이더를 받는다 [src:1][src:5].
+SOCAR Frame 2.0의 깊이 언어는 절제되어 있다 — 표면 분리는 드롭섀도가 아니라 1px 디바이더(`{colors.divider-regular}`)와 `{colors.background-regular}` 배경 워시가 담당하며, 흰 카드가 밝은 회색 필드 위에 간격과 헤어라인으로 구분된다 [src:1][src:screenshot:home.jpg]. 그림자는 사실상 두 레시피로 희소하다 — 카드는 그림자 대신 디바이더를 받는다 [src:1][src:5].
 
 그림자 토큰은 존재하지만 모두 미세하다 [src:1][src:4]. `shadow-sm`은 스켈레톤 카드 변형이라는 유일한 카드 예외에, `shadow-tip`은 툴팁 버블(AccentTip·InfoTip)에, `shadow-sheet`는 부양된 바텀시트에 쓰는 강도다 [src:1][src:5]. inner shadow도, elevation 토큰 시스템도 없다 [src:1]. **모든 그림자 토큰은 라이트 모드 값이다** — 다크 모드 대응 elevation은 공개되지 않았으므로, 다크 표면이 필요하면 별도 근거 위에서 정의해야 한다 [src:1][src:4].
 
@@ -354,6 +356,8 @@ SOCAR Frame 2.0의 깊이 언어는 절제되어 있다 — 표면 분리는 드
 시각적 절제는 표면 처리에서도 드러난다 — 곡선은 모서리 반경으로만 표현되고, 표면 구분은 곡면이나 그림자가 아니라 1px 헤어라인과 배경 워시로 처리된다 [src:1]. 시그니처 인터랙션은 press feedback이다 — 버튼류(ActionButton · TextButton · IconButton)는 `:active`에서 92%로 축소되고 `{colors.pressed-dark-regular}` `::after` 리플 오버레이가 함께 뜬다(`active:tw-scale-[92%]` + `active:after:tw-bg-pressed-dark-regular`, 리플 radius는 컴포넌트 radius에 클리핑) [src:1][src:39]. 텍스트 인접 행(chip / checkbox / radio)과 선택 카드는 94–96%로 더 약하게 축소하고 `{colors.pressed-regular}` 배경을 깐다 [src:1][src:19][src:20][src:21][src:22]. 모션은 짧고 표준적이다 — `duration-100`(100ms), `duration-150`(150ms), `ease-standard`(`cubic-bezier(0.42, 0, 0.58, 1)`)이며, spring/bounce나 화면 전환 페이드는 없다 [src:1]. hover 상태는 사실상 존재하지 않고 press가 모든 피드백을 담당한다 [src:1].
 
 ## Components
+
+> **값 정정(2027-01-02).** 공식 Badge 페이지 [src:41]를 렌더해 `badge` 절을 다시 맞췄다. 이전 판은 알림 점을 6×6px, 숫자 배지를 높이 20px에 radius 17px, 글자를 `{typography.caption1}`로 적었고, 지금 페이지에 없는 variant `content`와 prop `hasBorder`, `backgroundColor`, `textColor`, `borderColor`를 실었다.
 
 SOCAR Frame 2.0은 React 18 + Tailwind v3(커스텀 `tw-` 프리픽스) + framer-motion 라이브러리이며, `@socar-inc/socar-frame-components`로 배포되고 `@socar-inc/socar-frame-foundation`을 peer dependency로 둔다 [src:5]. 코퍼스는 24개 컴포넌트(비시각 Haptic 포함 25번째)를 문서화하며, 각 컴포넌트는 base 클래스 + size 축 + variant 축 + state로 분해된다 [src:5]. 아래는 시스템의 시그니처 패턴이다.
 
@@ -435,10 +439,19 @@ ActionButton의 눌림 상태는 별도 시각 상태로 다룬다 — 시그니
 
 ### badge
 
-`content`(숫자/텍스트 pill)와 `dot` 두 variant를 가지며, 기본 배경은 `{colors.notification-red}`, 옵션으로 1px 흰 보더(`hasBorder`)를 둔다 [src:1][src:4]. content는 높이 20px·min-width 20px·radius 17px pill에 `{typography.caption1}` 흰 텍스트, dot은 6×6px이며, 대상 위 우상단에 absolute로 오프셋된다 [src:4]. 색은 `backgroundColor`/`textColor`/`borderColor` prop으로 커스텀한다 [src:4].
+알림과 상태를 표시하는 배지이며 `standard`(숫자나 텍스트)와 `dot` 두 variant를 가진다 [src:41]. 두 variant 모두 1px 테두리를 두르고, 기본 색 프리셋 `error`는 배경이 `{colors.status-negative-regular}`, 테두리와 글자가 흰색이다 [src:41]. `{colors.notification-red}`도 같은 `{colors.red-500}`을 가리키지만 [src:38] 공식 Badge는 이 이름을 쓰지 않는다 [src:41].
+
+| variant | 크기(테두리 포함) | 모서리 | 안쪽 여백 | 글자 |
+| --- | --- | --- | --- | --- |
+| `standard` | 높이 22px, 최소 높이와 최소 너비 20px | 40px | `{spacing.spacing-50}` `{spacing.spacing-150}`(2px 6px) | `{typography.caption3}` |
+| `dot` | 10×10px(테두리를 빼면 8×8px) | `{rounded.radius-circle}` | 없음 | 없음 |
+
+표의 값은 모두 공식 페이지가 그리는 배지에서 읽었다 [src:41]. 한 글자나 한 자리 숫자를 원형으로 보일 때는 `className`으로 20×20px에 안쪽 여백 0으로 고정한다 [src:41]. 99를 넘는 숫자는 `99+`로 줄여 적는다 [src:41].
+
+`children`을 감싸면 배지의 중심이 대상의 우상단 모서리에 놓이고, `offsetX`와 `offsetY`로 자리를 옮긴다 [src:41]. 색은 `color` 프리셋(`error`, `primary`, `success`, `warning`, `info`, `white`)으로 고르고, 그 밖의 색은 `className`으로 지정한다 [src:41]. 테두리와 글자는 `white`를 뺀 프리셋에서 흰색이고, `white`는 흰 배경에 `{colors.divider-regular}` 테두리와 `{colors.text-primary}` 글자를 쓴다 [src:41]. `visible`로 배지를 감출 수 있다 [src:41].
 
 ```tsx
-<Badge variant="content" size="medium">9+</Badge>
+<Badge variant="standard" color="error" content={100} />
 <Badge variant="dot" />
 ```
 
@@ -645,7 +658,7 @@ const ok = await Alert.open({ variant: "dialog", title: "예약을 취소할까�
 
 ## Do's and Don'ts
 
-**Do** raw 색상 스케일을 표면에 직접 흩뿌리지 말고, `{colors.primary-regular}`, `{colors.text-primary}`, `{colors.background-regular}`, `{colors.notification-red}` 같은 시맨틱 토큰으로 의도를 먼저 표현한다 [src:4][src:1].
+**Do** raw 색상 스케일을 표면에 직접 흩뿌리지 말고, `{colors.primary-regular}`, `{colors.text-primary}`, `{colors.background-regular}`, `{colors.status-negative-regular}` 같은 시맨틱 토큰으로 의도를 먼저 표현한다. 이름과 값은 공식 Colors 문서에 있고 [src:4], 어디에 쓸지는 이 카탈로그의 권고다.
 
 **Do** 표면 분리는 그림자보다 1px 디바이더(`{colors.divider-regular}`)와 `{colors.background-regular}` 워시로 먼저 해결한다 — SOCAR Frame의 깊이 언어는 절제가 기본값이다 [src:1][src:5].
 
@@ -661,7 +674,7 @@ const ok = await Alert.open({ variant: "dialog", title: "예약을 취소할까�
 
 **Do** 한 손·야외 조작을 전제로, 핵심 정보의 대비를 높게 유지하고 탭 타깃을 넉넉히 잡는다 — 릴리스 체크리스트의 "한 손 조작이 가능합니까?", "야외 환경에서도 핵심 정보가 식별됩니까?"가 설계 게이트다 [src:11][src:36].
 
-**Do** 지도 UI에서 픽업과 반납 위치는 `{colors.location-rental}`과 `{colors.location-return}`로 구분한다 — 쏘카존 모델을 색으로 인코딩한 도메인 토큰이다 [src:4][src:2].
+**Do** 지도 UI에서 픽업과 반납 위치는 `{colors.location-rental}`과 `{colors.location-return}`로 구분한다 — 따로 발행되는 두 토큰의 이름 [src:4]을 따른 이 카탈로그의 권고다.
 
 **Don't** 공개된 컴포넌트 목록에 없는 HeroBanner, PromoCard 같은 이름을 SOCAR Frame 컴포넌트처럼 만들지 않는다 [src:1][src:5].
 
@@ -673,7 +686,7 @@ const ok = await Alert.open({ variant: "dialog", title: "예약을 취소할까�
 
 **Don't** 사용자에게 `당신`·`저희`·`우리`를 쓰지 않는다 — 사용자 소유물은 `내 …`(`내 쿠폰`, `내 위치`)로, 브랜드는 3인칭 `쏘카`로 칭하며, 성공 상태도 `걱정하지 마세요!` 대신 결과를 먼저 알리는 차분한 카피(`취소 수수료 3,000원이 발생합니다.`)를 쓴다 [src:1].
 
-**Don't** 쏘카의 차량공유 도메인(대여·반납 예약 흐름, `{colors.location-rental}`/`{colors.location-return}`로 인코딩한 쏘카존 지도 모델, 대여/반납 날짜 범위 선택)을 성격이 다른 제품에 그대로 이식하지 않는다 — 차용할 것은 시각 언어(단일 채도 블루 primary·Pretendard Variable 위계·넉넉한 라운드와 pill 칩·미세 elevation + 1px 헤어라인·active 92% scale + ripple 피드백)이지 쏘카의 모빌리티 서비스 개념이 아니다 [src:4][src:2].
+**Don't** 쏘카의 차량공유 도메인(대여·반납 예약 흐름 [src:2], 대여/반납 날짜 범위 선택, 이 카탈로그가 `{colors.location-rental}`/`{colors.location-return}`로 구분하는 지도 마커)을 성격이 다른 제품에 그대로 이식하지 않는다 — 차용할 것은 시각 언어(단일 채도 블루 primary·Pretendard Variable 위계·넉넉한 라운드와 pill 칩·미세 elevation + 1px 헤어라인·active 92% scale + ripple 피드백)이지 쏘카의 모빌리티 서비스 개념이 아니다.
 
 **Don't** 디자인시스템 이름 자체(`SOCAR Frame` 워드마크·버전 표기)를 생성하는 제품 UI의 헤더·타이틀·버튼·라벨에 넣지 않는다 — 차용할 것은 시각 언어이지 시스템 이름이 아니다. UI 텍스트·네이밍은 자기 제품 브랜드로 재정의하고, 출처 표기가 필요하면 footer attribution에만 둔다.
 
@@ -700,7 +713,7 @@ const ok = await Alert.open({ variant: "dialog", title: "예약을 취소할까�
 
 ## References
 
-1. https://socarframe.socar.kr/ — SOCAR Frame 2.0 공식 사이트. 어떤 경로도 평범한 GET에는 동일한 166자 셸만 반환하므로 인용 내용은 브라우저로 렌더해야 확인된다. 클라이언트 렌더 스택은 응답 자체에 적혀 있다 — `<meta name="generator" content="Docusaurus v3.5.2">`, 루트 엘리먼트 `id="__docusaurus"`, `<html class="plugin-pages plugin-id-default">`.
+1. https://socarframe.socar.kr/ — SOCAR Frame 2.0 공식 사이트. 평범한 GET으로 받은 HTML은 공통 셸이라 인용 내용이 없고, 브라우저로 렌더해야 확인된다. 클라이언트 렌더 스택은 응답 자체에 적혀 있다 — `<meta name="generator" content="Docusaurus v3.5.2">`, 루트 엘리먼트 `id="__docusaurus"`, `<html class="plugin-pages plugin-id-default">`.
 2. https://socar.kr/
 3. https://socarframe.socar.kr/development/components/Alert
 4. https://socarframe.socar.kr/development/foundation/Colors
@@ -737,6 +750,7 @@ const ok = await Alert.open({ variant: "dialog", title: "예약을 취소할까�
 35. https://socarframe.socar.kr/development/components/Haptic
 36. https://socarframe.socar.kr/ux-principles/release-checklist
 37. https://socarframe.socar.kr/ux-principles/trade-off-rules
-38. https://socarframe.socar.kr/assets/js/common.d1ee1bdb.js — 공식 사이트가 싣는 Tailwind 프리셋 번들. 시맨틱 역할 → 팔레트 단계 정의(`"text-strong": v["gray-1000"]` 꼴)와 오버레이 유틸리티(`.bg-dimmed-regular` 등 rgba 리터럴)가 여기 있다. 파일 이름이 빌드 해시라 사이트를 다시 배포하면 이 경로는 사라질 수 있다 — 그때는 [src:4] 페이지가 불러오는 `common.*.js` 를 찾는다.
+38. https://socarframe.socar.kr/assets/js/common.726cb243.js — 공식 사이트가 싣는 Tailwind 프리셋 번들. 시맨틱 역할 → 팔레트 단계 정의(`"text-strong": w["gray-1000"]` 꼴)와 오버레이 유틸리티(`.bg-dimmed-regular` 등 rgba 리터럴)가 여기 있다. 파일 이름이 빌드 해시라 사이트를 다시 배포하면 이 경로는 사라질 수 있다 — 그때는 [src:4] 페이지가 불러오는 `common.*.js` 를 찾는다.
 39. https://socarframe.socar.kr/assets/js/9746.d6ce0de6.js — 공식 사이트의 컴포넌트 번들(ActionButton · TextButton · IconButton 소스). 파일 이름이 빌드 해시라 재배포되면 사라질 수 있다 — 그때는 [src:14] 페이지가 불러오는 청크에서 찾는다.
 40. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.
+41. https://socarframe.socar.kr/development/components/Badge — 공식 Badge 문서. 브라우저로 렌더해야 읽힌다. 원형 고정 크기는 글로 적혀 있고, 그 밖의 크기, 모서리, 여백, 테두리는 페이지가 그리는 배지의 스타일에서 읽는다.

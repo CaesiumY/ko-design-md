@@ -147,7 +147,7 @@ const MATCH_FLOOR: Partial<Record<string, number>> = {
   "seed-design": 27,
   // The role chains are compared in the light scope and again in the dark one,
   // which restates them (SOCAR Frame is light-only).
-  socar: 79,
+  socar: 77,
   teamsparta: 32,
   toss: 27,
   "vapor-ui": 106,
@@ -188,7 +188,7 @@ const ROLE_CHAINS: Partial<Record<string, RoleChainCount>> = {
   krds: { chained: 7, literal: 10, scoped: 0 },
   likelion: { chained: 11, literal: 10, scoped: 0 },
   ridi: { chained: 61, literal: 1, scoped: 0 },
-  socar: { chained: 48, literal: 0, scoped: 0 },
+  socar: { chained: 46, literal: 0, scoped: 0 },
   // The 2 literals are `fill-default` and `fill-subtle` in the dark scope,
   // whose sccDark cells are opacity ramps.
   teamsparta: { chained: 26, literal: 2, scoped: 0 },

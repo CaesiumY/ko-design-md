@@ -335,7 +335,7 @@
     {
       "name": "notification-red",
       "value": "oklch(0.659 0.229 18)",
-      "note": "badge / notification dot",
+      "note": "공식 Colors 문서는 용도를 적지 않는다 · Badge 는 status-negative-regular 를 쓴다",
       "ref": "red-500"
     },
     {
