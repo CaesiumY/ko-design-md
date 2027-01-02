@@ -2,7 +2,7 @@
 name: 치지직
 slug: chzzk
 category: content
-last_updated: 2026-12-12
+last_updated: 2027-01-02
 created_at: 2026-10-27
 lang: ko
 logo: https://getdesign.kr/logos/chzzk.webp
@@ -156,15 +156,12 @@ elevation:
 components:
   header:
     backgroundColor: "{colors.bg-base}"
-    textColor: "{colors.text-primary}"
     height: 60px
   nav-item:
-    textColor: "{colors.text-secondary}"
     typography: "{typography.label-15}"
     rounded: "{rounded.radius-md}"
     height: 38px
   search-field:
-    textColor: "{colors.text-primary}"
     typography: "{typography.label-15-400}"
     rounded: 19px
     height: 38px
@@ -182,7 +179,6 @@ components:
     height: 34px
   button-secondary:
     backgroundColor: "{colors.surface-base}"
-    textColor: "{colors.text-primary}"
     rounded: 17px
     height: 34px
   button-tertiary:
@@ -207,13 +203,10 @@ components:
     width: 372px
   chat-input:
     backgroundColor: "{colors.dark-surface-base}"
-    textColor: "{colors.dark-text-secondary}"
-    typography: "{typography.body-14}"
     rounded: "{rounded.radius-md}"
     height: 42px
   modal:
     backgroundColor: "{colors.dark-surface-weaker}"
-    textColor: "{colors.dark-text-primary}"
     rounded: "{rounded.radius-lg}"
     width: 450px
 ---
@@ -289,15 +282,15 @@ radius는 2px부터 32px까지 아홉 단계와 `circular`(9999px)다 [src:9]. �
 
 ### nav-item
 
-사이드바 항목은 높이 38px, radius 8px, 글자 15px/19px 600이다. hover 배경은 배경색 자체가 흰색 5%(라이트 검정 5%)로 바뀐다. 섹션 제목은 13px/17px 600에 `{colors.dark-text-tertiary}`를 쓴다 [src:1].
+사이드바 항목은 높이 38px, radius 8px(`{rounded.radius-md}`), 글자 15px/19px 600(`{typography.label-15}`)이다 [src:1][src:9]. hover 배경은 배경색 자체가 흰색 5%(라이트 검정 5%)로 바뀐다. 섹션 제목은 13px/17px 600에 `{colors.dark-text-tertiary}`를 쓴다 [src:1].
 
 ### search-field
 
-높이 38px, 폭 400px 알약(radius 19px)이다. 면은 투명하고 1px `{colors.border-weak}`(다크 `{colors.dark-border-weak}`) 테두리를 두르며, 오른쪽 끝에 20px 돋보기 버튼이 있다. 입력 글자는 15px/19px 400 시스템 폰트다. 포커스 시 테두리는 다크 `{colors.dark-brand-base}`, 라이트 `{colors.brand-strong}`, 캐럿은 다크 `{colors.dark-brand-stronger}`, 라이트 `{colors.brand-stronger}`이다 [src:1][src:2][src:9].
+높이 38px, 폭 400px 알약(radius 19px)이다. 면은 투명하고 1px `{colors.border-weak}`(다크 `{colors.dark-border-weak}`) 테두리를 두르며, 오른쪽 끝에 20px 돋보기 버튼이 있다. 입력 글자는 15px/19px 400(`{typography.label-15-400}`) 시스템 폰트다. 포커스 시 테두리는 다크 `{colors.dark-brand-base}`, 라이트 `{colors.brand-strong}`, 캐럿은 다크 `{colors.dark-brand-stronger}`, 라이트 `{colors.brand-stronger}`이다 [src:1][src:2][src:9].
 
 ### button-primary
 
-팔로우 같은 1차 버튼. 다크 `{colors.brand-neon}` 배경에 `{colors.dark-bg-weak}` 글자, 라이트 `{colors.brand-strongest}` 배경에 흰 글자, 높이 34px, 좌우 12px, 글자는 Nemony 14px/18px 400(`{typography.label-nemony-14}`)이다 [src:2][src:9]. CSS 클래스의 radius는 8px이지만, 렌더된 팔로우 버튼은 인라인 스타일 `border-radius: 17px`로 높이의 절반인 알약이 된다 [src:1].
+팔로우 같은 1차 버튼. 다크 `{colors.brand-neon}` 배경에 `{colors.dark-bg-weak}` 글자, 라이트 `{colors.brand-strongest}` 배경에 흰 글자(`{colors.white}`), 높이 34px, 좌우 12px, 글자는 Nemony 14px/18px 400(`{typography.label-nemony-14}`)이다 [src:2][src:9]. CSS 클래스의 radius는 8px이지만, 렌더된 팔로우 버튼은 인라인 스타일 `border-radius: 17px`로 높이의 절반인 알약이 된다 [src:1].
 
 ```tsx
 <Button variant="primary" size="large">팔로우</Button>
@@ -309,31 +302,31 @@ radius는 2px부터 32px까지 아홉 단계와 `circular`(9999px)다 [src:9]. �
 
 ### button-secondary
 
-배경 `{colors.dark-surface-base}`(라이트 `{colors.surface-base}`), 글자 `{colors.dark-text-primary}`. 상태는 `lighten` 오버레이다 [src:2].
+배경 `{colors.dark-surface-base}`(라이트 `{colors.surface-base}`), 글자 `{colors.dark-text-primary}`다 [src:2]. 높이 34px에 radius 17px인 알약이다 [src:1]. 상태는 `lighten` 오버레이다 [src:2].
 
 ### button-tertiary
 
-구독 버튼. 배경 `{colors.dark-surface-strongest}`, 글자 `{colors.dark-bg-weak}`, 34px 알약이다 [src:1].
+구독 버튼. 배경 `{colors.dark-surface-strongest}`, 글자 `{colors.dark-bg-weak}`, 높이 34px에 radius 17px인 알약이다 [src:1].
 
 ### badge-live
 
-LIVE 배지는 `{colors.live-red}` 배경에 흰 글자, 높이 20px, radius 4px, 글자는 12px 700이고 줄 높이는 배지 높이와 같은 20px다 — 크기·굵기는 `{typography.label-12}`와 같지만 그 단계의 줄 높이 16px 는 쓰지 않는다. 시청자 수·재생시간 배지는 `rgba(0,0,0,.8)` 면이다 [src:1].
+LIVE 배지는 `{colors.live-red}` 배경에 흰 글자(`{colors.white}`), 높이 20px, radius 4px(`{rounded.radius-xs}`), 글자는 12px 700이고 줄 높이는 배지 높이와 같은 20px다 — 크기·굵기는 `{typography.label-12}`와 같지만 그 단계의 줄 높이 16px 는 쓰지 않는다. 시청자 수·재생시간 배지는 `rgba(0,0,0,.8)` 면이다 [src:1][src:9].
 
 ### badge-replay
 
-다시보기 배지는 `{colors.replay-violet}` 배경에 흰 글자, Nemony 11px, 높이 20px이다 [src:1].
+다시보기 배지는 `{colors.replay-violet}` 배경에 흰 글자(`{colors.white}`), Nemony 11px, 높이 20px, radius 4px(`{rounded.radius-xs}`)이다 [src:1][src:9].
 
 ### live-card
 
-썸네일 폭 372px에 높이 209px(16:9), radius 12px. 제목은 15px/19px 600(`{colors.text-secondary}`), 아래에 채널명이 붙는다 [src:1]. 썸네일에 hover 하면 카드 위치, 그림자, 투명도는 그대로이고, 썸네일 위에 검정 50% 덧씌움이 0.2초에 걸쳐 깔린다 [src:1][src:2][src:9].
+썸네일 폭 372px에 높이 209px(16:9), radius 12px(`{rounded.radius-lg}`). 제목은 15px/19px 600(`{typography.label-15}`)에 `{colors.text-secondary}` 글자이고, 아래에 채널명이 붙는다 [src:1][src:9]. 썸네일에 hover 하면 카드 위치, 그림자, 투명도는 그대로이고, 썸네일 위에 검정 50% 덧씌움이 0.2초에 걸쳐 깔린다 [src:1][src:2][src:9].
 
 ### chat-input
 
-채팅 팝업은 다크가 기본이다. 입력 래퍼는 `{colors.dark-surface-base}` 배경, radius 8px, 높이 42px, 패딩 6px이고, 메시지 행은 14px/20px 400에 높이 28px이다. 헤더 "채팅"은 Nemony 15px/18px이다 [src:1].
+채팅 팝업은 다크가 기본이다. 입력 래퍼는 `{colors.dark-surface-base}` 배경, radius 8px(`{rounded.radius-md}`), 높이 42px, 패딩 6px이고, 메시지 행은 14px/20px 400에 높이 28px이다. 헤더 "채팅"은 Nemony 15px/18px이다 [src:1][src:9].
 
 ### modal
 
-배경 `{colors.dark-surface-weaker}`, radius 12px, 폭 450px, 안쪽 확인 버튼은 높이 44px, radius 8px의 primary다 [src:1]. 그림자는 `{elevation.shadow-level-6}`(라이트는 검정 5%, 10%)이다 [src:1][src:2][src:9].
+배경 `{colors.dark-surface-weaker}`, radius 12px(`{rounded.radius-lg}`), 폭 450px, 안쪽 확인 버튼은 높이 44px, radius 8px의 primary다 [src:1][src:9]. 그림자는 `{elevation.shadow-level-6}`(라이트는 검정 5%, 10%)이다 [src:1][src:2][src:9].
 
 ## Do's and Don'ts
 
@@ -357,6 +350,7 @@ LIVE 배지는 `{colors.live-red}` 배경에 흰 글자, 높이 20px, radius 4px
 
 - 공식 디자인 시스템 문서는 찾지 못했다. 값은 서비스 CSS와 렌더된 계산 스타일에서 읽었고, 두 CSS 모두 해시가 붙은 경로라 배포마다 파일과 값이 바뀔 수 있다 [src:1][src:2][src:9].
 - **컴포넌트 CSS 해시 교체 (2026-11-07)** — 홈은 지금 컴포넌트 CSS 로 `index-BBGwzDvs.css`를 링크하며 [src:2]와 해시가 다르다.
+- **컴포넌트 맵에서 뺀 값 (2027-01-02)** — 헤더, 사이드바 항목, 검색 입력, 채팅 입력, 모달의 글자색, 보조 버튼의 라이트 글자색, 채팅 입력의 글자 스타일은 이 문서에 확인한 기록이 없어 맵에서 뺐다. 서비스 화면을 다시 열어 확인하지는 않았다.
 - 본 방송 플레이어 컨트롤바와 채팅 하단 후원 버튼은 화면에 있으나 수록하지 않았다. 3티어 이상 구독색은 토큰 층에서 찾지 못했고(정의된 것은 티어 1, 2뿐) [src:9], TV 레이아웃은 토큰만 확인하고 화면은 보지 못했다 [src:9].
 - **모바일 웹은 별도 사이트 (2026-10-31)** — 휴대폰 UA 는 m.chzzk.naver.com 으로 넘어가며, 이 사이트는 테마 전환 장치가 없는 다크 전용이고 헤더, 하단 탭바, 카드 치수가 데스크톱 웹과 다르다. 이 문서의 테마 전환(`theme_dark`/`light` 클래스)과 컴포넌트 값은 데스크톱 웹 기준이다 [src:8].
 - 공용 `--sem-*` 층에서 성공, 경고, 위험 의미 토큰은 찾지 못했다(스포츠 위젯 전용 `--sw-*-success`, `--sw-*-error`는 제외) [src:9]. 위험 계열로는 LIVE 배지와 danger 버튼이 함께 쓰는 `{colors.live-red}`만 확인된다 [src:2][src:9].
