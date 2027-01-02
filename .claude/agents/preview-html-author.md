@@ -335,10 +335,10 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   `opacity` or `visibility`, or make only once on. While on, it fills their background
   (`HighlightText`) only in a switch, a radio and an element marked `data-pv-mark="dot"`, since in any other checkbox a
   tick drawn by two borders would turn into a filled box. So when a checkbox that is no switch shows
-  a dot filled by a background, give the attribute that value, and draw a tick inside a switch or a
-  radio as an svg directly inside that element. What the frame cannot reach or finish (a real
+  a dot filled by a background, give the attribute that value, and draw a tick inside a marked switch
+  or radio only as an svg directly inside that element. What the frame cannot reach or finish (a real
   input styled with `appearance: none`, a whole tile or card, a mark reached by
-  `for`, a tick drawn as text, which this mode backs with the page's colour) you draw yourself
+  `for`, any other tick drawn as text, which this mode backs with the page's colour) you draw yourself
   to the same result, inside `@media (forced-colors: active)` and nowhere else, in system colour
   keywords. Keep the focus outline distinct from that border.<!-- /copy:focus-floor -->
 - A group that picks one — tabs, a segmented control, chips that take one — is run by the shared
