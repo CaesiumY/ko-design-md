@@ -18,14 +18,17 @@ const SCRIPT = resolve("scripts/review-bundle.ts")
 // By address, because the command runs in a folder with no node_modules.
 const TSX = pathToFileURL(createRequire(import.meta.url).resolve("tsx")).href
 
-// Without the caller's own git settings. A hook that runs the tests can pass on
-// `GIT_DIR`, which would send every git here to this clone.
+// Without the caller's own git settings, ignore and attributes files. A hook that
+// runs the tests can pass on `GIT_DIR`, which would send every git here to the
+// repository the tests run from.
 const ENV = {
   ...Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name))
   ),
   GIT_CONFIG_GLOBAL: "/dev/null",
   GIT_CONFIG_NOSYSTEM: "1",
+  GIT_ATTR_NOSYSTEM: "1",
+  XDG_CONFIG_HOME: "/dev/null",
   GIT_AUTHOR_NAME: "t",
   GIT_AUTHOR_EMAIL: "t@example.com",
   GIT_COMMITTER_NAME: "t",
@@ -59,8 +62,8 @@ describe("review:bundle", { timeout: CLI_TIMEOUT }, () => {
   const bundled = (name = "") => join(clone, ".claude/cache/local-review", name)
   const read = (name: string) => readFileSync(bundled(name), "utf8")
 
-  // A branch `work` of two commits, in a clone set up to fetch main alone, with
-  // what an earlier run bundled.
+  // The clone fetches main alone, as one made for a single branch does, so that
+  // another base is fetched only when the command asks for it by name.
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "review-bundle-cli-"))
     clone = join(root, "clone")
@@ -92,6 +95,7 @@ describe("review:bundle", { timeout: CLI_TIMEOUT }, () => {
     expect(r.status, r.out).toBe(0)
     expect(read("index.md")).toContain(`- HEAD: ${git("rev-parse", "HEAD")}`)
     expect(read("pr-body.md")).toBe("PR 본문 초안\n")
+    expect(read("commits.md")).toMatch(/add first\.txt[^]*add second\.txt/)
     expect(read("diff.patch")).toContain("first.txt")
     expect(read("diff.patch")).toContain("second.txt")
     expect(read("diff.patch")).not.toContain("base.txt")
@@ -143,7 +147,7 @@ describe("review:bundle", { timeout: CLI_TIMEOUT }, () => {
     expectRefused(args, reason)
   })
 
-  it("refuses to look for the PR of a commit that no branch holds", () => {
+  it("refuses to look for the PR when a commit, not a branch, is checked out", () => {
     git("checkout", "-q", "--detach")
     expectRefused([], "브랜치가 아니라 커밋이 체크아웃되어 있다.")
   })
@@ -165,9 +169,9 @@ describe("review:bundle", { timeout: CLI_TIMEOUT }, () => {
     ])("adds only the branch's own commits after %s", (_, ref) => {
       const r = run(["--body", draft, "--since", git("rev-parse", ref)])
       expect(r.status, r.out).toBe(0)
-      expect(read("since.patch")).toContain("after.txt")
-      expect(read("since.patch")).not.toContain("second.txt")
-      expect(read("since.patch")).not.toContain("from-main.txt")
+      expect(read("since.patch")).toContain("+after.txt")
+      expect(read("since.patch")).not.toContain("+second.txt")
+      expect(read("since.patch")).not.toContain("+from-main.txt")
     })
 
     it.each([
