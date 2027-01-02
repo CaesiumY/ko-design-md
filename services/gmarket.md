@@ -211,7 +211,7 @@ GDS 컬러는 "Hex Code보다 컬러명 사용"을 권장하며, WCAG 2.0 기반
 
 브랜드 핵심 색상은 의도적으로 구별되는 그린 1색·블루 3색 구조다 — 세 블루(`cta`, `blue-500`, `blue-800`)는 각각 전환 동선·신뢰 정보·브랜드 라벨이라는 다른 역할을 가지므로 하나로 병합하지 않는다 [src:1][src:27][src:33].
 
-`{colors.green-500}`(Gmarket Green)이 색상 축이며, primary 버튼의 바탕과 positive/active-state(쿠폰·할인 혜택·체크박스 checked·토글 on·바텀 내비 활성 아이콘·탭 숫자)에 쓴다 [src:10][src:27][src:32]. 단, **선택(selected) 상태의 중립색은 `{colors.text-primary}`(gray-900)** — 기본 필터칩 active·탭 Selection Indicator·라디오 단일선택은 green이 아니라 gray-900이다 [src:11][src:24][src:21]. 즉 색은 gray-900(선택)·green(primary 버튼·positive)·`{colors.cta}`(전환) 셋이 역할을 나눠 가진다. 세 블루는 역할이 분리되어 있다 — `{colors.cta}`는 깊은 네이비-블루로 buy/pay 버튼·장바구니 뱃지 등 전환 동선 한정, `{colors.blue-500}`은 별점·공식 태그 등 신뢰(informative) 색상, `{colors.blue-800}`은 아이템 카드의 공식 브랜드 라벨 색상이다 [src:1][src:27][src:16]. 상태색은 Positive·Informative·Warning·Delay 4종을 각 컬러 10단계의 500으로 지정한다 [src:27]. 회색 램프는 채도 0의 순수 그레이이며, 텍스트는 `{colors.text-cto}`(상품명·가격 숫자)→`{colors.text-primary}`→`{colors.text-secondary}`→`{colors.text-tertiary}`→`{colors.text-caption}` 5단계로 위계를 잡는다 [src:27]. 브랜드 키워드 '연결'을 표현하는 `{colors.green-500}` → `oklch(0.729 0.139 174)` → `{colors.blue-500}` linear 그라디언트는 UI 크롬이 아닌 히어로·브랜드 표면(홈 배너 등)에만 쓴다 [src:1][src:33].
+`{colors.green-500}`(Gmarket Green)이 색상 축이며, primary 버튼의 바탕 [src:10], 선택 상태(기본 필터칩·탭 Selection Indicator·라디오·체크박스·토글) [src:11][src:24][src:21], positive(쿠폰·할인 혜택)·바텀 내비 활성 아이콘·탭 숫자 [src:27][src:19][src:24]에 쓴다. 선택을 강조하려고 옵션 상자에 두르는 테두리는 예외로, green-500이 아니라 `{colors.text-primary}`(gray-900)다 [src:21]. 즉 green은 주요 행동과 선택을, `{colors.cta}`는 전환을 맡는다. 세 블루는 역할이 분리되어 있다 — `{colors.cta}`는 깊은 네이비-블루로 buy/pay 버튼·장바구니 뱃지 등 전환 동선 한정, `{colors.blue-500}`은 별점·공식 태그 등 신뢰(informative) 색상, `{colors.blue-800}`은 아이템 카드의 공식 브랜드 라벨 색상이다 [src:1][src:27][src:16]. 상태색은 Positive·Informative·Warning·Delay 4종을 각 컬러 10단계의 500으로 지정한다 [src:27]. 회색 램프는 채도 0의 순수 그레이이며, 텍스트는 `{colors.text-cto}`(상품명·가격 숫자)→`{colors.text-primary}`→`{colors.text-secondary}`→`{colors.text-tertiary}`→`{colors.text-caption}` 5단계로 위계를 잡는다 [src:27]. 브랜드 키워드 '연결'을 표현하는 `{colors.green-500}` → `oklch(0.729 0.139 174)` → `{colors.blue-500}` linear 그라디언트는 UI 크롬이 아닌 히어로·브랜드 표면(홈 배너 등)에만 쓴다 [src:1][src:33].
 
 GDS는 팔레트 위에 쓰임새 이름의 역할 계층을 발행한다 — Color 페이지의 Text · Background · Border 표가 역할 토큰마다 가리키는 팔레트 단계를 적고, State Colors 가 상태 4종을 각 컬러의 500 으로 지정한다 [src:27]. 라이트 전용 시스템이라 다크 짝은 없다 [src:27].
 
@@ -285,7 +285,7 @@ GDS의 깊이 언어는 매우 절제되어 있다 — 그림자는 모두 옅�
 
 ## Components
 
-> **주요 버튼 색 정정(2027-01-02).** Primary 버튼의 배경을 gray-900 에서 `{colors.green-500}` 으로 고쳤다. Buttons 페이지의 Primary 그림은 배경이 `#00C400`(≈ oklch(0.711 0.242 142)), 글자가 흰색이다 [src:10].
+> **주요 버튼과 선택 색 정정(2027-01-02).** gray-900 으로 적던 Primary 버튼, Primary 뱃지, 기본 필터칩의 선택, 탭의 Selection Indicator, 라디오의 선택과, `{colors.cta}` 로 적던 아이콘 버튼의 활성을 `{colors.green-500}` 으로 고쳤다. 각 컴포넌트 페이지의 그림이 모두 `#00C400`(≈ oklch(0.711 0.242 142))으로 그려져 있다 [src:10][src:8][src:11][src:24][src:21].
 
 GDS는 재사용 가능한 구성요소를 스타일·쓰임새별로 명명·분류한다 [src:6]. 아래는 시스템의 시그니처 패턴이며, 커머스 특성상 전환 동선(주문·결제 버튼)·아이템 카드·가격 표기가 핵심 표면이다 [src:10][src:16].
 
@@ -333,7 +333,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 ### button-icon
 
-아이콘 단독 버튼이다 — 48×48 터치 영역에 24px 아이콘을 담고, 기본 색은 `{colors.text-primary}`(gray-900)다 [src:10][src:28]. 상태는 Default(opacity 100%) → Pressed(opacity 50%) → Disabled(opacity 40%)로 처리하며, 토글형(좋아요 등) 활성 시 `{colors.cta}`로 채운다 [src:28][src:10].
+아이콘 단독 버튼이다 — 48×48 터치 영역에 24px 아이콘을 담고, 기본 색은 `{colors.text-primary}`(gray-900)다 [src:10][src:28]. 상태는 Default(opacity 100%) → Pressed(opacity 50%) → Disabled(opacity 40%)로 처리하며, 토글형(관심 상품 등) 활성 시 `{colors.green-500}`으로 채운다 [src:28][src:10].
 
 ```tsx
 <IconButton aria-label="장바구니" icon="cart" />
@@ -397,7 +397,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 ### badge-basic
 
-장바구니·알림 개수를 표시하는 카운터 뱃지다 [src:8]. 색상은 `{colors.cta}`(장바구니·알림 동선) 또는 `{colors.text-primary}`(gray-900, Primary)를 쓰며, 마이페이지 한정 스마일클럽 쿠폰 개수에는 `{colors.smile}` 컬러를 쓴다 [src:8]. 숫자 없이 점만 찍는 dot 뱃지 변형도 있다 [src:8]. 장바구니 담기 인터랙션은 Lottie로 화면 중앙에서 0.2초 후 헤더 뱃지 위치로 이동하며 숫자를 카운팅한다 [src:8].
+장바구니·알림 개수를 표시하는 카운터 뱃지다 [src:8]. 색상은 `{colors.cta}`(장바구니·알림 동선) 또는 `{colors.green-500}`(Primary)을 쓰며, 마이페이지 한정 스마일클럽 쿠폰 개수에는 `{colors.smile}` 컬러를 쓴다 [src:8]. 숫자 없이 점만 찍는 dot 뱃지 변형도 있다 [src:8]. 장바구니 담기 인터랙션은 Lottie로 화면 중앙에서 0.2초 후 헤더 뱃지 위치로 이동하며 숫자를 카운팅한다 [src:8].
 
 ```tsx
 <Badge variant="basic" tone="cta">3</Badge>
@@ -448,7 +448,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 ### chip
 
-상품 리스트 필터링 전용 컴포넌트다 — Basic Filter Chips / Curation Filter Chips / Basic Option Chips 3종이다 [src:11]. 칩 하나당 최대 10자(22byte)이고, 폭을 초과하면 가로 스크롤한다 [src:11]. Active 처리는 종류별로 다르다 — **Basic Filter Chip은 `{colors.text-primary}`(gray-900) 채움**, Curation Filter Chip은 해당 화면의 카테고리 색상(`{colors.green-500}` 또는 `{colors.sub-teal-500}` 등 Sub Color)으로 표시한다 [src:11].
+상품 리스트 필터링 전용 컴포넌트다 — Basic Filter Chips / Curation Filter Chips / Basic Option Chips 3종이다 [src:11]. 칩 하나당 최대 10자(22byte)이고, 폭을 초과하면 가로 스크롤한다 [src:11]. 선택 처리는 종류별로 다르다 — Basic Filter Chip은 해당 화면의 카테고리 색상으로 채우고 흰 글자를 얹으며, 공식 그림의 색은 `{colors.green-500}`이다 [src:11]. Curation Filter Chip은 테마로 지정한 컬러의 400·600·500·700 단계를 칩마다 번갈아 채우고, 선택하면 200을 더한 단계로 바꾼다 [src:11]. Basic Option Chip은 선택 시 `{colors.green-500}` 테두리를 두른다 [src:11].
 
 ```tsx
 <Chip type="filter" active>무료배송</Chip>
@@ -456,7 +456,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 ### tab
 
-페이지 내 동일 위계 콘텐츠를 그룹화한다 — Tabs(섹션 2~3개, 높이 48px)와 Tabs Group(섹션 4개 이상·레이블 유동, 높이 50px)이 있다 [src:24]. 선택 시 Selection Indicator(하단 라인, `{colors.text-primary}` gray-900)가 새 탭으로 이동하며, 레이블과 숫자를 결합하면 숫자는 `{colors.green-500}`로 표시한다 [src:24].
+페이지 내 동일 위계 콘텐츠를 그룹화한다 — Tabs(섹션 2~3개, 높이 48px)와 Tabs Group(섹션 4개 이상·레이블 유동, 높이 50px)이 있다 [src:24]. 선택 시 Selection Indicator(하단 라인, `{colors.green-500}`)가 새 탭으로 이동하며, 레이블과 숫자를 결합하면 숫자는 `{colors.green-500}`로 표시한다 [src:24].
 
 ```tsx
 <Tab activeKey="all">{/* 2~3개 Tabs / 4개+ Tabs Group */}</Tab>
@@ -493,7 +493,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 ### selection-controls
 
-선택 상태를 다루는 폼 컨트롤 3종이다 [src:21]. **Checkbox**는 22px 사각(반경 `{rounded.radius-s}` 4px), 체크 시 `{colors.green-500}`로 채운다 [src:21]. **Radio**는 20px 원형, 선택 시 `{colors.text-primary}`(gray-900) 보더·점으로 표시한다 — 다중선택(green)과 단일선택(gray-900)을 색으로 구분하는 게 의도다 [src:21]. **Toggle**은 44×24 트랙, on 시 `{colors.green-500}`로 트랙을 채운다 [src:21]. 비활성은 opacity 40%다 [src:21].
+선택 상태를 다루는 폼 컨트롤 3종이다 [src:21]. **Checkbox**는 22px 사각(반경 `{rounded.radius-s}` 4px), 체크 시 `{colors.green-500}`로 채운다 [src:21]. **Radio**는 20px 원형, 선택 시 `{colors.green-500}` 보더·점으로 표시한다 [src:21]. 선택을 강조하려고 옵션 상자에 테두리를 두를 때는 gray-900을 쓰고 green-500은 쓰지 않는다 [src:21]. **Toggle**은 44×24 트랙, on 시 `{colors.green-500}`로 트랙을 채운다 [src:21]. 비활성은 opacity 40%다 [src:21].
 
 ```tsx
 <Checkbox checked>전체 동의</Checkbox>
@@ -575,7 +575,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 **Do** 세 블루를 역할에 맞게 구분해서 쓴다 — 전환 동선은 `{colors.cta}`, 별점·신뢰 정보는 `{colors.blue-500}`, 아이템 카드의 공식 브랜드 라벨은 `{colors.blue-800}`이며, 세 토큰을 하나로 병합하지 않는다 [src:1][src:27][src:16].
 
-**Do** primary 버튼은 `{colors.green-500}` 배경에 흰 글자로, 선택(selected) 상태의 중립색은 `{colors.text-primary}`(gray-900)로 쓴다 — 기본 필터칩 active·탭 Selection Indicator·라디오 단일선택이 gray-900이고, `{colors.green-500}`은 primary 버튼과 positive/active-state(쿠폰·체크박스 checked·토글 on·바텀 내비 활성·curation 칩)에 예약한다. gray-900(선택)·green(primary 버튼·positive)·`{colors.cta}`(전환) 셋을 섞지 않는다 [src:10][src:11][src:24][src:21].
+**Do** primary 버튼은 `{colors.green-500}` 배경에 흰 글자로, 선택(selected) 상태는 `{colors.green-500}`으로 칠한다 — 기본 필터칩·탭 Selection Indicator·라디오·체크박스·토글이 그렇다 [src:10][src:11][src:24][src:21]. green(주요 행동·선택)과 `{colors.cta}`(전환)를 섞지 않는다 [src:10].
 
 **Do** 검색 결과 페이지의 광고 표기는 'AD'가 아닌 한글 '광고' 라벨로 노출한다 — 소비자 오인 가능성이 높은 검색 맥락의 한국 시장 규칙이다 [src:14][src:17].
 
