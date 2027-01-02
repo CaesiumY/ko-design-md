@@ -835,10 +835,9 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         if (name && target) expected.set(name, target)
       }
       expectRowsToMatch("socar", expected, refs, literals, tableRows)
-      // The `## Colors` audit note and the table's lead sentence state these
-      // counts in prose, so a row added or dropped must update the prose. The
-      // note's dated count of added palette steps is no document count and stays
-      // unpinned.
+      // The table's lead sentence states these counts in prose, and so does the
+      // `## Colors` audit note for the table-only rows, so a row added or
+      // dropped must update the prose.
       const proseCounts = {
         referenceRows: [...refs.keys()].filter((key) => key !== "primary")
           .length,
