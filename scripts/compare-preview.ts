@@ -375,7 +375,7 @@ async function compare(
   try {
     rmSync(out, { recursive: true, force: true })
     mkdirSync(out, { recursive: true })
-    if (hadPreview) unpackCommit(ROOT, commit, base, ["public"])
+    if (hadPreview) await unpackCommit(ROOT, commit, base, ["public"])
     else {
       console.log(
         `${args.slug} has no preview at ${commit.slice(0, 8)}, so there is only an after.`

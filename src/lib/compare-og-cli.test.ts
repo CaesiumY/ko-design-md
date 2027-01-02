@@ -1,8 +1,17 @@
-import { execFileSync, spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs"
+import { execFileSync, spawn, spawnSync } from "node:child_process"
+import { once } from "node:events"
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
-import { afterAll, describe, expect, it } from "vitest"
+import { delimiter, join } from "node:path"
+import { afterAll, describe, expect, it, vi } from "vitest"
 import { COMPARE_OG_USAGE } from "./og-compare"
 
 const CLI_TIMEOUT = 90_000
@@ -44,6 +53,9 @@ function emptyCommit(): string {
   return git([...who, "commit-tree", "-m", "empty", git(["mktree"])])
 }
 
+const leftBehind = () =>
+  readdirSync(temp).filter((file) => file.startsWith("compare-og"))
+
 describe("compare:og", () => {
   it(
     "refuses a bad call with exit 2 and the usage",
@@ -73,9 +85,48 @@ describe("compare:og", () => {
       expect(r.status, r.out).toBe(1)
       expect(r.out).toContain("FAIL no whole comparison was made")
       expect(r.out).toContain("pnpm install")
-      expect(
-        readdirSync(temp).filter((f) => f.startsWith("compare-og"))
-      ).toEqual([])
+      expect(leftBehind()).toEqual([])
+    }
+  )
+
+  // Windows ends a process without giving it the signal.
+  it.skipIf(process.platform === "win32").each([
+    ["SIGINT", 130],
+    ["SIGTERM", 143],
+  ] as const)(
+    "stops the install and leaves nothing behind on %s",
+    { timeout: CLI_TIMEOUT },
+    async (signal, code) => {
+      const bin = join(scratch, signal)
+      const pidFile = join(bin, "pid")
+      mkdirSync(bin)
+      writeFileSync(
+        join(bin, "pnpm"),
+        `#!/bin/sh\necho $$ > "${pidFile}.part"\nmv "${pidFile}.part" "${pidFile}"\nexec sleep 60\n`,
+        { mode: 0o755 }
+      )
+      // Through the tsx command, as `pnpm compare:og` runs it: it kills a
+      // script that does not answer a signal at once.
+      const command = spawn(
+        process.execPath,
+        [
+          "node_modules/tsx/dist/cli.mjs",
+          "scripts/compare-og.ts",
+          "--base",
+          "HEAD",
+        ],
+        {
+          env: { ...env, PATH: `${bin}${delimiter}${process.env.PATH}` },
+          stdio: "ignore",
+        }
+      )
+      const exit = once(command, "exit")
+      await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true), 30_000)
+      const install = Number(readFileSync(pidFile, "utf8"))
+      command.kill(signal)
+      expect((await exit)[0]).toBe(code)
+      expect(leftBehind()).toEqual([])
+      expect(() => process.kill(install, 0)).toThrow("ESRCH")
     }
   )
 })
