@@ -214,6 +214,21 @@ function oklchMatchesHex(oklch: string, hex: string): boolean {
   )
 }
 
+describe("oklchMatchesHex", () => {
+  it.each([
+    ["the same colour", "oklch(1 0 0)", "#ffffff", true],
+    ["the same alpha", "oklch(0 0 0 / 0.2)", "#00000033", true],
+    ["another lightness", "oklch(0.9 0 0)", "#ffffff", false],
+    ["a dropped alpha", "oklch(0 0 0)", "#00000033", false],
+    ["an alpha the hex does not have", "oklch(0 0 0 / 0.2)", "#000000", false],
+    ["an alpha that is no number", "oklch(0 0 0 / 0..2)", "#00000033", false],
+    ["an unreadable OKLCH", "", "#ffffff", false],
+    ["an unreadable hex", "oklch(1 0 0)", "", false],
+  ])("%s", (_, oklch, hex, want) => {
+    expect(oklchMatchesHex(oklch, hex)).toBe(want)
+  })
+})
+
 // One comparison per entry that publishes its role table twice. Register an entry
 // and write its comparison in the same edit: the guard at the end checks detected
 // entries against these keys, so an entry cannot be listed without using the form,
