@@ -201,6 +201,19 @@ function expectRowsToMatch(
   expect(Object.fromEntries(roleRows), slug).toEqual(Object.fromEntries(owed))
 }
 
+// ΔE always. Alpha always too: an 8-digit hex below `ff` needs the OKLCH to
+// carry that alpha, so a dropped `/ 0.30` fails.
+function oklchMatchesHex(oklch: string, hex: string): boolean {
+  const want = hexToOklab(hex)
+  const wrote = parseOklch(oklch)
+  if (!want || !wrote) return false
+  const alphaGap = Math.abs((want.alpha ?? 1) - (wrote.alpha ?? 1))
+  return (
+    deltaE(wrote.lab, want.lab) <= DELTA_E_TOLERANCE &&
+    alphaGap <= ALPHA_TOLERANCE
+  )
+}
+
 // One comparison per entry that publishes its role table twice. Register an entry
 // and write its comparison in the same edit: the guard at the end checks detected
 // entries against these keys, so an entry cannot be listed without using the form,
@@ -517,16 +530,7 @@ const CASES: Record<string, { title: string; check: () => void }> = {
           uncarried,
         }
       })
-      // ΔE always. Alpha always too: an 8-digit hex below `ff` needs the
-      // OKLCH to carry that alpha, so a dropped `/ 0.30` fails.
-      const off = pairs.filter(({ hex, oklch }) => {
-        const want = hexToOklab(hex)
-        const wrote = parseOklch(oklch)
-        if (!want || !wrote) return true
-        const alphaOff =
-          Math.abs((want.alpha ?? 1) - (wrote.alpha ?? 1)) > ALPHA_TOLERANCE
-        return deltaE(wrote.lab, want.lab) > DELTA_E_TOLERANCE || alphaOff
-      })
+      const off = pairs.filter(({ hex, oklch }) => !oklchMatchesHex(oklch, hex))
       expect(
         off.map(({ cell }) => cell),
         "bezier: table OKLCH must match its upstream hex"
@@ -841,12 +845,7 @@ const CASES: Record<string, { title: string; check: () => void }> = {
         .flatMap(([, light = "", dark = ""]) => [light, dark])
         .filter((cell) => {
           const [, hex = "", oklch = ""] = LITERAL_CELL.exec(cell) ?? []
-          const want = hexToOklab(hex)
-          const wrote = parseOklch(oklch)
-          if (!want || !wrote) return true
-          const alphaOff =
-            Math.abs((want.alpha ?? 1) - (wrote.alpha ?? 1)) > ALPHA_TOLERANCE
-          return deltaE(wrote.lab, want.lab) > DELTA_E_TOLERANCE || alphaOff
+          return !oklchMatchesHex(oklch, hex)
         })
       expect(off, "krds: table OKLCH must match its upstream hex").toEqual([])
     },
