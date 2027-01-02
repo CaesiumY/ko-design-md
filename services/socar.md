@@ -238,13 +238,13 @@ elevation:
 
 # SOCAR Frame 2.0 — design.md
 
-쏘카는 카셰어링 서비스이고 [src:2], 옅은 회색 바탕 위에 브랜드 블루와 푸른 기가 도는 회색 램프를 얹는다 [src:4].
+쏘카는 카셰어링 서비스이고 [src:2], 색 팔레트에 채도 높은 파랑과 푸른 기가 도는 회색 램프를 둔다 [src:4].
 
 ## Brand & Style
 
 SOCAR Frame 2.0(쏘카프레임 2.0)는 쏘카의 디자인 시스템이며, 브랜드명(쏘카 / SOCAR)과 디자인 시스템명은 별개의 이름이다 [src:9][src:5]. 색 토큰에는 서비스별 색 `{colors.service-socar}` 와 `{colors.service-business}` 가 따로 있다 [src:4].
 
-시스템의 핵심 가치는 "가장 쏘카다운, 가장 효율적인"이며, UX 원칙은 "복잡함을 덜어내고 본질에 집중합니다 — 더 뺄 것이 없을 때까지 덜어냅니다"로 요약된다 [src:9][src:11]. 디자인 원칙 문서는 점진적 개선을 표방해(Legacy & Consistency) 시각 언어를 절제된 방향으로 고정한다 [src:9]. 채도 높은 파랑(`{colors.primary-regular}`)과 푸른 기가 도는 회색 램프가 팔레트의 중심이고 [src:4], 이 카탈로그는 그 시각 톤을 차갑고 차분하며 신뢰 지향적이라고 읽는다. 장식보다 정보 위계가 앞선다 [src:1].
+시스템의 핵심 가치는 "가장 쏘카다운, 가장 효율적인"이며, UX 원칙은 "복잡함을 덜어내고 본질에 집중합니다 — 더 뺄 것이 없을 때까지 덜어냅니다"로 요약된다 [src:9][src:11]. 디자인 원칙 문서는 점진적 개선을 표방해(Legacy & Consistency) 시각 언어를 절제된 방향으로 고정한다 [src:9]. 채도 높은 파랑(`{colors.primary-regular}`)과 푸른 기가 도는 회색 램프가 팔레트에 함께 있고 [src:4], 이 카탈로그는 이 둘이 이루는 시각 톤을 차갑고 차분하며 신뢰 지향적이라고 읽는다. 장식보다 정보 위계가 앞선다 [src:1].
 
 이 카탈로그가 보는 브랜드 단서는 두 픽셀로 압축된다 — 흰 배경 위의 단일 브랜드 블루(`{colors.primary-regular}`)와 옅게 푸른 회색 워시(`{colors.background-regular}`)다. 두 색의 이름과 값은 공식 Colors 문서에 있다 [src:4]. 그라데이션·텍스처·손그림·반복 패턴은 어디에도 없고, 표면은 전부 플랫 필이다 [src:5][src:9]. 위계는 색이 아니라 크기와 굵기로 만든다 — Heading 700 / Title 600 / Body 400이며, 숫자는 bold로, 그 단위 라벨은 regular로 렌더한다(예: **11,900** 원 /시간), 이 규칙이 화면을 한눈에 읽히게 하는 핵심이다 [src:8][src:5]. 아이콘은 이모지가 아니라 커스텀 `icon-*-fill` / `icon-*-line` 폰트(약 150 글리프, 2 weight)에서 가져오며, 코드화된 "이모지 금지" 규칙이 문서·예시 전반에 일관되게 적용된다 [src:7].
 
@@ -264,7 +264,7 @@ SOCAR Frame 2.0(쏘카프레임 2.0)는 쏘카의 디자인 시스템이며, 브
 
 SOCAR Frame 2.0은 공식 Colors 페이지에 전체 토큰 세트를 게시하며, 색상 클래스는 `tw-{bg|text|border|fill}-{name}-{step}` 패턴을 따른다 [src:4][src:1]. 팔레트 값은 공개된 hex 토큰을 ko-design-md 표준에 맞게 OKLCH로 변환한 것이며, **라이트 모드 전용으로 다크 변형은 존재하지 않는다** [src:4][src:1]. 시맨틱 토큰은 값을 따로 갖지 않고 팔레트 단계 하나를 가리키는 역할 계층이다 [src:38].
 
-색상 축은 채도 높은 파랑(`{colors.primary-regular}`)이며, 동일 hue의 strong/heavy 단계가 함께 발행된다 [src:4]. 이 카탈로그는 `{colors.primary-regular}`(blue-500)를 유일한 브랜드 색으로 다루고, strong/heavy는 눌림과 강한 CTA에만 쓰며 장식에는 쓰지 않는다. 회색 램프는 순수 회색이 아니라 푸른 기가 옅게 도는 톤이라 전체 온도가 차갑게 읽힌다 [src:1][src:4]. 상태색은 information / positive / caution / negative를 각각 weak·regular·strong 3단계로 분리한다 [src:4]. `badge`의 기본 배경은 `{colors.status-negative-regular}`다 [src:41]. 같은 빨강을 가리키는 `{colors.notification-red}`도 따로 발행되지만, 공식 Colors 문서는 이름과 값만 싣고 용도를 적지 않는다 [src:4]. accent는 색상마다 하나씩 10개가 발행된다 [src:4]. 이 카탈로그는 차종·위치·상태를 태깅하는 데 쓰고, 한 화면에 두 개를 함께 쓰지 않는 것을 권한다. 모빌리티 도메인 토큰으로 `{colors.location-rental}`와 `{colors.location-return}`가 별도로 정의되어 있고 [src:4], 이 카탈로그는 이름을 따라 지도의 픽업 마커와 반납 마커에 쓴다.
+채도 높은 파랑 `{colors.primary-regular}`는 동일 hue의 strong/heavy 단계와 함께 발행된다 [src:4]. 이 카탈로그는 `{colors.primary-regular}`(blue-500)를 유일한 브랜드 색으로 다루고, strong/heavy는 눌림과 강한 CTA에만 쓰며 장식에는 쓰지 않는다. 회색 램프는 순수 회색이 아니라 푸른 기가 옅게 돌고 [src:4], 그래서 전체 온도가 차갑게 읽힌다. 상태색은 information / positive / caution / negative를 각각 weak·regular·strong 3단계로 분리한다 [src:4]. `badge`의 기본 배경은 `{colors.status-negative-regular}`다 [src:41]. 같은 빨강을 가리키는 `{colors.notification-red}`도 따로 발행되지만, 공식 Colors 문서는 이름과 값만 싣고 용도를 적지 않는다 [src:4]. accent는 색상마다 하나씩 10개가 발행된다 [src:4]. 이 카탈로그는 차종·위치·상태를 태깅하는 데 쓰고, 한 화면에 두 개를 함께 쓰지 않는 것을 권한다. 모빌리티 도메인 토큰으로 `{colors.location-rental}`와 `{colors.location-return}`가 별도로 정의되어 있고 [src:4], 이 카탈로그는 이름을 따라 지도의 픽업 마커와 반납 마커에 쓴다.
 
 참조 행 40개는 역할 이름과 가리키는 팔레트 단계가 [src:38] 의 프리셋 정의 그대로이고, 값은 [src:4] 의 hex 와 같다. 마지막 오버레이 세 행은 참조 행이 없는 표 전용 행으로, 값은 [src:38] 의 rgba 리터럴이다.
 
