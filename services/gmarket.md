@@ -3,7 +3,7 @@ name: 지마켓
 design_system_name: Gmarket Design System
 slug: gmarket
 category: commerce
-last_updated: "2026-12-15"
+last_updated: "2027-01-02"
 created_at: "2026-05-23"
 lang: ko
 logo: https://getdesign.kr/logos/gmarket.webp
@@ -211,7 +211,7 @@ GDS 컬러는 "Hex Code보다 컬러명 사용"을 권장하며, WCAG 2.0 기반
 
 브랜드 핵심 색상은 의도적으로 구별되는 그린 1색·블루 3색 구조다 — 세 블루(`cta`, `blue-500`, `blue-800`)는 각각 전환 동선·신뢰 정보·브랜드 라벨이라는 다른 역할을 가지므로 하나로 병합하지 않는다 [src:1][src:27][src:33].
 
-`{colors.green-500}`(Gmarket Green)이 색상 축이며, positive/active-state(쿠폰·할인 혜택·체크박스 checked·토글 on·바텀 내비 활성 아이콘·탭 숫자)에 쓴다 [src:27][src:32]. 단, **primary 액션·선택(selected) 상태의 중립색은 `{colors.text-primary}`(gray-900)** — primary 버튼·기본 필터칩 active·탭 Selection Indicator·라디오 단일선택은 green이 아니라 gray-900이다 [src:10][src:21]. 즉 색은 gray-900(선택/primary)·green(positive)·`{colors.cta}`(전환) 셋이 역할을 나눠 가진다. 세 블루는 역할이 분리되어 있다 — `{colors.cta}`는 깊은 네이비-블루로 buy/pay 버튼·장바구니 뱃지 등 전환 동선 한정, `{colors.blue-500}`은 별점·공식 태그 등 신뢰(informative) 색상, `{colors.blue-800}`은 아이템 카드의 공식 브랜드 라벨 색상이다 [src:1][src:27][src:16]. 상태색은 Positive·Informative·Warning·Delay 4종을 각 컬러 10단계의 500으로 지정한다 [src:27]. 회색 램프는 채도 0의 순수 그레이이며, 텍스트는 `{colors.text-cto}`(상품명·가격 숫자)→`{colors.text-primary}`→`{colors.text-secondary}`→`{colors.text-tertiary}`→`{colors.text-caption}` 5단계로 위계를 잡는다 [src:27]. 브랜드 키워드 '연결'을 표현하는 `{colors.green-500}` → `oklch(0.729 0.139 174)` → `{colors.blue-500}` linear 그라디언트는 UI 크롬이 아닌 히어로·브랜드 표면(홈 배너 등)에만 쓴다 [src:1][src:33].
+`{colors.green-500}`(Gmarket Green)이 색상 축이며, primary 버튼의 바탕과 positive/active-state(쿠폰·할인 혜택·체크박스 checked·토글 on·바텀 내비 활성 아이콘·탭 숫자)에 쓴다 [src:10][src:27][src:32]. 단, **선택(selected) 상태의 중립색은 `{colors.text-primary}`(gray-900)** — 기본 필터칩 active·탭 Selection Indicator·라디오 단일선택은 green이 아니라 gray-900이다 [src:11][src:24][src:21]. 즉 색은 gray-900(선택)·green(primary 버튼·positive)·`{colors.cta}`(전환) 셋이 역할을 나눠 가진다. 세 블루는 역할이 분리되어 있다 — `{colors.cta}`는 깊은 네이비-블루로 buy/pay 버튼·장바구니 뱃지 등 전환 동선 한정, `{colors.blue-500}`은 별점·공식 태그 등 신뢰(informative) 색상, `{colors.blue-800}`은 아이템 카드의 공식 브랜드 라벨 색상이다 [src:1][src:27][src:16]. 상태색은 Positive·Informative·Warning·Delay 4종을 각 컬러 10단계의 500으로 지정한다 [src:27]. 회색 램프는 채도 0의 순수 그레이이며, 텍스트는 `{colors.text-cto}`(상품명·가격 숫자)→`{colors.text-primary}`→`{colors.text-secondary}`→`{colors.text-tertiary}`→`{colors.text-caption}` 5단계로 위계를 잡는다 [src:27]. 브랜드 키워드 '연결'을 표현하는 `{colors.green-500}` → `oklch(0.729 0.139 174)` → `{colors.blue-500}` linear 그라디언트는 UI 크롬이 아닌 히어로·브랜드 표면(홈 배너 등)에만 쓴다 [src:1][src:33].
 
 GDS는 팔레트 위에 쓰임새 이름의 역할 계층을 발행한다 — Color 페이지의 Text · Background · Border 표가 역할 토큰마다 가리키는 팔레트 단계를 적고, State Colors 가 상태 4종을 각 컬러의 500 으로 지정한다 [src:27]. 라이트 전용 시스템이라 다크 짝은 없다 [src:27].
 
@@ -285,6 +285,8 @@ GDS의 깊이 언어는 매우 절제되어 있다 — 그림자는 모두 옅�
 
 ## Components
 
+> **주요 버튼 색 정정(2027-01-02).** Primary 버튼의 배경을 gray-900 에서 `{colors.green-500}` 으로 고쳤다. Buttons 페이지의 Primary 그림은 배경이 `#00C400`(≈ oklch(0.711 0.242 142)), 글자가 흰색이다 [src:10].
+
 GDS는 재사용 가능한 구성요소를 스타일·쓰임새별로 명명·분류한다 [src:6]. 아래는 시스템의 시그니처 패턴이며, 커머스 특성상 전환 동선(주문·결제 버튼)·아이템 카드·가격 표기가 핵심 표면이다 [src:10][src:16].
 
 ### button-cta
@@ -299,7 +301,7 @@ GDS는 재사용 가능한 구성요소를 스타일·쓰임새별로 명명·�
 
 ### button-primary
 
-페이지당 1회만 쓰는 키 액션 버튼이다 [src:10]. 배경은 `{colors.text-primary}`(gray-900)·텍스트는 `{colors.text-on-color}`(white)로, 전환 동선의 `{colors.cta}`(파랑)·positive의 `{colors.green-500}`(초록)과 색으로 구분된다 [src:10][src:27]. CTA보다 낮은 위계의 주요 행동에 쓰며, 한 화면의 primary slot은 하나만 둔다 [src:10]. Button 타입(CTA·Primary·Secondary) 중 Primary에 해당한다 [src:10].
+페이지당 1회만 쓰는 키 액션 버튼이다 [src:10]. 배경은 `{colors.green-500}`(Gmarket Green)·텍스트는 `{colors.text-on-color}`(white)로, 전환 동선의 `{colors.cta}`(파랑)와 색으로 구분된다 [src:10][src:27]. CTA보다 낮은 위계의 주요 행동에 쓰며, 한 화면의 primary slot은 하나만 둔다 [src:10]. Button 타입(CTA·Primary·Secondary) 중 Primary에 해당한다 [src:10].
 
 ```tsx
 <Button type="primary" size="large">장바구니 담기</Button>
@@ -573,7 +575,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 **Do** 세 블루를 역할에 맞게 구분해서 쓴다 — 전환 동선은 `{colors.cta}`, 별점·신뢰 정보는 `{colors.blue-500}`, 아이템 카드의 공식 브랜드 라벨은 `{colors.blue-800}`이며, 세 토큰을 하나로 병합하지 않는다 [src:1][src:27][src:16].
 
-**Do** primary 액션·선택(selected) 상태의 중립색으로 `{colors.text-primary}`(gray-900)를 쓴다 — primary 버튼·기본 필터칩 active·탭 Selection Indicator·라디오 단일선택이 gray-900이고, `{colors.green-500}`은 positive/active-state(쿠폰·체크박스 checked·토글 on·바텀 내비 활성·curation 칩)에 예약한다. gray-900(선택/primary)·green(positive)·`{colors.cta}`(전환) 셋을 섞지 않는다 [src:10][src:21].
+**Do** primary 버튼은 `{colors.green-500}` 배경에 흰 글자로, 선택(selected) 상태의 중립색은 `{colors.text-primary}`(gray-900)로 쓴다 — 기본 필터칩 active·탭 Selection Indicator·라디오 단일선택이 gray-900이고, `{colors.green-500}`은 primary 버튼과 positive/active-state(쿠폰·체크박스 checked·토글 on·바텀 내비 활성·curation 칩)에 예약한다. gray-900(선택)·green(primary 버튼·positive)·`{colors.cta}`(전환) 셋을 섞지 않는다 [src:10][src:11][src:24][src:21].
 
 **Do** 검색 결과 페이지의 광고 표기는 'AD'가 아닌 한글 '광고' 라벨로 노출한다 — 소비자 오인 가능성이 높은 검색 맥락의 한국 시장 규칙이다 [src:14][src:17].
 
