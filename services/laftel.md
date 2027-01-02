@@ -45,7 +45,7 @@ colors:
   dark-button-purple-gray: oklch(0.272 0.033 281.5) # #242537 --button-purple-gray 다크
   badge-red: oklch(0.631 0.254 28.8)              # #FF1010 UP 뱃지 배경·텍스트형 글자
   badge-red-weak: oklch(0.952 0.024 8.2)          # #FFE9EC 텍스트형 UP 칩 배경
-  white: oklch(1 0 0)                             # #FFFFFF 보라 면 위 고정 흰 글자
+  white: oklch(1 0 0)                             # #FFFFFF 고정 흰색. 보라와 빨강 면 위 글자, 홈 투명 헤더의 메뉴 글자, 히어로 CTA 배경
 typography:
   heading-32:
     fontSize: 32px
