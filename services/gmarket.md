@@ -211,7 +211,7 @@ GDS 컬러는 "Hex Code보다 컬러명 사용"을 권장하며, WCAG 2.0 기반
 
 브랜드 핵심 색상은 의도적으로 구별되는 그린 1색·블루 3색 구조다 — 세 블루(`cta`, `blue-500`, `blue-800`)는 각각 전환 동선·신뢰 정보·브랜드 라벨이라는 다른 역할을 가지므로 하나로 병합하지 않는다 [src:1][src:27][src:33].
 
-`{colors.green-500}`(Gmarket Green)이 색상 축이며, primary 버튼의 바탕 [src:10], 선택 상태(기본 필터칩·탭 Selection Indicator·라디오·체크박스·토글) [src:11][src:24][src:21], positive(쿠폰·할인 혜택)·바텀 내비 활성 아이콘·탭 숫자 [src:27][src:19][src:24]에 쓴다. 예외는 둘이다. 필터 칩은 화면의 카테고리 색이나 테마 색을 따르며 green-500은 기본 필터칩의 공식 그림에 쓰인 색이고 [src:11], 선택을 강조하려고 옵션 상자에 두르는 테두리는 `{colors.text-primary}`(gray-900)다 [src:21]. Basic Option Chip의 테두리는 green-500이다 [src:11]. `{colors.cta}`는 전환을 맡는다. 세 블루는 역할이 분리되어 있다 — `{colors.cta}`는 깊은 네이비-블루로 buy/pay 버튼·장바구니 뱃지 등 전환 동선 한정, `{colors.blue-500}`은 별점·공식 태그 등 신뢰(informative) 색상, `{colors.blue-800}`은 아이템 카드의 공식 브랜드 라벨 색상이다 [src:1][src:27][src:16]. 상태색은 Positive·Informative·Warning·Delay 4종을 각 컬러 10단계의 500으로 지정한다 [src:27]. 회색 램프는 채도 0의 순수 그레이이며, 텍스트는 `{colors.text-cto}`(상품명·가격 숫자)→`{colors.text-primary}`→`{colors.text-secondary}`→`{colors.text-tertiary}`→`{colors.text-caption}` 5단계로 위계를 잡는다 [src:27]. 브랜드 키워드 '연결'을 표현하는 `{colors.green-500}` → `oklch(0.729 0.139 174)` → `{colors.blue-500}` linear 그라디언트는 UI 크롬이 아닌 히어로·브랜드 표면(홈 배너 등)에만 쓴다 [src:1][src:33].
+`{colors.green-500}`(Gmarket Green)이 색상 축이며, primary 버튼의 바탕 [src:10], 선택 상태(탭 Selection Indicator·라디오·체크박스·토글) [src:24][src:21], positive(쿠폰·할인 혜택)·바텀 내비 활성 아이콘·탭 숫자 [src:27][src:19][src:24]에 쓴다. 예외는 둘이다. 필터 칩은 화면의 카테고리 색이나 테마 색을 따르며 green-500은 기본 필터칩의 공식 그림에 쓰인 색이고 [src:11], 선택을 강조하려고 옵션 상자에 두르는 테두리는 `{colors.text-primary}`(gray-900)다 [src:21]. Basic Option Chip의 테두리는 green-500이다 [src:11]. `{colors.cta}`는 전환을 맡는다. 세 블루는 역할이 분리되어 있다 — `{colors.cta}`는 깊은 네이비-블루로 buy/pay 버튼·장바구니 뱃지 등 전환 동선 한정, `{colors.blue-500}`은 별점·공식 태그 등 신뢰(informative) 색상, `{colors.blue-800}`은 아이템 카드의 공식 브랜드 라벨 색상이다 [src:1][src:27][src:16]. 상태색은 Positive·Informative·Warning·Delay 4종을 각 컬러 10단계의 500으로 지정한다 [src:27]. 회색 램프는 채도 0의 순수 그레이이며, 텍스트는 `{colors.text-cto}`(상품명·가격 숫자)→`{colors.text-primary}`→`{colors.text-secondary}`→`{colors.text-tertiary}`→`{colors.text-caption}` 5단계로 위계를 잡는다 [src:27]. 브랜드 키워드 '연결'을 표현하는 `{colors.green-500}` → `oklch(0.729 0.139 174)` → `{colors.blue-500}` linear 그라디언트는 UI 크롬이 아닌 히어로·브랜드 표면(홈 배너 등)에만 쓴다 [src:1][src:33].
 
 GDS는 팔레트 위에 쓰임새 이름의 역할 계층을 발행한다 — Color 페이지의 Text · Background · Border 표가 역할 토큰마다 가리키는 팔레트 단계를 적고, State Colors 가 상태 4종을 각 컬러의 500 으로 지정한다 [src:27]. 라이트 전용 시스템이라 다크 짝은 없다 [src:27].
 
@@ -285,7 +285,7 @@ GDS의 깊이 언어는 매우 절제되어 있다 — 그림자는 모두 옅�
 
 ## Components
 
-> **주요 버튼과 선택 색 정정(2027-01-02).** gray-900 으로 적던 Primary 버튼, Primary 뱃지, 기본 필터칩의 선택, 탭의 Selection Indicator, 라디오의 선택과, `{colors.cta}` 로 적던 아이콘 버튼의 활성을 `{colors.green-500}` 으로 고쳤다. 각 컴포넌트 페이지의 그림이 모두 `#00C400`(≈ oklch(0.711 0.242 142))으로 그려져 있다 [src:10][src:8][src:11][src:24][src:21]. green-500 이나 Sub Color 로 표시한다고 적던 Curation Filter Chip 은 테마 컬러의 단계를 번갈아 채운다는 공식 글로 고쳤다 [src:11].
+> **주요 버튼과 선택 색 정정(2027-01-02).** gray-900 으로 적던 Primary 버튼, Primary 뱃지, 탭의 Selection Indicator, 라디오의 선택과, `{colors.cta}` 로 적던 아이콘 버튼의 활성을 `{colors.green-500}` 으로 고쳤다. 저마다의 공식 그림이 `#00C400`(≈ oklch(0.711 0.242 142))이다 [src:10][src:8][src:24][src:21]. 역시 gray-900 으로 적던 기본 필터칩의 선택은 화면의 카테고리 색으로 고쳤고, 공식 그림의 색은 green-500 이다 [src:11]. green-500 이나 Sub Color 로 표시한다고 적던 Curation Filter Chip 은 테마 컬러의 단계를 번갈아 채운다는 공식 글로 고쳤다 [src:11].
 
 GDS는 재사용 가능한 구성요소를 스타일·쓰임새별로 명명·분류한다 [src:6]. 아래는 시스템의 시그니처 패턴이며, 커머스 특성상 전환 동선(주문·결제 버튼)·아이템 카드·가격 표기가 핵심 표면이다 [src:10][src:16].
 
