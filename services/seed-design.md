@@ -701,7 +701,7 @@ s98: 0.98
 
 ## Components
 
-> **공식 값 대조(2027-01-02).** Action Button과 Notification Badge의 글자색을 배포 CSS와 [src:77] 대조했다. 종전 판본은 브랜드 CTA의 글자를 `fg-neutral-inverted`로 적었으나, 이 역할은 다크에서 어두운 색이 되고 배포 CSS는 두 테마에서 모두 `static-white`를 쓰므로 고쳤다. 다른 컴포넌트의 글자색은 이번에 대조하지 않았다.
+> **공식 값 대조(2027-01-02).** Action Button과 Notification Badge의 글자색을 배포 CSS와 [src:77] 대조했다. 종전 판본은 브랜드 CTA의 글자를 `fg-neutral-inverted`로 적었으나, 이 역할은 다크에서 어두운 색이 되고 배포 CSS는 두 테마에서 모두 `static-white`를 쓰므로 고쳤다. 이 절의 다른 서술은 이번에 대조하지 않았다.
 
 공식 컴포넌트 카탈로그는 47개의 활성 컴포넌트와 9개의 Deprecated 항목으로 구성되며, 각 문서는 Anatomy · Properties · Guidelines · Specification 구조를 따른다 [src:22]. 대부분의 컴포넌트가 Figma · React · iOS · Android 네 플랫폼에 걸쳐 제공된다 [src:22].
 
@@ -713,7 +713,7 @@ s98: 0.98
 
 ### action-button
 
-명확한 액션을 쉽게 수행하도록 돕는 기본 인터랙션 컴포넌트다 [src:31]. Label을 감싸는 Container로 구성되며 Prefix Icon과 Suffix Icon을 가질 수 있다 [src:31]. Size · Layout · Variant · State · Width · Hierarchy 속성을 가지고, **Brand 컬러는 꼭 필요한 곳에만 사용**하라는 지침이 명시돼 있다 [src:31]. CTA에서는 `{colors.bg-brand-solid}`와 `{colors.static-white}`를 짝지어 쓴다 [src:77]. 바탕이 `{colors.bg-critical-solid}`인 버튼의 글자도 `{colors.static-white}`이고, 이 색은 두 테마에서 모두 흰색이다 [src:77]. 가로로 꽉 채울 때는 `fill` 같은 속성이 아니라 **`flexGrow`** 를 쓴다 — 공식 React API에 `fill` 속성은 없다 [src:25].
+명확한 액션을 쉽게 수행하도록 돕는 기본 인터랙션 컴포넌트다 [src:31]. Label을 감싸는 Container로 구성되며 Prefix Icon과 Suffix Icon을 가질 수 있다 [src:31]. Size · Layout · Variant · State · Width · Hierarchy 속성을 가지고, **Brand 컬러는 꼭 필요한 곳에만 사용**하라는 지침이 명시돼 있다 [src:31]. 바탕이 `{colors.bg-brand-solid}`인 버튼과 `{colors.bg-critical-solid}`인 버튼의 글자는 `{colors.static-white}`이고, 이 색은 두 테마에서 모두 흰색이다 [src:77]. 가로로 꽉 채울 때는 `fill` 같은 속성이 아니라 **`flexGrow`** 를 쓴다 — 공식 React API에 `fill` 속성은 없다 [src:25].
 
 모서리는 색이나 용도가 아니라 크기로 정해진다 [src:77]. Large는 주로 CTA 역할로, Small과 Medium은 화면 중앙에서 범용으로, XSmall은 작은 공간의 Pill 형태로 쓴다 [src:31].
 
@@ -934,7 +934,7 @@ s98: 0.98
 
 ## Do's and Don'ts
 
-**Do** 색은 팔레트가 아니라 역할로 호출한다. 브랜드 CTA는 `{colors.bg-brand-solid}`와 `{colors.static-white}`의 관계로 읽고 [src:77], 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4].
+**Do** 색은 팔레트가 아니라 역할로 호출한다. 브랜드 색 버튼은 `{colors.bg-brand-solid}` 바탕에 글자를 얹되, 글자는 테마를 따라 뒤집히지 않도록 `{colors.static-white}`로 고정하고 [src:77], 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4].
 
 **Do** 테마 전환은 역할 토큰이 아니라 팔레트를 뒤집어 구현한다. 역할 별칭은 대체로 두 테마에서 같은 램프 단계를 가리키므로, 다크 모드 대응은 별칭을 바꾸는 게 아니라 팔레트 값을 교체하는 일이다 [src:7].
 
