@@ -4,7 +4,13 @@ import { collectOgJobs } from "../src/og/jobs"
 import { renderOgPng } from "../src/og/render"
 
 const cwd = process.cwd()
-const OUTPUT_DIR = path.resolve(cwd, "public/og")
+// `scripts/compare-og.ts` names a folder of its own.
+const [folder = "public/og", ...others] = process.argv.slice(2)
+if (folder.trim() === "" || folder.startsWith("-") || others.length > 0) {
+  console.error("usage: pnpm build:og [folder]")
+  process.exit(2)
+}
+const OUTPUT_DIR = path.resolve(cwd, folder)
 
 async function main() {
   const jobs = collectOgJobs()

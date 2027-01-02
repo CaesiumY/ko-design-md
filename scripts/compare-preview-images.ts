@@ -1,4 +1,5 @@
-// Putting the pictures `scripts/compare-preview.ts` takes side by side.
+// Putting the pictures `scripts/compare-preview.ts` takes and the cards
+// `scripts/compare-og.ts` draws side by side.
 
 import sharp from "sharp"
 import type { OverlayOptions } from "sharp"
@@ -13,7 +14,8 @@ const GAP = 24
 const LABEL_HEIGHT = 64
 const BACKGROUND = "#8a8f98"
 
-async function sizedPicture(png: Buffer): Promise<Picture> {
+/** A PNG with its size read from it. */
+export async function sizedPicture(png: Buffer): Promise<Picture> {
   const { width, height } = await sharp(png).metadata()
   return { png, width, height }
 }
