@@ -24,6 +24,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs"
+import { rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -98,7 +99,8 @@ async function main(): Promise<number> {
   const temp = mkdtempSync(join(tmpdir(), "compare-og-"))
   const base = join(temp, "base")
   const now = join(temp, "now")
-  // On exit rather than in a finally, so that a signal leaves nothing either.
+  // For a signal; a run that ends by itself has removed it already. A second
+  // signal while this removes can still leave some of it.
   process.on("exit", () => rmSync(temp, { recursive: true, force: true }))
   exitOnSignal()
   try {
@@ -135,6 +137,8 @@ async function main(): Promise<number> {
       `FAIL no whole comparison was made: ${e instanceof Error ? e.message : String(e)}`
     )
     return 1
+  } finally {
+    await rm(temp, { recursive: true, force: true })
   }
 }
 

@@ -7,7 +7,10 @@ import type { ChildProcess } from "node:child_process"
 
 let running: ChildProcess | null = null
 
-/** Runs `command` in `dir`; its warnings are shown, its output when it fails. */
+/**
+ * Runs `command` in `dir`; its warnings are shown, its output when it fails.
+ * With `shell`, nothing is quoted.
+ */
 export function runIn(
   dir: string,
   command: string,
@@ -15,7 +18,10 @@ export function runIn(
   { shell = false } = {}
 ): Promise<void> {
   return new Promise((done, reject) => {
-    const child = spawn(command, args, {
+    const line = [command, ...args].join(" ")
+    // One string for a shell: an args array with `shell: true` is deprecated
+    // (DEP0190).
+    const child = spawn(shell ? line : command, shell ? [] : args, {
       cwd: dir,
       shell,
       stdio: ["ignore", "pipe", "inherit"],
@@ -24,11 +30,7 @@ export function runIn(
     let output = ""
     child.stdout.setEncoding("utf8").on("data", (d: string) => (output += d))
     const fail = (why: string): void =>
-      reject(
-        new Error(
-          `\`${[command, ...args].join(" ")}\` failed in ${dir}:\n${why}`
-        )
-      )
+      reject(new Error(`\`${line}\` failed in ${dir}:\n${why}`))
     child.on("error", (e) => fail(e.message))
     child.on("close", (status) => {
       running = null
@@ -46,9 +48,9 @@ export function exitOnSignal(): void {
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
     process.on(signal, () => {
       const exit = () => process.exit(128 + constants.signals[signal])
-      if (running === null) exit()
-      running?.on("close", exit)
-      running?.kill(signal)
+      if (running === null) return exit()
+      running.on("close", exit)
+      running.kill(signal)
     })
   }
 }
