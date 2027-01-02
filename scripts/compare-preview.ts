@@ -21,7 +21,6 @@
 // the four are only printed, since a row that scrolls sideways on purpose reads
 // the same; they are read in light alone.
 
-import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -48,6 +47,7 @@ import {
   smallFile,
   stack,
 } from "./compare-preview-images"
+import { comparedCommit, unpackCommit } from "./compared-commit"
 import { gitOrNull } from "./git-range"
 import { pictureOpener } from "./staged-preview-pictures"
 import type { Browser, Page } from "playwright"
@@ -85,43 +85,14 @@ function readTarget(): Target {
   if ("error" in args) badCall(args.error)
   const file = `public/preview/${args.slug}/preview.html`
   if (!existsSync(join(ROOT, file))) badCall(`there is no ${file}`)
-  const commit =
-    args.base === null
-      ? gitOrNull("merge-base", "origin/main", "HEAD")
-      : gitOrNull(
-          "rev-parse",
-          "--verify",
-          "--end-of-options",
-          `${args.base}^{commit}`
-        )
-  if (commit === null) {
-    badCall(
-      args.base === null
-        ? "cannot tell where this branch left origin/main; give --base <commit>"
-        : `git does not know the commit ${args.base}`
-    )
-  }
+  const found = comparedCommit(args.base)
+  if ("error" in found) badCall(found.error)
+  const { commit } = found
   return {
     args,
-    commit: commit.trim(),
-    hadPreview:
-      gitOrNull("cat-file", "-e", `${commit.trim()}:${file}`) !== null,
+    commit,
+    hadPreview: gitOrNull("cat-file", "-e", `${commit}:${file}`) !== null,
   }
-}
-
-/** The commit's `public/`, laid out under `dir` without touching the checkout. */
-function unpackPublic(commit: string, dir: string): void {
-  mkdirSync(dir, { recursive: true })
-  const archive = join(dir, "public.tar")
-  execFileSync(
-    "git",
-    ["archive", "--format=tar", "-o", archive, commit, "public"],
-    { cwd: ROOT }
-  )
-  // By name, inside the folder: GNU tar reads the colon of a Windows path as a
-  // remote host.
-  execFileSync("tar", ["-xf", "public.tar"], { cwd: dir })
-  rmSync(archive)
 }
 
 interface Sides<T> {
@@ -404,7 +375,7 @@ async function compare(
   try {
     rmSync(out, { recursive: true, force: true })
     mkdirSync(out, { recursive: true })
-    if (hadPreview) unpackPublic(commit, base)
+    if (hadPreview) unpackCommit(ROOT, commit, base, ["public"])
     else {
       console.log(
         `${args.slug} has no preview at ${commit.slice(0, 8)}, so there is only an after.`
