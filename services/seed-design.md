@@ -3,7 +3,7 @@ name: 당근
 design_system_name: SEED Design
 slug: seed-design
 category: community
-last_updated: "2026-12-31"
+last_updated: "2027-01-02"
 created_at: 2026-05-14
 lang: ko
 logo: https://getdesign.kr/logos/seed-design-symbol.webp
@@ -701,7 +701,7 @@ s98: 0.98
 
 ## Components
 
-> **공식 값 대조(2026-12-31).** Action Button의 높이와 반지름, Notification Badge의 크기와 자리, Skeleton의 바탕색을 배포 CSS와 [src:77], Manner Temp의 레벨 구간을 공식 저장소의 코드와 [src:81] 대조했다. 종전 판본은 CTA 버튼에 `{rounded.full}`을 적용한다고 적었으나 배포 CSS의 반지름은 용도가 아니라 크기로 정해지므로 고쳤다. 나머지 셋은 빠져 있던 값을 실었다. 다른 컴포넌트는 이번에 대조하지 않았다.
+> **공식 값 대조(2027-01-02).** Action Button의 브랜드 색 버튼과 위험 색 버튼, Notification Badge의 글자색을 배포 CSS와 [src:77] 대조했다. 종전 판본은 브랜드 CTA의 글자를 `fg-neutral-inverted`로 적었으나, 이 역할은 다크에서 어두운 색이 되고 배포 CSS는 두 테마에서 모두 `static-white`를 쓰므로 고쳤다. 이 절의 다른 서술은 이번에 대조하지 않았다.
 
 공식 컴포넌트 카탈로그는 47개의 활성 컴포넌트와 9개의 Deprecated 항목으로 구성되며, 각 문서는 Anatomy · Properties · Guidelines · Specification 구조를 따른다 [src:22]. 대부분의 컴포넌트가 Figma · React · iOS · Android 네 플랫폼에 걸쳐 제공된다 [src:22].
 
@@ -713,7 +713,7 @@ s98: 0.98
 
 ### action-button
 
-명확한 액션을 쉽게 수행하도록 돕는 기본 인터랙션 컴포넌트다 [src:31]. Label을 감싸는 Container로 구성되며 Prefix Icon과 Suffix Icon을 가질 수 있다 [src:31]. Size · Layout · Variant · State · Width · Hierarchy 속성을 가지고, **Brand 컬러는 꼭 필요한 곳에만 사용**하라는 지침이 명시돼 있다 [src:31]. CTA에서는 `{colors.bg-brand-solid}`와 `{colors.fg-neutral-inverted}`를 짝지어 쓴다. 가로로 꽉 채울 때는 `fill` 같은 속성이 아니라 **`flexGrow`** 를 쓴다 — 공식 React API에 `fill` 속성은 없다 [src:25].
+명확한 액션을 쉽게 수행하도록 돕는 기본 인터랙션 컴포넌트다 [src:31]. Label을 감싸는 Container로 구성되며 Prefix Icon과 Suffix Icon을 가질 수 있다 [src:31]. Size · Layout · Variant · State · Width · Hierarchy 속성을 가지고, **Brand 컬러는 꼭 필요한 곳에만 사용**하라는 지침이 명시돼 있다 [src:31]. 바탕이 `{colors.bg-brand-solid}`인 버튼과 `{colors.bg-critical-solid}`인 버튼의 글자는 `{colors.static-white}`이고, 이 색은 두 테마에서 모두 흰색이다 [src:77]. 가로로 꽉 채울 때는 `fill` 같은 속성이 아니라 **`flexGrow`** 를 쓴다 — 공식 React API에 `fill` 속성은 없다 [src:25].
 
 모서리는 색이나 용도가 아니라 크기로 정해진다 [src:77]. Large는 주로 CTA 역할로, Small과 Medium은 화면 중앙에서 범용으로, XSmall은 작은 공간의 Pill 형태로 쓴다 [src:31].
 
@@ -841,7 +841,7 @@ s98: 0.98
 
 새로운 알림이나 읽지 않은 메시지 수를 나타낸다 [src:56]. Large Size와 Small Size 두 가지로 구성되며, Large Size는 숫자를 표기하는 Label과 이를 감싸는 Container로 이뤄진다 [src:56]. 위치·동작·라벨 표시 규칙과 함께 **남용하지 말 것**이 명시돼 있다 [src:56]. Bottom Navigation의 탭, Segmented Control의 세그먼트, Tabs의 탭 아이템에 얹어 쓴다 [src:36][src:64][src:73].
 
-바탕은 두 크기 모두 `{colors.bg-brand-solid}`이고 모서리는 `{rounded.full}`이다 [src:77]. Small은 6×6px 점이다 [src:77]. Large는 최소 너비와 최소 높이가 18px이고 좌우 패딩은 `{spacing.x1}`(4px), 글자는 11px에 행간 15px, `weight-bold`다 [src:77].
+바탕은 두 크기 모두 `{colors.bg-brand-solid}`이고 모서리는 `{rounded.full}`이다 [src:77]. Small은 6×6px 점이다 [src:77]. Large는 최소 너비와 최소 높이가 18px이고 좌우 패딩은 `{spacing.x1}`(4px), 글자는 11px에 행간 15px, `weight-bold`이며 색은 두 테마 모두 `{colors.static-white}`다 [src:77].
 
 자리는 배지를 아이콘에 붙이는지 글자에 붙이는지로 갈린다 [src:77]. 아래 표의 거리는 붙는 대상의 상자에서 잰 것이다. 공식 문서는 자리와 크기를 임의로 바꾸지 말라고 한다 [src:56].
 
@@ -934,7 +934,7 @@ s98: 0.98
 
 ## Do's and Don'ts
 
-**Do** 색은 팔레트가 아니라 역할로 호출한다. 브랜드 CTA는 `{colors.bg-brand-solid}`와 `{colors.fg-neutral-inverted}`의 관계로 읽고, 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4].
+**Do** 색은 팔레트가 아니라 역할로 호출한다. 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4]. 브랜드 색 버튼은 바탕을 `{colors.bg-brand-solid}` 역할로 부르되 글자는 예외다. 배포 CSS가 이 글자에 역할 토큰이 아니라 두 테마에서 모두 흰색인 `{colors.static-white}`를 직접 쓴다 [src:77].
 
 **Do** 테마 전환은 역할 토큰이 아니라 팔레트를 뒤집어 구현한다. 역할 별칭은 대체로 두 테마에서 같은 램프 단계를 가리키므로, 다크 모드 대응은 별칭을 바꾸는 게 아니라 팔레트 값을 교체하는 일이다 [src:7].
 
@@ -1069,7 +1069,7 @@ Contents Layout의 max-width는 몰입감을 위해 기본 **1040px**을 권장�
 74. https://seed-design.io/llms/components/tag-group.txt — Tag Group 컴포넌트 스펙 — Anatomy·Properties·Guidelines.
 75. https://seed-design.io/llms/components/text-input.txt — Text Input & Textarea 컴포넌트 스펙 — Anatomy·Properties·Guidelines.
 76. https://seed-design.io/llms/components/top-navigation.txt — Top Navigation 컴포넌트 스펙 — Anatomy·Properties·Guidelines.
-77. https://registry.npmjs.org/@seed-design/css/-/css-2.8.3.tgz — npm 배포 tarball(v2.8.3). `base.css` 의 light-only · dark-only 블록이 역할 토큰을 팔레트 참조(`--seed-color-bg-brand-solid: var(--seed-color-palette-carrot-600)` 꼴)로 싣고, `recipes/` 의 파일이 컴포넌트마다 크기, 반지름, 자리를 싣는다
+77. https://registry.npmjs.org/@seed-design/css/-/css-2.8.3.tgz — npm 배포 tarball(v2.8.3). `base.css` 의 light-only · dark-only 블록이 역할 토큰을 팔레트 참조(`--seed-color-bg-brand-solid: var(--seed-color-palette-carrot-600)` 꼴)로 싣고, `recipes/` 의 파일이 컴포넌트마다 색, 크기, 반지름, 자리를 싣는다
 78. https://about.daangn.com/ — 당근 회사소개. 서비스의 출발과 지향을 소개한다.
 79. https://seed-design.io/llms/react/getting-started/styling/fonts.txt — 권장 폰트 스택 `--seed-font-family` 의 값과 적용 방법.
 80. https://github.com/orioncactus/pretendard — Pretendard 서체 계열의 공식 저장소. 라이선스(SIL Open Font License 1.1)와 배포 빌드가 있다.

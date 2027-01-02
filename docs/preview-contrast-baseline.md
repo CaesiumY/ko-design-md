@@ -575,7 +575,7 @@ main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 �
 | samsung-one-ui | dark | non-text | 33 | 39 | 9 | 6 | 3 |
 | samsung-one-ui | light | text | 61 | 149 | 0 | 2 | 1 |
 | samsung-one-ui | light | non-text | 33 | 39 | 20 | 2 | 3 |
-| seed-design | dark | text | 104 | 183 | 2 | 1 | 1 |
+| seed-design | dark | text | 104 | 183 | 8 | 1 | 1 |
 | seed-design | dark | non-text | 24 | 34 | 12 | 1 | 0 |
 | seed-design | light | text | 104 | 183 | 59 | 0 | 1 |
 | seed-design | light | non-text | 24 | 34 | 18 | 6 | 0 |
@@ -1045,7 +1045,7 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 아래 caveat 의 합성 오차와 같은 방향이다. 그 구간의 읽기 수와 0.005 에서의 `both-published` 는 `audit:contrast:pairs` 와 `audit:contrast:rebaseline` 이
 `readings …` 줄로 낸다.
 
-**결과: `fail` 2211행 중 1782행이 두 색 모두 발행 토큰인 쌍이다.**
+**결과: `fail` 2217행 중 1788행이 두 색 모두 발행 토큰인 쌍이다.**
 
 **이 수도 위 절과 같은 두 방향의 오차를 진다.** 겹친 반투명 층·`opacity` 가 낀 표면은 입력이 모두 발행
 토큰이어도 `one-token`·`no-token` 칸에 들어가고(발행 쌍을 적게 센다), 우연히 토큰이나 합성 근처에 떨어진
@@ -1099,7 +1099,7 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 | ridi | text | 90 | 0 | 8 | 4 | 102 |
 | ridi | non-text | 25 | 0 | 2 | 0 | 27 |
 | samsung-one-ui | non-text | 0 | 0 | 15 | 14 | 29 |
-| seed-design | text | 61 | 0 | 0 | 0 | 61 |
+| seed-design | text | 67 | 0 | 0 | 0 | 67 |
 | seed-design | non-text | 30 | 0 | 0 | 0 | 30 |
 | socar | text | 95 | 0 | 0 | 0 | 95 |
 | socar | non-text | 40 | 0 | 0 | 0 | 40 |

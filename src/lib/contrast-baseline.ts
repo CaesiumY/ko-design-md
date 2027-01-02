@@ -645,7 +645,7 @@ export const BASELINE_TABLE = `\
 | samsung-one-ui | dark | non-text | 33 | 39 | 9 | 6 | 3 |
 | samsung-one-ui | light | text | 61 | 149 | 0 | 2 | 1 |
 | samsung-one-ui | light | non-text | 33 | 39 | 20 | 2 | 3 |
-| seed-design | dark | text | 104 | 183 | 2 | 1 | 1 |
+| seed-design | dark | text | 104 | 183 | 8 | 1 | 1 |
 | seed-design | dark | non-text | 24 | 34 | 12 | 1 | 0 |
 | seed-design | light | text | 104 | 183 | 59 | 0 | 1 |
 | seed-design | light | non-text | 24 | 34 | 18 | 6 | 0 |
