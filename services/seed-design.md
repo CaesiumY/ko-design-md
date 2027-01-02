@@ -934,7 +934,7 @@ s98: 0.98
 
 ## Do's and Don'ts
 
-**Do** 색은 팔레트가 아니라 역할로 호출한다. 브랜드 색 버튼은 `{colors.bg-brand-solid}` 바탕에 두 테마에서 모두 흰색인 `{colors.static-white}` 글자를 얹고 [src:77], 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4].
+**Do** 색은 팔레트가 아니라 역할로 호출한다. 상태 피드백은 `{colors.fg-positive}`·`{colors.fg-critical}`·`{colors.fg-informative}`처럼 기능색 역할로 분리한다 [src:4]. 브랜드 색 버튼은 바탕을 `{colors.bg-brand-solid}` 역할로 부르되 글자는 예외다. 배포 CSS가 이 글자에 역할 토큰이 아니라 두 테마에서 모두 흰색인 `{colors.static-white}`를 직접 쓴다 [src:77].
 
 **Do** 테마 전환은 역할 토큰이 아니라 팔레트를 뒤집어 구현한다. 역할 별칭은 대체로 두 테마에서 같은 램프 단계를 가리키므로, 다크 모드 대응은 별칭을 바꾸는 게 아니라 팔레트 값을 교체하는 일이다 [src:7].
 
