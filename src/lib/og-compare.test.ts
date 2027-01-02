@@ -5,7 +5,6 @@ import { compareCards, parseCompareOgArgs } from "./og-compare"
 
 const RED = [224, 0, 48]
 
-// A white card with one black square, at `x`.
 function card(x: number, size = { width: 40, height: 20 }): Promise<Buffer> {
   return sharp({ create: { ...size, channels: 3, background: "#ffffff" } })
     .composite([
@@ -108,6 +107,19 @@ describe("cards drawn twice", () => {
       new Map([["a.png", again]])
     )
     expect(found.same).toEqual(["a.png"])
+  })
+
+  it("marks a card that turned grey like any other", async () => {
+    const grey = await sharp(await card(4))
+      .toColourspace("b-w")
+      .png()
+      .toBuffer()
+    expect((await sharp(grey).metadata()).space).toBe("b-w")
+    const found = await compareCards(
+      new Map([["a.png", await card(6)]]),
+      new Map([["a.png", grey]])
+    )
+    expect(await redColumns(found.changed[0]?.marked)).toEqual([4, 5, 8, 9])
   })
 
   it.each([
