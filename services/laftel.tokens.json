@@ -189,7 +189,7 @@
     {
       "name": "white",
       "value": "oklch(1 0 0)",
-      "note": "#FFFFFF 보라 면 위 고정 흰 글자",
+      "note": "#FFFFFF 고정 흰색. 보라와 빨강 면 위 글자, 홈 투명 헤더의 메뉴 글자, 히어로 CTA 배경",
       "group": "Button / State"
     }
   ],

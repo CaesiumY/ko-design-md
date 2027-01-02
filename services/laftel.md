@@ -2,7 +2,7 @@
 name: 라프텔
 slug: laftel
 category: content
-last_updated: 2026-11-15
+last_updated: 2027-01-02
 created_at: 2026-10-27
 lang: ko
 logo: https://getdesign.kr/logos/laftel.webp
@@ -45,7 +45,7 @@ colors:
   dark-button-purple-gray: oklch(0.272 0.033 281.5) # #242537 --button-purple-gray 다크
   badge-red: oklch(0.631 0.254 28.8)              # #FF1010 UP 뱃지 배경·텍스트형 글자
   badge-red-weak: oklch(0.952 0.024 8.2)          # #FFE9EC 텍스트형 UP 칩 배경
-  white: oklch(1 0 0)                             # #FFFFFF 보라 면 위 고정 흰 글자
+  white: oklch(1 0 0)                             # #FFFFFF 고정 흰색. 보라와 빨강 면 위 글자, 홈 투명 헤더의 메뉴 글자, 히어로 CTA 배경
 typography:
   heading-32:
     fontSize: 32px
@@ -203,23 +203,25 @@ radius도 토큰이 없고 스타일시트에 3, 4, 7, 8, 10, 14, 16, 18, 20px, 
 
 ## Components
 
+> **컴포넌트 값 대조(2027-01-02).** laftel.net 을 다크, 1440px 로 다시 열어 헤더, 네비 링크, 검색창, 히어로 CTA, 보조 버튼(홈의 "업로드 공지"), 칩, 카드형 UP 뱃지, N 뱃지, 멤버십 카드, 작품 카드의 글자색, 배경, 글자 스타일, 모서리, 크기를 읽고, 컴포넌트 맵에만 있던 값을 아래 절에 적었다. 맵에 없는 것으로는 네비 링크의 글자색이 서브페이지와 홈의 투명 헤더에서 다른 것과 멤버십 카드의 가격과 설명 글자색도 적었다 [src:1].
+
 다음은 렌더된 https://laftel.net 의 계산 스타일이다(다크, 1440px) [src:1].
 
 ### header
 
-높이 64px, 서브페이지는 `{colors.dark-bg-1}` 배경에 하단 1px `--border-1`이고 홈 최상단은 투명이다. 배경·그림자 전환은 `.4s`다. 항목은 태그검색·요일별 신작·멤버십·스토어·이벤트·루프이고, N 뱃지는 루프에 붙는다 [src:1].
+높이 64px, 서브페이지는 `{colors.dark-bg-1}` 배경에 글자 `{colors.dark-fg-1}`, 하단 1px `--border-1`이고 홈 최상단은 투명이다. 배경·그림자 전환은 `.4s`다. 항목은 태그검색·요일별 신작·멤버십·스토어·이벤트·루프이고, N 뱃지는 루프에 붙는다 [src:1].
 
 ### nav-link
 
-14px/21px 700, 흰 글자에 활성·hover는 `{colors.point}`다. 투명 헤더에서는 hover가 흰색 80%로 흐려진다 [src:1].
+14px/21px 700(`{typography.label-14}`)이다. 글자는 서브페이지에서 `{colors.dark-fg-1}`, 홈의 투명 헤더에서 `{colors.white}`이고, 활성·hover는 `{colors.point}`다. 투명 헤더에서는 hover가 흰색 80%로 흐려진다 [src:1].
 
 ### search-field
 
-처음에는 접혀 40×40 원형 아이콘 버튼만 보이고, 누르면 펼쳐진다. 펼친 검색창은 높이 40px, 폭 288px, radius 4px, 패딩 `0 12px 0 16px`, 보더 `{colors.dark-border-1}`. 안쪽 입력은 14px/21px 600이고 placeholder는 `{colors.dark-fg-3}`다. placeholder 문구는 "제목(초성), 제작사, 감독으로 검색"이다 [src:1].
+처음에는 접혀 40×40 원형 아이콘 버튼만 보이고, 누르면 펼쳐진다. 펼친 검색창은 높이 40px, 폭 288px, radius 4px(`{rounded.radius-sm}`), 배경 `{colors.dark-bg-1}`, 패딩 `0 12px 0 16px`, 보더 `{colors.dark-border-1}`. 안쪽 입력은 14px/21px 600(`{typography.input-14}`)에 글자 `{colors.dark-fg-1}`이고 placeholder는 `{colors.dark-fg-3}`다. placeholder 문구는 "제목(초성), 제작사, 감독으로 검색"이다 [src:1].
 
 ### button-cta
 
-히어로 CTA("보러가기")는 흰 배경 `{colors.white}`에 어두운 글자, 높이 45px(1440px 기준, 글자 크기가 뷰포트에 비례해 함께 변한다), radius `0.25em`이고 hover 배경은 흰색 70%다 [src:1].
+히어로 CTA("보러가기")는 흰 배경 `{colors.white}`에 어두운 글자(`{colors.fg-1}`), 폭 약 114px, 높이 45px(1440px 기준, 글자 크기가 뷰포트에 비례해 폭과 높이도 함께 변한다), radius `0.25em`(1440px에서 약 3px, `{rounded.radius-xs}`)이고 hover 배경은 흰색 70%다 [src:1].
 
 ```tsx
 <Button variant="cta">보러가기</Button>
@@ -227,31 +229,31 @@ radius도 토큰이 없고 스타일시트에 3, 4, 7, 8, 10, 14, 16, 18, 20px, 
 
 ### button-secondary
 
-배경 `{colors.dark-bg-1}`, 글자 `{colors.dark-fg-2}`(라이트 `{colors.fg-2}`) 1em 700, 1px `{colors.dark-border-2}` 보더, 높이 약 29.8px, 패딩 `0 1em`이다 [src:1].
+배경 `{colors.dark-bg-1}`, 글자 `{colors.dark-fg-2}`(라이트 `{colors.fg-2}`) 1em 700, 1px `{colors.dark-border-2}` 보더, 높이 약 29.8px, radius `0.25em`(1440px에서 약 3px, `{rounded.radius-xs}`), 패딩 `0 1em`이다 [src:1].
 
 ### chip-active
 
-보라 `{colors.point}` 배경에 흰 글자, 알약 `9999px`, 높이 약 35.7px(3em), 보더 없음이다 [src:1].
+보라 `{colors.point}` 배경에 흰 글자(`{colors.white}`), 알약 `9999px`(`{rounded.radius-pill}`), 높이 약 35.7px(3em), 보더 없음이다 [src:1].
 
 ### chip-inactive
 
-`{colors.dark-bg-1}` 배경, 글자 `{colors.dark-fg-2}`, 1px `{colors.dark-border-1}` 보더다 [src:1].
+`{colors.dark-bg-1}` 배경, 글자 `{colors.dark-fg-2}`, 1px `{colors.dark-border-1}` 보더, 알약 `9999px`(`{rounded.radius-pill}`), 높이 약 35.7px(3em)이다 [src:1].
 
 ### badge-up
 
-카드형은 `{colors.badge-red}` 배경에 흰 글자 10.4px 700, radius `0.25em`, 높이 17px이다. 텍스트형은 `{colors.badge-red-weak}` 배경에 `{colors.badge-red}` 글자, 높이 20px, radius 4px이다 [src:1].
+카드형은 `{colors.badge-red}` 배경에 흰 글자(`{colors.white}`) 10.4px 700, radius `0.25em`(1440px에서 약 3px, `{rounded.radius-xs}`), 높이 17px이다. 텍스트형은 `{colors.badge-red-weak}` 배경에 `{colors.badge-red}` 글자, 높이 20px, radius 4px이다 [src:1].
 
 ### badge-new
 
-"N" 뱃지는 `{colors.point}` 배경 원형, 높이 약 17px, 10px 700 흰 글자다 [src:1].
+"N" 뱃지는 `{colors.point}` 배경 원형, 높이 약 17px, 10px 700(`{typography.caption-10}`) 흰 글자(`{colors.white}`)다 [src:1].
 
 ### membership-card
 
-/membership/landing의 상품 카드는 폭 580px, 배경 `{colors.dark-bg-1}`, radius 4px, 안쪽 패딩 24px이다. 보더는 없고, 순검정 페이지(`{colors.dark-bg-2}`) 위에서 면의 명도 차로 구분된다(라이트는 `{colors.bg-2}` 위 `{colors.bg-1}`) [src:1]. 로그인 뒤 화면의 "현재 이용 중" 라벨은 확인하지 못했다.
+/membership/landing의 상품 카드는 폭 580px, 배경 `{colors.dark-bg-1}`, radius 4px(`{rounded.radius-sm}`), 안쪽 패딩 24px이다. 상품명은 `{colors.dark-fg-1}`, 가격과 설명은 `{colors.dark-fg-2}`다. 보더는 없고, 순검정 페이지(`{colors.dark-bg-2}`) 위에서 면의 명도 차로 구분된다(라이트는 `{colors.bg-2}` 위 `{colors.bg-1}`) [src:1]. 로그인 뒤 화면의 "현재 이용 중" 라벨은 확인하지 못했다.
 
 ### poster-card
 
-폭 222px, 썸네일은 가로형(높이가 폭의 약 55.7%, 16:9에 가깝다)이고 radius `0.25em`(1440px에서 약 3px)이다. 카드 글자는 썸네일 위 배지와 제목(1.125em 400, 최대 두 줄)뿐이다. 진행바는 썸네일 안 하단에 좌, 우, 아래 12px 들여 겹치는 4.46px 막대이고 radius 16px, 채움은 `{colors.point}`다. hover 때 `cursor: pointer` 외 시각 변화는 확인되지 않았다 [src:1].
+폭 222px, 썸네일은 가로형(높이가 폭의 약 55.7%, 16:9에 가깝다)이고 radius `0.25em`(1440px에서 약 3px, `{rounded.radius-xs}`)이다. 카드 글자는 썸네일 위 배지와 제목(1.125em 400, `{colors.dark-fg-1}`, 최대 두 줄)뿐이다. 진행바는 썸네일 안 하단에 좌, 우, 아래 12px 들여 겹치는 4.46px 막대이고 radius 16px, 채움은 `{colors.point}`다. hover 때 `cursor: pointer` 외 시각 변화는 확인되지 않았다 [src:1].
 
 ## Do's and Don'ts
 
