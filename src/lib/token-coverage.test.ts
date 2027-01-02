@@ -144,7 +144,13 @@ const TOKEN_COVERAGE: Partial<Record<string, Coverage>> = {
     references: 1,
     webfonts: 1,
   },
-  krds: { annotated: 68, judged: 68, drift: 68, references: 14, webfonts: 1 },
+  krds: {
+    annotated: 214,
+    judged: 214,
+    drift: 214,
+    references: 365,
+    webfonts: 1,
+  },
   kyobobook: {
     annotated: 26,
     judged: 26,

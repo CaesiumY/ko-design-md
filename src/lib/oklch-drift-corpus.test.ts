@@ -183,9 +183,9 @@ const ROLE_CHAINS: Partial<Record<string, RoleChainCount>> = {
   gmarket: { chained: 12, literal: 12, scoped: 0 },
   // Its one reference row is the `primary` alias.
   korail: { chained: 1, literal: 0, scoped: 0 },
-  // The dark half gives the surface, text and border roles literal values, and
-  // light `bg-canvas` is a literal white.
-  krds: { chained: 7, literal: 10, scoped: 0 },
+  // The dark half carries the catalogue's own values, not KRDS's high-contrast
+  // ones, so it writes the roles as literals. The light whites are literal too.
+  krds: { chained: 7, literal: 14, scoped: 0 },
   likelion: { chained: 11, literal: 10, scoped: 0 },
   ridi: { chained: 61, literal: 1, scoped: 0 },
   socar: { chained: 46, literal: 0, scoped: 0 },
