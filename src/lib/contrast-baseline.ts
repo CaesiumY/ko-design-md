@@ -581,10 +581,10 @@ export const BASELINE_TABLE = `\
 | codeit | dark | non-text | 33 | 46 | 17 | 5 | 0 |
 | codeit | light | text | 149 | 239 | 43 | 1 | 0 |
 | codeit | light | non-text | 33 | 46 | 18 | 1 | 0 |
-| gmarket | dark | text | 123 | 207 | 6 | 0 | 4 |
+| gmarket | dark | text | 121 | 205 | 6 | 0 | 4 |
 | gmarket | dark | non-text | 20 | 25 | 8 | 0 | 2 |
-| gmarket | light | text | 123 | 207 | 47 | 0 | 2 |
-| gmarket | light | non-text | 20 | 25 | 14 | 0 | 3 |
+| gmarket | light | text | 121 | 205 | 51 | 0 | 2 |
+| gmarket | light | non-text | 20 | 25 | 16 | 0 | 3 |
 | greeting | dark | text | 175 | 381 | 22 | 13 | 0 |
 | greeting | dark | non-text | 58 | 75 | 22 | 0 | 0 |
 | greeting | light | text | 175 | 381 | 40 | 9 | 0 |
