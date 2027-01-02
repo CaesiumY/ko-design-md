@@ -511,10 +511,10 @@ main 의 기록도 같은 측정 코드로 잰 것이어야 한다. 기록은 �
 | codeit | dark | non-text | 33 | 46 | 17 | 5 | 0 |
 | codeit | light | text | 149 | 239 | 43 | 1 | 0 |
 | codeit | light | non-text | 33 | 46 | 18 | 1 | 0 |
-| gmarket | dark | text | 123 | 207 | 6 | 0 | 4 |
+| gmarket | dark | text | 121 | 205 | 6 | 0 | 4 |
 | gmarket | dark | non-text | 20 | 25 | 8 | 0 | 2 |
-| gmarket | light | text | 123 | 207 | 47 | 0 | 2 |
-| gmarket | light | non-text | 20 | 25 | 14 | 0 | 3 |
+| gmarket | light | text | 121 | 205 | 51 | 0 | 2 |
+| gmarket | light | non-text | 20 | 25 | 16 | 0 | 3 |
 | greeting | dark | text | 175 | 381 | 22 | 13 | 0 |
 | greeting | dark | non-text | 58 | 75 | 22 | 0 | 0 |
 | greeting | light | text | 175 | 381 | 40 | 9 | 0 |
@@ -1045,7 +1045,7 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 아래 caveat 의 합성 오차와 같은 방향이다. 그 구간의 읽기 수와 0.005 에서의 `both-published` 는 `audit:contrast:pairs` 와 `audit:contrast:rebaseline` 이
 `readings …` 줄로 낸다.
 
-**결과: `fail` 2205행 중 1776행이 두 색 모두 발행 토큰인 쌍이다.**
+**결과: `fail` 2211행 중 1782행이 두 색 모두 발행 토큰인 쌍이다.**
 
 **이 수도 위 절과 같은 두 방향의 오차를 진다.** 겹친 반투명 층·`opacity` 가 낀 표면은 입력이 모두 발행
 토큰이어도 `one-token`·`no-token` 칸에 들어가고(발행 쌍을 적게 센다), 우연히 토큰이나 합성 근처에 떨어진
@@ -1068,8 +1068,8 @@ warn 만)이라 갱신이 강제되지 않고, 두 분류표의 비텍스트 행
 | class101 | non-text | 14 | 0 | 0 | 0 | 14 |
 | codeit | text | 44 | 0 | 0 | 0 | 44 |
 | codeit | non-text | 35 | 0 | 0 | 0 | 35 |
-| gmarket | text | 38 | 0 | 5 | 10 | 53 |
-| gmarket | non-text | 15 | 0 | 0 | 7 | 22 |
+| gmarket | text | 42 | 0 | 5 | 10 | 57 |
+| gmarket | non-text | 17 | 0 | 0 | 7 | 24 |
 | greeting | text | 58 | 0 | 2 | 2 | 62 |
 | greeting | non-text | 56 | 0 | 3 | 0 | 59 |
 | gs-retail | text | 2 | 0 | 0 | 0 | 2 |
