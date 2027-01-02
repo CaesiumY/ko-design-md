@@ -493,7 +493,7 @@ CTA·Primary보다 낮은 위계의 보조 행동용이다 [src:10]. 보더는 `
 
 ### selection-controls
 
-선택 상태를 다루는 폼 컨트롤 3종이다 [src:21]. **Checkbox**는 22px 사각(반경 `{rounded.radius-s}` 4px), 체크 시 `{colors.green-500}`로 채운다 [src:21]. **Radio**는 20px 원형, 선택 시 `{colors.green-500}` 보더·점으로 표시한다 [src:21]. 선택을 강조하려고 옵션 상자에 테두리를 두를 때는 gray-900을 쓰고 green-500은 쓰지 않는다 [src:21]. 칩 컴포넌트인 Basic Option Chip의 테두리는 chip 절을 따른다 [src:11]. **Toggle**은 44×24 트랙, on 시 `{colors.green-500}`로 트랙을 채운다 [src:21]. 비활성은 opacity 40%다 [src:21].
+선택 상태를 다루는 폼 컨트롤 3종이다 [src:21]. **Checkbox**는 22px 사각(반경 `{rounded.radius-s}` 4px), 체크 시 `{colors.green-500}`로 채운다 [src:21]. **Radio**는 20px 원형, 선택 시 `{colors.green-500}` 보더·점으로 표시한다 [src:21]. 선택을 강조하려고 옵션 상자에 테두리를 두를 때는 gray-900을 쓰고 green-500은 쓰지 않는다 [src:21]. Basic Option Chip의 테두리는 chip 절을 따른다 [src:11]. **Toggle**은 44×24 트랙, on 시 `{colors.green-500}`로 트랙을 채운다 [src:21]. 비활성은 opacity 40%다 [src:21].
 
 ```tsx
 <Checkbox checked>전체 동의</Checkbox>
