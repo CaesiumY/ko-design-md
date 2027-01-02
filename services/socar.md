@@ -81,7 +81,7 @@ colors:
   status-negative-weak: "{colors.red-50}"
   status-negative-regular: "{colors.red-500}"
   status-negative-strong: "{colors.red-600}"
-  notification-red: "{colors.red-500}"   # notification mark · Badge 는 status-negative-regular 를 쓴다
+  notification-red: "{colors.red-500}"   # 공식 Colors 문서는 용도를 적지 않는다 · Badge 는 status-negative-regular 를 쓴다
   # Semantic — accent (one representative step per hue)
   accent-red: "{colors.red-500}"
   accent-orange: "{colors.orange-500}"
@@ -262,7 +262,7 @@ SOCAR Frame 2.0(쏘카프레임 2.0)는 쏘카의 디자인 시스템이며, 브
 
 SOCAR Frame 2.0은 공식 Colors 페이지에 전체 토큰 세트를 게시하며, 색상 클래스는 `tw-{bg|text|border|fill}-{name}-{step}` 패턴을 따른다 [src:4][src:1]. 팔레트 값은 공개된 hex 토큰을 ko-design-md 표준에 맞게 OKLCH로 변환한 것이며, **라이트 모드 전용으로 다크 변형은 존재하지 않는다** [src:4][src:1]. 시맨틱 토큰은 값을 따로 갖지 않고 팔레트 단계 하나를 가리키는 역할 계층이다 [src:38].
 
-색상 축은 채도 높은 파랑(`{colors.primary-regular}`)이며, 동일 hue를 strong/heavy로 단계화해 눌림 상태를 표현한다 [src:4]. `{colors.primary-regular}`(blue-500)는 유일한 브랜드 색이고, strong/heavy는 press·강한 CTA 용도일 뿐 장식에 쓰지 않는다 [src:4][src:9]. 회색 램프는 순수 회색이 아니라 푸른 기가 옅게 도는 톤이라 전체 온도가 차갑게 읽힌다 [src:1][src:4]. 상태색은 information / positive / caution / negative를 각각 weak·regular·strong 3단계로 분리하며 — weak는 틴트 표면, regular는 아이콘/텍스트 — 알림 표시에는 `{colors.notification-red}`를 쓰되 [src:4][src:1] `badge` 컴포넌트는 `{colors.status-negative-regular}`를 쓴다 [src:41]. accent는 10개의 범주형 램프로 차종·위치·상태를 태깅하는 용도이며, 한 화면에 두 개의 accent가 동시에 나오는 일은 드물다 [src:4]. 모빌리티 도메인 토큰으로 픽업 마커 `{colors.location-rental}`와 반납 마커 `{colors.location-return}`가 별도로 정의되어, 쏘카존 기반 지도 UI를 색으로 구분한다 [src:4][src:2].
+색상 축은 채도 높은 파랑(`{colors.primary-regular}`)이며, 동일 hue를 strong/heavy로 단계화해 눌림 상태를 표현한다 [src:4]. `{colors.primary-regular}`(blue-500)는 유일한 브랜드 색이고, strong/heavy는 press·강한 CTA 용도일 뿐 장식에 쓰지 않는다 [src:4][src:9]. 회색 램프는 순수 회색이 아니라 푸른 기가 옅게 도는 톤이라 전체 온도가 차갑게 읽힌다 [src:1][src:4]. 상태색은 information / positive / caution / negative를 각각 weak·regular·strong 3단계로 분리한다 [src:4]. `badge`의 기본 배경은 `{colors.status-negative-regular}`다 [src:41]. 같은 빨강을 가리키는 `{colors.notification-red}`도 따로 발행되지만, 공식 Colors 문서는 이름과 값만 싣고 용도를 적지 않는다 [src:4]. accent는 10개의 범주형 램프로 차종·위치·상태를 태깅하는 용도이며, 한 화면에 두 개의 accent가 동시에 나오는 일은 드물다 [src:4]. 모빌리티 도메인 토큰으로 픽업 마커 `{colors.location-rental}`와 반납 마커 `{colors.location-return}`가 별도로 정의되어, 쏘카존 기반 지도 UI를 색으로 구분한다 [src:4][src:2].
 
 참조 행 40개는 역할 이름과 가리키는 팔레트 단계가 [src:38] 의 프리셋 정의 그대로이고, 값은 [src:4] 의 hex 와 같다. 마지막 오버레이 세 행은 참조 행이 없는 표 전용 행으로, 값은 [src:38] 의 rgba 리터럴이다.
 
@@ -295,7 +295,7 @@ SOCAR Frame 2.0은 공식 Colors 페이지에 전체 토큰 세트를 게시하�
 | `status-negative-weak` | `{colors.red-50}` | 오류 틴트 표면 |
 | `status-negative-regular` | `{colors.red-500}` | 오류 아이콘 · 텍스트 |
 | `status-negative-strong` | `{colors.red-600}` | 오류 강조 |
-| `notification-red` | `{colors.red-500}` | 알림 표시. `badge`는 `{colors.status-negative-regular}`를 쓴다 [src:41] |
+| `notification-red` | `{colors.red-500}` | 공식 Colors 문서에 용도가 없다 [src:4]. `badge`는 `{colors.status-negative-regular}`를 쓴다 [src:41] |
 | `accent-red` | `{colors.red-500}` | 범주 태깅 |
 | `accent-orange` | `{colors.orange-500}` | 범주 태깅 |
 | `accent-green` | `{colors.green-500}` | 범주 태깅 |
