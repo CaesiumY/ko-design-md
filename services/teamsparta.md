@@ -3,7 +3,7 @@ name: 팀스파르타
 slug: teamsparta
 category: education
 logo: https://getdesign.kr/logos/teamsparta-favicon.webp
-last_updated: "2026-11-15"
+last_updated: "2027-01-02"
 created_at: "2026-05-13"
 lang: ko
 colors:
@@ -520,8 +520,6 @@ Shape language는 **rounded dashboard geometry**다. 사각형 컨테이너는 1
 
 Primary는 `button.solidPrimary`다 — brand red 바탕, 흰 글자이고 hover에서 `brand-strong`으로 어두워진다(다크는 `brand-subtle`). 보조 버튼은 패키지의 `solidSecondary`(검은 채움), `solidTertiary`(회색 채움), `outlineSecondary`(흰 바탕과 `neutral-30` 테두리) 셋이고, 오류 행동은 `solidError`, brand 테두리 버튼은 `outlinePrimary`다. 모양은 번들 스펙대로 50px radius, 700 weight이며, 주요 CTA는 `수강신청`, `무료 체험 시작`, `이어서 학습`, `참여하기`처럼 동사 중심으로 작성한다.
 
-Ghost는 패키지에 없는 번들 변형이다. background 없이 interaction blue text를 쓰고 hover에서 `deep-blue-10` 표면을 깔며 로그인, 보조 이동, link-like action에 쓴다.
-
 ```tsx
 <Button variant="primary" size="md">이어서 학습</Button>
 ```
@@ -532,8 +530,15 @@ button-outline-secondary: { bg: neutral-0, border: neutral-30, fg: text-secondar
 button-solid-tertiary: { bg: neutral-20, fg: text-secondary, hover-bg: neutral-30 }
 button-radius: radius-md
 button-focus: focus-ring
-button-ghost: { fg: interaction-blue, hover-bg: deep-blue-10 }
 ```
+
+### button-ghost
+
+Ghost는 패키지에 없는 번들 변형이다. background 없이 번들 파랑 `{colors.interaction-blue}` text를 쓰며, 로그인, 보조 이동, link-like action에 쓴다.
+
+### button-ghost-hover
+
+Ghost는 hover에서 발행 단계 `{colors.deep-blue-10}` [src:5] 표면을 깐다.
 
 ### Switch
 
@@ -561,15 +566,13 @@ Sidebar는 240px fixed width, full-height sticky, `background-default` surface, 
 <Sidebar active="catalog" onNav={setScreen} />
 ```
 
-### Topbar and search
+### topbar
 
-Topbar는 56px sticky header이며 shadow 없이 하단 border만 사용한다. Search box는 `background-subtle` pill field이고, width는 desktop에서 280px를 기준으로 한다.
+Topbar는 번들 스펙의 56px sticky header이며 shadow 없이 하단 border만 사용한다.
 
-```text
-topbar-height: 56px
-search-radius: radius-md
-search-bg: background-subtle
-```
+### search
+
+Search box는 발행 역할 `{colors.background-subtle}` [src:5] 바탕의 pill field다. 번들 스펙대로 radius는 `{rounded.radius-md}`이고, width는 desktop에서 280px를 기준으로 한다.
 
 ### Card
 
@@ -587,14 +590,23 @@ card-footer-pin: true
 
 ### Pill and badge
 
-Pill은 50px radius, 11px/700 label, 3px 10px padding을 쓴다. Red badge는 hot/new/primary emphasis, teal은 국비지원/취업 보장 같은 정보성 상태, green은 completion/success, blue는 new/info에 배정한다. 패키지에 배지 토큰이 없어 red는 brand 역할(바탕 `brand-subtlest`, 글자 `brand-strong`)이라 테마를 따라 바뀌고, teal, green, blue는 번들 값에 가장 가까운 발행 단계(green 글자는 대비를 위해 한 단계 어두운 `green-90`, blue 글자는 번들 `interaction-blue`)라 두 테마에서 같은 색이다.
+Pill은 번들 스펙의 50px radius, 11px/700 label, 3px 10px padding을 쓴다. 패키지에 배지 토큰이 없어 번들 배지색을 발행 값으로 옮겼고, blue 글자만 번들 파랑 그대로다. 이 대응은 카탈로그의 선택이다(Known Gaps). 색 변형은 아래 네 절에 나눠 적는다.
 
-```text
-pill-red:   { bg: brand-subtlest, fg: brand-strong }
-pill-blue:  { bg: blue-20, fg: interaction-blue }
-pill-teal:  { bg: sky-blue-10, fg: sky-blue-90 }
-pill-green: { bg: green-10, fg: green-90 }
-```
+### pill-red
+
+Hot/new/primary emphasis에 배정한다. 바탕은 `{colors.brand-subtlest}`, 글자는 `{colors.brand-strong}`이다 [src:5]. 둘 다 brand 역할이라 테마를 따라 바뀐다.
+
+### pill-blue
+
+New/info에 배정한다. 바탕은 발행 단계 `{colors.blue-20}` [src:5], 글자는 번들 파랑 `{colors.interaction-blue}`이고, 두 테마에서 같은 색이다.
+
+### pill-teal
+
+국비지원/취업 보장 같은 정보성 상태에 배정한다. 바탕은 `{colors.sky-blue-10}`, 글자는 `{colors.sky-blue-90}`이고 [src:5], 두 테마에서 같은 색이다.
+
+### pill-green
+
+Completion/success에 배정한다. 바탕은 `{colors.green-10}`, 글자는 `{colors.green-90}`이고 [src:5], 두 테마에서 같은 색이다. 글자는 대비를 위해 번들 값에 가장 가까운 `green-80`보다 한 단계 어둡게 골랐다(Colors 절 감사 메모).
 
 ### Form input
 
