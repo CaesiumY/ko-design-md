@@ -594,19 +594,19 @@ Pill은 번들 스펙의 50px radius, 11px/700 label, 3px 10px padding을 쓴다
 
 ### pill-red
 
-Hot/new/primary emphasis에 배정한다. 바탕은 `{colors.brand-subtlest}`, 글자는 `{colors.brand-strong}`이다 [src:5]. 둘 다 brand 역할이라 테마를 따라 바뀐다.
+Hot/new/primary emphasis에 배정한다. 바탕은 발행 역할 `{colors.brand-subtlest}` [src:5], 글자는 발행 역할 `{colors.brand-strong}` [src:5]이고, 둘 다 테마를 따라 바뀐다. 이 배지에 이 색을 쓰는 것은 카탈로그의 선택이다.
 
 ### pill-blue
 
-New/info에 배정한다. 바탕은 발행 단계 `{colors.blue-20}` [src:5], 글자는 번들 파랑 `{colors.interaction-blue}`이고, 두 테마에서 같은 색이다.
+New/info에 배정한다. 바탕은 발행 단계 `{colors.blue-20}` [src:5], 글자는 번들 파랑 `{colors.interaction-blue}`이고, 두 테마에서 같은 색이다. 이 배지에 이 바탕색을 쓰는 것은 카탈로그의 선택이다.
 
 ### pill-teal
 
-국비지원/취업 보장 같은 정보성 상태에 배정한다. 바탕은 `{colors.sky-blue-10}`, 글자는 `{colors.sky-blue-90}`이고 [src:5], 두 테마에서 같은 색이다.
+국비지원/취업 보장 같은 정보성 상태에 배정한다. 바탕은 발행 단계 `{colors.sky-blue-10}` [src:5], 글자는 발행 단계 `{colors.sky-blue-90}` [src:5]이고, 두 테마에서 같은 색이다. 이 배지에 이 색을 쓰는 것은 카탈로그의 선택이다.
 
 ### pill-green
 
-Completion/success에 배정한다. 바탕은 `{colors.green-10}`, 글자는 `{colors.green-90}`이고 [src:5], 두 테마에서 같은 색이다. 글자는 대비를 위해 번들 값에 가장 가까운 `green-80`보다 한 단계 어둡게 골랐다(Colors 절 감사 메모).
+Completion/success에 배정한다. 바탕은 발행 단계 `{colors.green-10}` [src:5], 글자는 발행 단계 `{colors.green-90}` [src:5]이고, 두 테마에서 같은 색이다. 이 배지에 이 색을 쓰는 것은 카탈로그의 선택이다. 글자는 대비를 위해 번들 값에 가장 가까운 `green-80`보다 한 단계 어둡게 골랐다(Colors 절 감사 메모).
 
 ### Form input
 
