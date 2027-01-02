@@ -8,8 +8,8 @@
 // are drawn in a temporary folder with the packages of its own lockfile, which
 // pnpm may have to download; the working tree's with the packages installed here.
 //
-// Each changed card goes to .claude/cache/compare-og/, emptied once both sides
-// are drawn: before, now, and where they differ. Nothing is written to
+// Each changed card goes to .claude/cache/compare-og/, emptied once the two
+// sides are compared: before, now, and where they differ. Nothing is written to
 // public/og/.
 //
 // Exit 0 whether or not cards changed: whether a changed card looks right is for
@@ -115,7 +115,7 @@ async function main(): Promise<number> {
   const base = join(temp, "base")
   const now = join(temp, "now")
   // On exit rather than in a finally, so that a signal leaves nothing either. A
-  // signal to this process alone waits for the command that is running.
+  // signal to this process alone is answered once both sides are drawn.
   process.on("exit", () => rmSync(temp, { recursive: true, force: true }))
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
     process.on(signal, () => process.exit(130))
