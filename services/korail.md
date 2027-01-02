@@ -2,7 +2,7 @@
 name: 코레일
 slug: korail
 category: mobility
-last_updated: "2026-12-24"
+last_updated: "2027-01-02"
 created_at: "2026-12-24"
 lang: ko
 logo: https://getdesign.kr/logos/korail.webp
@@ -29,7 +29,7 @@ colors:
   korail-blue-1100: oklch(0.976 0.002 248)   # 선언만 확인. 관측값 #F6F7F8
   korail-blue-1200: oklch(0.988 0.003 265)   # 선언만 확인. 관측값 #FAFBFD
   ## 회색 눈금 (배포 CSS 관측)
-  korail-gray-100: oklch(0.232 0.004 286)   # 경로 버튼 글자. 관측값 #1D1D1F
+  korail-gray-100: oklch(0.232 0.004 286)   # 경로 버튼, 승차권예매의 쪽 번호 글자. 관측값 #1D1D1F
   korail-gray-200: oklch(0.252 0.000 0)   # 비활성 라디오 라벨의 글자와 같은 값. 관측값 #222222
   korail-gray-300: oklch(0.321 0.000 0)   # 선언만 확인. 관측값 #333333
   korail-gray-400: oklch(0.387 0.000 0)   # 선언만 확인. 관측값 #444444
@@ -644,6 +644,8 @@ CI 안내서에는 화면 글꼴과 별개로 두 서체가 나온다. 코레일
 
 ## Components
 
+> **선택 칩, 팝업, 쪽 번호, 슬라이드 점 대조(2027-01-02).** 배포 CSS 와 다시 맞대어 선택된 칩의 흰 글자, 팝업과 쪽 번호 칸의 반경 0px, 현재 점의 흰 바탕을 확인했고, 승차권예매의 쪽 번호 글자색이 기본 규칙과 다른 것을 찾아 적었다 [src:1][src:8].
+
 이름은 카탈로그와 보드가 붙인 것이고, 배포 CSS 의 클래스는 규격 안에 함께 적는다. em 과 rem 은 원래 표기다. 눌림과 초점은 절에 적은 것만 확인했다.
 
 ### button-lookup
@@ -958,7 +960,7 @@ text-shadow   {elevation.text-shadow-md}
 
 ### tour-chip-selected
 
-바탕이 `{colors.korail-tour-primary}`, 글자 굵기가 600 이 된다 [src:8].
+바탕이 `{colors.korail-tour-primary}`, 글자 굵기가 600 이 되고 글자색은 `{colors.white}` 그대로다 [src:8].
 
 ### guide-tab
 
@@ -1094,7 +1096,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### layer-popup
 
-폭 626px, 최대 높이 90% 인 팝업이다. 제목줄 아래에 1px `{colors.korail-gray-1200}` 선이 있고 `{elevation.box-shadow-sm-md}` 가 붙는다. 제목은 1.2222rem 이고 제목줄 위아래 여백은 24px, 768px 이하에서는 16px 다. 모서리는 둥글리지 않는다 [src:1].
+폭 626px, 최대 높이 90% 인 팝업이다. 제목줄 아래에 1px `{colors.korail-gray-1200}` 선이 있고 `{elevation.box-shadow-sm-md}` 가 붙는다. 제목은 1.2222rem 이고 제목줄 위아래 여백은 24px, 768px 이하에서는 16px 다. 모서리는 둥글리지 않아 반경 0px 이다 [src:1].
 
 ### time-option
 
@@ -1114,7 +1116,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### pagination
 
-쪽 번호 한 칸은 52px 의 각진 칸이고 글자는 `{colors.korail-gray-700}` 이다. 앞뒤로 넘기는 버튼도 52px 이고 1px `{colors.korail-gray-1300}` 테두리가 있다. 목록을 이어 보는 더보기 버튼은 1px `{colors.korail-gray-1100}` 테두리의 알약에 1.1111rem 글자다 [src:1].
+쪽 번호 한 칸은 52px 의 각진 칸(반경 0px)이고 글자는 `{colors.korail-gray-700}` 이다. 승차권예매 구역은 이 글자를 `{colors.korail-gray-100}` 로 덮어쓴다. 앞뒤로 넘기는 버튼도 52px 이고 1px `{colors.korail-gray-1300}` 테두리가 있다. 목록을 이어 보는 더보기 버튼은 1px `{colors.korail-gray-1100}` 테두리의 알약에 1.1111rem 글자다 [src:1].
 
 ### pagination-current
 
@@ -1130,7 +1132,7 @@ N카드 승차권의 머리띠이고 바탕은 `{colors.korail-red-500}` 이다 
 
 ### slide-dot-current
 
-지금 쪽을 가리키는 점이다. 바탕과 테두리는 다른 점과 같고, 24px, 반경 6px(배포 CSS 의 맨 값)로 커지며 안에 쪽 번호가 0.7777rem/700 으로 보인다. 1024px 이하에서는 18px, 반경 4px 다 [src:1].
+지금 쪽을 가리키는 점이다. 바탕 `{colors.white}` 와 테두리는 다른 점과 같고, 24px, 반경 6px(배포 CSS 의 맨 값)로 커지며 안에 쪽 번호가 0.7777rem/700 으로 보인다. 1024px 이하에서는 18px, 반경 4px 다 [src:1].
 
 ### intro-quick-menu
 
