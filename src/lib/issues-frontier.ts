@@ -347,10 +347,10 @@ const leavesContainer = (line: string, fence: OpenFence) =>
 
 /**
  * The body's lines a reader sees: HTML comments and fenced code removed, so
- * that a template or an example quoted in code names no blocker. Both forms
- * of the Blocked by fallback read only these lines.
+ * that a template or an example quoted in code names no issue. Both forms of
+ * the Blocked by fallback and the review bundle's keywords read only these.
  */
-function visibleLines(body: string): Array<string> {
+export function visibleLines(body: string): Array<string> {
   const lines: Array<string> = []
   let fence: OpenFence | null = null
   let inComment = false
