@@ -347,7 +347,9 @@ of a group — nothing beyond (ADR 0015, "직접 조작"):
   `"aria-pressed"`, `"aria-checked"`), give each option `data-pv-option` and that attribute —
   `"true"` on the one selected at rest, `"false"` on the rest — and draw the selected look in CSS
   from the attribute. A press makes the pressed option `"true"` and the rest `"false"`. Nothing is
-  shown or hidden, so a tab has no panel. Never draw a tab bar or a segmented control with radio
+  shown or hidden, so a tab has no panel. Among these groups, tabs that move to other content or
+  another screen (the tabs the zones above count as navigation) take `role="tablist"` on the group,
+  `role="tab"` on each option, and `aria-selected` as the attribute of the three. Never draw a tab bar or a segmented control with radio
   buttons, and never write `role="tablist"`, or a `role="radiogroup"` with no radio button
   in it, without `data-pv-toggle`: the validator stops both where it can read them, a tab list or
   radio group by its role and a bar of radio buttons by a class or role that names a tab or a
